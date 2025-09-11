@@ -6083,7 +6083,9 @@
     "month9": "Tháng 9",
     "month10": "Tháng 10",
     "month11": "Tháng 11",
-    "month12": "Tháng 12"
+    "month12": "Tháng 12",
+    "fromDate": "Từ ngày",
+    "toDate":"Đến ngày"
   },
   "YardInventoryStatistics": {
     "detail": "Chi tiết",

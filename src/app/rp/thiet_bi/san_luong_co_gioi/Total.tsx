@@ -8,7 +8,10 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Legend,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -21,6 +24,8 @@ import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import ContReport from "@/components/report/ContReport";
 import dayjs from "dayjs";
 import { SumCont } from "./page";
+import "./style.scss";
+
 function Total({
   filter,
   onSubmit,
@@ -33,7 +38,7 @@ function Total({
   fullData?: SumCont;
 }) {
   const t = useTranslations("Output");
-  const [toggleViewMode, setToggleViewMode] = useState("chart");
+  const [toggleViewMode, setToggleViewMode] = useState("doc");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
   const mes = useTranslations("HandleNotion");
@@ -59,8 +64,15 @@ function Total({
           filter.shipKey
         );
         const allData = response.data;
-        setRowData(allData);
-        // setFullData(response.data.sumCont);
+        const rows = Array.isArray(allData)
+          ? allData
+          : Array.isArray(allData?.rows)
+            ? allData.rows
+            : Array.isArray(allData?.data)
+              ? allData.data
+              : []; // fallback an toàn
+              
+        setRowData(rows);
 
         if (allData.length === 0) {
           showWarning(mes("nofind"));
@@ -414,12 +426,14 @@ function Total({
     },
   ];
 
-  const totalItem = rowData.filter((item) => item.thietBi !== "Tổng");
+  const safeRowData = Array.isArray(rowData) ? rowData : [];
+  
+  const totalItem = useMemo(() => safeRowData.filter((item) => item?.thietBi !== "Tổng"), [safeRowData]);
 
-  const pinnedBottomRowData = useMemo(() => {
-    // Lọc dữ liệu có "thietbi" = "Tổng" để pin vào đầu bảng
-    return rowData.filter((row) => row.thietBi === "Tổng");
-  }, [rowData]);
+    const pinnedBottomRowData = useMemo(
+      () => safeRowData.filter((row) => row?.thietBi === "Tổng"),
+      [safeRowData]
+    );
 
   const safeNum = (v: any) => {
     const n = Number(v);
@@ -485,23 +499,71 @@ function Total({
     chartData = convertDataFromSingleRow(totalRow);
   }
 
+  const { pieData } = useMemo(() => {
+    if (!rowData || rowData.length === 0) return { pieData: [] };
+
+    // 👉 chỉ lấy những dòng có thietBi khác "Tổng"
+    const filteredRows = rowData.filter(r => r?.thietBi !== "Tổng");
+
+    const deviceMap: Record<string, number> = filteredRows.reduce((acc, r) => {
+      const name = r?.thietBi ? String(r.thietBi) : "Không rõ";
+      acc[name] = (acc[name] || 0) + safeNum(r?.total);
+      return acc;
+    }, {});
+
+    const deviceArr = Object.entries(deviceMap).map(([name, value]) => ({ name, value }));
+
+    return { pieData: deviceArr };
+  }, [rowData]);
+
+
+  // (Optional) colors for Pie — keep outside return too
+  const PIE_COLORS = [
+    "#8884d8", "#82ca9d", "#ffc658", "#ff8042", "#00C49F",
+    "#0088FE", "#FFBB28", "#FF6666", "#A4DE6C", "#D88484", "#888888"
+  ];
+
+
   return (
-    <>
+    <div className="equipment">
       {toggleViewMode === "chart" ? (
-        <div style={{ position: "relative" }}>
-            <ResponsiveContainer width="100%" height={700}>
-              <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="f20" fill="#8884d8" />
-                <Bar dataKey="f40" fill="#82ca9d" />
-                <Bar dataKey="e20" fill="#ffc658" />
-                <Bar dataKey="e40" fill="#ff8042" />
-              </BarChart>
-            </ResponsiveContainer>
+        <div style={{ display: "flex", height: "100%", flexDirection: "column" }}>
+          {/* Biểu đồ tròn */}
+          <ResponsiveContainer width="100%" height="50%">
+            <PieChart>
+              <Tooltip formatter={(value: any) => [value, "Tổng"]} />
+              <Legend layout="vertical" verticalAlign="middle" align="right" />
+              <Pie
+                data={pieData}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                outerRadius={120}
+                innerRadius={60}
+                label={({ name, value }: any) => `${name}: ${value}`}
+              >
+                {pieData.map((entry: any, idx: number) => (
+                  <Cell key={`c-${idx}`} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
+
+          {/* Biểu đồ cột */}
+          <ResponsiveContainer width="100%" height="50%">
+            <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="name" />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Bar dataKey="f20" fill="#8884d8" name="Full 20" />
+              <Bar dataKey="f40" fill="#82ca9d" name="Full 40" />
+              <Bar dataKey="e20" fill="#ffc658" name="Empty 20" />
+              <Bar dataKey="e40" fill="#ff8042" name="Empty 40" />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       ) : toggleViewMode === "doc" ? (
         <>
@@ -522,7 +584,7 @@ function Total({
                   backgroundImage: "url('/assets/image/bg.png')",
                 }; // Gán lớp CSS cho dòng "TỔNG"
               }
-              if (params.data.thietbi === "TỔNG") {
+              if (params.data.thietbi === "Tổng") {
                 return {
                   display: "none",
                 };
@@ -568,7 +630,7 @@ function Total({
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 export default Total;

@@ -8,7 +8,10 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Legend,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -32,7 +35,7 @@ function TotalStaff({
   fullData?: SumCont;
 }) {
   const t = useTranslations("OutputStaff");
-  const [toggleViewMode, setToggleViewMode] = useState("chart");
+  const [toggleViewMode, setToggleViewMode] = useState("doc");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
   const mes = useTranslations("HandleNotion");
@@ -57,8 +60,15 @@ function TotalStaff({
           filter.shipKey
         );
         const allData = response.data;
-        setRowData(allData);
-        // setFullData(response.data.sumCont);
+        const rows = Array.isArray(allData)
+          ? allData
+          : Array.isArray(allData?.rows)
+            ? allData.rows
+            : Array.isArray(allData?.data)
+              ? allData.data
+              : []; // fallback an toàn
+
+        setRowData(rows);
 
         if (allData.length === 0) {
           showWarning(mes("nofind"));
@@ -405,19 +415,22 @@ function TotalStaff({
     },
   ];
 
-  const totalItem = rowData.filter((item) => item.staff !== "Tổng");
 
-  const pinnedBottomRowData = useMemo(() => {
-    // Lọc dữ liệu có "thietbi" = "TỔNG" để pin vào đầu bảng
-    return rowData.filter((row) => row.staff === "Tổng");
-  }, [rowData]);
+  const safeRowData = Array.isArray(rowData) ? rowData : [];
+
+  const totalItem = useMemo(() => safeRowData.filter((item) => item?.staff !== "Tổng"), [safeRowData]);
+
+  const pinnedBottomRowData = useMemo(
+    () => safeRowData.filter((row) => row?.staff === "Tổng"),
+    [safeRowData]
+  );
 
   const safeNum = (v: any) => {
     const n = Number(v);
     return Number.isFinite(n) ? n : 0;
   };
 
-  const convertDataFromSingleRow = (row: any) => {
+  const convertDataFromSingleRow = useCallback((row: any) => {
     if (!row) return [];
     return [
       { name: "Nhập tàu", f20: safeNum(row.df2f), f40: safeNum(row.df4f), e20: safeNum(row.df2e), e40: safeNum(row.df4e) },
@@ -430,9 +443,9 @@ function TotalStaff({
       { name: "Chuyển giao", f20: safeNum(row.dc2f), f40: safeNum(row.dc4f), e20: safeNum(row.dc2e), e40: safeNum(row.dc4e) },
       { name: "Kiểm hóa/Hun trùng/Giám định", f20: safeNum(row.kh2f), f40: safeNum(row.kh4f), e20: safeNum(row.kh2e), e40: safeNum(row.kh4e) },
     ];
-  };
+  }, []);
 
-  const makeTotalRowFromRowData = (rows: any[]) => {
+  const makeTotalRowFromRowData = useCallback((rows: any[]) => {
     if (!rows || rows.length === 0) return undefined;
     const keys = [
       "df2f", "df4f", "df2e", "df4e",
@@ -450,7 +463,57 @@ function TotalStaff({
       total[k] = rows.reduce((s, r) => s + safeNum(r?.[k]), 0);
     });
     return total;
-  };
+  }, []);
+
+  const numericKeys = [
+    "df2f", "df4f", "df2e", "df4e",
+    "lo2f", "lo4f", "lo2e", "lo4e",
+    "gf2f", "gf4f", "gf2e", "gf4e",
+    "go2f", "go4f", "go2e", "go4e",
+    "rr2f", "rr4f", "rr2e", "rr4e",
+    "dh2f", "dh4f", "dh2e", "dh4e",
+    "dd2f", "dd4f", "dd2e", "dd4e",
+    "dc2f", "dc4f", "dc2e", "dc4e",
+    "kh2f", "kh4f", "kh2e", "kh4e",
+  ];
+
+  // Tổng 1 hàng (tính tất cả các field số) -> dùng để làm tổng theo nhân viên
+  const sumRowValues = useCallback((row: any) => {
+    if (!row) return 0;
+    return numericKeys.reduce((s, k) => s + safeNum(row?.[k]), 0);
+  }, [numericKeys]);
+
+  // Dữ liệu biểu đồ theo từng nhân viên (loại chart chính ở màn "Tổng kết nhân viên")
+  const chartDataByStaffPie = useMemo(() => {
+    return totalItem
+      .map((r) => ({ name: r.staff, value: sumRowValues(r) }))
+      .filter(x => x.value > 0)
+      .sort((a, b) => b.value - a.value);
+  }, [totalItem, sumRowValues]);
+
+  // const chartDataByStaffBar = useMemo(() => {
+  //   return totalItem
+  //     .map((r) => ({ staff: r.staff, total: sumRowValues(r) }))
+  //     .sort((a, b) => b.total - a.total);
+  // }, [totalItem, sumRowValues]);
+
+  // Fallback activity chart (theo loại công việc) - dùng safeRowData
+  const activityChartData = useMemo(() => {
+    if (pinnedBottomRowData && pinnedBottomRowData.length > 0) {
+      return convertDataFromSingleRow(pinnedBottomRowData[0]);
+    } else if (fullData && Object.keys(fullData).length > 0) {
+      return convertDataFromSingleRow(fullData);
+    } else {
+      const totalRow = makeTotalRowFromRowData(safeRowData);
+      return convertDataFromSingleRow(totalRow);
+    }
+  }, [pinnedBottomRowData, fullData, safeRowData, convertDataFromSingleRow, makeTotalRowFromRowData]);
+
+  const PIE_COLORS = [
+    "#8884d8", "#82ca9d", "#ffc658", "#ff8042", "#00C49F",
+    "#0088FE", "#FFBB28", "#FF6666", "#A4DE6C", "#D88484", "#888888"
+  ];
+
 
   useEffect(() => {
     if (onSubmit > 2 && activeTabKey === "3") {
@@ -458,17 +521,6 @@ function TotalStaff({
     }
   }, [onSubmit, fetchData, activeTabKey]);
 
-
-  let chartData: any[] = [];
-  if (pinnedBottomRowData && pinnedBottomRowData.length > 0) {
-    chartData = convertDataFromSingleRow(pinnedBottomRowData[0]);
-  } else if (fullData && Object.keys(fullData).length > 0) {
-    // Nếu fullData chứa tổng (response.data.sumCont), dùng nó
-    chartData = convertDataFromSingleRow(fullData);
-  } else {
-    const totalRow = makeTotalRowFromRowData(rowData);
-    chartData = convertDataFromSingleRow(totalRow);
-  }
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -481,23 +533,41 @@ function TotalStaff({
     <>
       {toggleViewMode === "chart" ? (
         <div style={{ position: "relative" }}>
-          {/* {chartData && chartData.length > 0 ? ( */}
-            <ResponsiveContainer width="100%" height={700}>
-              <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="f20" fill="#8884d8" />
-                <Bar dataKey="f40" fill="#82ca9d" />
-                <Bar dataKey="e20" fill="#ffc658" />
-                <Bar dataKey="e40" fill="#ff8042" />
-              </BarChart>
-            </ResponsiveContainer>
-          {/* ) : (
-            <div style={{ padding: 24, textAlign: "center" }}>{t("noDataToShow") || "Không có dữ liệu để hiển thị"}</div>
-          )} */}
+
+          <ResponsiveContainer width="100%" height={400}>
+            <PieChart>
+              <Tooltip formatter={(value: any) => [value, "Tổng"]} />
+              <Legend layout="vertical" verticalAlign="middle" align="right" />
+              <Pie
+                data={chartDataByStaffPie}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                outerRadius={120}
+                innerRadius={60}
+                label={({ name, value }: any) => `${name}: ${value}`}
+              >
+                {chartDataByStaffPie.map((entry: any, idx: number) => (
+                  <Cell key={`c-${idx}`} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
+
+          <ResponsiveContainer width="100%" height={700}>
+            <BarChart data={activityChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="name" />
+              <YAxis />
+              <Tooltip />
+              <Legend />
+              <Bar dataKey="f20" fill="#8884d8" />
+              <Bar dataKey="f40" fill="#82ca9d" />
+              <Bar dataKey="e20" fill="#ffc658" />
+              <Bar dataKey="e40" fill="#ff8042" />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
       ) : toggleViewMode === "doc" ? (
         // Table
@@ -507,7 +577,7 @@ function TotalStaff({
           maxRowsVisible={9.3}
           columnFlex={0}
           headerHeight={36}
-          gridRef={React.createRef()}
+          gridRef={gridRef}
           pinnedBottomRowData={pinnedBottomRowData}
           getRowStyle={(params: any) => {
             if (params.node.rowPinned) {
