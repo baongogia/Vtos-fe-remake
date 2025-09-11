@@ -189,6 +189,11 @@ export const createLenhGiaoContRong = (data: any) => {
   return api.post("/v1/billing/thu-tuc/lenh-giao-cont-rong", data);
 };
 
+// TÍNH Cức
+export const getTinhCuc = (data: any) => {
+  return api.post("v1/billing/tinh-cuoc", data);
+};
+
 // Unit Code
 export const getUnitCodes = (
   searchFilter: SearchFilter[] = [],

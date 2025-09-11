@@ -3,17 +3,20 @@
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
+import CInputNumberLabel from "@/components/basicUI/CInputNumberLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import InputBarge from "@/components/chooseBarge";
+import InputPayer from "@/components/choosePayer";
 import { showWarning } from "@/hooks/useNotification";
 import {
   ContainerData,
   dtoBookingNotAssign,
 } from "@/model/billing/containerData";
+import { PayerData } from "@/model/billing/payerData";
 import { getContainerDataBooking } from "@/services/billing/apti";
 import { getTransshipment } from "@/services/selectTableApi";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Card, Col, Divider, Form, Modal, Row } from "antd";
+import { Button, Card, Col, Divider, Form, Modal, Radio, Row } from "antd";
 import { CheckboxChangeEvent } from "antd/lib";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
@@ -21,7 +24,6 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
 import ContainerGrid from "./ContainerInFo";
 import { FilterProps } from "./indexProp";
-import CInputNumberLabel from "@/components/basicUI/CInputNumberLabel";
 
 // Add ref type
 export interface FilterRef {
@@ -30,6 +32,7 @@ export interface FilterRef {
   validateForm: () => Promise<boolean>;
   resetForm: () => void;
   handleCreateNewOrder: () => void;
+  getPayerInfo: () => { payer: PayerData | null; paymentType: string };
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
@@ -59,13 +62,43 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       []
     );
     const [isAssignCntr, setIsAssignCntr] = useState(true);
-    const [maxBookAmount, setMaxBookAmount] = useState<number>(1);
+    const [maxBookAmount, setMaxBookAmount] = useState<number>(0);
     const [selectLocalSztpOptions, setSelectLocalSztpOptions] = useState<
       { label: string; value: string }[]
     >([]);
     const [dataBookingNotAssign, setDataBookingNotAssign] = useState<
       dtoBookingNotAssign[]
     >([]);
+
+    // Added state for payer functionality
+    const [selectedPayer, setSelectedPayer] = useState<PayerData | null>(null);
+    const [paymentType, setPaymentType] = useState<string>("C");
+
+    const handleSelectPayer = (payer: PayerData) => {
+      form.setFieldsValue({
+        paymentObject: payer?.cusCD,
+        paymentObjectName: payer?.cusName,
+        paymentType: payer?.paymentType === "Thu sau" ? "C" : "M",
+        address: payer?.address,
+      });
+      console.log("Selected payer:", payer);
+
+      setPaymentType(payer?.paymentType === "Thu sau" ? "C" : "M");
+      setSelectedPayer(payer);
+
+      // if (onPayerSelected) {
+      //   onPayerSelected(payer);
+      //   onPaymentTypeChanged?.(payer?.paymentType === "Thu sau" ? "C" : "M");
+      // }
+
+      // showSuccess(t("paymentObjectSelected"));
+    };
+
+    // Add a function to handle reopening the payer selection
+    // const handleReopenPayerSelection = () => {
+    //   setSelectedPayer(null);
+    //   form.resetFields(["paymentObject", "paymentObjectName", "address"]);
+    // };
 
     const handleSelectBarge = (barge: any) => {
       form.setFieldsValue({
@@ -95,7 +128,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       setContainerListData([]);
       // Clear excludedIds khi chuyển đổi isAssignCntr
       onClearExcludedIds?.();
-    }, [isAssignCntr]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isAssignCntr]); // setContainerListData and onClearExcludedIds come from props
 
     const handleBargeCheckboxChange = (e: CheckboxChangeEvent) => {
       const checked = e.target.checked;
@@ -168,7 +202,10 @@ const Filter = forwardRef<FilterRef, FilterProps>(
 
         if (availableContainers.length > 0) {
           const dataAddList = {
-            unitKey: "",
+            //tạo ngẩu nhiên id để tránh trùng lặp
+            unitKey: `${availableContainers[0]?.bookingNo}_${
+              availableContainers[0]?.localSztp
+            }_${Date.now()}`,
             cntrNo: "*",
             bookingNo: availableContainers[0]?.bookingNo || "",
             cntrClass: "2",
@@ -177,7 +214,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             isoSztp: availableContainers[0]?.isoSztp || "",
             status: "E",
             sealNo: "",
-            isLocal: "",
+            isLocal: "L",
             cmdWeight: "0",
             cargoTypeCD: "MT",
             note: "",
@@ -239,7 +276,27 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         form.submit();
       },
       getFormValues: () => {
-        return form.getFieldsValue();
+        const formValues = form.getFieldsValue();
+        return {
+          ...formValues,
+          paymentType: paymentType,
+          selectedPayer: selectedPayer,
+          // Add additional payer information for easier access
+          payerType: selectedPayer?.isOwner
+            ? "CNS"
+            : selectedPayer?.isAgency
+            ? "SHA"
+            : selectedPayer?.isOpr
+            ? "SHP"
+            : selectedPayer?.isLogis
+            ? "FWD"
+            : selectedPayer?.isTrans
+            ? "TRK"
+            : selectedPayer?.isOther
+            ? "DIF"
+            : "",
+          taxCode: selectedPayer?.vatCode || "",
+        };
       },
       validateForm: async () => {
         try {
@@ -260,8 +317,15 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         setDataBookingNotAssign([]);
         setContainerListData([]); // Clear container list khi reset
         onClearExcludedIds?.(); // Clear excludedIds khi reset
+        // Reset payer selection state
+        setSelectedPayer(null);
+        setPaymentType("");
       },
       handleCreateNewOrder,
+      getPayerInfo: () => ({
+        payer: selectedPayer,
+        paymentType: paymentType,
+      }),
     }));
     const fetchDataBooking = async (bookingOrContNO: string, type: string) => {
       // Fetch container data using the new function
@@ -534,6 +598,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                               </>
                             }
                             defaultValue={0}
+                            disabled={maxBookAmount === 0 || disabled}
                             min={0}
                             max={maxBookAmount}
                             onChange={handleBookAmountChange}
@@ -689,6 +754,84 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   </Col>
                 </Row>
               </Col>
+              <Col span={24}>
+                <Divider
+                  style={{
+                    color: "orange",
+                    fontWeight: "bold",
+                    borderColor: "orange",
+                  }}
+                >
+                  Thông tin chủ hàng
+                </Divider>
+              </Col>
+              <Col span={12}>
+                <Form.Item
+                  name="paymentObject"
+                  rules={[
+                    {
+                      required: true,
+                      message: t("paymentObjectRequired"),
+                    },
+                  ]}
+                >
+                  <InputPayer
+                    onSelectPayer={handleSelectPayer}
+                    value={
+                      selectedPayer
+                        ? (selectedPayer as PayerData).cusCD || ""
+                        : ""
+                    }
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="paymentType">
+                  <Radio.Group
+                    options={[
+                      { value: "C", label: "Thu sau" },
+                      { value: "M", label: "Thu ngay" },
+                    ]}
+                    onChange={(e) => {
+                      setPaymentType(e.target.value);
+                    }}
+                    defaultValue="C"
+                    value={paymentType}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                {selectedPayer && (
+                  <div className="info-grid">
+                    <div className="info-item">
+                      <span className="label">{t("taxCode")}:</span>
+                      <span className="value">{selectedPayer?.vatCode}</span>
+                      {/* <PiUserSwitchDuotone
+                        style={{
+                          marginLeft: "8px",
+                          color: "#e28f0aff",
+                          cursor: "pointer",
+                          textAlign: "right",
+                        }}
+                        size={20}
+                        onClick={handleReopenPayerSelection}
+                        title={t("changePaymentObject")}
+                      /> */}
+                    </div>
+
+                    <div className="info-item">
+                      <span className="label">{t("customer")}:</span>
+                      <span className="value">{selectedPayer?.cusName}</span>
+                    </div>
+
+                    <div className="info-item-full">
+                      <span className="label">{t("address")}:</span>
+                      <span className="value">{selectedPayer?.address}</span>
+                    </div>
+                  </div>
+                )}
+              </Col>
+              <Col span={12}></Col>
             </Row>
           </Card>
         </Form>

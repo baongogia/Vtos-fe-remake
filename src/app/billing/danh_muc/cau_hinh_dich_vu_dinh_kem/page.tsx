@@ -1,14 +1,24 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import Cselect from '@/components/basicUI/Cselect';
-import AgGridComponent from '@/components/basicUI/cTableAG';
-import LayoutContent from '@/components/layoutContent';
-import { showError, showInfo, showSuccess } from '@/hooks/useNotification';
-import { getServiceAddon, getServiceAddonDependent, updateServiceAddon } from '@/services/billing/apti';
-import { AgGridReact } from '@ag-grid-community/react';
-import { Checkbox } from 'antd';
-import { useTranslations } from 'next-intl';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Cselect from "@/components/basicUI/Cselect";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import LayoutContent from "@/components/layoutContent";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
+import {
+  getServiceAddon,
+  getServiceAddonDependent,
+  updateServiceAddon,
+} from "@/services/billing/apti";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Checkbox } from "antd";
+import { useTranslations } from "next-intl";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 export default function DichVuDinhKem() {
   const mes = useTranslations("HandleNotion");
@@ -37,39 +47,55 @@ export default function DichVuDinhKem() {
   }, [selectedOrderType, mes]);
 
   // function to load right data for a given left id (cjModeCD)
-  const loadRightData = useCallback(async (cjModeCD?: string) => {
-    try {
-      const searchFilter: any = [];
-      const res = await getServiceAddonDependent(searchFilter, cjModeCD || undefined);
-      const raw = res.data?.data ?? [];
-      const normalized = (raw as any[]).map((it: any) => {
-        const isCheck = it.isCheck === true || it.isCheck === "1" || it.isCheck === 1;
-        const checkPrint = it.chkPrint === 1 || it.chkPrint === "1" || it.checkPrint === true || it.checkPrint === 1 || it.checkPrint === "1";
-        return { ...it, isCheck, chkPrint: checkPrint, checkPrint: checkPrint }; // giữ cả tên trường
-      });
-
-      // LƯU bản gốc (deep copy nhẹ)
-      originalRightRef.current = normalized.map((r) => ({ ...r }));
-
-      setRowDataRight(normalized);
-
-      // sync selection
-      setTimeout(() => {
-        const api = gridRefRight.current?.api;
-        if (!api) return;
-        api.forEachNode((node: any) => {
-          const shouldSelect = !!node.data?.isCheck;
-          node.setSelected(shouldSelect);
+  const loadRightData = useCallback(
+    async (cjModeCD?: string) => {
+      try {
+        const searchFilter: any = [];
+        const res = await getServiceAddonDependent(
+          searchFilter,
+          cjModeCD || undefined
+        );
+        const raw = res.data?.data ?? [];
+        const normalized = (raw as any[]).map((it: any) => {
+          const isCheck =
+            it.isCheck === true || it.isCheck === "1" || it.isCheck === 1;
+          const checkPrint =
+            it.chkPrint === 1 ||
+            it.chkPrint === "1" ||
+            it.checkPrint === true ||
+            it.checkPrint === 1 ||
+            it.checkPrint === "1";
+          return {
+            ...it,
+            isCheck,
+            chkPrint: checkPrint,
+            checkPrint: checkPrint,
+          }; // giữ cả tên trường
         });
-      }, 50);
-    } catch (error) {
-      console.log("Error fetching right data:", error);
-      setRowDataRight([]);
-      originalRightRef.current = [];
-      showError(mes("error.serverInfor"));
-    }
-  }, [mes]);
 
+        // LƯU bản gốc (deep copy nhẹ)
+        originalRightRef.current = normalized.map((r) => ({ ...r }));
+
+        setRowDataRight(normalized);
+
+        // sync selection
+        setTimeout(() => {
+          const api = gridRefRight.current?.api;
+          if (!api) return;
+          api.forEachNode((node: any) => {
+            const shouldSelect = !!node.data?.isCheck;
+            node.setSelected(shouldSelect);
+          });
+        }, 50);
+      } catch (error) {
+        console.log("Error fetching right data:", error);
+        setRowDataRight([]);
+        originalRightRef.current = [];
+        showError(mes("error.serverInfor"));
+      }
+    },
+    [mes]
+  );
 
   useEffect(() => {
     const fetchData = async () => {
@@ -81,12 +107,18 @@ export default function DichVuDinhKem() {
   // column definitions
   const columnDefsLeft = [
     { headerName: t("code"), field: "cjModeCD", flex: 1, editable: false },
-    { headerName: t("description"), field: "cjModeName", flex: 2, editable: false }
+    {
+      headerName: t("description"),
+      field: "cjModeName",
+      flex: 2,
+      editable: false,
+    },
   ];
   const columnDefsRight = useMemo(
     () => [
       {
-        headerName: t("select"), width: 80,
+        headerName: t("select"),
+        width: 80,
         editable: true,
         field: "isCheck",
         cellStyle: {
@@ -116,31 +148,42 @@ export default function DichVuDinhKem() {
           );
         },
       },
-      { headerName: t("serviceCd"), field: "cjModeCD", flex: 1, editable: false },
-      { headerName: t("serviceName"), field: "cjModeName", flex: 2, editable: false },
       {
-        headerName: t("print"), width: 80,
-        editable: true,
-        field: "checkPrint",
-        cellRenderer: (params: any) => (
-          <Checkbox
-            checked={params.value}
-            onChange={(e) => {
-              params.node.setDataValue("checkPrint", e.target.checked); // Update cell value
-            }}
-          />
-        ),
-        cellStyle: {
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        },
+        headerName: t("serviceCd"),
+        field: "cjModeCD",
+        flex: 1,
+        editable: false,
       },
-    ], [t]
+      {
+        headerName: t("serviceName"),
+        field: "cjModeName",
+        flex: 2,
+        editable: false,
+      },
+      // {
+      //   headerName: t("print"),
+      //   width: 80,
+      //   editable: true,
+      //   field: "checkPrint",
+      //   cellRenderer: (params: any) => (
+      //     <Checkbox
+      //       checked={params.value}
+      //       onChange={(e) => {
+      //         params.node.setDataValue("checkPrint", e.target.checked); // Update cell value
+      //       }}
+      //     />
+      //   ),
+      //   cellStyle: {
+      //     display: "flex",
+      //     justifyContent: "center",
+      //     alignItems: "center",
+      //   },
+      // },
+    ],
+    [t]
   );
 
   // console.log("Row data right:", rowDataRight.filter((item) => item.isCheck));
-
 
   // When a user selects a row on the left, load the right table using that id
   const onSelectionChanged = useCallback(async () => {
@@ -165,7 +208,6 @@ export default function DichVuDinhKem() {
     await loadRightData(key);
   }, [lastSelectedKey, loadRightData]);
 
-
   const onSave = async () => {
     try {
       const leftSelected = gridRefLeft.current?.api.getSelectedRows() || [];
@@ -184,11 +226,22 @@ export default function DichVuDinhKem() {
 
       // Build original map from the ORIGINAL data (not the mutated rowDataRight)
       const originalSource = originalRightRef.current ?? [];
-      const originalMap: Record<string, { isCheck: boolean; checkPrint: string }> = {};
+      const originalMap: Record<
+        string,
+        { isCheck: boolean; checkPrint: string }
+      > = {};
       originalSource.forEach((r: any) => {
         const key = String(r.cjModeCD ?? r.commandCd ?? r.id ?? "");
-        const origIsCheck = r.isCheck === true || r.isCheck === "1" || r.isCheck === 1;
-        const origCheckPrint = (r.chkPrint === 1 || r.chkPrint === "1" || r.chkPrint === true || r.checkPrint === 1 || r.checkPrint === "1") ? "1" : "0";
+        const origIsCheck =
+          r.isCheck === true || r.isCheck === "1" || r.isCheck === 1;
+        const origCheckPrint =
+          r.chkPrint === 1 ||
+          r.chkPrint === "1" ||
+          r.chkPrint === true ||
+          r.checkPrint === 1 ||
+          r.checkPrint === "1"
+            ? "1"
+            : "0";
         originalMap[key] = { isCheck: origIsCheck, checkPrint: origCheckPrint };
       });
 
@@ -203,8 +256,16 @@ export default function DichVuDinhKem() {
           if (!key) return;
 
           // take isCheck from row data (checkbox) NOT from selection
-          const currentIsCheck = row.isCheck === true || row.isCheck === "1" || row.isCheck === 1;
-          const currentCheckPrint = (row.checkPrint === 1 || row.checkPrint === "1" || row.checkPrint === true || row.chkPrint === 1 || row.chkPrint === "1") ? "1" : "0";
+          const currentIsCheck =
+            row.isCheck === true || row.isCheck === "1" || row.isCheck === 1;
+          const currentCheckPrint =
+            row.checkPrint === 1 ||
+            row.checkPrint === "1" ||
+            row.checkPrint === true ||
+            row.chkPrint === 1 ||
+            row.chkPrint === "1"
+              ? "1"
+              : "0";
 
           const orig = originalMap[key] ?? { isCheck: false, checkPrint: "0" };
           const isCheckChanged = currentIsCheck !== orig.isCheck;
@@ -216,10 +277,13 @@ export default function DichVuDinhKem() {
           if (isCheckChanged || checkPrintChanged) {
             const obj: any = {
               ordType: String(selectedcjModeCDLeft),
-              cjModeCD: String(row.cjModeCD ?? row.commandCd ?? row.CJMode_CD ?? row.id ?? "")
+              cjModeCD: String(
+                row.cjModeCD ?? row.commandCd ?? row.CJMode_CD ?? row.id ?? ""
+              ),
             };
             if (isCheckChanged) obj.isCheck = currentIsCheck ? true : false; // chuyển thành 1/0 cho API nếu cần
-            if (checkPrintChanged) obj.checkPrint = currentCheckPrint ? "1" : "0";
+            if (checkPrintChanged)
+              obj.checkPrint = currentCheckPrint ? "1" : "0";
 
             changedPayload.push(obj);
           }
@@ -231,8 +295,12 @@ export default function DichVuDinhKem() {
           if (!key) return;
 
           const orig = originalMap[key] ?? { isCheck: false, checkPrint: "0" };
-          const currentIsCheck = r.isCheck === true || r.isCheck === "1" || r.isCheck === 1;
-          const currentCheckPrint = (r.checkPrint === true || r.checkPrint === 1 || r.checkPrint === "1") ? "1" : "0";
+          const currentIsCheck =
+            r.isCheck === true || r.isCheck === "1" || r.isCheck === 1;
+          const currentCheckPrint =
+            r.checkPrint === true || r.checkPrint === 1 || r.checkPrint === "1"
+              ? "1"
+              : "0";
 
           const isCheckChanged = currentIsCheck !== orig.isCheck;
           const checkPrintChanged = currentCheckPrint !== orig.checkPrint;
@@ -240,10 +308,11 @@ export default function DichVuDinhKem() {
           if (isCheckChanged || checkPrintChanged) {
             const obj: any = {
               ordType: String(selectedcjModeCDLeft),
-              cjModeCD: String(r.cjModeCD ?? "")
+              cjModeCD: String(r.cjModeCD ?? ""),
             };
             if (isCheckChanged) obj.isCheck = currentIsCheck ? true : false;
-            if (checkPrintChanged) obj.checkPrint = currentCheckPrint ? "1" : "0"; // giữ nguyên kiểu chuỗi "1"/"0"
+            if (checkPrintChanged)
+              obj.checkPrint = currentCheckPrint ? "1" : "0"; // giữ nguyên kiểu chuỗi "1"/"0"
 
             changedPayload.push(obj);
           }
@@ -268,10 +337,12 @@ export default function DichVuDinhKem() {
           if (!found) return r;
           const newRow = { ...r };
           if (Object.prototype.hasOwnProperty.call(found, "isCheck")) {
-            newRow.isCheck = found.isCheck === 1 || found.isCheck === true ? true : false;
+            newRow.isCheck =
+              found.isCheck === 1 || found.isCheck === true ? true : false;
           }
           if (Object.prototype.hasOwnProperty.call(found, "checkPrint")) {
-            newRow.chkPrint = found.checkPrint === "1" || found.checkPrint === 1 ? 1 : 0;
+            newRow.chkPrint =
+              found.checkPrint === "1" || found.checkPrint === 1 ? 1 : 0;
             newRow.checkPrint = newRow.chkPrint;
           }
           return newRow;
@@ -287,9 +358,19 @@ export default function DichVuDinhKem() {
           const api = gridRefRight.current?.api;
           if (!api) return;
           api.forEachNode((node: any) => {
-            const key = String(node.data?.cjModeCD ?? node.data?.commandCd ?? node.data?.id ?? "");
-            const currentRow = updated.find((ur: any) => String(ur.cjModeCD ?? ur.commandCd ?? ur.id ?? "") === key);
-            const shouldSelect = !!(currentRow && (currentRow.isCheck === true || currentRow.isCheck === "1" || currentRow.isCheck === 1));
+            const key = String(
+              node.data?.cjModeCD ?? node.data?.commandCd ?? node.data?.id ?? ""
+            );
+            const currentRow = updated.find(
+              (ur: any) =>
+                String(ur.cjModeCD ?? ur.commandCd ?? ur.id ?? "") === key
+            );
+            const shouldSelect = !!(
+              currentRow &&
+              (currentRow.isCheck === true ||
+                currentRow.isCheck === "1" ||
+                currentRow.isCheck === 1)
+            );
             node.setSelected(shouldSelect);
           });
         }, 50);
@@ -303,13 +384,13 @@ export default function DichVuDinhKem() {
     }
   };
 
-
-
   // Quick filter for right grid — use proper ag-grid API
-  const onFilterTextBoxChanged = useCallback(() => { 
-    gridRefRight.current!.api.setGridOption("quickFilterText", (
-      document.getElementById("filter-text-box") as HTMLInputElement).value); 
-    }, []);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRefRight.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   return (
     <LayoutContent
@@ -319,7 +400,7 @@ export default function DichVuDinhKem() {
         <div>
           <Cselect
             label={t("commandType")}
-            style={{ width: "100%", height: 36 }}
+            style={{ width: "100%", height: 36, marginBottom: 10 }}
             allowClear
             options={[
               { value: "", label: t("all") },
@@ -327,7 +408,7 @@ export default function DichVuDinhKem() {
               { value: "DONG_CONTAINER", label: t("stuffingCont") },
               { value: "RUT_CONTAINER", label: t("unstuffingCont") },
               { value: "SANG_CONTAINER", label: t("transferCont") },
-              { value: "DICH_VU_BAI", label: t("yardServices") }
+              { value: "DICH_VU_BAI", label: t("yardServices") },
             ]}
             onChange={(value: string) => {
               setSelectedOrderType(value);
