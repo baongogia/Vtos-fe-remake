@@ -73,7 +73,7 @@ export const completeJob = (id: string, data: any) => {
   return api.put(`/v1/so/tally/complete-job/${id}`, data);
 };
 
-// CHE
+//#region CHE
 export const getThietBiChe = (equType: string) => {
   return api.get(`/v1/so/che/thiet-bi?equType=${equType}`);
 };
@@ -107,6 +107,16 @@ export const getContInArea = (area: string) => {
   return api.get(`/v1/so/che/cont-in-area?area=${area}`);
 };
 
+export const searchContainer = (
+  searchFilter: SearchFilter[] = [],
+  equPre: string,
+  cntrNo: string
+) => {
+  return api.get(
+    `/v1/so/che/cont-by-equ${searchFilter}?equPre=${equPre}&cntrNo=${cntrNo}`
+  );
+};
+
 export const getAllJobList = (
   cBlock?: string,
   cBay?: string,
@@ -131,6 +141,7 @@ export const getAllJobList = (
 export const changeJobPosition = (data: any) => {
   return api.put(`/v1/so/che/change-job-pos`, data);
 };
+
 export const changeJobPositionDaoChuyen = (id: string, data: any) => {
   return api.put(`/v1/so/che/change-pos/${id}`, data);
 };
@@ -142,7 +153,8 @@ export const daoChuyenArea = (id: string, data: any) => {
 export const completeJobChe = (id: string, data: any) => {
   return api.put(`/v1/so/che/complete-yard-job/${id}`, data);
 };
-// Gate
+
+//#region Gate
 export const getContInforGate = (cntrNo: string) => {
   return api.get(`/v1/so/gate/container-information?cntrNo=${cntrNo}`);
 };
@@ -305,6 +317,10 @@ export const getEquPosition = (
 
 export const saveGateIn = (data: any) => {
   return api.post("/v1/so/gate/save-gate-in", data);
+};
+
+export const saveGateInContSao = (data: any) => {
+  return api.post("/v1/so/gate/save-gate-in-cont-sao", data);
 };
 
 export const saveGateOut = (id: string, data: any) => {

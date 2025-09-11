@@ -1,17 +1,40 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { searchContainer } from "@/services/so/api";
 import { Input, Modal } from "antd";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { IoBackspace, IoSearch } from "react-icons/io5";
 import "../index.scss";
+import { showError } from "@/hooks/useNotification";
+import { useTranslations } from "next-intl";
 
 interface InputNumKeyboardProps {
   onSearch?: (inputValue: string) => void;
+  equNo: string;
   placeholder?: string;
 }
 
-const InputNumKeyboard: React.FC<InputNumKeyboardProps> = ({ onSearch }) => {
+const InputNumKeyboard: React.FC<InputNumKeyboardProps> = ({
+  onSearch,
+  equNo,
+}) => {
+  const t = useTranslations("CHE");
   const [inputValue, setInputValue] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeKey, setActiveKey] = useState<string | null>(null);
+
+  const handleSearchCont = useCallback(async () => {
+    try {
+      const searchFilters: any[] = [];
+      const response = await searchContainer(searchFilters, equNo, inputValue);
+      const res = response.data.data;
+      console.log(res);
+    } catch (error) {
+      console.error("Error fetching equipment data:", error);
+      showError(t("errorFetchingEquipmentData"));
+    }
+  }, [t, equNo, inputValue]);
+
+  console.log(handleSearchCont);
 
   const showModal = () => {
     setIsModalOpen(true);

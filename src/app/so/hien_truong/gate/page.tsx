@@ -15,6 +15,7 @@ import {
   getGateWeightTraffic,
   getListContainerByGate,
   saveGateIn,
+  saveGateInContSao,
   saveGateOut,
   getArea,
 } from "@/services/so/api";
@@ -724,7 +725,12 @@ export default function Page() {
     }
     const currentDetail = containerDetailSelected || containerDetail;
 
-    if (selectedGate.includes("IN") && isEmpty(equipmentValue)) {
+    // Bỏ qua yêu cầu chọn thiết bị nếu cntrNo là "*"
+    if (
+      selectedGate.includes("IN") &&
+      isEmpty(equipmentValue) &&
+      currentDetail.cntrNo !== "*"
+    ) {
       showWarning(t("pleaseSelectEquipment"));
       return;
     }
@@ -760,7 +766,12 @@ export default function Page() {
     try {
       // Check if the selected gate contains "IN" or "OUT" to determine which API to call
       if (selectedGate.includes("IN")) {
-        await saveGateIn(data);
+        // Sử dụng API saveGateInContSao nếu cntrNo là "*", ngược lại dùng saveGateIn
+        if (currentDetail.cntrNo === "*") {
+          await saveGateInContSao(data);
+        } else {
+          await saveGateIn(data);
+        }
         const locationData = containerDetailSelected || currentDetail;
         printLocationSlip(locationData, userProfile);
         await handleFetchGate();
@@ -825,7 +836,12 @@ export default function Page() {
         }, 100);
         clearGateForm();
       } else {
-        await saveGateIn(data);
+        // Sử dụng API saveGateInContSao nếu cntrNo là "*", ngược lại dùng saveGateIn
+        if (currentDetail.cntrNo === "*") {
+          await saveGateInContSao(data);
+        } else {
+          await saveGateIn(data);
+        }
         const locationData = containerDetailSelected || currentDetail;
         printLocationSlip(locationData, userProfile);
         await handleFetchGate();
