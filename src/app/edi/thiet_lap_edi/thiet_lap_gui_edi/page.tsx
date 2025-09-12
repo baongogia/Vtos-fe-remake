@@ -177,7 +177,7 @@ function EDISubmissionSetup() {
   };
 
   return (
-    <>
+    <div className="edi-submission-setup">
       <LayoutContent
         layoutType={7}
         content1={
@@ -687,7 +687,7 @@ function EDISubmissionSetup() {
         onConfirm={handleConfirmFile}
         fileInfo={currentFileInfo}
       />
-    </>
+    </div>
   );
 }
 

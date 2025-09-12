@@ -1,316 +1,263 @@
-// Custom tabs
-.custom-tabs {
-  .ant-tabs-tab {
-    width: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: #f8fcff;
+.edi-submission-setup {
+  // Section styling for better visual separation
+  .section-container {
+    background: #ffffff;
     border: 1px solid #e6f7ff;
-    border-radius: 8px 8px 0 0;
-    margin-right: 4px;
+    border-radius: 8px;
+    height: 100%;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 4px rgba(93, 201, 239, 0.1);
     transition: all 0.3s ease;
 
     &:hover {
-      background: #e6f7ff;
+      box-shadow: 0 4px 8px rgba(93, 201, 239, 0.15);
       border-color: #5dc9ef;
     }
+  }
 
-    &.ant-tabs-tab-active {
-      background: #ffffff;
+  .section-header {
+    color: #1890ff;
+    font-weight: 600;
+    font-size: 11px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e6f7ff;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  // Enhanced divider styling
+  .enhanced-divider {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      #5dc9ef 20%,
+      #5dc9ef 80%,
+      transparent 100%
+    );
+    width: 2px;
+    height: 100%;
+    border-radius: 1px;
+    box-shadow: 0 0 4px rgba(93, 201, 239, 0.3);
+  }
+
+  .enhanced-divider-horizontal {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      #5dc9ef 20%,
+      #5dc9ef 80%,
+      transparent 100%
+    );
+    height: 2px;
+    width: 100%;
+    border-radius: 1px;
+    box-shadow: 0 0 4px rgba(93, 201, 239, 0.3);
+    margin: 12px 0;
+  }
+
+  // Content area styling
+  .content-area {
+    background: #fafafa;
+    border: 1px solid #e6f7ff;
+    border-radius: 6px;
+    padding: 12px;
+    margin: 8px 0;
+    transition: all 0.3s ease;
+
+    &:hover {
+      background: #f0f9ff;
       border-color: #5dc9ef;
-      border-bottom-color: #ffffff;
-      color: #1890ff;
-      font-weight: 600;
     }
   }
 
-  .ant-tabs-nav-wrap {
+  .ant-checkbox-label {
     display: flex;
-    width: 100%;
-    background: #f8fcff;
-    border-radius: 8px 8px 0 0;
-    padding: 4px 4px 0 4px;
+    align-items: center;
+    gap: 6px;
+
+    input[type="checkbox"] {
+      margin: 0;
+    }
   }
 
-  .ant-tabs-nav-list {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
+  // Form section styling
+  .form-section {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 16px;
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #5dc9ef, #1890ff);
+      border-radius: 8px 8px 0 0;
+    }
   }
 
-  .ant-tabs-nav-operations {
-    display: none !important;
-  }
-
-  .ant-tabs-content-holder {
+  // Grid section styling
+  .grid-section {
     background: #ffffff;
     border: 1px solid #e6f7ff;
-    border-top: none;
-    border-radius: 0 0 8px 8px;
+    border-radius: 8px;
     padding: 16px;
-    box-shadow: 0 2px 4px rgba(93, 201, 239, 0.1);
+    margin: 8px 0;
+    box-shadow: 0 2px 4px rgba(93, 201, 239, 0.08);
+
+    .ant-col {
+      padding: 8px;
+    }
   }
-}
 
-// Section styling for better visual separation
-.section-container {
-  background: #ffffff;
-  border: 1px solid #e6f7ff;
-  border-radius: 8px;
-  height: 100%;
-  padding: 16px;
-  margin-bottom: 12px;
-  box-shadow: 0 2px 4px rgba(93, 201, 239, 0.1);
-  transition: all 0.3s ease;
+  // Button area styling
+  .button-area {
+    border-radius: 6px;
+    display: flex;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+  // Custom checkbox
+  .custom-checkbox .ant-checkbox-inner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #5dc9ef;
+    border-radius: 6px;
+    background-color: #e6f7ff;
+    transition: all 0.3s;
+    position: relative;
+  }
 
-  &:hover {
-    box-shadow: 0 4px 8px rgba(93, 201, 239, 0.15);
+  .custom-checkbox .ant-checkbox-inner:hover {
+    border-color: #1890ff;
+  }
+
+  .custom-checkbox .ant-checkbox-checked .ant-checkbox-inner {
+    background-color: #5dc9ef;
+    border-color: #40a9ff;
+    position: relative;
+  }
+
+  .custom-checkbox .ant-checkbox-checked::after {
+    border: none;
+  }
+
+  // Custom radio
+  .custom-radio .ant-radio-inner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #5dc9ef;
+    border-radius: 50%;
+    background-color: #e6f7ff;
+    transition: all 0.3s ease-in-out;
+  }
+
+  .custom-radio .ant-radio-inner:hover {
     border-color: #5dc9ef;
   }
-}
 
-.section-header {
-  color: #1890ff;
-  font-weight: 600;
-  font-size: 11px;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid #e6f7ff;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-// Enhanced divider styling
-.enhanced-divider {
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    #5dc9ef 20%,
-    #5dc9ef 80%,
-    transparent 100%
-  );
-  width: 2px;
-  height: 100%;
-  border-radius: 1px;
-  box-shadow: 0 0 4px rgba(93, 201, 239, 0.3);
-}
-
-.enhanced-divider-horizontal {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    #5dc9ef 20%,
-    #5dc9ef 80%,
-    transparent 100%
-  );
-  height: 2px;
-  width: 100%;
-  border-radius: 1px;
-  box-shadow: 0 0 4px rgba(93, 201, 239, 0.3);
-  margin: 12px 0;
-}
-
-// Content area styling
-.content-area {
-  background: #fafafa;
-  border: 1px solid #e6f7ff;
-  border-radius: 6px;
-  padding: 12px;
-  margin: 8px 0;
-  transition: all 0.3s ease;
-
-  &:hover {
-    background: #f0f9ff;
+  .custom-radio .ant-radio-checked .ant-radio-inner {
+    background-color: #5dc9ef;
     border-color: #5dc9ef;
   }
-}
 
-.ant-checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-
-  input[type="checkbox"] {
-    margin: 0;
-  }
-}
-
-// Form section styling
-.form-section {
-  background: #ffffff;
-  border-radius: 8px;
-  padding: 16px;
-  position: relative;
-
-  &::before {
+  .custom-radio .ant-radio-checked .ant-radio-inner::after {
     content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #5dc9ef, #1890ff);
-    border-radius: 8px 8px 0 0;
-  }
-}
-
-// Grid section styling
-.grid-section {
-  background: #ffffff;
-  border: 1px solid #e6f7ff;
-  border-radius: 8px;
-  padding: 16px;
-  margin: 8px 0;
-  box-shadow: 0 2px 4px rgba(93, 201, 239, 0.08);
-
-  .ant-col {
-    padding: 8px;
-  }
-}
-
-// Button area styling
-.button-area {
-  border-radius: 6px;
-  display: flex;
-  width: 100%;
-  justify-content: flex-end;
-  gap: 12px;
-}
-// Custom checkbox
-.custom-checkbox .ant-checkbox-inner {
-  width: 20px;
-  height: 20px;
-  border: 2px solid #5dc9ef;
-  border-radius: 6px;
-  background-color: #e6f7ff;
-  transition: all 0.3s;
-  position: relative;
-}
-
-.custom-checkbox .ant-checkbox-inner:hover {
-  border-color: #1890ff;
-}
-
-.custom-checkbox .ant-checkbox-checked .ant-checkbox-inner {
-  background-color: #5dc9ef;
-  border-color: #40a9ff;
-  position: relative;
-}
-
-.custom-checkbox .ant-checkbox-checked::after {
-  border: none;
-}
-
-// Custom radio
-.custom-radio .ant-radio-inner {
-  width: 20px;
-  height: 20px;
-  border: 2px solid #5dc9ef;
-  border-radius: 50%;
-  background-color: #e6f7ff;
-  transition: all 0.3s ease-in-out;
-}
-
-.custom-radio .ant-radio-inner:hover {
-  border-color: #5dc9ef;
-}
-
-.custom-radio .ant-radio-checked .ant-radio-inner {
-  background-color: #5dc9ef;
-  border-color: #5dc9ef;
-}
-
-.custom-radio .ant-radio-checked .ant-radio-inner::after {
-  content: "";
-  display: block;
-  width: 8px;
-  height: 8px;
-  background-color: white;
-  border-radius: 50%;
-  position: absolute;
-  top: 100%;
-  left: 100%;
-  transform: translate(-50%, -50%);
-  transition: background-color 0.3s ease-in-out;
-}
-
-.custom-radio .ant-radio:hover .ant-radio-inner {
-  border-color: #5dc9ef;
-  box-shadow: 0 0 5px rgba(24, 144, 255, 0.5);
-}
-
-.custom-radio .ant-radio-disabled .ant-radio-inner {
-  background-color: #f5f5f5;
-  border-color: #d9d9d9;
-}
-
-.custom-radio .ant-radio-disabled .ant-radio-inner::after {
-  background-color: #d9d9d9;
-}
-
-.fullheight {
-  height: 100% !important;
-}
-
-// Responsive and anti-overflow helpers scoped to this page
-// Ensure flex/grid children can shrink inside Ant Design rows/cols
-.ant-row,
-.ant-col {
-  min-width: 0;
-}
-
-// Keep containers within viewport and avoid unexpected overflow
-.section-container,
-.form-section,
-.grid-section {
-  box-sizing: border-box;
-  max-width: 100%;
-  overflow: hidden;
-}
-
-// Form controls should never exceed container width
-input,
-textarea,
-select,
-.ant-input,
-.ant-input-affix-wrapper,
-.ant-select,
-.ant-select-selector,
-.ant-picker,
-.ant-btn {
-  max-width: 100%;
-}
-
-// Allow button area to wrap on small screens
-.button-area {
-  flex-wrap: wrap;
-}
-
-// Media elements scale with container
-img,
-video,
-canvas,
-svg {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
-
-// Text truncation utility for long labels/content
-.truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-// Divider column visibility helper for responsive layouts
-.divider-col {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .divider-col {
     display: block;
+    width: 8px;
+    height: 8px;
+    background-color: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 100%;
+    left: 100%;
+    transform: translate(-50%, -50%);
+    transition: background-color 0.3s ease-in-out;
+  }
+
+  .custom-radio .ant-radio:hover .ant-radio-inner {
+    border-color: #5dc9ef;
+    box-shadow: 0 0 5px rgba(24, 144, 255, 0.5);
+  }
+
+  .custom-radio .ant-radio-disabled .ant-radio-inner {
+    background-color: #f5f5f5;
+    border-color: #d9d9d9;
+  }
+
+  .custom-radio .ant-radio-disabled .ant-radio-inner::after {
+    background-color: #d9d9d9;
+  }
+
+  .fullheight {
+    height: 100% !important;
+  }
+
+  // Responsive and anti-overflow helpers scoped to this page
+  // Ensure flex/grid children can shrink inside Ant Design rows/cols
+  .ant-row,
+  .ant-col {
+    min-width: 0;
+  }
+
+  // Keep containers within viewport and avoid unexpected overflow
+  .section-container,
+  .form-section,
+  .grid-section {
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  // Form controls should never exceed container width
+  input,
+  textarea,
+  select,
+  .ant-input,
+  .ant-input-affix-wrapper,
+  .ant-select,
+  .ant-select-selector,
+  .ant-picker,
+  .ant-btn {
+    max-width: 100%;
+  }
+
+  // Allow button area to wrap on small screens
+  .button-area {
+    flex-wrap: wrap;
+  }
+
+  // Media elements scale with container
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  // Text truncation utility for long labels/content
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Divider column visibility helper for responsive layouts
+  .divider-col {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .divider-col {
+      display: block;
+    }
   }
 }

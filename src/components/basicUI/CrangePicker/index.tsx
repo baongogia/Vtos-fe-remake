@@ -36,8 +36,8 @@ const CRangePicker: React.FC<MyRangePickerProps> = ({
   placeholder,
   disabled,
   style,
-  format = "YYYY-MM-DD HH:mm",
-  showTime = { format: "HH:mm" },
+  format = "YYYY-MM-DD HH:mm:ss",
+  showTime = { format: "HH:mm:ss" },
   defaultValue,
   label,
 }) => {

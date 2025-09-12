@@ -828,7 +828,8 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
     const onFilterTextBoxChanged = useCallback(() => {
       gridRef.current!.api.setGridOption(
         "quickFilterText",
-        (document.getElementById("filter-text-box") as HTMLInputElement).value
+        (document.getElementById("filter-text-box-details") as HTMLInputElement)
+          .value
       );
     }, []);
 
@@ -849,7 +850,7 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
         showActionButtons={true}
         showSearch={true}
         inputSearchProps={{
-          id: "filter-text-box",
+          id: "filter-text-box-details",
           placeholder: t("search"),
           onInput: onFilterTextBoxChanged,
         }}
