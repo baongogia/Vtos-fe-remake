@@ -207,6 +207,17 @@
   border-bottom: 0.5px solid #e8e8e8;
 }
 
+.info-item-full {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 8px;
+  border: 0.5px solid #e8e8e8 !important;
+  grid-column: 1 / -1; /* Span across all columns */
+  width: 100%;
+}
+
 .info-item:nth-child(even) {
   border-right: none;
 }
@@ -218,6 +229,16 @@
 .info-item:last-child {
   border-right: none;
 }
+
+.info-item-full:last-child {
+  border-bottom: none;
+}
+
+/* Ensure proper border handling for full-width items */
+// .info-item-full + .info-item,
+// .info-item-full + .info-item-full {
+//   border-top: none;
+// }
 
 .value.total {
   color: #1890ff;

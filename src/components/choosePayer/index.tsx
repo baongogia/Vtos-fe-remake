@@ -85,9 +85,19 @@ const InputPayer: React.FC<InputPayerProps> = ({
   const columnDefs = useMemo<ColDef[]>(
     () => [
       { headerName: t("payerCode"), field: "cusCD", flex: 1, editable: false },
-      { headerName: t("payerTaxCode"), field: "vatCode", flex: 1, editable: true },
+      {
+        headerName: t("payerTaxCode"),
+        field: "vatCode",
+        flex: 1,
+        editable: true,
+      },
       { headerName: t("payerName"), field: "cusName", flex: 1, editable: true },
-      { headerName: t("payerAddress"), field: "address", flex: 1, editable: true },
+      {
+        headerName: t("payerAddress"),
+        field: "address",
+        flex: 1,
+        editable: true,
+      },
       {
         headerName: t("payerPaymentType"),
         field: "paymentType",
@@ -139,27 +149,29 @@ const InputPayer: React.FC<InputPayerProps> = ({
 
   const handleModalOk = useCallback(
     (count: number) => {
-    if (count > 0) {
-      const newPayers: Payer[] = [];
-      for (let i = 0; i < count; i++) {
-        const newPayer: Payer = {
-          unitKey: `${Date.now()}_${i}`,
-          cusCD: "",
-          vatCode: "", 
-          cusName: "", 
-          address: "", 
-          paymentType: "",
-        };
-        newPayers.push(newPayer);
+      if (count > 0) {
+        const newPayers: Payer[] = [];
+        for (let i = 0; i < count; i++) {
+          const newPayer: Payer = {
+            unitKey: `${Date.now()}_${i}`,
+            cusCD: "",
+            vatCode: "",
+            cusName: "",
+            address: "",
+            paymentType: "",
+          };
+          newPayers.push(newPayer);
+        }
+
+        // Thêm dòng mới lên đầu danh sách
+        setRowData((prev) => [...newPayers, ...prev]);
+        showSuccess(mes("success.rowsAdded", { count: count }));
+      } else {
+        showError(mes("error.invalidRowCount"));
       }
-      
-      // Thêm dòng mới lên đầu danh sách
-      setRowData((prev) => [...newPayers, ...prev]);
-      showSuccess(mes("success.rowsAdded", { count: count }));
-    } else {
-      showError(mes("error.invalidRowCount"));
-    }
-  }, [mes]);
+    },
+    [mes]
+  );
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
@@ -168,17 +180,18 @@ const InputPayer: React.FC<InputPayerProps> = ({
         if (newRows.length > 0) {
           // Lọc ra các row có đủ thông tin bắt buộc
           const validPayers: CreatePayerRequest[] = newRows
-            .filter(payer => 
-              payer.unitKey?.trim() &&
-              payer.cusName?.trim() && 
-              payer.vatCode?.trim() && 
-              payer.address?.trim()
+            .filter(
+              (payer) =>
+                payer.unitKey?.trim() &&
+                payer.cusName?.trim() &&
+                payer.vatCode?.trim() &&
+                payer.address?.trim()
             )
-            .map(payer => ({
+            .map((payer) => ({
               unitKey: payer.unitKey!.trim(),
               cusName: payer.cusName!.trim(),
-              vatCode: payer.vatCode!.trim(), 
-              address: payer.address!.trim()
+              vatCode: payer.vatCode!.trim(),
+              address: payer.address!.trim(),
             }));
 
           if (validPayers.length === 0) {
@@ -188,27 +201,24 @@ const InputPayer: React.FC<InputPayerProps> = ({
 
           // Gọi API tạo payers
           await createPayers({ payers: validPayers });
-          
+
           showSuccess(mes("success.rowsAdded", { count: validPayers.length }));
         }
 
         // Sau khi lưu thành công, cập nhật trạng thái rowData
         setRowData((prevRowData) =>
           prevRowData.map((row) =>
-            editedRows.some(
-              (editedRow) => editedRow.unitKey === row.unitKey
-            )
+            editedRows.some((editedRow) => editedRow.unitKey === row.unitKey)
               ? { ...row, isError: false, isSaved: true }
               : row
           )
         );
-        
+
         // Xóa các bản ghi đã chỉnh sửa
         setEditedRows([]);
-        
+
         // Refresh data để lấy dữ liệu mới từ server
         fetchDataCus(currentPage, pageSize, params);
-        
       } catch (error: any) {
         const errorMessage =
           error.response?.data?.message || error.message || "Unknown error";
@@ -217,16 +227,26 @@ const InputPayer: React.FC<InputPayerProps> = ({
     } else {
       showInfo(mes("info.noChanges"));
     }
-  }, [editedRows, setRowData, mes, currentPage, pageSize, params, fetchDataCus]);
+  }, [
+    editedRows,
+    setRowData,
+    mes,
+    currentPage,
+    pageSize,
+    params,
+    fetchDataCus,
+  ]);
 
   const onCellValueChanged = useCallback((event: any) => {
     const { data, newValue, oldValue, colDef } = event;
     if (newValue !== oldValue) {
       const fieldName = colDef.field;
-      
+
       setEditedRows((prev) => {
-        const existingRowIndex = prev.findIndex((row) => row.unitKey === data.unitKey);
-        
+        const existingRowIndex = prev.findIndex(
+          (row) => row.unitKey === data.unitKey
+        );
+
         if (existingRowIndex !== -1) {
           const updatedRows = [...prev];
           updatedRows[existingRowIndex] = {
@@ -235,11 +255,11 @@ const InputPayer: React.FC<InputPayerProps> = ({
           };
           return updatedRows;
         }
-        
+
         // Nếu chưa có trong editedRows, thêm mới
         return [...prev, { ...data, [fieldName]: newValue }];
       });
-      
+
       // Cập nhật rowData
       setRowData((prev) =>
         prev.map((row) =>
@@ -375,7 +395,7 @@ const InputPayer: React.FC<InputPayerProps> = ({
         }
         placeholder={t("choosePayer")}
         value={value}
-        allowClear
+        // allowClear
         onClear={onClear}
         onClick={() => setIsModalOpen(true)}
         suffix={
@@ -443,11 +463,11 @@ const InputPayer: React.FC<InputPayerProps> = ({
             onModalOk: handleModalOk,
             onSave: onSave,
           }}
-        // inputSearchProps={{
-        //   id: "filter-text-box",
-        //   placeholder: mes("search"),
-        //   onInput: onFilterTextBoxChanged,
-        // }}
+          // inputSearchProps={{
+          //   id: "filter-text-box",
+          //   placeholder: mes("search"),
+          //   onInput: onFilterTextBoxChanged,
+          // }}
         />
       </Modal>
     </div>

@@ -8,14 +8,14 @@ import { useTranslations } from "next-intl";
 import { useMemo, useRef } from "react";
 import { FeeCalculationProps } from "./indexProp";
 
-export default function FeeCalculation({ rowData }: FeeCalculationProps) {
+export default function FeeCalculation({ dataFee }: FeeCalculationProps) {
   const t = useTranslations("FeeCalculationDeliveryOrder");
   const gridRef = useRef<AgGridReact>(null);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "",
+        field: "draftInvoice",
         headerName: t("FreightChargeNote"),
         editable: true,
         filter: true,
@@ -27,18 +27,16 @@ export default function FeeCalculation({ rowData }: FeeCalculationProps) {
         filter: true,
       },
       {
-        field: "quantity",
+        field: "tariffCode",
         headerName: t("ChargeCode"),
         editable: true,
         filter: true,
-        type: "numericColumn",
       },
       {
-        field: "unitPrice",
+        field: "tariffName",
         headerName: t("ChargeName"),
         editable: true,
         filter: true,
-        type: "numericColumn",
         valueFormatter: (params) => {
           return params.value ? params.value.toLocaleString() : "";
         },
@@ -50,109 +48,97 @@ export default function FeeCalculation({ rowData }: FeeCalculationProps) {
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "cntrJobType",
         headerName: t("JobType"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "deliveryMethod",
         headerName: t("PTGN"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "cargoType",
         headerName: t("CargoType"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "isoSztp",
         headerName: t("ISOSize"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "fe",
         headerName: t("FullEmpty"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
-        headerName: t("FullEmpty"),
-        editable: false,
-        filter: true,
-      },
-      {
-        field: "totalAmount",
+        field: "isLocal",
         headerName: t("DomesticForeign"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "quantity",
         headerName: t("Quantity"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "amount",
         headerName: t("UnitPrice"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "vatChk",
         headerName: t("DiscountPercent"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "discountTariff",
         headerName: t("DiscountUnitPrice"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "discountedTariff",
         headerName: t("UnitPriceAfterDiscount"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "amount",
         headerName: t("Amount"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "vatRate",
         headerName: t("VATPercent"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
-        headerName: t("VATPercent"),
-        editable: false,
-        filter: true,
-      },
-      {
-        field: "totalAmount",
+        field: "vatAmount",
         headerName: t("VATAmount"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "subAmount",
         headerName: t("TotalAmount"),
         editable: false,
         filter: true,
       },
       {
-        field: "totalAmount",
+        field: "unit",
         headerName: t("Currency"),
         editable: false,
         filter: true,
@@ -166,7 +152,7 @@ export default function FeeCalculation({ rowData }: FeeCalculationProps) {
       <AgGridComponent
         gridRef={gridRef}
         loading={false}
-        rowData={rowData || []}
+        rowData={dataFee.results || []}
         columnDefs={columnDefs}
         maxRowsVisible={10}
         columnFlex={0}

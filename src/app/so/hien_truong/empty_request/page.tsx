@@ -89,7 +89,7 @@ export default function page() {
   const handleMapQuery = (order: any, filter?: any) => {
     const listFilter: any = [];
     for (const key in order) {
-      let valueItem = order[key];
+      const valueItem = order[key];
       if (order[key]) {
         listFilter.push({
           key,
@@ -99,7 +99,7 @@ export default function page() {
     }
     if (filter) {
       for (const key in filter) {
-        let valueItem = filter[key];
+        const valueItem = filter[key];
         if (filter[key] && valueItem !== "1") {
           listFilter.push({
             key,

@@ -1192,7 +1192,10 @@ function CHE() {
                               name="cntrNo"
                               className="equipment-form-item"
                             >
-                              <SearchContKeyboard onSearch={onSearch} />
+                              <SearchContKeyboard
+                                equNo={equip}
+                                onSearch={onSearch}
+                              />
                             </Form.Item>
                           </Col>
                         </Row>

@@ -6,9 +6,12 @@ import { PrintAllTemplates } from "@/components/TemplatePrintBilling/PrintAllTem
 import TemplateInvoice from "@/components/TemplatePrintBilling/TemplateInvoice";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
-import { PayerData } from "@/model/billing/payerData";
 import { PrintOrderItem, PrintOrderResponse } from "@/model/billing/printOrder";
-import { createLenhGiaoContRong, getPrintOrder } from "@/services/billing/apti";
+import {
+  createLenhGiaoContRong,
+  getPrintOrder,
+  getTinhCuc,
+} from "@/services/billing/apti";
 import { Button, Steps } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
@@ -37,22 +40,27 @@ export default function DeliveryOrderContainer() {
   const componentRef = React.useRef(null);
   const [isPaymentCompleted, setIsPaymentCompleted] = useState<boolean>(false);
   const [currentPayload, setCurrentPayload] = useState<any>(null);
-  const [selectedPayerItem, setSelectedPayerItem] = useState<PayerData | null>(
-    null
-  );
   const invoiceRef = React.useRef(null);
-  const [currentPaymentType, setCurrentPaymentType] = useState<string>("M");
   const [orderPrintData, setOrderPrintData] = useState<any>(null);
   const [liftData, setLiftData] = useState<any>(null);
+  const [feeCalculation, setFeeCalculation] = useState<any>(null);
   const handlePayloadCreated = (payload: any) => {
     setCurrentPayload(payload);
   };
 
-  const handlePayerSelected = (payer: any) => {
-    setSelectedPayerItem(payer);
+  // Helper functions to get payer information from filter
+  const getPayerInfo = () => {
+    return (
+      filterRef.current?.getPayerInfo() || { payer: null, paymentType: "M" }
+    );
   };
-  const handlePaymentTypeChanged = (paymentType: string) => {
-    setCurrentPaymentType(paymentType);
+
+  const getSelectedPayer = () => {
+    return getPayerInfo().payer;
+  };
+
+  const getCurrentPaymentType = () => {
+    return getPayerInfo().paymentType;
   };
 
   const handleAfterPrint = useCallback(() => {
@@ -98,7 +106,7 @@ export default function DeliveryOrderContainer() {
     {
       title: t("feeCalculation"),
       content: "feeCalculation",
-      status: currentPaymentType === "C" ? ("error" as const) : undefined,
+      status: getCurrentPaymentType() === "C" ? ("error" as const) : undefined,
     },
     {
       title: "Xác nhận",
@@ -148,7 +156,7 @@ export default function DeliveryOrderContainer() {
         console.error("Form validation error:", error);
       }
     } else if (currentStep === 1) {
-      if (currentPaymentType === "C") {
+      if (getCurrentPaymentType() === "C") {
         setCurrentStep(currentStep + 2);
       } else {
         setCurrentStep(currentStep + 1);
@@ -188,12 +196,10 @@ export default function DeliveryOrderContainer() {
     setOrderCode("");
     setIsOrderSaved(false);
     setIsPaymentCompleted(false);
-    setSelectedPayerItem(null);
     setCurrentPayload(null);
     setExcludedIds([]);
     setPaymentType("");
     setShowCompletePage(false);
-    setCurrentPaymentType("C");
 
     if (filterRef.current) {
       // Reset form nếu có method resetForm
@@ -344,11 +350,13 @@ export default function DeliveryOrderContainer() {
   }, [orderCode, mapPrintItemsToOrderData, mapPrintItemsToLiftData]);
 
   const handleSaveOrder = async () => {
-    if (!selectedPayerItem) {
+    const selectedPayer = getSelectedPayer();
+    if (!selectedPayer) {
       showWarning("Vui lòng chọn ĐTTT trước khi lưu lệnh.");
       return;
     }
     const payloadWithShipKey = {
+      laneID: "*",
       ...currentPayload,
     };
     const res = await createLenhGiaoContRong(payloadWithShipKey);
@@ -358,13 +366,23 @@ export default function DeliveryOrderContainer() {
     setCurrentStep(3);
   };
 
-  const handlePayment = () => {
-    setIsOrderSaved(false);
-    setCurrentStep(2);
+  const handlePayment = async () => {
+    try {
+      const payloadWithShipKey = {
+        laneID: "*",
+        ...currentPayload,
+      };
+      const res = await getTinhCuc(payloadWithShipKey);
+      setFeeCalculation(res.data);
+      setIsOrderSaved(false);
+      setCurrentStep(2);
+    } catch (error: any) {
+      showWarning(error.response.data?.message || "Lỗi khi tính cước");
+    }
   };
 
   const renderStepContent = () => {
-    if (paymentType === "THU_SAU") {
+    if (paymentType === "C") {
       return (
         <ContainerList
           rowData={containerListData}
@@ -389,12 +407,10 @@ export default function DeliveryOrderContainer() {
             filterRef={filterRef}
             containerListData={containerListData}
             onPayloadCreated={handlePayloadCreated}
-            onPayerSelected={handlePayerSelected}
-            onPaymentTypeChanged={handlePaymentTypeChanged}
           />
         );
       case 2:
-        return <FeeCalculation />;
+        return <FeeCalculation dataFee={feeCalculation} />;
       case 3:
         if (isOrderSaved || isPaymentCompleted) {
           return (
@@ -405,7 +421,7 @@ export default function DeliveryOrderContainer() {
                 onPrintSingleOrder={handlePrintSingleOrder}
                 onPrintOrderList={handlePrintOrderList}
                 onPrintInvoice={handlePrintInvoice}
-                paymentType={currentPaymentType}
+                paymentType={getCurrentPaymentType()}
                 title={
                   isPaymentCompleted
                     ? "THANH TOÁN HOÀN TẤT!"
@@ -500,7 +516,7 @@ export default function DeliveryOrderContainer() {
       }
       content2={
         <div className="step-container">
-          {paymentType !== "THU_SAU" && (
+          {paymentType !== "C" && (
             <div className="step-header" style={{ padding: "12px" }}>
               <Steps current={currentStep} items={steps} />
             </div>
@@ -508,7 +524,7 @@ export default function DeliveryOrderContainer() {
 
           <div className="step-content">{renderStepContent()}</div>
 
-          {paymentType !== "THU_SAU" && (
+          {paymentType !== "C" && (
             <div className="step-navigation">
               <div
                 className="step-info"
@@ -529,9 +545,9 @@ export default function DeliveryOrderContainer() {
                   </Button>
                 )}
 
-                {currentStep === 1 && selectedPayerItem ? (
+                {currentStep === 1 && getSelectedPayer() ? (
                   <div>
-                    {currentPaymentType === "C" ? (
+                    {getCurrentPaymentType() === "C" ? (
                       <Button
                         style={{ cursor: "pointer", marginLeft: "8px" }}
                         onClick={handleSaveOrder}
