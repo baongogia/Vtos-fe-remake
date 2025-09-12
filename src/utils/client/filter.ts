@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 type FilterParamsType = {
   key: string;
   value: any;
