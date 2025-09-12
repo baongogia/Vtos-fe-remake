@@ -1,41 +1,36 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import AgGridComponent from "@/components/basicUI/cTableAG";
-import { AgGridReact } from "@ag-grid-community/react";
-import { CellValueChangedEvent } from "@ag-grid-community/core";
-import { useTranslations } from "next-intl";
-import React, {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useImperativeHandle,
-  forwardRef,
-} from "react";
 import "@/app/globals.css";
-import { ChangedValue } from "@/model/dtoUpdate";
+import AgGridComponent from "@/components/basicUI/cTableAG";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { store } from "@/lib/store";
 import {
-  showError,
-  showInfo,
-  showSuccess,
-  showWarning,
-} from "@/hooks/useNotification";
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import { ChangedValue } from "@/model/dtoUpdate";
+import { getEdiSystemConfig, updateEdiSystemConfig } from "@/services/edi/api";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import usePasteHandler from "@/utils/client/usePasteHandler";
+import { validateField } from "@/utils/client/validateTable/validateField ";
 import {
   getItemId,
   useHasItemFieldError,
   useItemErrorCellStyle,
 } from "@/utils/client/validationHelpers";
-import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import { CellValueChangedEvent } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { useTranslations } from "next-intl";
 import {
-  clearAllItemErrors,
-  selectAllItemErrors,
-} from "@/lib/store/slices/validationErrorsSlice";
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { useSelector } from "react-redux";
-import { validateField } from "@/utils/client/validateTable/validateField ";
-import { store } from "@/lib/store";
-import usePasteHandler from "@/utils/client/usePasteHandler";
-import { getEdiSystemConfig, updateEdiSystemConfig } from "@/services/edi/api";
-import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 
 interface TableDetail {
   key: string;
@@ -691,8 +686,6 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
             error.response?.data?.message || error.message || "Unknown error";
           showError(t("processingRows", { error: errorMessage }));
         }
-      } else {
-        showInfo(t("noChanges"));
       }
     }, [
       editedRows,

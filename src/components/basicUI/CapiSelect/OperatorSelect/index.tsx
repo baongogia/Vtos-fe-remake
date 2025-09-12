@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState } from "react";
 import { Select, SelectProps } from "antd";
 import "@/components/styles/CustomSelect.scss";
@@ -11,7 +12,7 @@ interface CustomSelectProps extends MySelectProps {
   vatFormat?: boolean;
   nameFormat?: boolean;
   isAll?: boolean;
-  label?: string;
+  label?: any;
   activeLabelBgColor?: string;
 }
 

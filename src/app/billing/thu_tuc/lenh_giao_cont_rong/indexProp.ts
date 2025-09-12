@@ -1,5 +1,5 @@
 import { ContainerData } from "@/model/billing/containerData";
-import { IndexProp } from "@/model/billing/TariffResult";
+import { dtoFeeCalculation } from "@/model/billing/TariffResult";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface ContainerListProps {
@@ -21,5 +21,9 @@ export interface FilterProps {
 }
 
 export interface FeeCalculationProps {
-  dataFee: IndexProp;
+  onDataFeeChange?: (newDataFee: dtoFeeCalculation) => void;
+}
+
+export interface FeeCalculationRef {
+  calculateFee: (payload: any) => Promise<void>;
 }

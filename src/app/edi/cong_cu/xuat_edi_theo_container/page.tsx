@@ -22,6 +22,8 @@ import { FileHandler } from "./fileHandler";
 import { getFile } from "@/services/ca/api";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import dayjs from "dayjs";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { cntrJobTypeOptions, isInOutOptions } from "@/model/enumDropdown";
 
 function ExportEDIByContainer() {
   const t = useTranslations("ExportEDIByContainer");
@@ -31,8 +33,8 @@ function ExportEDIByContainer() {
   >([]);
   const [operationCode, setOperationCode] = useState<string>("");
   const [selectedTemplateName, setSelectedTemplateName] = useState<string>("");
-  const [fromDate, setFromDate] = useState<string>("");
-  const [toDate, setToDate] = useState<string>("");
+  const [fromDate, setFromDate] = useState<dayjs.Dayjs>(dayjs().startOf("day"));
+  const [toDate, setToDate] = useState<dayjs.Dayjs>(dayjs().endOf("day"));
   const gridRef = React.useRef<AgGridReact>(null);
 
   const options = [
@@ -52,8 +54,8 @@ function ExportEDIByContainer() {
     setTemplateOptions([]);
     setSelectedTemplateName("");
     setOperationCode("");
-    setFromDate("");
-    setToDate("");
+    setFromDate(dayjs().startOf("day"));
+    setToDate(dayjs().endOf("day"));
     setRowData([]);
 
     // Clear grid filters if gridRef exists
@@ -91,11 +93,14 @@ function ExportEDIByContainer() {
       const res = await getEDIContainer(
         selectedMessageId,
         selectedTemplateName,
-        fromDate,
-        toDate,
+        fromDate.toISOString(),
+        toDate.toISOString(),
         operationCode
       );
-      const data = res.data;
+      const data = res.data.map((item: any) => ({
+        ...item,
+        select: false,
+      }));
       setRowData(data);
       if (data.length > 0) {
         showSuccess("Lấy dữ liệu thành công");
@@ -112,52 +117,43 @@ function ExportEDIByContainer() {
     }
   };
 
-  const fetchTemplates = useCallback(async () => {
-    try {
-      if (!selectedMessageId) {
+  const fetchTemplates = useCallback(
+    async (selectedMessageId: string) => {
+      try {
+        const res = await getEdiSystemConfig(
+          ["messageType"],
+          [selectedMessageId]
+        );
+        const list = res.data.data;
+        const mapped = list
+          .map(
+            (item: {
+              ediTemplate?: { templateName?: string };
+              templateName?: string;
+            }) => item?.ediTemplate?.templateName || item?.templateName
+          )
+          .filter((name: string | undefined) => !!name)
+          .filter(
+            (name: string, index: number, arr: string[]) =>
+              arr.indexOf(name) === index
+          )
+          .map((name: string) => ({ value: name, label: name }));
+        setTemplateOptions(mapped);
+        const newTemplateName = mapped[0]?.value || "";
+        if (newTemplateName !== selectedTemplateName) {
+          setSelectedTemplateName(newTemplateName);
+        }
+      } catch {
         setTemplateOptions([]);
         setSelectedTemplateName("");
-        return;
       }
-      const res = await getEdiSystemConfig(
-        ["messageType"],
-        [selectedMessageId]
-      );
-      const list = res.data.data;
-      const mapped = list
-        .map(
-          (item: {
-            ediTemplate?: { templateName?: string };
-            templateName?: string;
-          }) => item?.ediTemplate?.templateName || item?.templateName
-        )
-        .filter((name: string | undefined) => !!name)
-        .filter(
-          (name: string, index: number, arr: string[]) =>
-            arr.indexOf(name) === index
-        )
-        .map((name: string) => ({ value: name, label: name }));
-      setTemplateOptions(mapped);
-      // Only auto-select when there is no current selection
-      // or the current selection is not in the new list
-      setSelectedTemplateName((prev) => {
-        const existsInMapped = mapped.some(
-          (opt: { value: string; label: string }) => opt.value === prev
-        );
-        if (!prev || !existsInMapped) {
-          return mapped[0]?.value || "";
-        }
-        return prev;
-      });
-    } catch {
-      setTemplateOptions([]);
-      setSelectedTemplateName("");
-    }
-  }, [selectedMessageId]);
+    },
+    [selectedMessageId, selectedTemplateName]
+  );
 
   useEffect(() => {
-    fetchTemplates();
-  }, [fetchTemplates]);
+    if (selectedMessageId) fetchTemplates(selectedMessageId);
+  }, [selectedMessageId]);
 
   const columnDefs = [
     {
@@ -176,6 +172,17 @@ function ExportEDIByContainer() {
             checked={params.data?.select || false}
             onChange={(e) => {
               params.data.select = e.target.checked;
+              console.log(
+                "Row data after checkbox change:",
+                params.data.select
+              );
+              setRowData(
+                rowData.map((row, idx) =>
+                  idx === params.node.rowIndex
+                    ? { ...row, select: e.target.checked }
+                    : row
+                )
+              );
               params.api.refreshCells({ rowNodes: [params.node] });
             }}
           />
@@ -217,12 +224,32 @@ function ExportEDIByContainer() {
       field: "cj_mode_cd",
       sortable: true,
       filter: true,
+      cellEditor: AntdSelectCellEditor,
+      cellEditorParams: {
+        values: cntrJobTypeOptions,
+      },
+      valueFormatter: (params: any) => {
+        const found = cntrJobTypeOptions.find(
+          (item) => item.value === params.value
+        );
+        return found ? found.label : params.value;
+      },
     },
     {
       headerName: t("isInOut"),
       field: "is_in_out",
       sortable: true,
       filter: true,
+      cellEditor: AntdSelectCellEditor,
+      cellEditorParams: {
+        values: isInOutOptions,
+      },
+      valueFormatter: (params: any) => {
+        const found = isInOutOptions.find(
+          (item) => item.value === params.value
+        );
+        return found ? found.label : params.value;
+      },
     },
     {
       headerName: t("gateJob"),
@@ -246,19 +273,13 @@ function ExportEDIByContainer() {
 
   const handleCreateEDI = async () => {
     try {
-      const containers: string[] = [];
-      if (gridRef.current?.api?.forEachNode) {
-        gridRef.current.api.forEachNode((node) => {
-          const data = node.data as {
-            select?: boolean;
-            cntrNo?: string;
-          };
-          if (data?.select && data.cntrNo) {
-            const c = data.cntrNo.trim();
-            if (c) containers.push(c);
-          }
-        });
-      }
+      console.log("Row data when creating EDI:", rowData);
+
+      const containers: string[] = rowData
+        .map((item) => (item.select ? item.cntr_no : null))
+        .filter((cntrNo) => cntrNo !== null) as string[];
+
+      // console.log("Selected containers:", containers);
 
       if (!selectedMessageId) {
         showWarning("Vui lòng chọn Message ID");
@@ -317,7 +338,12 @@ function ExportEDIByContainer() {
           <Col span={3}>
             <Cselect
               style={{ width: "100%", height: 36 }}
-              label="Message ID"
+              label={
+                <>
+                  Message ID
+                  <span style={{ color: "red", marginLeft: "4px" }}>*</span>
+                </>
+              }
               allowClear
               options={options}
               value={selectedMessageId || undefined}
@@ -329,7 +355,12 @@ function ExportEDIByContainer() {
             <CoperatorSelect
               isOpr
               style={{ width: "100%", height: "36px" }}
-              label={`${t("carrier")}`}
+              label={
+                <>
+                  {t("carrier")}
+                  <span style={{ color: "red", marginLeft: "4px" }}>*</span>
+                </>
+              }
               value={operationCode || undefined}
               onChange={(value) => setOperationCode(value)}
             />
@@ -337,7 +368,12 @@ function ExportEDIByContainer() {
           <Col span={4}>
             <Cselect
               style={{ width: "100%", height: 36 }}
-              label={t("template")}
+              label={
+                <>
+                  {t("template")}
+                  <span style={{ color: "red", marginLeft: "4px" }}>*</span>
+                </>
+              }
               allowClear
               options={templateOptions}
               value={selectedTemplateName || undefined}
@@ -357,20 +393,11 @@ function ExportEDIByContainer() {
               }
               onChange={(dates) => {
                 if (dates && dates[0] && dates[1]) {
-                  // Use Dayjs format directly to avoid timezone conversion
-                  const fromDate =
-                    dates[0].format("YYYY-MM-DD") +
-                    "T" +
-                    dates[0].format("HH:mm:ss") +
-                    ".000Z";
-                  const toDate =
-                    dates[1].format("YYYY-MM-DD") +
-                    "T" +
-                    dates[1].format("HH:mm:ss") +
-                    ".999Z";
-
-                  setFromDate(fromDate);
-                  setToDate(toDate);
+                  setFromDate(dates[0]);
+                  setToDate(dates[1]);
+                } else {
+                  setFromDate(dayjs().startOf("day"));
+                  setToDate(dayjs().endOf("day"));
                 }
               }}
             />
