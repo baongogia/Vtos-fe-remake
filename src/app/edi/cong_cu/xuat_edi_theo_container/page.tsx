@@ -138,15 +138,22 @@ function ExportEDIByContainer() {
         )
         .map((name: string) => ({ value: name, label: name }));
       setTemplateOptions(mapped);
-      const newTemplateName = mapped[0]?.value || "";
-      if (newTemplateName !== selectedTemplateName) {
-        setSelectedTemplateName(newTemplateName);
-      }
+      // Only auto-select when there is no current selection
+      // or the current selection is not in the new list
+      setSelectedTemplateName((prev) => {
+        const existsInMapped = mapped.some(
+          (opt: { value: string; label: string }) => opt.value === prev
+        );
+        if (!prev || !existsInMapped) {
+          return mapped[0]?.value || "";
+        }
+        return prev;
+      });
     } catch {
       setTemplateOptions([]);
       setSelectedTemplateName("");
     }
-  }, [selectedMessageId, selectedTemplateName]);
+  }, [selectedMessageId]);
 
   useEffect(() => {
     fetchTemplates();
