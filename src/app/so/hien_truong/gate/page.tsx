@@ -31,6 +31,8 @@ import { Button, Card, Col, Modal, Row, Tabs, Tooltip } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import dayjs from "dayjs";
+import timezone from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
 import { AiOutlineReload } from "react-icons/ai";
 import ReprintModal from "./components/ReprintModal";
 import ContainerInfoModal from "./components/ContainerInfoModal";
@@ -99,12 +101,14 @@ interface EirData {
 }
 
 export default function Page() {
+  dayjs.extend(utc);
+  dayjs.extend(timezone);
   const t = useTranslations("Gate");
   const mes = useTranslations("HandleNotion");
   const socket = useSocket();
   const formatDateTime = (iso?: string | null) => {
     if (!iso) return "";
-    return dayjs(iso).format("DD/MM/YYYY HH:mm:ss");
+    return dayjs(iso).tz("Asia/Ho_Chi_Minh").format("DD/MM/YYYY HH:mm:ss");
   };
   const [selectedGate, setSelectedGate] = useState("");
   const [search, setSearch] = useState("");
@@ -424,6 +428,7 @@ export default function Page() {
   }, [selectedBlock, loadBayRowTierData]);
 
   const handleRowClick = (event?: any) => {
+    console.log("event", event);
     let selectedData: any[] = [];
     if (event && event.node && event.node.data) {
       selectedData = [event.node.data];
@@ -436,7 +441,6 @@ export default function Page() {
 
     if (selectedData && selectedData.length > 0) {
       const selectedRow = selectedData[0];
-
       if (selectedRow.cntrNo) {
         if (lastProcessedContainer === selectedRow.cntrNo) {
           return;
@@ -469,7 +473,7 @@ export default function Page() {
               setSelectedRow("");
               setSelectedTier("");
               setEquipmentValue("");
-              updateInputFieldsFromContainer(containerDetail);
+              updateInputFieldsFromContainer(selectedRow);
               try {
                 await getEPosition(containerDetail);
               } catch (error) {
@@ -488,6 +492,7 @@ export default function Page() {
     } else {
       showWarning(t("pleaseSelectRow"));
     }
+    setEirSelectModal(false);
   };
 
   const handleSelectGate = (gate: string) => {
