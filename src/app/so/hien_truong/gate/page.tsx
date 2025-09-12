@@ -431,7 +431,21 @@ export default function Page() {
     console.log("event", event);
     let selectedData: any[] = [];
     if (event && event.node && event.node.data) {
-      selectedData = [event.node.data];
+      // Chọn từ modal: chỉ set data ra, không gọi lại API
+      const selectedRow = event.node.data;
+      setContainerDetailSelected({
+        ...selectedRow,
+        contCondition:
+          containerDetailSelected?.contCondition || selectedRow.contCondition,
+      });
+      setSelectedBlock("");
+      setSelectedBay("");
+      setSelectedRow("");
+      setSelectedTier("");
+      setEquipmentValue("");
+      updateInputFieldsFromContainer(selectedRow);
+      setEirSelectModal(false);
+      return;
     } else {
       const selectedNodes1 = gridRef2.current?.api.getSelectedNodes();
       if (selectedNodes1 && selectedNodes1.length > 0) {
