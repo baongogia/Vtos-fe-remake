@@ -28,16 +28,25 @@ import {
 } from "@/services/edi/api";
 import { TimePickerCellEditor } from "@/utils/client/EditorTimeTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
-import { CellValueChangedEvent } from "@ag-grid-community/core";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Checkbox, Input, message } from "antd";
 import { Col, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { FaEllipsis } from "react-icons/fa6";
 import { useSelector } from "react-redux";
 import "./index.scss";
 import FilePreviewModal from "@/components/FilePreviewModal";
+import { getCustomer } from "@/services/ca/api";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 
 type FileLike = {
   name: string;
@@ -87,10 +96,27 @@ function PartnersList() {
   const [previewModalVisible, setPreviewModalVisible] = useState(false);
   const [currentFileInfo, setCurrentFileInfo] = useState<FileInfo | null>(null);
   const [pendingFileField, setPendingFileField] = useState<string>("");
-
+  const [oprOptions, setOprOptions] = useState<
+    { label: string; value: string }[]
+  >([]);
   const fetchData = useCallback(async () => {
     try {
       const res = await getPartnersList();
+      const searchFilter: any = [];
+      searchFilter.push({
+        key: "isOpr",
+        type: FilterOperationType.Eq,
+        value: true,
+      });
+      const resOPR = await getCustomer(searchFilter);
+      setOprOptions(
+        resOPR.data.data.map((opr: any) => ({
+          label: opr.cusCD,
+          value: opr.cusCD,
+        }))
+      );
+
+      // setOprOptions(resOPR.data.data.map);
       const allData = res.data.data;
       setRowDataTempPartner(allData);
       setRowData(allData);
@@ -128,119 +154,130 @@ function PartnersList() {
     }
   };
 
-  const columnDefs = [
-    {
-      headerName: t("customerCode"),
-      field: "partnerCode",
-      sortable: true,
-      filter: true,
-      flex: 1.2,
-      valueSetter: (params: any) => {
-        if (params.newValue) {
-          // Chuyển đổi giá trị thành chữ in hoa
-          params.data.messageId = params.newValue.toUpperCase();
-          return true;
-        }
-        return false;
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      {
+        headerName: t("customerCode"),
+        field: "operatorCode",
+        sortable: true,
+        filter: true,
+        flex: 1.2,
+        cellEditor: AntdSelectCellEditor,
+        cellEditorParams: {
+          values: oprOptions,
+        },
+        valueFormatter: (params) => {
+          const found = oprOptions.find((item) => item.value === params.value);
+          return found ? found.label : params.value;
+        },
+        valueSetter: (params: any) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.messageId = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
-    },
-    {
-      headerName: t("description"),
-      field: "description",
-      sortable: true,
-      filter: true,
-      flex: 0.9,
-      valueSetter: (params: any) => {
-        if (params.newValue) {
-          // Chuyển đổi giá trị thành chữ in hoa
-          params.data.messageId = params.newValue.toUpperCase();
-          return true;
-        }
-        return false;
+      {
+        headerName: t("description"),
+        field: "description",
+        sortable: true,
+        filter: true,
+        flex: 0.9,
+        valueSetter: (params: any) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.messageId = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
-    },
-    {
-      headerName: t("email"),
-      field: "email",
-      sortable: true,
-      filter: true,
-      flex: 0.9,
-      valueSetter: (params: any) => {
-        if (params.newValue) {
-          // Chuyển đổi giá trị thành chữ in hoa
-          params.data.messageId = params.newValue.toUpperCase();
-          return true;
-        }
-        return false;
+      {
+        headerName: t("email"),
+        field: "email",
+        sortable: true,
+        filter: true,
+        flex: 0.9,
+        valueSetter: (params: any) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.messageId = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
-    },
-    {
-      headerName: t("ccMail"),
-      field: "ccEmail",
-      sortable: true,
-      filter: true,
-      flex: 1,
-      valueSetter: (params: any) => {
-        if (params.newValue) {
-          // Chuyển đổi giá trị thành chữ in hoa
-          params.data.messageId = params.newValue.toUpperCase();
-          return true;
-        }
-        return false;
+      {
+        headerName: t("ccMail"),
+        field: "ccEmail",
+        sortable: true,
+        filter: true,
+        flex: 1,
+        valueSetter: (params: any) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.messageId = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
-    },
-    {
-      headerName: t("senderId"),
-      field: "senderId",
-      sortable: true,
-      filter: true,
-      flex: 1,
-      valueSetter: (params: any) => {
-        if (params.newValue) {
-          params.data.messageId = params.newValue.toUpperCase();
-          return true;
-        }
-        return false;
+      {
+        headerName: t("senderId"),
+        field: "senderId",
+        sortable: true,
+        filter: true,
+        flex: 1,
+        valueSetter: (params: any) => {
+          if (params.newValue) {
+            params.data.messageId = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
-    },
-    {
-      headerName: t("areaCode"),
-      field: "locationId",
-      sortable: true,
-      filter: true,
-      flex: 1,
-      valueSetter: (params: any) => {
-        if (params.newValue) {
-          // Chuyển đổi giá trị thành chữ in hoa
-          params.data.messageId = params.newValue.toUpperCase();
-          return true;
-        }
-        return false;
+      {
+        headerName: t("areaCode"),
+        field: "locationId",
+        sortable: true,
+        filter: true,
+        flex: 1,
+        valueSetter: (params: any) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.messageId = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
-    },
-    {
-      headerName: t("relationship"),
-      field: "relatedString",
-      sortable: true,
-      filter: true,
-      flex: 1,
-      valueSetter: (params: any) => {
-        if (params.newValue) {
-          // Chuyển đổi giá trị thành chữ in hoa
-          params.data.messageId = params.newValue.toUpperCase();
-          return true;
-        }
-        return false;
+      {
+        headerName: t("relationship"),
+        field: "relatedString",
+        sortable: true,
+        filter: true,
+        flex: 1,
+        valueSetter: (params: any) => {
+          if (params.newValue) {
+            // Chuyển đổi giá trị thành chữ in hoa
+            params.data.messageId = params.newValue.toUpperCase();
+            return true;
+          }
+          return false;
+        },
       },
-    },
-    {
-      headerName: t("relatedDateFormat"),
-      field: "relatedDateFormat",
-      sortable: true,
-      filter: true,
-      flex: 1,
-    },
-  ];
+      {
+        headerName: t("relatedDateFormat"),
+        field: "relatedDateFormat",
+        sortable: true,
+        filter: true,
+        flex: 1,
+      },
+    ],
+    [t, oprOptions]
+  );
 
   const columnDefs2 = [
     {
