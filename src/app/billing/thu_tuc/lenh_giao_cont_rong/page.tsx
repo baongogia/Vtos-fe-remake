@@ -46,10 +46,6 @@ export default function DeliveryOrderContainer() {
   const [liftData, setLiftData] = useState<any>(null);
   const [feeCalculation, setFeeCalculation] = useState<dtoFeeCalculation>();
 
-  useEffect(() => {
-    console.log("feeCalculation", feeCalculation);
-  }, [feeCalculation]);
-
   const handlePayloadCreated = (payload: any) => {
     setCurrentPayload(payload);
   };
@@ -395,6 +391,18 @@ export default function DeliveryOrderContainer() {
       showWarning(error.response?.data?.message || "Lỗi khi tính cước");
     }
   };
+  const handleSavePayment = async () => {
+    try {
+      if (!feeCalculation) {
+        showWarning("Dữ liệu cước chưa được tính toán.");
+        return;
+      }
+    } catch (error: any) {
+      showWarning(error.response?.data?.message || "Lỗi khi tính cước");
+    }
+    setIsPaymentCompleted(true);
+    setCurrentStep(3);
+  };
 
   const renderStepContent = () => {
     if (paymentType === "C") {
@@ -599,10 +607,7 @@ export default function DeliveryOrderContainer() {
                         content: `Bạn có chắc muốn xác nhận cước với phát hành ${typeLabel}?`,
                         okText: "Xác nhận",
                         cancelText: "Hủy",
-                        onOk: () => {
-                          setIsPaymentCompleted(true);
-                          setCurrentStep(3);
-                        },
+                        onOk: handleSavePayment,
                       });
                     }}
                   >

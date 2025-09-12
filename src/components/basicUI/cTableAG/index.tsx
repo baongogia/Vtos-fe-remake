@@ -1,21 +1,27 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import ActionButtons from "@/components/action-button";
 import ErrorCellRenderer from "@/components/basicUI/cTableAG/ErrorCellRenderer";
+import InputSearch from "@/components/basicUI/InputSearch";
+import { excelUtils } from "@/utils/client/importExport/excelUtils";
+import usePasteHandler from "@/utils/client/usePasteHandler";
 import { getItemId } from "@/utils/client/validationHelpers";
 import { ClientSideRowModelModule } from "@ag-grid-community/client-side-row-model";
 import {
   CellClassParams,
-  CellEditingStartedEvent,
   CellStyle,
-  CellValueChangedEvent,
   ColDef,
   ModuleRegistry,
-  RowDoubleClickedEvent,
 } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
+import "@ag-grid-community/styles/ag-grid.css";
+import "@ag-grid-community/styles/ag-theme-quartz.css";
 import { ColumnsToolPanelModule } from "@ag-grid-enterprise/column-tool-panel";
 import { MenuModule } from "@ag-grid-enterprise/menu";
+import { Pagination } from "antd";
+import Dropdown from "antd/es/dropdown/dropdown";
+import { Tooltip } from "antd/lib";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import React, {
@@ -26,21 +32,12 @@ import React, {
   useRef,
   useState,
 } from "react";
-import "./index.scss";
-import ActionButtons, { ActionButtonsProps } from "@/components/action-button";
-import InputSearch, {
-  InputSearchProps,
-} from "@/components/basicUI/InputSearch";
-import { excelUtils } from "@/utils/client/importExport/excelUtils";
-import "@ag-grid-community/styles/ag-grid.css";
-import "@ag-grid-community/styles/ag-theme-quartz.css";
-import { Pagination } from "antd";
-import Dropdown from "antd/es/dropdown/dropdown";
-import { Tooltip } from "antd/lib";
 import { BsFiletypeXlsx } from "react-icons/bs";
 import { FiUpload } from "react-icons/fi";
+import { AgGridComponentProps } from "./agProps";
 import FilterArrayModal from "./FilterArrayModal";
-import usePasteHandler from "@/utils/client/usePasteHandler";
+import "./index.scss";
+import { processColumnDefs } from "./featureExtend";
 
 ModuleRegistry.registerModules([
   ClientSideRowModelModule,
@@ -49,68 +46,6 @@ ModuleRegistry.registerModules([
 ]);
 
 // Import ActionButtonsProps type for prop spreading
-interface AgGridComponentProps {
-  rowData: any[];
-  columnDefs: ColDef[];
-  onCellValueChanged?: (event: CellValueChangedEvent) => void; //Edit table
-  onCellEditingStarted?: (event: CellEditingStartedEvent) => void; //Edit table
-  onRowDoubleClicked?: (event: RowDoubleClickedEvent) => void;
-  onSelectionChanged?: () => void; // Add onSelectionChanged prop
-  gridRef: React.RefObject<AgGridReact>;
-  maxRowsVisible?: number; // Prop to limit the number of visible rows
-  columnFlex?: number; // New prop to allow users to define flex
-  rowSelection?: "single" | "multiple";
-  rownumber?: boolean;
-  gridOptions?: any;
-  pinnedBottomRowData?: any[];
-  getRowStyle?: any;
-  headerHeight?: any;
-  sideBar?: any;
-  onGridReady?: (params: any) => void; // Thêm prop onGridReady
-  loading?: boolean; // Prop để quản lý trạng thái loading
-  enableFilter?: boolean;
-  showSTT?: boolean; // Add new prop to control STT visibility
-  pivotMode?: boolean;
-  defaultColDef?: ColDef;
-  onRowSelected?: (event: any) => void;
-  onColumnHeaderClicked?: (event: any) => void;
-  domLayout?: string;
-  onRowClicked?: (event: any) => void;
-  getRowClass?: (params: any) => string;
-  // Search feature controls
-  showSearch?: boolean;
-  // Instead of listing individual props, use InputSearchProps for search component
-  inputSearchProps?: Partial<InputSearchProps>;
-
-  // Action buttons controls and props
-  showActionButtons?: boolean;
-  actionButtonsProps?: Partial<ActionButtonsProps>;
-
-  // Export Excel properties
-  showExportExcel?: boolean;
-  exportFileName?: string;
-  exportDecorated?: boolean;
-  importComponent?: React.ReactNode;
-  pagination?: boolean;
-  paginationPageSize?: number;
-  paginationCurrentPage?: number;
-  onChangePage?: (page: number, pageSize: number) => void;
-  onQuicksearch?: (
-    searchText: string,
-    showFilterModal: any[],
-    filterValues: string,
-    pageSize: number
-  ) => void; // Thêm prop onQuicksearch để xử lý tìm kiếm nhanh
-  total?: number; // Thêm prop total để custom tổng số dòng
-  onFillChanges?: (
-    changes: { id: string; data: Record<string, any> }[]
-  ) => void; // Prop để xử lý fill operation
-  // Infinite scroll props
-  enableInfiniteScroll?: boolean; // Bật tính năng infinite scroll
-  onLoadMore?: (currentPage: number, pageSize: number) => void; // Callback khi cần load thêm dữ liệu
-  hasMore?: boolean; // Có còn dữ liệu để load thêm hay không
-  infiniteScrollThreshold?: number; // Khoảng cách từ cuối để trigger load more (default: 100px)
-}
 
 const AgGridComponent: React.FC<AgGridComponentProps> = ({
   rowData,
@@ -2206,8 +2141,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   );
 
   const extendedColumnDefs: ColDef[] = useMemo(() => {
+    const processedColumnDefs = processColumnDefs(columnDefs);
     if (!showSTT) {
-      return columnDefs;
+      return processedColumnDefs;
     }
 
     const sttColumn: ColDef = {
@@ -2297,7 +2233,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       getQuickFilterText: () => "",
     };
 
-    return [sttColumn, ...columnDefs];
+    return [sttColumn, ...processedColumnDefs];
   }, [columnDefs, showSTT, currentPage, pageSize, onChangePage, isFiltered]);
 
   // Giữ onFilterChanged để refresh STT khi filter thay đổi

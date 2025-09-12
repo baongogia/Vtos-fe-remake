@@ -26,6 +26,16 @@ export interface TariffResult {
   remark: string;
   note: string;
 }
+export interface dtoFeeCalculation {
+  sumAmt: number;
+  sumVatAmt: number;
+  sumSubAmt: number;
+  paymentMethod: string;
+  receiptType: string;
+  shipKey: string;
+  cusTaxCode: string;
+  datas: TariffResult[];
+}
 
 export interface IndexProp {
   noTariff: string;
@@ -37,15 +47,4 @@ export interface IndexProp {
   sumSubAmt: number;
   sumDisAmt: number;
   renewedOrd: any[];
-}
-
-export interface dtoFeeCalculation {
-  sumAmt: number;
-  sumVatAmt: number;
-  sumSubAmt: number;
-  paymentMethod: string;
-  receiptType: string;
-  shipKey: string;
-  cusTaxCode: string;
-  data: TariffResult[];
 }

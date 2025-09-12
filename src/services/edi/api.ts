@@ -62,19 +62,22 @@ export const deteleCallsignByOPR = (id: string) => {
 
 // Danh sách đối tác
 export const getPartnersList = () => {
-  return api.get(`/v1/edi/partner-list/partner`);
+  return api.get(`/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac`);
 };
 
 export const addPartnersList = (data: dtoPartnersList) => {
-  return api.post("/v1/edi/partner-list/partner", data);
+  return api.post("/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac", data);
 };
 
 export const updatePartnersList = (id: string, data: dtoPartnersList) => {
-  return api.put(`/v1/edi/partner-list/partner/${id}`, data);
+  return api.put(
+    `/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac/${id}`,
+    data
+  );
 };
 
 export const detelePartnersList = (id: string) => {
-  return api.delete(`/v1/edi/partner-list/partner/${id}`);
+  return api.delete(`/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac/${id}`);
 };
 
 export const getPartnerSchedulesList = (partnerCode: string) => {

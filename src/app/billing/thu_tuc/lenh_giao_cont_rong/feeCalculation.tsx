@@ -1,10 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import InputPayer from "@/components/choosePayer";
 import { showWarning } from "@/hooks/useNotification";
+import { dtoFeeCalculation, IndexProp } from "@/model/billing/TariffResult";
+import { PayerData } from "@/model/billing/payerData";
 import { fe, hangNoiNgoaiOptions } from "@/model/enumDropdown";
 import { getTinhCuc } from "@/services/billing/apti";
-import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { formatVND } from "@/utils/client/formatString/formatString";
 import { ColDef } from "@ag-grid-community/core";
@@ -22,9 +24,6 @@ import {
 } from "react";
 import "./feeCalculationSummary.scss";
 import { FeeCalculationProps, FeeCalculationRef } from "./indexProp";
-import InputPayer from "@/components/choosePayer";
-import { dtoFeeCalculation, IndexProp } from "@/model/billing/TariffResult";
-import { PayerData } from "@/model/billing/payerData";
 
 const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
   ({ onDataFeeChange }, ref) => {
@@ -66,7 +65,7 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
             sumAmt: res.data.sumAmt,
             sumSubAmt: res.data.sumSubAmt,
             sumVatAmt: res.data.sumVatAmt,
-            data: res.data.results || [],
+            datas: res.data.results || [],
           };
           setCurrentDataFee(res.data);
           setPayloadFree(payloadFree);
@@ -166,16 +165,8 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
           editable: false,
           filter: false,
           width: 120,
-          cellEditor: AntdSelectCellEditor,
-          cellEditorParams: {
-            values: cargoOptions,
-          },
-          valueFormatter: (params) => {
-            const found = cargoOptions.find(
-              (item) => item.value === params.value
-            );
-            return found ? found.label : params.value;
-          },
+          typeColumn: "Select",
+          selectOptions: cargoOptions,
         },
         {
           field: "isoSztp",
@@ -189,84 +180,82 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
           headerName: t("FullEmpty"),
           editable: false,
           filter: false,
-          cellEditor: AntdSelectCellEditor,
-          cellEditorParams: {
-            values: fe,
-          },
-          valueFormatter: (params) => {
-            const found = fe.find((item) => item.value === params.value);
-            return found ? found.label : params.value;
-          },
+          width: 140,
+          typeColumn: "Select",
+          selectOptions: fe,
         },
         {
           field: "isLocal",
+          width: 140,
           headerName: t("DomesticForeign"),
           editable: false,
           filter: false,
-          cellEditor: AntdSelectCellEditor,
-          cellEditorParams: {
-            values: hangNoiNgoaiOptions,
-          },
-          valueFormatter: (params) => {
-            const found = hangNoiNgoaiOptions.find(
-              (item) => item.value === params.value
-            );
-            return found ? found.label : params.value;
-          },
+          typeColumn: "Select",
+          selectOptions: hangNoiNgoaiOptions,
         },
         {
           field: "quantity",
           headerName: t("Quantity"),
           editable: false,
           filter: false,
+          width: 120,
+          typeColumn: "Number", // Sử dụng Number type
         },
         {
           field: "standardTariff",
           headerName: t("UnitPrice"),
           editable: false,
           filter: false,
+          typeColumn: "Number", // Sử dụng Number type
         },
         {
           field: "vatChk",
           headerName: t("DiscountPercent"),
           editable: false,
           filter: false,
+          typeColumn: "Number", // Sử dụng Number type
         },
         {
           field: "discountTariff",
           headerName: t("DiscountUnitPrice"),
           editable: false,
           filter: false,
+          typeColumn: "Number", // Sử dụng Number type
         },
         {
           field: "discountedTariff",
           headerName: t("UnitPriceAfterDiscount"),
           editable: false,
           filter: false,
+          typeColumn: "Number", // Sử dụng Number type
         },
         {
           field: "amount",
           headerName: t("Amount"),
           editable: false,
           filter: false,
+          typeColumn: "Number", // Sử dụng Number type
         },
         {
           field: "vatRate",
           headerName: t("VATPercent"),
           editable: false,
           filter: false,
+          typeColumn: "Number", // Sử dụng Number type
         },
         {
           field: "vatAmount",
           headerName: t("VATAmount"),
           editable: false,
           filter: false,
+          typeColumn: "Number", // Sử dụng Number type
         },
         {
           field: "subAmount",
           headerName: t("TotalAmount"),
           editable: false,
           filter: false,
+          typeColumn: "Number", // Sử dụng Number type
         },
         {
           field: "currencyCode",
