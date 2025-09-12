@@ -1,20 +1,39 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "./custom.scss";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { FiRotateCcw, FiSend } from "react-icons/fi";
 import Cbutton from "@/components/basicUI/Cbutton";
+import {
+  getEdiSystemConfig,
+  createEDI,
+  getEDIContainer,
+} from "@/services/edi/api";
 import { Button, Col, Row } from "antd";
 import CRangePicker from "@/components/basicUI/CrangePicker";
+import { AgGridReact } from "@ag-grid-community/react";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { FileHandler } from "./fileHandler";
+import { getFile } from "@/services/ca/api";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import dayjs from "dayjs";
 
 function ExportEDIByContainer() {
   const t = useTranslations("ExportEDIByContainer");
   const [selectedMessageId, setSelectedMessageId] = useState<string>("");
-  console.log({ selectedMessageId });
+  const [templateOptions, setTemplateOptions] = useState<
+    Array<{ value: string; label: string }>
+  >([]);
+  const [operationCode, setOperationCode] = useState<string>("");
+  const [selectedTemplateName, setSelectedTemplateName] = useState<string>("");
+  const [fromDate, setFromDate] = useState<string>("");
+  const [toDate, setToDate] = useState<string>("");
+  const gridRef = React.useRef<AgGridReact>(null);
 
   const options = [
     { value: "BAPLIE", label: "BAPLIE" },
@@ -26,152 +45,112 @@ function ExportEDIByContainer() {
     { value: "BOOKING", label: "BOOKING" },
   ];
 
-  const rowData = [
-    {
-      select: false,
-      containerNo: "C12345",
-      direction: "Inward",
-      fe: "F",
-      carrier: "Carrier A",
-      isoSize: "20",
-      containerWeight: "5000",
-      bookingNo: "B12345",
-      blNo: "BL12345",
-      ediSendTime: "2024-11-25 14:00",
-      exitGate: "2024-11-25 16:00",
-      entryGate: "2024-11-25 12:00",
-      status: "Active",
-      oogLeft: "0.2",
-      oogRight: "0.3",
-      oogTop: "0.5",
-    },
-    {
-      select: false,
-      containerNo: "C67890",
-      direction: "Outward",
-      fe: "E",
-      carrier: "Carrier B",
-      isoSize: "40",
-      containerWeight: "10000",
-      bookingNo: "B67890",
-      blNo: "BL67890",
-      ediSendTime: "2024-11-24 10:00",
-      exitGate: "2024-11-24 18:00",
-      entryGate: "2024-11-24 08:00",
-      status: "Completed",
-      oogLeft: "0",
-      oogRight: "0",
-      oogTop: "0.1",
-    },
-    {
-      select: false,
-      containerNo: "C12345",
-      direction: "Inward",
-      fe: "F",
-      carrier: "Carrier A",
-      isoSize: "20",
-      containerWeight: "5000",
-      bookingNo: "B12345",
-      blNo: "BL12345",
-      ediSendTime: "2024-11-25 14:00",
-      exitGate: "2024-11-25 16:00",
-      entryGate: "2024-11-25 12:00",
-      status: "Active",
-      oogLeft: "0.2",
-      oogRight: "0.3",
-      oogTop: "0.5",
-    },
-    {
-      select: false,
-      containerNo: "C67890",
-      direction: "Outward",
-      fe: "E",
-      carrier: "Carrier B",
-      isoSize: "40",
-      containerWeight: "10000",
-      bookingNo: "B67890",
-      blNo: "BL67890",
-      ediSendTime: "2024-11-24 10:00",
-      exitGate: "2024-11-24 18:00",
-      entryGate: "2024-11-24 08:00",
-      status: "Completed",
-      oogLeft: "0",
-      oogRight: "0",
-      oogTop: "0.1",
-    },
-    {
-      select: false,
-      containerNo: "C12345",
-      direction: "Inward",
-      fe: "F",
-      carrier: "Carrier A",
-      isoSize: "20",
-      containerWeight: "5000",
-      bookingNo: "B12345",
-      blNo: "BL12345",
-      ediSendTime: "2024-11-25 14:00",
-      exitGate: "2024-11-25 16:00",
-      entryGate: "2024-11-25 12:00",
-      status: "Active",
-      oogLeft: "0.2",
-      oogRight: "0.3",
-      oogTop: "0.5",
-    },
-    {
-      select: false,
-      containerNo: "C67890",
-      direction: "Outward",
-      fe: "E",
-      carrier: "Carrier B",
-      isoSize: "40",
-      containerWeight: "10000",
-      bookingNo: "B67890",
-      blNo: "BL67890",
-      ediSendTime: "2024-11-24 10:00",
-      exitGate: "2024-11-24 18:00",
-      entryGate: "2024-11-24 08:00",
-      status: "Completed",
-      oogLeft: "0",
-      oogRight: "0",
-      oogTop: "0.1",
-    },
-    {
-      select: false,
-      containerNo: "C12345",
-      direction: "Inward",
-      fe: "F",
-      carrier: "Carrier A",
-      isoSize: "20",
-      containerWeight: "5000",
-      bookingNo: "B12345",
-      blNo: "BL12345",
-      ediSendTime: "2024-11-25 14:00",
-      exitGate: "2024-11-25 16:00",
-      entryGate: "2024-11-25 12:00",
-      status: "Active",
-      oogLeft: "0.2",
-      oogRight: "0.3",
-      oogTop: "0.5",
-    },
-    {
-      select: false,
-      containerNo: "C67890",
-      direction: "Outward",
-      fe: "E",
-      carrier: "Carrier B",
-      isoSize: "40",
-      containerWeight: "10000",
-      bookingNo: "B67890",
-      blNo: "BL67890",
-      ediSendTime: "2024-11-24 10:00",
-      exitGate: "2024-11-24 18:00",
-      entryGate: "2024-11-24 08:00",
-      status: "Completed",
-      oogLeft: "0",
-      oogRight: "0",
-      oogTop: "0.1",
-    },
-  ];
+  const [rowData, setRowData] = useState<any[]>([]);
+
+  const handleReset = () => {
+    setSelectedMessageId("");
+    setTemplateOptions([]);
+    setSelectedTemplateName("");
+    setOperationCode("");
+    setFromDate("");
+    setToDate("");
+    setRowData([]);
+
+    // Clear grid filters if gridRef exists
+    if (gridRef.current?.api) {
+      gridRef.current.api.setFilterModel(null);
+    }
+
+    // Force re-render of components by using setTimeout
+    setTimeout(() => {
+      // Additional reset for components that might not respond to state changes
+      if (gridRef.current?.api) {
+        gridRef.current.api.refreshCells();
+      }
+    }, 100);
+  };
+
+  const fetchContainers = async () => {
+    if (!selectedMessageId) {
+      showWarning("Vui lòng chọn mã thông điệp");
+      return;
+    }
+    if (!selectedTemplateName) {
+      showWarning("Vui lòng chọn template");
+      return;
+    }
+    if (!fromDate || !toDate) {
+      showWarning("Vui lòng chọn khoảng thời gian");
+      return;
+    }
+    if (!operationCode) {
+      showWarning("Vui lòng chọn operator");
+      return;
+    }
+    try {
+      const res = await getEDIContainer(
+        selectedMessageId,
+        selectedTemplateName,
+        fromDate,
+        toDate,
+        operationCode
+      );
+      const data = res.data;
+      setRowData(data);
+      if (data.length > 0) {
+        showSuccess("Lấy dữ liệu thành công");
+      } else {
+        setRowData([]);
+        showWarning("Không tìm thấy dữ liệu");
+      }
+    } catch (error: any) {
+      console.error("Error fetching containers:", error);
+      showError(
+        error.response?.data?.message || error.message || "Lấy dữ liệu thất bại"
+      );
+      setRowData([]);
+    }
+  };
+
+  const fetchTemplates = useCallback(async () => {
+    try {
+      if (!selectedMessageId) {
+        setTemplateOptions([]);
+        setSelectedTemplateName("");
+        return;
+      }
+      const res = await getEdiSystemConfig(
+        ["messageType"],
+        [selectedMessageId]
+      );
+      const list = res.data.data;
+      const mapped = list
+        .map(
+          (item: {
+            ediTemplate?: { templateName?: string };
+            templateName?: string;
+          }) => item?.ediTemplate?.templateName || item?.templateName
+        )
+        .filter((name: string | undefined) => !!name)
+        .filter(
+          (name: string, index: number, arr: string[]) =>
+            arr.indexOf(name) === index
+        )
+        .map((name: string) => ({ value: name, label: name }));
+      setTemplateOptions(mapped);
+      const newTemplateName = mapped[0]?.value || "";
+      if (newTemplateName !== selectedTemplateName) {
+        setSelectedTemplateName(newTemplateName);
+      }
+    } catch {
+      setTemplateOptions([]);
+      setSelectedTemplateName("");
+    }
+  }, [selectedMessageId, selectedTemplateName]);
+
+  useEffect(() => {
+    fetchTemplates();
+  }, [fetchTemplates]);
 
   const columnDefs = [
     {
@@ -179,93 +158,149 @@ function ExportEDIByContainer() {
       field: "select",
       width: 120,
       cellStyle: { display: "flex", justifyContent: "center" },
+      cellRenderer: (params: any) => {
+        return (
+          <input
+            type="checkbox"
+            style={{
+              height: 16,
+              width: 16,
+            }}
+            checked={params.data?.select || false}
+            onChange={(e) => {
+              params.data.select = e.target.checked;
+              params.api.refreshCells({ rowNodes: [params.node] });
+            }}
+          />
+        );
+      },
     },
     {
       headerName: t("containerNo"),
-      field: "containerNo",
+      field: "cntr_no",
       sortable: true,
       filter: true,
     },
     {
-      headerName: t("direction"),
-      field: "direction",
-      sortable: true,
-      filter: true,
-    },
-    { headerName: t("fe"), field: "fe", sortable: true, filter: true },
-    {
-      headerName: t("carrier"),
-      field: "carrier",
+      headerName: t("portOfDischarge"),
+      field: "pod",
       sortable: true,
       filter: true,
     },
     {
-      headerName: t("isoSize"),
-      field: "isoSize",
+      headerName: t("weight"),
+      field: "wgt",
       sortable: true,
       filter: true,
     },
     {
-      headerName: t("containerWeight"),
-      field: "containerWeight",
+      headerName: t("truckNo"),
+      field: "truck_no",
       sortable: true,
       filter: true,
     },
     {
-      headerName: t("bookingNo"),
-      field: "bookingNo",
+      headerName: t("vesselName"),
+      field: "vsl_name",
       sortable: true,
       filter: true,
     },
     {
-      headerName: t("blNo"),
-      field: "blNo",
+      headerName: t("cjModeCode"),
+      field: "cj_mode_cd",
       sortable: true,
       filter: true,
     },
     {
-      headerName: t("ediSendTime"),
-      field: "ediSendTime",
+      headerName: t("isInOut"),
+      field: "is_in_out",
       sortable: true,
       filter: true,
     },
     {
-      headerName: t("exitGate"),
-      field: "exitGate",
-      sortable: true,
-      filter: true,
-    },
-    {
-      headerName: t("entryGate"),
-      field: "entryGate",
+      headerName: t("gateJob"),
+      field: "c_gate_job",
       sortable: true,
       filter: true,
     },
     {
       headerName: t("status"),
-      field: "status",
+      field: "cont_condition",
       sortable: true,
       filter: true,
     },
     {
-      headerName: t("oogLeft"),
-      field: "oogLeft",
-      sortable: true,
-      filter: true,
-    },
-    {
-      headerName: t("oogRight"),
-      field: "oogRight",
-      sortable: true,
-      filter: true,
-    },
-    {
-      headerName: t("oogTop"),
-      field: "oogTop",
+      headerName: t("vgm"),
+      field: "vgm",
       sortable: true,
       filter: true,
     },
   ];
+
+  const handleCreateEDI = async () => {
+    try {
+      const containers: string[] = [];
+      if (gridRef.current?.api?.forEachNode) {
+        gridRef.current.api.forEachNode((node) => {
+          const data = node.data as {
+            select?: boolean;
+            cntrNo?: string;
+          };
+          if (data?.select && data.cntrNo) {
+            const c = data.cntrNo.trim();
+            if (c) containers.push(c);
+          }
+        });
+      }
+
+      if (!selectedMessageId) {
+        showWarning("Vui lòng chọn Message ID");
+        return;
+      }
+      if (!selectedTemplateName) {
+        showWarning("Vui lòng chọn Template");
+        return;
+      }
+      if (!fromDate || !toDate) {
+        showWarning("Vui lòng chọn khoảng thời gian");
+        return;
+      }
+
+      const payload = {
+        messageType: selectedMessageId,
+        templateName: selectedTemplateName,
+        fromDate,
+        toDate,
+        operationCode,
+        containers,
+      } as const;
+
+      const res = await createEDI(payload);
+      showSuccess("Tạo EDI thành công");
+
+      const pathName: string | undefined = res?.data?.pathName;
+      if (pathName) {
+        const fileName = pathName.split("/").pop() || "edi.edi";
+        const handler = new FileHandler({
+          downloadService: async (path: string) => {
+            const resp = await getFile(path);
+            return resp.data;
+          },
+          pathTemplate: "{pathFile}",
+        });
+        await handler.handleFileView({
+          tenFile: fileName,
+          pathFile: pathName,
+        });
+      }
+    } catch (e) {
+      const err = e as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
+      showError(err?.response?.data?.message || err?.message || "Error");
+    }
+  };
 
   return (
     <LayoutContent
@@ -278,20 +313,28 @@ function ExportEDIByContainer() {
               label="Message ID"
               allowClear
               options={options}
+              value={selectedMessageId || undefined}
               onChange={(value) => setSelectedMessageId(value)}
             />
           </Col>
 
           <Col span={3}>
-            <Cselect
-              style={{ width: "100%", height: 36 }}
-              label={t("carrier")}
+            <CoperatorSelect
+              isOpr
+              style={{ width: "100%", height: "36px" }}
+              label={`${t("carrier")}`}
+              value={operationCode || undefined}
+              onChange={(value) => setOperationCode(value)}
             />
           </Col>
           <Col span={4}>
             <Cselect
               style={{ width: "100%", height: 36 }}
               label={t("template")}
+              allowClear
+              options={templateOptions}
+              value={selectedTemplateName || undefined}
+              onChange={(value) => setSelectedTemplateName(value)}
             />
           </Col>
           <Col span={5}>
@@ -300,10 +343,27 @@ function ExportEDIByContainer() {
               placeholder={["", ""]}
               className="input-field"
               style={{ width: "100%", height: "36px" }}
+              value={
+                fromDate && toDate
+                  ? [dayjs(fromDate), dayjs(toDate)]
+                  : undefined
+              }
               onChange={(dates) => {
                 if (dates && dates[0] && dates[1]) {
-                  // const fromDate = dates[0].toISOString();
-                  // const toDate = dates[1].toISOString();
+                  // Use Dayjs format directly to avoid timezone conversion
+                  const fromDate =
+                    dates[0].format("YYYY-MM-DD") +
+                    "T" +
+                    dates[0].format("HH:mm:ss") +
+                    ".000Z";
+                  const toDate =
+                    dates[1].format("YYYY-MM-DD") +
+                    "T" +
+                    dates[1].format("HH:mm:ss") +
+                    ".999Z";
+
+                  setFromDate(fromDate);
+                  setToDate(toDate);
                 }
               }}
             />
@@ -326,9 +386,10 @@ function ExportEDIByContainer() {
                 }}
                 origin={{
                   color: "white",
-                  bgcolor: "#D64545",
-                  hoverBgColor: "#B53737",
+                  bgcolor: "#c77b10",
+                  hoverBgColor: "#c77b10",
                 }}
+                onClick={handleReset}
               >
                 {t("reset")}
               </Cbutton>
@@ -347,6 +408,7 @@ function ExportEDIByContainer() {
                   bgcolor: "#0077B6",
                   hoverBgColor: "#005B8E",
                 }}
+                onClick={handleCreateEDI}
               >
                 {t("createEDI")}
               </Cbutton>
@@ -365,6 +427,7 @@ function ExportEDIByContainer() {
                   whiteSpace: "nowrap",
                   flexShrink: 0,
                 }}
+                onClick={fetchContainers}
               >
                 <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
               </Button>
@@ -376,8 +439,7 @@ function ExportEDIByContainer() {
         <AgGridComponent
           rowData={rowData}
           columnDefs={columnDefs}
-          maxRowsVisible={11}
-          gridRef={React.createRef()}
+          gridRef={gridRef}
         />
       }
     />

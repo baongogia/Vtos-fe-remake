@@ -81,6 +81,12 @@
       min-height: 90px;
       border: 1px solid rgba(24, 144, 255, 0.25) !important;
       transition: box-shadow 0.25s ease, border-color 0.25s ease;
+      font-family: "Fira Code", "JetBrains Mono", "Source Code Pro", "Consolas",
+        "Monaco", "Courier New", monospace !important;
+      font-size: 13px;
+      background-color: #f8f9fa;
+      line-height: 1.5;
+      letter-spacing: 0.3px;
 
       &:hover {
         border-color: #1890ff !important;

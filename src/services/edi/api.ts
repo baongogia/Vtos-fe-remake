@@ -182,7 +182,27 @@ export const deteleEdiSystemConfig = (id: string) => {
   return api.delete(`/v1/edi/he-thong/cau-hinh-edi/${id}`);
 };
 
-// "unitKey": "1",
-// "templateName": "Template 01",
-// "messageType": "CODECO",
-// "queryContent": "SELECT * FROM dbo.Users",
+// Xuat EDI theo container
+export const getEDIContainer = (
+  messageType: string,
+  templateName: string,
+  fromDate: string,
+  toDate: string,
+  operationCode: string,
+  containers?: string[]
+) => {
+  return api.get(`/v1/edi/xuat-edi-container`, {
+    params: {
+      messageType,
+      templateName,
+      fromDate,
+      toDate,
+      operationCode,
+      containers: containers?.join(","),
+    },
+  });
+};
+
+export const createEDI = (data: any) => {
+  return api.post(`/v1/edi/xuat-edi-container`, data);
+};
