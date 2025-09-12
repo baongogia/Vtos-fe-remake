@@ -8466,5 +8466,14 @@
     "loaihoadon": "Invoice Type",
     "tigia": "Exchange Rate",
     "sohdketiep": "Next Invoice Number"
+  },
+  "FeeCalculationDeliveryOrder": {
+    "ChargeCode": "Tariff Code",
+    "ChargeName": "Tariff Name",
+    "Unit": "Unit",
+    "JobType": "Job Mode",
+    "PTGN": "Delivery Method",
+    "CargoType": "Cargo Type",
+    "ISOSize": "Iso Sztp"
   }
 }

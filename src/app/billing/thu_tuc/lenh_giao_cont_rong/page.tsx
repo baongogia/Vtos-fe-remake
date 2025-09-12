@@ -7,12 +7,11 @@ import TemplateInvoice from "@/components/TemplatePrintBilling/TemplateInvoice";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
 import { PrintOrderItem, PrintOrderResponse } from "@/model/billing/printOrder";
-import {
-  createLenhGiaoContRong,
-  getPrintOrder,
-  getTinhCuc,
-} from "@/services/billing/apti";
+import { dtoFeeCalculation } from "@/model/billing/TariffResult";
+import { createLenhGiaoContRong, getPrintOrder } from "@/services/billing/apti";
+import { waitForRef } from "@/utils/client/waitForRef";
 import { Button, Steps } from "antd";
+import { Modal } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -22,6 +21,7 @@ import ContainerList from "./containerList";
 import FeeCalculation from "./feeCalculation";
 import Filter, { FilterRef } from "./filter";
 import "./index.scss";
+import { FeeCalculationRef } from "./indexProp";
 
 export default function DeliveryOrderContainer() {
   const t = useTranslations("UnloadCont");
@@ -37,13 +37,19 @@ export default function DeliveryOrderContainer() {
   const [orderCode, setOrderCode] = useState<string>("");
 
   const filterRef = useRef<FilterRef>(null);
+  const feeCalculationRef = useRef<FeeCalculationRef>(null);
   const componentRef = React.useRef(null);
   const [isPaymentCompleted, setIsPaymentCompleted] = useState<boolean>(false);
   const [currentPayload, setCurrentPayload] = useState<any>(null);
   const invoiceRef = React.useRef(null);
   const [orderPrintData, setOrderPrintData] = useState<any>(null);
   const [liftData, setLiftData] = useState<any>(null);
-  const [feeCalculation, setFeeCalculation] = useState<any>(null);
+  const [feeCalculation, setFeeCalculation] = useState<dtoFeeCalculation>();
+
+  useEffect(() => {
+    console.log("feeCalculation", feeCalculation);
+  }, [feeCalculation]);
+
   const handlePayloadCreated = (payload: any) => {
     setCurrentPayload(payload);
   };
@@ -106,7 +112,8 @@ export default function DeliveryOrderContainer() {
     {
       title: t("feeCalculation"),
       content: "feeCalculation",
-      status: getCurrentPaymentType() === "C" ? ("error" as const) : undefined,
+      status:
+        getPayerInfo().paymentType === "C" ? ("error" as const) : undefined,
     },
     {
       title: "Xác nhận",
@@ -368,16 +375,24 @@ export default function DeliveryOrderContainer() {
 
   const handlePayment = async () => {
     try {
-      const payloadWithShipKey = {
-        laneID: "*",
-        ...currentPayload,
-      };
-      const res = await getTinhCuc(payloadWithShipKey);
-      setFeeCalculation(res.data);
       setIsOrderSaved(false);
       setCurrentStep(2);
+      // Đợi FeeCalculation component được mount và ref được set
+      try {
+        const feeCalculationComponent = await waitForRef(feeCalculationRef);
+        if (currentPayload) {
+          const payload = {
+            laneID: "*",
+            ...currentPayload,
+          };
+          await feeCalculationComponent.calculateFee(payload);
+        }
+      } catch (refError) {
+        console.error("Cannot get FeeCalculation ref:", refError);
+        showWarning("Không thể tính cước, vui lòng thử lại");
+      }
     } catch (error: any) {
-      showWarning(error.response.data?.message || "Lỗi khi tính cước");
+      showWarning(error.response?.data?.message || "Lỗi khi tính cước");
     }
   };
 
@@ -410,7 +425,12 @@ export default function DeliveryOrderContainer() {
           />
         );
       case 2:
-        return <FeeCalculation dataFee={feeCalculation} />;
+        return (
+          <FeeCalculation
+            ref={feeCalculationRef}
+            onDataFeeChange={setFeeCalculation}
+          />
+        );
       case 3:
         if (isOrderSaved || isPaymentCompleted) {
           return (
@@ -564,6 +584,30 @@ export default function DeliveryOrderContainer() {
                       </Button>
                     )}
                   </div>
+                ) : currentStep === 2 ? (
+                  <Button
+                    type="primary"
+                    style={{ cursor: "pointer", marginLeft: "8px" }}
+                    onClick={() => {
+                      const { receiptType } = feeCalculation || {};
+                      const typeLabel =
+                        receiptType === "e-inv"
+                          ? "hóa đơn điện tử"
+                          : "phiếu thu tạm";
+                      Modal.confirm({
+                        title: "Xác nhận cước và phát hành",
+                        content: `Bạn có chắc muốn xác nhận cước với phát hành ${typeLabel}?`,
+                        okText: "Xác nhận",
+                        cancelText: "Hủy",
+                        onOk: () => {
+                          setIsPaymentCompleted(true);
+                          setCurrentStep(3);
+                        },
+                      });
+                    }}
+                  >
+                    Thanh toán
+                  </Button>
                 ) : currentStep < steps.length - 1 && currentStep !== 1 ? (
                   <Button
                     type="primary"

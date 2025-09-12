@@ -725,18 +725,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       />
                     </Form.Item>
                   </Col>
-
-                  <Col span={24}>
-                    <Divider
-                      style={{
-                        color: "orange",
-                        fontWeight: "bold",
-                        borderColor: "orange",
-                      }}
-                    >
-                      Phương thức vận chuyển
-                    </Divider>
-                  </Col>
                   <Col span={6}>
                     <Form.Item name="barge" valuePropName="checked">
                       <CcheckBox onChange={handleBargeCheckboxChange}>
@@ -762,7 +750,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     borderColor: "orange",
                   }}
                 >
-                  Thông tin chủ hàng
+                  Đối tượng thanh toán
                 </Divider>
               </Col>
               <Col span={12}>
@@ -803,23 +791,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
               <Col span={24}>
                 {selectedPayer && (
                   <div className="info-grid">
-                    <div className="info-item">
+                    {/* <div className="info-item">
                       <span className="label">{t("taxCode")}:</span>
                       <span className="value">{selectedPayer?.vatCode}</span>
-                      {/* <PiUserSwitchDuotone
-                        style={{
-                          marginLeft: "8px",
-                          color: "#e28f0aff",
-                          cursor: "pointer",
-                          textAlign: "right",
-                        }}
-                        size={20}
-                        onClick={handleReopenPayerSelection}
-                        title={t("changePaymentObject")}
-                      /> */}
-                    </div>
+                    </div> */}
 
-                    <div className="info-item">
+                    <div className="info-item-full">
                       <span className="label">{t("customer")}:</span>
                       <span className="value">{selectedPayer?.cusName}</span>
                     </div>

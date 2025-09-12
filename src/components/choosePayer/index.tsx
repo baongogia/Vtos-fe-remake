@@ -1,8 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { showError, showSuccess, showInfo } from "@/hooks/useNotification";
-import { getDTTT, createPayers } from "@/services/billing/apti";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 import { CreatePayerRequest, PayerData } from "@/model/billing/payerData";
+import { ChangedValue } from "@/model/dtoUpdate";
+import { createPayers, getDTTT } from "@/services/billing/apti";
 import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
+import usePasteHandler from "@/utils/client/usePasteHandler";
+import { getItemId } from "@/utils/client/validationHelpers";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Modal } from "antd";
@@ -18,9 +21,6 @@ import { IoSearchOutline } from "react-icons/io5";
 import CInputLabel from "../basicUI/CInputLabel";
 import AgGridComponent from "../basicUI/cTableAG";
 import "./index.scss";
-import { getItemId } from "@/utils/client/validationHelpers";
-import usePasteHandler from "@/utils/client/usePasteHandler";
-import { ChangedValue } from "@/model/dtoUpdate";
 
 export type Payer = PayerData;
 
@@ -29,12 +29,14 @@ type InputPayerProps = {
   onClear?: () => void;
   value?: string | undefined;
   disabled?: boolean;
+  showAsIcon?: boolean; // true: hiển thị icon, false: hiển thị input
 };
 
 const InputPayer: React.FC<InputPayerProps> = ({
   onSelectPayer,
   onClear,
   value,
+  showAsIcon = false,
 }) => {
   const gridRef = useRef<AgGridReact>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -385,27 +387,44 @@ const InputPayer: React.FC<InputPayerProps> = ({
 
   return (
     <div className="modalChooseShip">
-      <CInputLabel
-        style={{ width: "100%", height: 36 }}
-        label={
-          <>
-            {t("payer")}
-            <span style={{ color: "red", marginLeft: "4px" }}>*</span>
-          </>
-        }
-        placeholder={t("choosePayer")}
-        value={value}
-        // allowClear
-        onClear={onClear}
-        onClick={() => setIsModalOpen(true)}
-        suffix={
-          <IoSearchOutline
-            size={20}
-            style={{ color: "#EFB008" }}
-            onClick={() => setIsModalOpen(true)}
-          />
-        }
-      />
+      {showAsIcon ? (
+        <Button
+          style={{
+            background: "#1890ff",
+            cursor: "pointer",
+            color: "white",
+          }}
+          onClick={() => setIsModalOpen(true)}
+        >
+          Thay đổi
+        </Button>
+      ) : (
+        <CInputLabel
+          style={{ width: "100%", height: 36 }}
+          label={
+            <>
+              {/* {t("payer")} */}
+              Mã số thuế
+              <span style={{ color: "red", marginLeft: "4px" }}>*</span>
+            </>
+          }
+          placeholder={t("choosePayer")}
+          value={value}
+          // allowClear
+          onClear={onClear}
+          onClick={() => setIsModalOpen(true)}
+          suffix={
+            <IoSearchOutline
+              size={20}
+              style={{
+                color: "#EFB008",
+                cursor: "pointer",
+              }}
+              onClick={() => setIsModalOpen(true)}
+            />
+          }
+        />
+      )}
       <Modal
         title={t("choosePayer")}
         open={isModalOpen}

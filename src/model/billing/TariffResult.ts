@@ -38,3 +38,14 @@ export interface IndexProp {
   sumDisAmt: number;
   renewedOrd: any[];
 }
+
+export interface dtoFeeCalculation {
+  sumAmt: number;
+  sumVatAmt: number;
+  sumSubAmt: number;
+  paymentMethod: string;
+  receiptType: string;
+  shipKey: string;
+  cusTaxCode: string;
+  data: TariffResult[];
+}
