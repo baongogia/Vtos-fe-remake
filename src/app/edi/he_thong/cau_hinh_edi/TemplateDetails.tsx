@@ -819,9 +819,8 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
             detail.ediTemplateDtlId = Number(row.id);
           }
 
-          // Add isDelete flag for rows being deleted
           if (isBeingDeleted) {
-            detail.isDelete = true;
+            detail.isDeleted = true;
           }
 
           return detail;
