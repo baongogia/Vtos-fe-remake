@@ -4824,9 +4824,10 @@
     "filePath": "Địa chỉ tệp"
   },
   "ExportEDIByContainer": {
+    "messageId": "Mã thông điệp",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
-    "template": "Template",
+    "template": "Mẫu",
     "receiver": "Người nhận",
     "sender": "Người gửi",
     "containerList": "Danh sách container",
