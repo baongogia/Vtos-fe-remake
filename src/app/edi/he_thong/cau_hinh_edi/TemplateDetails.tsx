@@ -151,18 +151,37 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
           { field: "valueExpress", label: t("valueExpress") },
         ];
         requiredFields.forEach(({ field, label }) => {
-          if (
-            !validateField(
-              label,
-              data[field],
-              true,
-              field as string,
-              "string",
-              itemId,
-              mes
-            )
-          ) {
-            isValid = false;
+          if (field === "orderNo") {
+            // Special validation for orderNo - must be >= 0
+            if (
+              !validateField(
+                label,
+                data[field],
+                true,
+                field as string,
+                "number",
+                itemId,
+                mes,
+                "minimumValue",
+                0
+              )
+            ) {
+              isValid = false;
+            }
+          } else {
+            if (
+              !validateField(
+                label,
+                data[field],
+                true,
+                field as string,
+                "string",
+                itemId,
+                mes
+              )
+            ) {
+              isValid = false;
+            }
           }
         });
         setRowData((prevRowData) =>
@@ -314,15 +333,31 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
         const id = event.data.id;
         const itemId = getItemId(event.data);
         const fieldName: any = event.colDef.field;
-        validateField(
-          fieldName,
-          newValue,
-          true,
-          fieldName,
-          "string",
-          itemId,
-          mes
-        );
+
+        // Special validation for orderNo field
+        if (fieldName === "orderNo") {
+          validateField(
+            fieldName,
+            newValue,
+            true,
+            fieldName,
+            "number",
+            itemId,
+            mes,
+            "minimumValue",
+            0
+          );
+        } else {
+          validateField(
+            fieldName,
+            newValue,
+            true,
+            fieldName,
+            "string",
+            itemId,
+            mes
+          );
+        }
         setChangedValues((prevChangedValues) => {
           if (!id) return prevChangedValues;
           const existingItemIndex = prevChangedValues.findIndex(
@@ -761,12 +796,17 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
       );
 
       try {
-        // Build payload from remaining rows (omit ediTemplateDtlId for new rows)
-        const allPayloadDtls = remainingRows.map((row) => {
+        // Build payload from ALL rows, marking deleted ones with isDelete: true
+        const allPayloadDtls = rowData.map((row) => {
           const changedData = changedValues.find((cv) => cv.id === row.id);
           const mergedData = changedData
             ? { ...row, ...changedData.data }
             : row;
+
+          // Check if this row is being deleted
+          const isBeingDeleted = selectedData.some(
+            (sel) => getItemId(sel) === getItemId(row)
+          );
 
           const detail: any = {
             rowName: mergedData.rowName || "",
@@ -779,6 +819,11 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
             detail.ediTemplateDtlId = Number(row.id);
           }
 
+          // Add isDelete flag for rows being deleted
+          if (isBeingDeleted) {
+            detail.isDelete = true;
+          }
+
           return detail;
         });
 
@@ -789,7 +834,6 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
           messageType: messageType || "",
           queryContent: queryContent || "",
           ediTemplateDtls: allPayloadDtls,
-          isDelete: true,
         } as any;
 
         await updateEdiSystemConfig(templateId, payload);

@@ -2559,7 +2559,8 @@
       "numberType": "{field} phải là số",
       "dangerousCargo": "{field} không được để trống cho hàng nguy hiểm có làm lạnh",
       "overSizeCargo": "{field} không được để trống cho hàng quá khổ",
-      "specialOverSizeCargo": "{field} không được để trống cho hàng quá khổ đặc biệt"
+      "specialOverSizeCargo": "{field} không được để trống cho hàng quá khổ đặc biệt",
+      "minimumValue": "{field} phải có giá trị >= {minValue}"
     },
     "addRowsTitle": "Thêm Dòng",
     "addRowsPrompt": "Số dòng bạn muốn thêm:",
