@@ -5030,6 +5030,7 @@
     "filePath": "File Path"
   },
   "ExportEDIByContainer": {
+    "messageId": "Message ID",
     "fromDate": "From Date",
     "toDate": "To Date",
     "template": "Template",

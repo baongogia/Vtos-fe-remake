@@ -41,17 +41,15 @@ import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Card, Modal, Tooltip } from "antd";
-import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BiDetail, BiPlus } from "react-icons/bi";
+import { GoPlusCircle } from "react-icons/go";
 import { useSelector } from "react-redux";
 import AssignBooking from "./assign";
 import ModalContPicker from "./chooseContModal";
 import FilterBooking from "./filter";
 import "./index.scss";
-import { GoPlusCircle } from "react-icons/go";
-import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 
 export default function BookingRegistration() {
   const mes = useTranslations("HandleNotion");
@@ -624,15 +622,7 @@ export default function BookingRegistration() {
         width: 170,
         headerName: t("expDate"),
         editable: true,
-        cellEditor: DatepickerCellEditor, // Sử dụng editor mặc định của AG-GridcellEditor: "agDateCellEditor", // Sử dụng editor mặc định của AG-Grid
-        cellEditorParams: {
-          // Cung cấp các tùy chọn cho cellEditor như định dạng hiển thị
-          format: "DD/MM/YYYY HH:mm:ss", // Định dạng ngày và giờ
-        },
-        valueFormatter: (params) => {
-          const date = dayjs(params.value);
-          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
-        },
+        typeColumn: "Date", // Sử dụng typeColumn: "Date"
       },
       {
         field: "oprCD",

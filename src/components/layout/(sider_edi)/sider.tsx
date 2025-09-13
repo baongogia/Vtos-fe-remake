@@ -4,15 +4,15 @@ import SiderComponents2 from "@/components/siderComponents/sider";
 import "./index.scss";
 import { AiOutlineApi, AiOutlineTool } from "react-icons/ai";
 import { GrCatalogOption, GrPlan, GrSystem } from "react-icons/gr";
-import { FiAnchor } from "react-icons/fi";
 import { MdCallToAction, MdHistory } from "react-icons/md";
 import { CiViewList } from "react-icons/ci";
 import { BsSend } from "react-icons/bs";
 import { TbExchange, TbPackageExport } from "react-icons/tb";
-import { ImPaintFormat } from "react-icons/im";
 import { FaFileImport } from "react-icons/fa";
 import { useTranslations } from "next-intl";
 import { PiStackLight } from "react-icons/pi";
+import { IoSettings } from "react-icons/io5";
+import { FaFileCircleCheck } from "react-icons/fa6";
 
 interface GroupMapping {
   [key: string]: {
@@ -50,13 +50,13 @@ export default function SiderEDI() {
   };
   const t = useTranslations("SiderEDI");
   const menuMapping: MenuMapping = {
-    cau_hinh_edi: { icon: <FiAnchor />, title: t("edi_configuration") },
+    cau_hinh_edi: { icon: <IoSettings />, title: t("edi_configuration") },
     chuyen_doi_ma: { icon: <TbExchange />, title: t("code_conversion") },
     callsign_by_opr: { icon: <MdCallToAction />, title: t("callsign_by_opr") },
     danh_sach_doi_tac: { icon: <CiViewList />, title: t("partners_list") },
     thiet_lap_gui_edi: { icon: <BsSend />, title: t("edi_submission_setup") },
     dinh_dang_file_edi: {
-      icon: <ImPaintFormat />,
+      icon: <FaFileCircleCheck />,
       title: t("edi_file_format"),
     },
     xuat_edi_theo_container: {

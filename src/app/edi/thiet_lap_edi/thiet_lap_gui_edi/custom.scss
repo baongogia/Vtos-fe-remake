@@ -1,7 +1,6 @@
 .edi-submission-setup {
   // Section styling for better visual separation
   .section-container {
-    background: #ffffff;
     border: 1px solid #e6f7ff;
     border-radius: 8px;
     height: 100%;
@@ -9,6 +8,10 @@
     margin-bottom: 12px;
     box-shadow: 0 2px 4px rgba(93, 201, 239, 0.1);
     transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: hidden;
 
     &:hover {
       box-shadow: 0 4px 8px rgba(93, 201, 239, 0.15);
@@ -84,10 +87,14 @@
 
   // Form section styling
   .form-section {
-    background: #ffffff;
     border-radius: 8px;
-    padding: 16px;
+    padding-top: 8px;
     position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow: hidden;
 
     &::before {
       content: "";
@@ -103,7 +110,6 @@
 
   // Grid section styling
   .grid-section {
-    background: #ffffff;
     border: 1px solid #e6f7ff;
     border-radius: 8px;
     padding: 16px;
@@ -121,6 +127,8 @@
     display: flex;
     width: 100%;
     justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: auto;
     gap: 12px;
   }
   // Custom checkbox
@@ -132,6 +140,10 @@
     background-color: #e6f7ff;
     transition: all 0.3s;
     position: relative;
+  }
+
+  .form-section-email {
+    padding: 12px;
   }
 
   .custom-checkbox .ant-checkbox-inner:hover {
@@ -201,9 +213,16 @@
 
   // Responsive and anti-overflow helpers scoped to this page
   // Ensure flex/grid children can shrink inside Ant Design rows/cols
-  .ant-row,
+  .ant-row {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
   .ant-col {
     min-width: 0;
+    display: flex;
+    flex-direction: column;
   }
 
   // Keep containers within viewport and avoid unexpected overflow
@@ -215,7 +234,7 @@
     overflow: hidden;
   }
 
-  // Form controls should never exceed container width
+  // Form controls should never exceed container width and auto-resize
   input,
   textarea,
   select,
@@ -225,12 +244,18 @@
   .ant-select-selector,
   .ant-picker,
   .ant-btn {
-    max-width: 100%;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
 
-  // Allow button area to wrap on small screens
-  .button-area {
-    flex-wrap: wrap;
+  // Ensure all form elements and containers are responsive
+  .ant-form-item,
+  .ant-form-item-control,
+  .ant-form-item-control-input,
+  .ant-form-item-control-input-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
 
   // Media elements scale with container
@@ -250,6 +275,145 @@
     white-space: nowrap;
   }
 
+  // Override fixed heights from LayoutContent component
+  .content1,
+  .content2,
+  .content3,
+  .content4,
+  .content5 {
+    box-sizing: border-box;
+    overflow: hidden !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+  }
+
+  // Make sure all content inside these areas can scroll if needed
+  .content1 > *,
+  .content2 > *,
+  .content3 > *,
+  .content4 > *,
+  .content5 > * {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  // Set specific height ratios for content areas
+  // content1 = 50% of left column
+  .content1 {
+    flex: 0 0 50% !important;
+    height: 50% !important;
+    max-height: 50% !important;
+    min-height: 0 !important;
+    position: relative !important;
+  }
+
+  // Ensure the filter row in content1 is visible
+  .content1 .ant-row {
+    z-index: 1 !important;
+    padding: 8px !important;
+    margin-bottom: 8px !important;
+  }
+
+  // Ensure table area in content1 is properly positioned
+  .content1 > div {
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .content1 > div > div:last-child {
+    flex: 1 !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+  }
+
+  // content2 = content3 = 25% of left column each
+  .content2 {
+    flex: 0 0 25% !important;
+    height: 25% !important;
+    max-height: 25% !important;
+    min-height: 0 !important;
+  }
+
+  .content3 {
+    flex: 0 0 25% !important;
+    height: 25% !important;
+    max-height: 25% !important;
+    min-height: 0 !important;
+  }
+
+  // content4 = 50% of right column (same as content1)
+  .content4 {
+    flex: 0 0 50% !important;
+    height: 50% !important;
+    max-height: 50% !important;
+    min-height: 0 !important;
+  }
+
+  // content5 = 50% of right column (content2 + content3 = content5)
+  .content5 {
+    flex: 0 0 50% !important;
+    height: 50% !important;
+    max-height: 50% !important;
+    min-height: 0 !important;
+  }
+
+  // Override parent container heights to ensure proper flex behavior
+  .edi-submission-setup {
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+  }
+
+  // Remove any scrollbars from the page
+  body,
+  html {
+    overflow: hidden !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+  }
+
+  // Ensure the main layout container uses flex properly
+  .edi-submission-setup > div {
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+  }
+
+  // Left column (content1, content2, content3)
+  .edi-submission-setup > div > section:first-child {
+    flex: 7 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    min-height: 0 !important;
+  }
+
+  // Right column (content4, content5)
+  .edi-submission-setup > div > section:last-child {
+    flex: 3 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    min-height: 0 !important;
+  }
+
+  // Ensure tables and other components fit
+  .ant-table-wrapper,
+  .ant-table,
+  .ant-table-container {
+    max-width: 100%;
+    overflow: hidden;
+    height: 100% !important;
+  }
+
   // Divider column visibility helper for responsive layouts
   .divider-col {
     display: none;
@@ -258,6 +422,96 @@
   @media (min-width: 768px) {
     .divider-col {
       display: block;
+    }
+  }
+
+  // Force all elements to be responsive and fit within viewport
+  * {
+    box-sizing: border-box !important;
+  }
+
+  // Override any fixed heights that might cause overflow
+  [style*="height: calc("] {
+    height: 100% !important;
+    max-height: 100% !important;
+  }
+
+  // Force all child elements to fit within their containers
+  .edi-submission-setup * {
+    max-height: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  // Remove any padding/margin that might cause overflow
+  .edi-submission-setup > div {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  // Dark mode styling
+  html.dark & {
+    .section-container,
+    .form-section,
+    .grid-section {
+      background: #1f1f1f !important;
+      border-color: #404040 !important;
+      color: #ffffff !important;
+    }
+
+    .section-header {
+      color: #5dc9ef !important;
+      border-bottom-color: #404040 !important;
+    }
+
+    .content-area {
+      background: #2a2a2a !important;
+      border-color: #404040 !important;
+      color: #ffffff !important;
+    }
+
+    // Ensure all content areas have dark background
+    .content1,
+    .content2,
+    .content3,
+    .content4,
+    .content5 {
+      background: #1f1f1f !important;
+    }
+
+    // Dark mode for form elements
+    .ant-input,
+    .ant-input-affix-wrapper,
+    .ant-select-selector,
+    .ant-picker {
+      background: #2a2a2a !important;
+      border-color: #404040 !important;
+      color: #ffffff !important;
+    }
+
+    .ant-input::placeholder,
+    .ant-input-affix-wrapper input::placeholder {
+      color: #888888 !important;
+    }
+
+    // Dark mode for checkboxes and radios
+    .custom-checkbox .ant-checkbox-inner {
+      background-color: #2a2a2a !important;
+      border-color: #5dc9ef !important;
+    }
+
+    .custom-checkbox .ant-checkbox-checked .ant-checkbox-inner {
+      background-color: #5dc9ef !important;
+      border-color: #40a9ff !important;
+    }
+
+    .custom-radio .ant-radio-inner {
+      background-color: #2a2a2a !important;
+      border-color: #5dc9ef !important;
+    }
+
+    .custom-radio .ant-radio-checked .ant-radio-inner {
+      background-color: #5dc9ef !important;
+      border-color: #5dc9ef !important;
     }
   }
 }

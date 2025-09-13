@@ -340,7 +340,7 @@ function ExportEDIByContainer() {
               style={{ width: "100%", height: 36 }}
               label={
                 <>
-                  Message ID
+                  {t("messageId")}
                   <span style={{ color: "red", marginLeft: "4px" }}>*</span>
                 </>
               }

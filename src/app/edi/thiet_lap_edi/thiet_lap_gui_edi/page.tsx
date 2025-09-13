@@ -28,6 +28,7 @@ interface FileInfo {
 function EDISubmissionSetup() {
   const t = useTranslations("EDISubmissionSetup");
   const [transitOption, setTransitOption] = useState<string | null>(null);
+  // Disable scroll
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -183,7 +184,12 @@ function EDISubmissionSetup() {
         content1={
           <div style={{ position: "relative" }}>
             <Row
-              style={{ position: "absolute", top: 0, left: 0, right: 0 }}
+              style={{
+                position: "absolute",
+                top: -8,
+                left: 0,
+                right: 0,
+              }}
               gutter={12}
               wrap
               align="middle"
@@ -291,7 +297,6 @@ function EDISubmissionSetup() {
                       flex: 1,
                       minWidth: 0,
                       maxWidth: "calc(100% - 120px)",
-                      backgroundColor: "#f5f5f5",
                       border: "1px solid #d9d9d9",
                     }}
                     disabled
@@ -469,7 +474,7 @@ function EDISubmissionSetup() {
           </Row>
         }
         content4={
-          <div className="form-section">
+          <div className="form-section-email">
             <Row gutter={[12, 20]} wrap>
               <Col span={24}>
                 <h3>{t("emailInfo")}</h3>
@@ -549,7 +554,7 @@ function EDISubmissionSetup() {
           </div>
         }
         content5={
-          <div style={{ height: "100%", overflow: "hidden", padding: "8px" }}>
+          <div style={{ height: "100%", overflow: "hidden", padding: "12px" }}>
             <Row gutter={[8, 12]} wrap style={{ minWidth: 0, height: "100%" }}>
               {/* Time Setup Section */}
               <Col span={24}>
@@ -640,7 +645,7 @@ function EDISubmissionSetup() {
                             flex: 1,
                             minWidth: 0,
                             maxWidth: "200px",
-                            backgroundColor: "#e6f7ff",
+                            color: "#000",
                             borderRadius: 4,
                           }}
                         />
