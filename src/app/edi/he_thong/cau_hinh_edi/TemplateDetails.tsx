@@ -789,6 +789,7 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
           messageType: messageType || "",
           queryContent: queryContent || "",
           ediTemplateDtls: allPayloadDtls,
+          isDelete: true,
         } as any;
 
         await updateEdiSystemConfig(templateId, payload);
