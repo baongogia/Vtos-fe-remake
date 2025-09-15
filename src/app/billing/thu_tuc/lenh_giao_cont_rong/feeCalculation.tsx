@@ -49,7 +49,9 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
 
     // States for the new form controls
     const [paymentMethod, setPaymentMethod] = useState<string>("TM"); // "cash" | "transfer"
-    const [receiptType, setReceiptType] = useState<string>("dft"); // "temporary" | "electronic";
+    const [receiptType, setReceiptType] = useState<
+      "credit" | "m-inv" | "dft" | "e-inv"
+    >("dft");
 
     // Function to calculate fee (reusable)
     const calculateFeeInternal = useCallback(
@@ -58,14 +60,16 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
           setPayerValue(payload.taxCode || "");
           const res = await getTinhCuc(payload);
           const payloadFree: dtoFeeCalculation = {
-            cusTaxCode: payerValue || payload.taxCode || "",
-            paymentMethod: paymentMethod,
-            receiptType: receiptType,
-            shipKey: "STORE",
-            sumAmt: res.data.sumAmt,
-            sumSubAmt: res.data.sumSubAmt,
-            sumVatAmt: res.data.sumVatAmt,
-            datas: res.data.results || [],
+            pubType: receiptType,
+            draftTotal: {
+              paymentMethod: paymentMethod,
+              shipKey: "STORE",
+              sumAmt: res.data.sumAmt,
+              sumSubAmt: res.data.sumSubAmt,
+              sumVatAmt: res.data.sumVatAmt,
+              cusTaxCode: payerValue || payload.taxCode || "",
+            },
+            draftDetails: res.data.results || [],
           };
           setCurrentDataFee(res.data);
           setPayloadFree(payloadFree);
@@ -114,7 +118,13 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
       if (!payloadFree) {
         return;
       }
-      setPayloadFree({ ...payloadFree, cusTaxCode: payer.vatCode });
+      setPayloadFree({
+        ...payloadFree,
+        draftTotal: {
+          ...payloadFree.draftTotal,
+          cusTaxCode: payer.vatCode || "",
+        },
+      });
     };
 
     useEffect(() => {
@@ -394,7 +404,10 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
                   }
                   setPayloadFree({
                     ...payloadFree,
-                    paymentMethod: e.target.value,
+                    draftTotal: {
+                      ...payloadFree.draftTotal,
+                      paymentMethod: e.target.value,
+                    },
                   });
                 }}
                 size="small"
@@ -431,7 +444,7 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
                   }
                   setPayloadFree({
                     ...payloadFree,
-                    receiptType: e.target.value,
+                    pubType: e.target.value,
                   });
                 }}
                 size="small"

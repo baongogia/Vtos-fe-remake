@@ -48,6 +48,10 @@ const Filter = forwardRef<FilterRef, FilterProps>(
   ) => {
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
+    const [stackingMap, setStackingMap] = useState<{ [key: string]: number }>(
+      {}
+    );
+
     const [showBargeInput, setShowBargeInput] = useState(false);
     const [isContainerModalVisible, setIsContainerModalVisible] =
       useState(false);
@@ -203,7 +207,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         if (availableContainers.length > 0) {
           const dataAddList = {
             //tạo ngẩu nhiên id để tránh trùng lặp
-            unitKey: `${availableContainers[0]?.bookingNo}_${
+            id: `${availableContainers[0]?.bookingNo}_${
               availableContainers[0]?.localSztp
             }_${Date.now()}`,
             cntrNo: "*",
@@ -232,7 +236,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             for (let i = 0; i < currentBookAmount; i++) {
               newDataAddList.push({
                 ...dataAddList,
-                id: `${dataAddList.bookingNo}_${
+                unitKey: `${dataAddList.bookingNo}_${
                   dataAddList.localSztp
                 }_${Date.now()}_${i}`,
               });
@@ -279,6 +283,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         const formValues = form.getFieldsValue();
         return {
           ...formValues,
+          stackingMap,
           paymentType: paymentType,
           selectedPayer: selectedPayer,
           // Add additional payer information for easier access
@@ -348,6 +353,14 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         const res = await getContainerDataBooking(searchFilter);
         const dataMain = res.data.data[0];
         const dataBookingNotAssign = res.data.data;
+        const stackingMap: { [key: string]: number } = {};
+        dataBookingNotAssign.forEach((item: any) => {
+          stackingMap[item.localSztp] = item.stackingAmount || 0;
+        });
+        console.log("stackingMap", stackingMap);
+
+        setStackingMap(stackingMap);
+
         if (!dataMain) {
           showWarning("Không tìm thấy thông tin, vui lòng kiểm tra lại!");
           return;
@@ -373,6 +386,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           setContainerServices([]);
           return;
         }
+        console.log("dataMain", dataMain);
+
         if (
           type === "container" &&
           dataMain.cntrDetail &&
@@ -380,25 +395,19 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         ) {
           setContainerListData((prev) => {
             const containerToAdd = dataMain.cntrDetail[0];
+            console.log("containerToAdd", containerToAdd);
+            console.log("prev", prev);
 
             // Kiểm tra nếu container đã tồn tại trong danh sách (dùng cntrDetailId)
             if (
               prev.some(
                 (item: any) => item.cntrDetailId === containerToAdd.cntrDetailId
               )
-            )
-              return prev;
-
-            // Kiểm tra nếu container đã bị xóa (có trong excludedIds)
-            if (
-              excludedIds &&
-              excludedIds.includes((containerToAdd as any).cntrDetailId)
             ) {
-              showWarning(
-                `Container [${containerToAdd.cntrNo}] đã bị xóa khỏi danh sách trước đó!`
-              );
               return prev;
             }
+
+            console.log("containerToAdd after checks OKIKOK");
 
             // Thêm vào đầu danh sách để dễ thấy, trạng thái check sẽ được xử lý ở useEffect dưới
             return [{ ...containerToAdd, checked: true }, ...prev];

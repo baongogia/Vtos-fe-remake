@@ -191,7 +191,7 @@ export const createLenhGiaoContRong = (data: any) => {
 
 // TÍNH Cức
 export const getTinhCuc = (data: any) => {
-  return api.post("v1/billing/tinh-cuoc", data);
+  return api.post("v1/billing/eir-payment/load-payment", data);
 };
 
 // Unit Code

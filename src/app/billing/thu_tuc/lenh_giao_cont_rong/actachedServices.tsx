@@ -317,10 +317,12 @@ export default function ActachedServices({
   // Tính tổng các giá trị
   // const totalAmount = feeData.reduce((sum, item) => sum + item.amount, 0);
   // const totalTax = feeData.reduce((sum, item) => sum + item.taxAmount, 0);
+  console.log("feeContainerMapping:", feeContainerMapping);
 
   const handleConfirmSelection = () => {
     if (containerGridRef.current && selectedFeeId) {
       const selectedRows = containerGridRef.current.api.getSelectedRows();
+      console.log("Selected containers:", selectedRows);
       const containerIds = selectedRows
         .map((container: LocalContainerData) => container.id)
         .filter((id): id is string => id !== undefined);
