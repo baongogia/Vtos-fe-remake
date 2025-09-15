@@ -238,12 +238,16 @@ function EDISubmissionSetup() {
     return acc;
   }, {} as Record<string, any[]>);
 
+  const allTemplates = useMemo(() => {
+    return Object.values(groupedTemplates).flat() as any[];
+  }, [groupedTemplates]);
+
   const tabs = useMemo(() => {
     const entries = Object.entries(groupedTemplates)
       .filter(([, list]) => (list as any[]).length > 0)
       .map(([key, list]) => ({ key, count: (list as any[]).length }));
-    return entries;
-  }, [groupedTemplates]);
+    return [{ key: t("allTab"), count: allTemplates.length }, ...entries];
+  }, [groupedTemplates, allTemplates, t]);
 
   const activeTabIndex = useMemo(() => {
     if (!activeMessageType) return 0;
@@ -260,23 +264,22 @@ function EDISubmissionSetup() {
       setActiveMessageType(null);
       return;
     }
+    if (!activeMessageType) {
+      setActiveMessageType(t("allTab"));
+      return;
+    }
     if (activeMessageType && !tabs.some((t) => t.key === activeMessageType)) {
-      setActiveMessageType(null);
+      setActiveMessageType(t("allTab"));
     }
-  }, [tabs, activeMessageType]);
+  }, [tabs, activeMessageType, t]);
 
-  const isCodecoSelected = useMemo(() => {
-    const selectedSet = new Set(selectedTemplateIds);
-    for (const tpl of templateData) {
-      if (
-        selectedSet.has(tpl.id) &&
-        String(tpl.messageType || "").toLowerCase() === "codeco"
-      ) {
-        return true;
-      }
-    }
-    return false;
-  }, [selectedTemplateIds, templateData]);
+  const showCodecoOptions = useMemo(() => {
+    return (activeMessageType || "").toLowerCase() === "codeco";
+  }, [activeMessageType]);
+
+  const isAllTabSelected = useMemo(() => {
+    return activeMessageType === t("allTab");
+  }, [activeMessageType, t]);
 
   return (
     <div className="edi-submission-setup">
@@ -510,7 +513,6 @@ function EDISubmissionSetup() {
         }
         content3={
           <div
-            className="form-section"
             style={{
               height: "100%",
               overflow: "hidden",
@@ -523,7 +525,7 @@ function EDISubmissionSetup() {
               wrap
               style={{ minWidth: 0, flex: 1, overflow: "auto" }}
             >
-              <Col span={12}>
+              <Col span={4}>
                 <h3 style={{ fontSize: "14px", marginBottom: 8 }}>
                   {t("ftpInfo")}
                 </h3>
@@ -533,7 +535,7 @@ function EDISubmissionSetup() {
                 />
               </Col>
 
-              <Col span={12}>
+              <Col span={8}>
                 <h3 style={{ fontSize: "14px", marginBottom: 8 }}>
                   {t("loginInfo")}
                 </h3>
@@ -553,12 +555,14 @@ function EDISubmissionSetup() {
                 </Row>
               </Col>
 
-              <Col span={24}>
+              <Col span={12}>
                 <div
                   style={{
                     display: "flex",
                     alignItems: "center",
                     gap: "8px",
+                    marginTop: "20px",
+                    height: "100%",
                     width: "100%",
                   }}
                 >
@@ -596,19 +600,19 @@ function EDISubmissionSetup() {
                 </div>
               </Col>
 
-              <Col span={12}>
+              <Col span={8}>
                 <CInputLabel
                   label={t("passPhrase")}
                   style={{ width: "100%", maxWidth: "100%" }}
                 />
               </Col>
-              <Col span={12}>
+              <Col span={8}>
                 <CInputLabel
                   label={t("folder")}
                   style={{ width: "100%", maxWidth: "100%" }}
                 />
               </Col>
-              <Col span={24}>
+              <Col span={8}>
                 <div className="button-area">
                   <Cbutton
                     style={{
@@ -657,22 +661,22 @@ function EDISubmissionSetup() {
               className="template-groups-container"
               style={{ overflow: "auto" }}
             >
-              {isCodecoSelected && (
+              {showCodecoOptions && (
                 <div className="codeco-options">
-                  <span className="codeco-label">CODECO:</span>
+                  <span className="codeco-label">{t("codecoLabel")}</span>
                   <Radio.Group
                     value={codecoTransit}
                     onChange={(e) => setCodecoTransit(e.target.value)}
                     size="small"
                   >
                     <Radio className="custom-radio" value="all">
-                      All Transit
+                      {t("codeco.allTransit")}
                     </Radio>
                     <Radio className="custom-radio" value="transist">
-                      Transit
+                      {t("codeco.transit")}
                     </Radio>
                     <Radio className="custom-radio" value="none">
-                      None Transit
+                      {t("codeco.noneTransit")}
                     </Radio>
                   </Radio.Group>
                 </div>
@@ -747,7 +751,7 @@ function EDISubmissionSetup() {
                 </div>
               </div>
 
-              {activeMessageType && (
+              {activeMessageType && !isAllTabSelected && (
                 <Row
                   gutter={[8, 8]}
                   wrap
@@ -757,6 +761,46 @@ function EDISubmissionSetup() {
                   {(
                     groupedTemplates[activeMessageType] as any[] | undefined
                   )?.map((item: any) => (
+                    <Col span={8} key={item.id}>
+                      <div
+                        className={`template-card ${
+                          selectedTemplateIds.includes(item.id)
+                            ? "selected"
+                            : ""
+                        }`}
+                        onClick={() => handleTemplateSelect(item.id)}
+                      >
+                        <div className="template-card-content">
+                          <div className="template-icon">
+                            <FaFileAlt />
+                          </div>
+                          <div className="template-info">
+                            <span className="template-name">
+                              {item.templateName}
+                            </span>
+                            <span className="template-type">
+                              {item.messageType}
+                            </span>
+                          </div>
+                          <div className="selection-indicator">
+                            {selectedTemplateIds.includes(item.id) && (
+                              <FaCheck />
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </Col>
+                  ))}
+                </Row>
+              )}
+              {isAllTabSelected && (
+                <Row
+                  gutter={[8, 8]}
+                  wrap
+                  className="group-templates"
+                  style={{ marginTop: 8 }}
+                >
+                  {allTemplates.map((item: any) => (
                     <Col span={8} key={item.id}>
                       <div
                         className={`template-card ${

@@ -120,6 +120,13 @@ function Filter() {
     }
   }, [activeTab]);
 
+  // Close modal if switching to electronic invoice tab where next invoice number is hidden
+  useEffect(() => {
+    if (activeTab === "hdDienTu" && isModalVisible) {
+      setIsModalVisible(false);
+    }
+  }, [activeTab, isModalVisible]);
+
   // Set initial position on mount
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -376,71 +383,79 @@ function Filter() {
           placeholder={t("ghichuhoadon")}
         ></textarea>
 
-        <Title level={5} className="card-title">
-          {t("tuychinhhoadonn")}
-        </Title>
-        <Row gutter={12}>
-          <Col span={8}>
-            <Form.Item className="order-form-item" name="loaihoadon">
-              <Cselect
-                label={t("loaihoadon")}
-                options={[
-                  {
-                    value: "vnd",
-                    label: "Hoá đơn VND",
-                  },
-                  {
-                    value: "usd",
-                    label: "Hoá đơn USD",
-                  },
-                ]}
-              />
-            </Form.Item>
-          </Col>
-          <Col span={16}>
-            <Form.Item className="order-form-item" name="tigia">
-              <CInputLabel label={t("tigia")} />
-            </Form.Item>
-          </Col>
-        </Row>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            marginBottom: "12px",
-            cursor: "pointer",
-            borderRadius: "6px",
-            transition: "background-color 0.2s ease",
-          }}
-          onClick={handleOpenModal}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = "#f0f8ff";
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = "transparent";
-          }}
-        >
-          <div style={{ fontWeight: "bold", color: "#0050b3" }}>
-            {t("sohdketiep")}
-          </div>
-          <BsPencilSquare size={20} color="#0050b3" />
-        </div>
-        {declaredInvoiceName && (
-          <div
-            style={{
-              marginLeft: "auto",
-              padding: "4px 8px",
-              backgroundColor: "#e6f7ff",
-              border: "1px solid #91d5ff",
-              borderRadius: "4px",
-              color: "#0050b3",
-              fontWeight: "500",
-              fontSize: "12px",
-            }}
-          >
-            {declaredInvoiceName}
-          </div>
+        {activeTab !== "phieuThu" && (
+          <>
+            <Title level={5} className="card-title">
+              {t("tuychinhhoadonn")}
+            </Title>
+            <Row gutter={12}>
+              <Col span={8}>
+                <Form.Item className="order-form-item" name="loaihoadon">
+                  <Cselect
+                    label={t("loaihoadon")}
+                    options={[
+                      {
+                        value: "vnd",
+                        label: "Hoá đơn VND",
+                      },
+                      {
+                        value: "usd",
+                        label: "Hoá đơn USD",
+                      },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={16}>
+                <Form.Item className="order-form-item" name="tigia">
+                  <CInputLabel label={t("tigia")} />
+                </Form.Item>
+              </Col>
+            </Row>
+          </>
+        )}
+        {activeTab === "hdGiay" && (
+          <>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                marginBottom: "12px",
+                cursor: "pointer",
+                borderRadius: "6px",
+                transition: "background-color 0.2s ease",
+              }}
+              onClick={handleOpenModal}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = "#f0f8ff";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "transparent";
+              }}
+            >
+              <div style={{ fontWeight: "bold", color: "#0050b3" }}>
+                {t("sohdketiep")}
+              </div>
+              <BsPencilSquare size={20} color="#0050b3" />
+            </div>
+            {declaredInvoiceName && (
+              <div
+                style={{
+                  marginLeft: "auto",
+                  padding: "4px 8px",
+                  backgroundColor: "#e6f7ff",
+                  border: "1px solid #91d5ff",
+                  borderRadius: "4px",
+                  color: "#0050b3",
+                  fontWeight: "500",
+                  fontSize: "12px",
+                }}
+              >
+                {declaredInvoiceName}
+              </div>
+            )}
+          </>
         )}
       </Card>
 
@@ -450,7 +465,7 @@ function Filter() {
             ? `${t("khaibaosohoadon")} - Sửa`
             : t("khaibaosohoadon")
         }
-        open={isModalVisible}
+        open={isModalVisible && activeTab === "hdGiay"}
         onCancel={handleCloseModal}
         centered
         footer={[
