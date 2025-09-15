@@ -60,45 +60,58 @@ export const deteleCallsignByOPR = (id: string) => {
   return api.delete(`/v1/edi/convert-call-sign/${id}`);
 };
 
-// Danh sách đối tác
+// Danh sách đối tác - partners list
 export const getPartnersList = () => {
   return api.get(`/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac`);
 };
 
-export const addPartnersList = (data: dtoPartnersList) => {
-  return api.post("/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac", data);
+export const addPartnersList = (data: dtoPartnersList[]) => {
+  return api.post("/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac", {
+    payload: data,
+  });
 };
 
-export const updatePartnersList = (id: string, data: dtoPartnersList) => {
-  return api.put(
-    `/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac/${id}`,
-    data
-  );
+export const updatePartnersList = (id: string, data: dtoPartnersList[]) => {
+  return api.put(`/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac/${id}`, {
+    payload: data,
+  });
 };
 
 export const detelePartnersList = (id: string) => {
   return api.delete(`/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac/${id}`);
 };
 
-export const getPartnerSchedulesList = (partnerCode: string) => {
-  return api.get(
-    `/v1/edi/partner-list/partner-schedule?partnerCode=${partnerCode}`
-  );
+// Danh sách đối tác - partner schedules list
+export const getPartnerSchedulesList = (
+  operatorCode: string,
+  operatorType: string
+) => {
+  return api.get(`/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac`, {
+    params: {
+      operatorCode,
+      operatorType,
+    },
+  });
 };
 
-export const addPartnerSchedulesList = (data: dtoPartnerSchedulesList) => {
-  return api.post("/v1/edi/partner-list/partner-schedule", data);
+export const addPartnerSchedulesList = (payload: dtoPartnerSchedulesList[]) => {
+  return api.post("/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac", {
+    payload,
+  });
 };
 
 export const updatePartnerSchedulesList = (
-  id: string,
-  data: dtoPartnerSchedulesList
+  payload: dtoPartnerSchedulesList[]
 ) => {
-  return api.put(`/v1/edi/partner-list/partner-schedule/${id}`, data);
+  return api.put("/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac", {
+    payload,
+  });
 };
 
 export const detelePartnerSchedulesList = (id: string) => {
-  return api.delete(`/v1/edi/partner-list/partner-schedule/${id}`);
+  return api.delete(
+    `/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac/${id}`
+  );
 };
 
 // Định dạng file EDI

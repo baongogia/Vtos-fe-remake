@@ -83,8 +83,8 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
       return;
     }
     const rowData = selectedRows[0];
-    const partnerCode = rowData.partnerCode;
-    const partnerType = rowData.partnerType;
+    const partnerCode = rowData.operatorCode || rowData.partnerCode;
+    const partnerType = rowData.operatorType || rowData.partnerType;
 
     onRowSelect(partnerCode, partnerType);
   };
@@ -107,8 +107,7 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
         },
         valueSetter: (params: any) => {
           if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
-            params.data.messageId = params.newValue.toUpperCase();
+            params.data.operatorCode = String(params.newValue).toUpperCase();
             return true;
           }
           return false;
@@ -121,9 +120,8 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
         filter: true,
         flex: 0.9,
         valueSetter: (params: any) => {
-          if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
-            params.data.messageId = params.newValue.toUpperCase();
+          if (params.newValue !== undefined) {
+            params.data.description = params.newValue;
             return true;
           }
           return false;
@@ -136,9 +134,8 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
         filter: true,
         flex: 0.9,
         valueSetter: (params: any) => {
-          if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
-            params.data.messageId = params.newValue.toUpperCase();
+          if (params.newValue !== undefined) {
+            params.data.email = params.newValue;
             return true;
           }
           return false;
@@ -151,9 +148,8 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
         filter: true,
         flex: 1,
         valueSetter: (params: any) => {
-          if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
-            params.data.messageId = params.newValue.toUpperCase();
+          if (params.newValue !== undefined) {
+            params.data.ccEmail = params.newValue;
             return true;
           }
           return false;
@@ -167,7 +163,7 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
         flex: 1,
         valueSetter: (params: any) => {
           if (params.newValue) {
-            params.data.messageId = params.newValue.toUpperCase();
+            params.data.senderId = String(params.newValue).toUpperCase();
             return true;
           }
           return false;
@@ -181,8 +177,7 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
         flex: 1,
         valueSetter: (params: any) => {
           if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
-            params.data.messageId = params.newValue.toUpperCase();
+            params.data.locationId = String(params.newValue).toUpperCase();
             return true;
           }
           return false;
@@ -196,8 +191,7 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
         flex: 1,
         valueSetter: (params: any) => {
           if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
-            params.data.messageId = params.newValue.toUpperCase();
+            params.data.relatedString = String(params.newValue).toUpperCase();
             return true;
           }
           return false;
@@ -268,27 +262,46 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
       try {
         // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
-          await Promise.all(
-            newRows.map(async (row) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(([value]) => value !== "")
-              ) as unknown as dtoPartnersList;
-              await addPartnersList(filteredRow);
-            })
-          );
+          const payload = newRows.map((row) => {
+            const filteredRow = Object.fromEntries(
+              Object.entries(row).filter(([value]) => value !== "")
+            ) as unknown as dtoPartnersList;
+            return filteredRow;
+          });
+          await addPartnersList(payload);
           showSuccess(mes("success.rowsAdded", { count: newRows.length }));
         }
 
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
-          await Promise.all(
-            changedPartnerValues.map(async (row) => {
-              const updateData: any = {
-                ...row.data,
+          // Build full payloads from current rowData for each updated id
+          const updates = updatedRows
+            .filter((r) => !!r.id)
+            .map((r) => {
+              const current = rowData.find((x) => x.id === r.id) || r;
+              const fullPayload: any = {
+                unitKey: Date.now() + "_" + r.id,
+                operatorCode: current.operatorCode ?? "",
+                operatorType: current.operatorType ?? "*",
+                description: current.description ?? "",
+                email: current.email ?? "",
+                ccEmail: current.ccEmail ?? "",
+                senderId: current.senderId ?? "",
+                locationId: current.locationId ?? "",
+                relatedString: current.relatedString ?? "",
+                relatedDateFormat: current.relatedDateFormat ?? "",
+                isSender: current.isSender ?? null,
+                prepartionDate: current.prepartionDate ?? null,
               };
-              await updatePartnersList(row.id || "", updateData);
-            })
-          );
+              return { id: r.id as string, data: fullPayload };
+            });
+
+          if (updates.length > 0) {
+            await Promise.all(
+              updates.map((u) => updatePartnersList(u.id, u.data))
+            );
+          }
+
           setChangedPartnerValues([]);
           showSuccess(
             mes("success.customersUpdated", { count: updatedRows.length })
@@ -316,6 +329,7 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
     fetchData,
     rowDataTempPartner,
     changedPartnerValues,
+    rowData,
   ]);
 
   // Xử lý khi nhấn OK trên Modal
@@ -326,17 +340,17 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
 
         for (let i = 0; i < newRowsCount; i++) {
           newRows.push({
-            partnerCode: "",
-            partnerType: "*",
-            description: null,
-            email: null,
+            unitKey: `${Date.now()}_${i}`,
+            operatorCode: "",
+            operatorType: "*",
+            locationId: "",
+            senderId: "",
             isSender: null,
-            senderId: null,
-            locationId: null,
-            relatedString: null,
-            relatedDateFormat: null,
-            chkStuffUnStuff: false,
-            ccEmail: null,
+            description: "",
+            email: "",
+            ccEmail: "",
+            relatedString: "",
+            relatedDateFormat: "",
             prepartionDate: null,
           });
         }

@@ -4799,7 +4799,14 @@
     "sftp": "sFTP",
     "secretKey": "Khóa bí mật",
     "passPhrase": "PassPhrase",
-    "folder": "Folder"
+    "folder": "Folder",
+    "allTab": "Tất cả",
+    "codecoLabel": "CODECO:",
+    "codeco": {
+      "allTransit": "Tất cả trung chuyển",
+      "transit": "Trung chuyển",
+      "noneTransit": "Không trung chuyển"
+    }
   },
   "EDIFileFormat": {
     "partnerType": "Loại đối tác",

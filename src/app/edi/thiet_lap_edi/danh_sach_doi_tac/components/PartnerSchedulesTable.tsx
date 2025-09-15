@@ -60,7 +60,10 @@ function PartnerSchedulesTable({
   const fetchScheduleData = useCallback(async () => {
     if (partnerCode) {
       try {
-        const responseShipSchedule = await getPartnerSchedulesList(partnerCode);
+        const responseShipSchedule = await getPartnerSchedulesList(
+          partnerCode,
+          partnerType
+        );
         const detailData = Array.isArray(responseShipSchedule.data.data)
           ? responseShipSchedule.data.data
           : [];
@@ -71,7 +74,7 @@ function PartnerSchedulesTable({
         showError(mes("error.serverInfor"));
       }
     }
-  }, [partnerCode, mes]);
+  }, [partnerCode, mes, partnerType]);
 
   useEffect(() => {
     fetchScheduleData();
@@ -340,30 +343,48 @@ function PartnerSchedulesTable({
         }
 
         if (newRows.length > 0) {
-          await Promise.all(
-            newRows.map(async (row: any) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(([value]) => value !== "")
-              ) as dtoPartnerSchedulesList;
-              await addPartnerSchedulesList(filteredRow);
-            })
-          );
-          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
+          const payload = newRows.map((row: any) => {
+            const item: dtoPartnerSchedulesList = {
+              unitKey: row.unitKey || undefined,
+              operatorCode: partnerCode,
+              operatorType: partnerType,
+              messageId: row.messageId ?? null,
+              timeFrom: row.timeFrom ?? null,
+              timeTo: row.timeTo ?? null,
+              sendAt: row.sendAt ?? null,
+              strSubject: row.strSubject ?? null,
+              strBody: row.strBody ?? null,
+              dateFormat: row.dateFormat ?? null,
+            } as any;
+            return item;
+          });
+          await addPartnerSchedulesList(payload);
+          showSuccess(mes("success.rowsAdded", { count: payload.length }));
         }
 
         // Cập nhật các hàng đã chỉnh sửa
         if (updatedRows.length > 0) {
-          await Promise.all(
-            changedScheduleValues.map(async (row) => {
-              const updateData: any = {
-                ...row.data,
-              };
-              await updatePartnerSchedulesList(row.id || "", updateData);
-            })
-          );
+          const payload = updatedRows.map((row: any) => {
+            const current =
+              rowData2.find((x) => x.messageId === row.messageId) || row;
+            const item: dtoPartnerSchedulesList = {
+              unitKey: current.unitKey || undefined,
+              operatorCode: partnerCode,
+              operatorType: partnerType,
+              messageId: current.messageId ?? null,
+              timeFrom: current.timeFrom ?? null,
+              timeTo: current.timeTo ?? null,
+              sendAt: current.sendAt ?? null,
+              strSubject: current.strSubject ?? null,
+              strBody: current.strBody ?? null,
+              dateFormat: current.dateFormat ?? null,
+            } as any;
+            return item;
+          });
+          await updatePartnerSchedulesList(payload);
           setChangedScheduleValues([]);
           showSuccess(
-            mes("success.customersUpdated", { count: updatedRows.length })
+            mes("success.customersUpdated", { count: payload.length })
           );
         }
 
