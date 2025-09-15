@@ -13,6 +13,7 @@ import "./index.scss";
 import { IoAddCircleOutline } from "react-icons/io5";
 import { TbCloudDownload } from "react-icons/tb";
 import { GoTrash } from "react-icons/go";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 
 // Export the type so it can be imported by other components
 export type ActionButtonsProps = {
@@ -35,6 +36,8 @@ export type ActionButtonsProps = {
   // Updated type to accept both ReactNode and objects with return property
   buttonProps?: React.ReactNode | { return: React.ReactNode } | any;
   saveButtonContent?: React.ReactNode; // add this line
+  haveQuery?: boolean;
+  onQuery?: () => void;
 };
 
 const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
@@ -55,6 +58,8 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     onModalCancel,
     buttonProps, // Add buttonProps to destructuring
     saveButtonContent, // add this line
+    haveQuery = false,
+    onQuery,
   }) => {
     const t = useTranslations("ActionButtons");
     const dispatch = useDispatch();
@@ -138,7 +143,35 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
         <>
           {/* Custom Button Props */}
           {renderButtonProps()}
-
+          {haveQuery && (
+            <>
+              <Button
+                htmlType="submit"
+                className="btn-query"
+                onClick={onQuery}
+                type="default"
+                style={{
+                  padding: "18px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                  marginLeft: "12px",
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("query")}
+              </Button>
+              <div
+                className="vertical-divider"
+                style={{
+                  display: hideDivider ? "none" : "inline-block",
+                }}
+              ></div>
+            </>
+          )}
           {/* Button Add */}
           <Button
             className="btn-add"

@@ -346,8 +346,8 @@ function LayoutContent({
         >
           <section
             style={{
-              flex: 7,
-              width: "70%",
+              flex: 3,
+              width: "30%",
               borderRadius: "10px",
               height: "100%",
               display: "flex",
@@ -357,35 +357,54 @@ function LayoutContent({
             }}
           >
             <section
-              className="content1"
+              className={`content1 ${
+                option?.hideContent === 1 ? "hideContent" : ""
+              }`}
               style={{
                 width: "100%",
                 backgroundColor: "#fff",
                 padding: "12px",
                 borderRadius: "10px",
                 border: "1px solid #e0e0e0",
-                height: "calc(50% + 8px)",
+                height: "100%",
                 overflow: "hidden",
               }}
             >
               {content1}
             </section>
             <section
-              className="content2"
+              className={`content2 ${
+                option?.hideContent === 2 ? "hideContent" : ""
+              }`}
               style={{
                 width: "100%",
                 backgroundColor: "#fff",
                 padding: "12px",
                 border: "1px solid #e0e0e0",
                 borderRadius: "10px",
-                height: "calc((100% - 12px) / 4)",
+                height: "100%",
                 overflow: "hidden",
               }}
             >
               {content2}
             </section>
+          </section>
+          <section
+            style={{
+              flex: 7,
+              width: "70%",
+              height: "100%",
+              borderRadius: "10px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+              minHeight: 0,
+            }}
+          >
             <section
-              className="content3"
+              className={`content3 ${
+                option?.hideContent === 3 ? "hideContent" : ""
+              }`}
               style={{
                 width: "100%",
                 backgroundColor: "#fff",
@@ -398,28 +417,16 @@ function LayoutContent({
             >
               {content3}
             </section>
-          </section>
-          <section
-            style={{
-              flex: 3,
-              width: "30%",
-              height: "100%",
-              borderRadius: "10px",
-              display: "flex",
-              flexDirection: "column",
-              gap: "12px",
-              minHeight: 0,
-            }}
-          >
             <section
               style={{
                 borderRadius: "10px",
                 border: "1px solid #e0e0e0",
                 backgroundColor: "#fff",
                 overflow: "hidden",
-                height: "calc((100% - 12px) / 2)",
               }}
-              className="content4"
+              className={`content4 ${
+                option?.hideContent === 4 ? "hideContent" : ""
+              }`}
             >
               {content4}
             </section>
@@ -431,7 +438,9 @@ function LayoutContent({
                 overflow: "hidden",
                 height: "calc((100% - 12px) / 2)",
               }}
-              className="content5"
+              className={`content5 ${
+                option?.hideContent === 5 ? "hideContent" : ""
+              }`}
             >
               {content5}
             </section>

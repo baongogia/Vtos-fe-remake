@@ -31,6 +31,7 @@
     "changepass": "Change password"
   },
   "ActionButtons": {
+    "query": "Query",
     "add": "New",
     "delete": "Delete",
     "save": "Save",
@@ -2560,7 +2561,8 @@
       "numberType": "The {field} field must be a number",
       "dangerousCargo": "The {field} field is required for dangerous cargo with refrigeration",
       "overSizeCargo": "The {field} field is required for oversized cargo",
-      "specialOverSizeCargo": "The {field} field is required for special oversized cargo"
+      "specialOverSizeCargo": "The {field} field is required for special oversized cargo",
+      "minimumValue": "The {field} field must have a value >= {minValue}"
     },
     "addRowsTitle": "Add Rows",
     "addRowsPrompt": "Number of rows to add:",
@@ -4943,6 +4945,7 @@
     "search": "Search..."
   },
   "EDISubmissionSetup": {
+    "template": "Template",
     "partner": "Partner",
     "timeSetup": "Time Setup",
     "resendInterval": "Resend Interval",
@@ -7457,6 +7460,8 @@
     "allColumnsMustBeFilled": "All columns must be filled before saving!"
   },
   "CHE": {
+    "containerNo": "Container No",
+    "yardPosition": "Yard Position",
     "equipment_not_selected": "No equipment selected",
     "container_no_container_below": "Cannot reposition because there is no container below!",
     "equipment_please_select": "Please select equipment before taking the job",
@@ -8450,6 +8455,22 @@
     "thanhtien": "Subtotal",
     "tienthue": "Tax Amount",
     "tongtien": "Total Amount",
+    "tariffCode": "Code BC",
+    "tariffName": "Tariff Name",
+    "invoiceNote": "Invoice Notes",
+    "unit": "Unit",
+    "direction": "Direction",
+    "itemType": "Item Type",
+    "size": "SIZE",
+    "fe": "F/E",
+    "domesticInternational": "Domestic/International (L/F)",
+    "quantity": "Quantity",
+    "unitPriceWithTax": "Unit Price Including Tax",
+    "unitPriceWithoutTax": "Unit Price Excluding Tax",
+    "amount": "Amount",
+    "taxPercent": "Tax (%)",
+    "taxAmount": "Tax Amount",
+    "totalAmount": "Total Amount",
     "phieuThu": "Receipt",
     "hdGiay": "Paper Invoice",
     "hdDienTu": "Electronic Invoice",

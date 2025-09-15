@@ -177,8 +177,8 @@ export const addEdiSystemConfig = (data: any) => {
   return api.post(`/v1/edi/he-thong/cau-hinh-edi`, { payload: [data] });
 };
 
-export const updateEdiSystemConfig = (id: string, data: any) => {
-  return api.put(`/v1/edi/he-thong/cau-hinh-edi/${id}`, { payload: [data] });
+export const updateEdiSystemConfig = (data: any) => {
+  return api.put(`/v1/edi/he-thong/cau-hinh-edi`, { payload: [data] });
 };
 
 export const deteleEdiSystemConfig = (id: string) => {

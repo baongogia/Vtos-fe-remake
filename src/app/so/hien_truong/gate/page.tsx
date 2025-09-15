@@ -754,6 +754,18 @@ export default function Page() {
       return;
     }
 
+    if (selectedGate.includes("IN") && containerDetail.cjModeCd === "TRAR") {
+      if (
+        isEmpty(selectedBlock) ||
+        isEmpty(selectedBay) ||
+        isEmpty(selectedRow) ||
+        isEmpty(selectedTier) ||
+        isEmpty(equipmentValue)
+      ) {
+        showError(t("pleaseEnterFullInformation"));
+      }
+    }
+
     if (
       isEmpty(currentDetail.truckNo) ||
       isEmpty(currentDetail.trailersNumber) ||

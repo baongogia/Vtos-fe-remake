@@ -126,7 +126,7 @@ const InputPhone: React.FC<InputPhoneProps> = ({
           <div className="ship-info-input" onClick={showModal}>
             <div className="ship-info-content">
               <div className="ship-main-info">
-                <BsTelephone className="ship-icon" />
+                <BsTelephone color="#0b3b8a" />
                 <span className="ship-primary">
                   {selectedShipData.madt} - {selectedShipData.ten}
                 </span>
@@ -147,7 +147,7 @@ const InputPhone: React.FC<InputPhoneProps> = ({
                   style={{ color: "#ff4d4f", cursor: "pointer" }}
                 />
               )}
-              <MdChangeCircle className="change-icon" />
+              <MdChangeCircle color="#0b3b8a" />
             </div>
           </div>
         ) : (
@@ -157,7 +157,7 @@ const InputPhone: React.FC<InputPhoneProps> = ({
             className="input-container"
             onClick={showModal}
             onChange={handleInputChange}
-            prefix={<BsTelephone style={{ color: "#0b3b8a" }} />}
+            prefix={<BsTelephone color="#0b3b8a" />}
             suffix={
               <div
                 style={{ display: "flex", alignItems: "center", gap: "8px" }}
@@ -172,11 +172,7 @@ const InputPhone: React.FC<InputPhoneProps> = ({
                     }}
                   />
                 )}
-                <MdChangeCircle
-                  size={20}
-                  style={{ color: "#0b3b8a" }}
-                  onClick={showModal}
-                />
+                <MdChangeCircle size={20} onClick={showModal} color="#0b3b8a" />
               </div>
             }
             disabled={disabled}

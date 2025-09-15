@@ -32,6 +32,7 @@
   },
   "ActionButtons": {
     "add": "Thêm dòng",
+    "query": "Truy vấn",
     "delete": "Xóa",
     "save": "Lưu",
     "confirmDelete": "Bạn có chắc chắn muốn xóa",
@@ -2559,7 +2560,8 @@
       "numberType": "{field} phải là số",
       "dangerousCargo": "{field} không được để trống cho hàng nguy hiểm có làm lạnh",
       "overSizeCargo": "{field} không được để trống cho hàng quá khổ",
-      "specialOverSizeCargo": "{field} không được để trống cho hàng quá khổ đặc biệt"
+      "specialOverSizeCargo": "{field} không được để trống cho hàng quá khổ đặc biệt",
+      "minimumValue": "{field} phải có giá trị >= {minValue}"
     },
     "addRowsTitle": "Thêm Dòng",
     "addRowsPrompt": "Số dòng bạn muốn thêm:",
@@ -4737,6 +4739,7 @@
     "placeholder": "Số dòng bạn muốn thêm"
   },
   "EDISubmissionSetup": {
+    "template": "Mẫu",
     "partner": "Đối tác",
     "timeSetup": "Thiết lập thời gian",
     "resendInterval": "Khoảng thời gian gửi lại",
@@ -7294,6 +7297,8 @@
     "allColumnsMustBeFilled": "Tất cả các cột phải được điền đầy đủ trước khi lưu!"
   },
   "CHE": {
+    "containerNo": "Số Container",
+    "yardPosition": "Vị trí bãi",
     "equipment_not_selected": "Chưa chọn thiết bị",
     "container_no_container_below": "Không thể đảo chuyển vì không có container bên dưới",
     "equipment_please_select": "Vui lòng chọn thiết bị trước khi lấy công việc",
@@ -8364,6 +8369,22 @@
     "thanhtien": "Thành tiền",
     "tienthue": "Tiền thuế",
     "tongtien": "Tổng tiền",
+    "tariffCode": "Mã BC",
+    "tariffName": "Tên biểu cước",
+    "invoiceNote": "Ghi chú hóa đơn",
+    "unit": "ĐVT",
+    "direction": "Hướng",
+    "itemType": "Loại hàng",
+    "size": "SIZE",
+    "fe": "F/E",
+    "domesticInternational": "Nội Ngoại (L/F)",
+    "quantity": "Số Lượng",
+    "unitPriceWithTax": "Đơn giá gồm thuế",
+    "unitPriceWithoutTax": "Đơn giá chưa thuế",
+    "amount": "Thành tiền",
+    "taxPercent": "Thuế (%)",
+    "taxAmount": "Tiền thuế",
+    "totalAmount": "Tổng tiền",
     "phieuThu": "Phiếu thu",
     "hdGiay": "HĐ giấy",
     "hdDienTu": "HĐ điện tử",

@@ -1,5 +1,4 @@
 .edi-submission-setup {
-  // Section styling for better visual separation
   .section-container {
     border: 1px solid #e6f7ff;
     border-radius: 8px;
@@ -75,6 +74,471 @@
     }
   }
 
+  .card-title {
+    color: #0050b3;
+    margin-bottom: 12px !important;
+    font-weight: 600;
+    border-bottom: 2px solid #d6e4ff;
+    padding-bottom: 6px;
+    position: relative;
+    font-size: 14px;
+
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, #0050b3, #1890ff);
+      border-radius: 1px;
+    }
+  }
+
+  .template-card {
+    width: 100%;
+    height: 45px;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+
+    // Remove sliding bar and lift; use background color change instead
+    &::before {
+      display: none;
+    }
+
+    &:hover {
+      border-color: #5dc9ef;
+      box-shadow: 0 8px 25px rgba(93, 201, 239, 0.15);
+      transform: translateY(-2px);
+
+      &::before {
+        transform: scaleX(1);
+      }
+
+      .template-icon {
+        color: #5dc9ef;
+        transform: scale(1.1);
+      }
+
+      .template-name {
+        color: #1890ff;
+      }
+    }
+
+    &.selected {
+      border-color: #1890ff;
+      background: linear-gradient(135deg, #e6f7ff 0%, #f0f9ff 100%);
+      box-shadow: 0 8px 25px rgba(24, 144, 255, 0.2);
+
+      &::before {
+        transform: scaleX(1);
+        background: linear-gradient(90deg, #1890ff, #40a9ff);
+      }
+
+      .template-icon {
+        color: #1890ff;
+      }
+
+      .template-name {
+        color: #1890ff;
+        font-weight: 600;
+      }
+
+      .selection-indicator {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      // Hover on selected: slightly deeper background
+      &:hover {
+        background: #dbeeff;
+      }
+    }
+
+    .template-card-content {
+      display: flex;
+      align-items: center;
+      padding: 6px 8px;
+      height: 100%;
+      position: relative;
+    }
+
+    .template-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%);
+      border-radius: 6px;
+      color: #5dc9ef;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+      margin-right: 8px;
+    }
+
+    .template-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .template-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 1px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .template-type {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+    }
+
+    .selection-indicator {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 16px;
+      height: 16px;
+      background: #1890ff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 8px;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    // Responsive design
+    @media (max-width: 768px) {
+      height: 35px;
+
+      .template-card-content {
+        padding: 4px 6px;
+      }
+
+      .template-icon {
+        width: 24px;
+        height: 24px;
+        font-size: 12px;
+        margin-right: 6px;
+      }
+
+      .template-name {
+        font-size: 14px;
+      }
+
+      .template-type {
+        font-size: 10px;
+      }
+    }
+
+    // Animation for card entrance
+    animation: cardEntrance 0.5s ease-out;
+  }
+
+  @keyframes cardEntrance {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  // Staggered animation for multiple cards
+  .template-card:nth-child(1) {
+    animation-delay: 0.1s;
+  }
+  .template-card:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .template-card:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .template-card:nth-child(4) {
+    animation-delay: 0.4s;
+  }
+  .template-card:nth-child(5) {
+    animation-delay: 0.5s;
+  }
+  .template-card:nth-child(6) {
+    animation-delay: 0.6s;
+  }
+
+  // Template Groups Styling
+  .template-groups-container {
+    height: 100%;
+    overflow-y: auto;
+    padding-right: 4px;
+
+    // Hide scrollbar but keep functionality
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* Internet Explorer 10+ */
+
+    &::-webkit-scrollbar {
+      display: none; /* WebKit browsers (Chrome, Safari, Edge) */
+    }
+  }
+
+  .template-group {
+    margin-bottom: 20px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  // Flat list (show all by default)
+  .template-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .template-card {
+      height: 44px;
+    }
+  }
+
+  // Tabs for message types
+  .template-tabs {
+    margin-bottom: 12px;
+    .tabs {
+      position: relative;
+      display: grid;
+      margin-top: 0px !important;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      align-items: start;
+      gap: 6px;
+      background: #f5f9ff;
+      border: 1px solid #e6f7ff;
+      border-radius: 10px;
+      padding: 6px;
+      overflow: hidden;
+    }
+
+    .tab-column {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tab {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: #1e293b;
+      font-weight: 600;
+      transition: color 0.25s ease;
+      padding: 0 8px;
+
+      &.active {
+        color: #0f51a2;
+      }
+    }
+
+    .tab-label {
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      max-width: 160px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .tab-count {
+      background: #085cb1;
+      color: #fff;
+      border-radius: 10px;
+      padding: 0 6px;
+      font-size: 11px;
+      line-height: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tab-slider {
+      position: absolute;
+      inset: 4px auto 4px 4px;
+      height: calc(100% - 8px);
+      background: linear-gradient(135deg, #e6f7ff 0%, #d6ecff 100%);
+      border: 1px solid #bfe3ff;
+      border-radius: 8px;
+      box-shadow: inset 0 1px 2px rgba(24, 144, 255, 0.2),
+        0 2px 8px rgba(24, 144, 255, 0.12);
+      transition: transform 0.3s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .tab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 2px;
+
+      scrollbar-width: thin;
+      &::-webkit-scrollbar {
+        width: 6px;
+      }
+      &::-webkit-scrollbar-thumb {
+        background: #cfe8ff;
+        border-radius: 6px;
+      }
+    }
+
+    // Grid (3 per row) inside active tab column, scroll within column
+    .tab-grid {
+      max-height: 300px;
+      overflow-y: auto;
+      margin-right: 2px;
+
+      scrollbar-width: thin;
+      &::-webkit-scrollbar {
+        width: 6px;
+      }
+      &::-webkit-scrollbar-thumb {
+        background: #cfe8ff;
+        border-radius: 6px;
+      }
+    }
+  }
+
+  .codeco-options {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    background: #f0f7ff;
+    border: 1px solid #e0f0ff;
+    border-radius: 8px;
+
+    .codeco-label {
+      font-weight: 600;
+      color: #0f51a2;
+      white-space: nowrap;
+    }
+
+    .ant-radio-wrapper {
+      font-size: 12px;
+    }
+  }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background: #e6f7ff;
+    border: 1px solid #0f51a2;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 8px solid #e2e8f0;
+      transform: translateY(-1px);
+    }
+  }
+
+  .group-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .group-count {
+    font-size: 12px;
+    font-weight: 500;
+    color: #ffffff;
+    background: #085cb1;
+    padding: 2px 8px;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .group-templates {
+    margin-bottom: 0;
+  }
+
+  // Responsive design for groups
+  @media (max-width: 768px) {
+    .template-group {
+      margin-bottom: 16px;
+    }
+
+    .group-header {
+      padding: 6px 10px;
+      margin-bottom: 10px;
+    }
+
+    .group-title {
+      font-size: 12px;
+    }
+
+    .group-count {
+      font-size: 10px;
+      padding: 1px 6px;
+    }
+  }
+
   .ant-checkbox-label {
     display: flex;
     align-items: center;
@@ -88,7 +552,7 @@
   // Form section styling
   .form-section {
     border-radius: 8px;
-    padding-top: 8px;
+    padding: 12px;
     position: relative;
     height: 100%;
     display: flex;
@@ -96,16 +560,16 @@
     box-sizing: border-box;
     overflow: hidden;
 
-    &::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, #5dc9ef, #1890ff);
-      border-radius: 8px 8px 0 0;
-    }
+    // &::before {
+    //   content: "";
+    //   position: absolute;
+    //   top: 0;
+    //   left: 0;
+    //   right: 0;
+    //   height: 3px;
+    //   background: linear-gradient(90deg, #5dc9ef, #1890ff);
+    //   border-radius: 8px 8px 0 0;
+    // }
   }
 
   // Grid section styling
@@ -140,10 +604,6 @@
     background-color: #e6f7ff;
     transition: all 0.3s;
     position: relative;
-  }
-
-  .form-section-email {
-    padding: 12px;
   }
 
   .custom-checkbox .ant-checkbox-inner:hover {
@@ -278,29 +738,30 @@
   // Override fixed heights from LayoutContent component
   .content1,
   .content2,
-  .content3,
-  .content4,
   .content5 {
     box-sizing: border-box;
     overflow: hidden !important;
-    height: 100% !important;
     display: flex !important;
     flex-direction: column !important;
     min-height: 0 !important;
   }
 
-  // Make sure all content inside these areas can scroll if needed
-  .content1 > *,
-  .content2 > *,
-  .content3 > *,
-  .content4 > *,
-  .content5 > * {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
+  // Content 1, 2, 3, 5: Fill full height without overflow
+  .content1,
+  .content2,
+  .content3,
+  .content5 {
+    > * {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
   }
 
-  // Set specific height ratios for content areas
+  // Set specific flex ratios for content areas in layout type 7
   // content1 = 50% of left column
   .content1 {
     flex: 0 0 50% !important;
@@ -313,7 +774,6 @@
   // Ensure the filter row in content1 is visible
   .content1 .ant-row {
     z-index: 1 !important;
-    padding: 8px !important;
     margin-bottom: 8px !important;
   }
 
@@ -330,79 +790,48 @@
     overflow: auto !important;
   }
 
-  // content2 = content3 = 25% of left column each
+  // content2 = 50% of left column
   .content2 {
-    flex: 0 0 25% !important;
-    height: 25% !important;
-    max-height: 25% !important;
+    flex: 0 0 50% !important;
+    height: 50% !important;
+    max-height: 50% !important;
     min-height: 0 !important;
   }
 
   .content3 {
-    flex: 0 0 25% !important;
-    height: 25% !important;
-    max-height: 25% !important;
+    flex: 0 0 24.4% !important;
+    height: 24.4% !important;
+    max-height: 24.4% !important;
     min-height: 0 !important;
   }
 
-  // content4 = 50% of right column (same as content1)
   .content4 {
-    flex: 0 0 50% !important;
-    height: 50% !important;
-    max-height: 50% !important;
+    flex: 0 0 24.4% !important;
+    height: 24.4vh !important;
+    max-height: 24.4vh !important;
     min-height: 0 !important;
+    overflow: auto !important;
+
+    // Ensure template cards fit properly in the container
+    .ant-row {
+      height: 100%;
+      align-content: flex-start;
+    }
   }
 
-  // content5 = 50% of right column (content2 + content3 = content5)
+  // content5 = 52% of right column
   .content5 {
-    flex: 0 0 50% !important;
-    height: 50% !important;
-    max-height: 50% !important;
+    flex: 0 0 52% !important;
+    height: 52% !important;
+    overflow: hidden !important;
+    max-height: 52% !important;
     min-height: 0 !important;
   }
 
-  // Override parent container heights to ensure proper flex behavior
+  // Ensure proper height behavior for the main container
   .edi-submission-setup {
-    height: 100vh !important;
-    max-height: 100vh !important;
-    overflow: hidden !important;
-  }
-
-  // Remove any scrollbars from the page
-  body,
-  html {
-    overflow: hidden !important;
-    height: 100vh !important;
-    max-height: 100vh !important;
-  }
-
-  // Ensure the main layout container uses flex properly
-  .edi-submission-setup > div {
     height: 100% !important;
-    display: flex !important;
-    flex-direction: row !important;
-  }
-
-  // Left column (content1, content2, content3)
-  .edi-submission-setup > div > section:first-child {
-    flex: 7 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    height: 100% !important;
-    max-height: 100% !important;
     overflow: hidden !important;
-    min-height: 0 !important;
-  }
-
-  // Right column (content4, content5)
-  .edi-submission-setup > div > section:last-child {
-    flex: 3 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    height: 100% !important;
-    max-height: 100% !important;
-    overflow: hidden !important;
-    min-height: 0 !important;
   }
 
   // Ensure tables and other components fit
@@ -426,6 +855,159 @@
   }
 
   // Force all elements to be responsive and fit within viewport
+  * {
+    box-sizing: border-box !important;
+  }
+
+  // Ensure proper box-sizing for all elements
+  .edi-submission-setup * {
+    box-sizing: border-box !important;
+  }
+
+  // Full height layout utilities - Make content fill containers completely
+  .edi-submission-setup {
+    // Content1: Email form - proportional height distribution
+    .content1 {
+      .form-section-email {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+
+        .ant-row {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+
+          .ant-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 0;
+          }
+
+          // Button area at bottom
+          .button-area {
+            flex: 0 0 auto;
+            margin-top: auto;
+          }
+        }
+      }
+    }
+
+    // Content2: Time setup - proportional sections
+    .content2 {
+      > div {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+
+        .ant-row {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+
+          .ant-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+
+            .section-container {
+              flex: 1;
+              display: flex;
+              flex-direction: column;
+
+              .ant-row {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+
+                .ant-col {
+                  flex: 1;
+                  display: flex;
+                  align-items: center;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Content3: FTP form - proportional height
+    .content3 {
+      .form-section {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+
+        .ant-row {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+
+          .ant-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 0;
+          }
+
+          // Button area at bottom
+          .button-area {
+            flex: 0 0 auto;
+            margin-top: auto;
+          }
+        }
+      }
+    }
+
+    // Content5: Submission table - header + table layout
+    .content5 {
+      > div {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+
+        // Header controls - fixed size
+        .ant-row:first-child {
+          flex: 0 0 auto;
+        }
+
+        // Table area - fill remaining space
+        > div:last-child {
+          flex: 1;
+          min-height: 0;
+          overflow: hidden;
+        }
+      }
+    }
+
+    // Form elements should fill their allocated space
+    .content1,
+    .content2,
+    .content3,
+    .content5 {
+      .ant-input,
+      .ant-input-affix-wrapper,
+      .ant-select-selector,
+      .ant-picker {
+        height: 100% !important;
+        min-height: 32px !important;
+      }
+
+      // Checkboxes and radios center in their space
+      .custom-checkbox,
+      .custom-radio {
+        display: flex !important;
+        align-items: center !important;
+        height: 100% !important;
+        justify-content: center !important;
+      }
+    }
+  }
+
   * {
     box-sizing: border-box !important;
   }
@@ -512,6 +1094,85 @@
     .custom-radio .ant-radio-checked .ant-radio-inner {
       background-color: #5dc9ef !important;
       border-color: #5dc9ef !important;
+    }
+
+    // Dark mode for template cards
+    .template-card {
+      background: linear-gradient(135deg, #2a2a2a 0%, #1f1f1f 100%) !important;
+      border-color: #404040 !important;
+
+      &:hover {
+        border-color: #5dc9ef !important;
+        background: #263445 !important;
+        box-shadow: 0 4px 12px rgba(93, 201, 239, 0.2) !important;
+        transform: none !important;
+      }
+
+      &.selected {
+        border-color: #1890ff !important;
+        background: #1c2e44 !important;
+        box-shadow: 0 6px 18px rgba(24, 144, 255, 0.28) !important;
+
+        &:hover {
+          background: #16324a !important;
+        }
+      }
+
+      .template-icon {
+        background: linear-gradient(
+          135deg,
+          #404040 0%,
+          #2a2a2a 100%
+        ) !important;
+        color: #5dc9ef !important;
+      }
+
+      .template-name {
+        color: #ffffff !important;
+      }
+
+      .template-type {
+        color: #a0a0a0 !important;
+      }
+
+      .selection-indicator {
+        background: #1890ff !important;
+        color: white !important;
+      }
+    }
+
+    // Dark mode for template groups
+    .template-groups-container {
+      // Scrollbar is hidden in both light and dark modes
+      scrollbar-width: none !important; /* Firefox */
+      -ms-overflow-style: none !important; /* Internet Explorer 10+ */
+
+      &::-webkit-scrollbar {
+        display: none !important; /* WebKit browsers (Chrome, Safari, Edge) */
+      }
+    }
+
+    .group-header {
+      background: linear-gradient(135deg, #2a2a2a 0%, #1f1f1f 100%) !important;
+      border-color: #404040 !important;
+
+      &::before {
+        background: linear-gradient(180deg, #5dc9ef, #1890ff) !important;
+      }
+
+      &::after {
+        border-top-color: #404040 !important;
+      }
+    }
+
+    .group-title {
+      color: #ffffff !important;
+    }
+
+    .group-count {
+      background: #404040 !important;
+      border-color: #555555 !important;
+      color: #e0e0e0 !important;
     }
   }
 }

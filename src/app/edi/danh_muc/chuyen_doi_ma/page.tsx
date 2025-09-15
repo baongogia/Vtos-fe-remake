@@ -695,6 +695,7 @@ function CodeConversion() {
     rowData,
     codeTypeValue,
   ]);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
