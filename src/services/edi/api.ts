@@ -71,8 +71,8 @@ export const addPartnersList = (data: dtoPartnersList[]) => {
   });
 };
 
-export const updatePartnersList = (id: string, data: dtoPartnersList[]) => {
-  return api.put(`/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac/${id}`, {
+export const updatePartnersList = (data: dtoPartnersList[]) => {
+  return api.put(`/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac`, {
     payload: data,
   });
 };

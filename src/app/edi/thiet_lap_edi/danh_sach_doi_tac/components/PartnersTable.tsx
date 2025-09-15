@@ -297,9 +297,7 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
             });
 
           if (updates.length > 0) {
-            await Promise.all(
-              updates.map((u) => updatePartnersList(u.id, u.data))
-            );
+            await Promise.all(updates.map((u) => updatePartnersList(u.data)));
           }
 
           setChangedPartnerValues([]);
