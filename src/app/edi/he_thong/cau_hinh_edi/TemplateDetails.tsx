@@ -674,7 +674,7 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
             ediTemplateDtls: allPayloadDtls,
           } as any;
 
-          await updateEdiSystemConfig(templateId || "", payload);
+          await updateEdiSystemConfig(payload);
 
           // Thông báo theo thay đổi
           if (queryChanged) {
@@ -835,7 +835,7 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
           ediTemplateDtls: allPayloadDtls,
         } as any;
 
-        await updateEdiSystemConfig(templateId, payload);
+        await updateEdiSystemConfig(payload);
 
         setEditedRows((prevEditedRows) =>
           prevEditedRows.filter(

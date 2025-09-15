@@ -47,6 +47,7 @@ const TemplateList: React.FC<TemplateListProps> = ({
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [duplicateNames, setDuplicateNames] = useState<string[]>([]);
+  const [hasAutoSelected, setHasAutoSelected] = useState<boolean>(false);
   console.log({ duplicateNames });
 
   const templateColumns = [
@@ -120,6 +121,28 @@ const TemplateList: React.FC<TemplateListProps> = ({
     console.log({ selectedNodes });
   }, []);
 
+  // Reset auto-selection flag when messageType changes
+  useEffect(() => {
+    setHasAutoSelected(false);
+  }, [messageType]);
+
+  // Auto-select first row when template data is loaded for the first time
+  useEffect(() => {
+    if (templateData.length > 0 && gridRef.current?.api && !hasAutoSelected) {
+      setTimeout(() => {
+        const firstRowIndex = 0;
+        const firstRow =
+          gridRef.current?.api.getDisplayedRowAtIndex(firstRowIndex);
+        if (firstRow) {
+          firstRow.setSelected(true);
+          onRowClicked({ data: firstRow.data });
+          setHasAutoSelected(true);
+        }
+      }, 100);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templateData]);
+
   const onSave = useCallback(
     async (rowData?: TemplateData) => {
       try {
@@ -167,7 +190,7 @@ const TemplateList: React.FC<TemplateListProps> = ({
 
         if (dataToSave.id) {
           // Update existing record
-          await updateEdiSystemConfig(String(dataToSave.id), payload);
+          await updateEdiSystemConfig(payload);
           showSuccess(t("templateUpdated"));
           if (onDataChanged) onDataChanged();
         } else {

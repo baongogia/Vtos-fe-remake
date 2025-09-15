@@ -31,6 +31,7 @@
     "changepass": "Change password"
   },
   "ActionButtons": {
+    "query": "Query",
     "add": "New",
     "delete": "Delete",
     "save": "Save",
@@ -4944,6 +4945,7 @@
     "search": "Search..."
   },
   "EDISubmissionSetup": {
+    "template": "Template",
     "partner": "Partner",
     "timeSetup": "Time Setup",
     "resendInterval": "Resend Interval",

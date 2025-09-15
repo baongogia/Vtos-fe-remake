@@ -1,16 +1,20 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import LayoutContent from "@/components/layoutContent";
 import { Row, Col, Input, Radio, Checkbox, Button, message } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useEffect, useState } from "react";
-import { FaPlay } from "react-icons/fa";
+import React, { useEffect, useMemo, useState } from "react";
+import { FaPlay, FaFileAlt, FaCheck } from "react-icons/fa";
 import "./custom.scss";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { FaEllipsis } from "react-icons/fa6";
 import FilePreviewModal from "@/components/FilePreviewModal";
-import Cselect from "@/components/basicUI/Cselect";
 import SubmissionTable from "./submissionTable";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import { getEdiSystemConfig } from "@/services/edi/api";
+import { showError } from "@/hooks/useNotification";
+
 type FileLike = {
   name: string;
   size: number;
@@ -27,7 +31,6 @@ interface FileInfo {
 }
 function EDISubmissionSetup() {
   const t = useTranslations("EDISubmissionSetup");
-  const [transitOption, setTransitOption] = useState<string | null>(null);
   // Disable scroll
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -176,306 +179,115 @@ function EDISubmissionSetup() {
     setCurrentFileInfo(null);
     setPendingFileField("");
   };
+  const [templateData, setTemplateData] = useState<any[]>([]);
+  // Holds names of selected templates as required
+  const [selectedTemplates, setSelectedTemplates] = useState<Array<string>>([]);
+  // Holds ids for stable selection even if names duplicate
+  const [selectedTemplateIds, setSelectedTemplateIds] = useState<Array<string>>(
+    []
+  );
+  const [activeMessageType, setActiveMessageType] = useState<string | null>(
+    null
+  );
+  const [codecoTransit, setCodecoTransit] = useState<
+    "all" | "transist" | "none"
+  >("all");
+  console.log({ selectedTemplates });
+
+  const fetchTemplate = async () => {
+    try {
+      const res = await getEdiSystemConfig();
+      setTemplateData(res.data.data);
+    } catch (error: any) {
+      showError(error.response?.data || error.message);
+    }
+  };
+  useEffect(() => {
+    fetchTemplate();
+  }, []);
+
+  const handleTemplateSelect = (templateId: string) => {
+    setSelectedTemplateIds((prevIds) => {
+      const nextIds = prevIds.includes(templateId)
+        ? prevIds.filter((id) => id !== templateId)
+        : [...prevIds, templateId];
+
+      // Map ids to names for the external array of names
+      const idToName = new Map<string, string>();
+      for (const tpl of templateData) {
+        if (tpl?.id) {
+          idToName.set(tpl.id, tpl.templateName);
+        }
+      }
+      const nextNames = nextIds
+        .map((id) => idToName.get(id))
+        .filter((name): name is string => Boolean(name));
+      setSelectedTemplates(nextNames);
+
+      return nextIds;
+    });
+  };
+
+  // Group templates by messageType
+  const groupedTemplates = templateData.reduce((acc, template) => {
+    const messageType = template.messageType || "Other";
+    if (!acc[messageType]) {
+      acc[messageType] = [];
+    }
+    acc[messageType].push(template);
+    return acc;
+  }, {} as Record<string, any[]>);
+
+  const tabs = useMemo(() => {
+    const entries = Object.entries(groupedTemplates)
+      .filter(([, list]) => (list as any[]).length > 0)
+      .map(([key, list]) => ({ key, count: (list as any[]).length }));
+    return entries;
+  }, [groupedTemplates]);
+
+  const activeTabIndex = useMemo(() => {
+    if (!activeMessageType) return 0;
+    const idx = tabs.findIndex((t) => t.key === activeMessageType);
+    return idx === -1 ? 0 : idx;
+  }, [activeMessageType, tabs]);
+
+  // const allTemplates = useMemo(() => {
+  //   return Object.values(groupedTemplates).flat() as any[];
+  // }, [groupedTemplates]);
+
+  useEffect(() => {
+    if (tabs.length === 0) {
+      setActiveMessageType(null);
+      return;
+    }
+    if (activeMessageType && !tabs.some((t) => t.key === activeMessageType)) {
+      setActiveMessageType(null);
+    }
+  }, [tabs, activeMessageType]);
+
+  const isCodecoSelected = useMemo(() => {
+    const selectedSet = new Set(selectedTemplateIds);
+    for (const tpl of templateData) {
+      if (
+        selectedSet.has(tpl.id) &&
+        String(tpl.messageType || "").toLowerCase() === "codeco"
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }, [selectedTemplateIds, templateData]);
 
   return (
     <div className="edi-submission-setup">
       <LayoutContent
         layoutType={7}
         content1={
-          <div style={{ position: "relative" }}>
-            <Row
-              style={{
-                position: "absolute",
-                top: -8,
-                left: 0,
-                right: 0,
-              }}
-              gutter={12}
-              wrap
-              align="middle"
-            >
-              <Col xs={24} sm={12} md={5}>
-                <Cselect
-                  label={t("partner")}
-                  style={{ width: "100%", height: 38 }}
-                  placeholder=""
-                />
-              </Col>
-              <Col xs={24} sm={12} md={5}>
-                <CInputLabel
-                  label={t("resendInterval")}
-                  style={{ width: "100%", height: 38 }}
-                  placeholder=""
-                />
-              </Col>
-              <Col xs={24} sm={4} md={2}>
-                <div
-                  style={{
-                    backgroundColor: "#1489cc",
-                    height: 38,
-                    width: "100%",
-                    borderRadius: 8,
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    color: "white",
-                    boxShadow: "0 2px 4px rgba(93, 201, 239, 0.3)",
-                    cursor: "pointer",
-                  }}
-                >
-                  <FaPlay size={18} />
-                </div>
-              </Col>
-            </Row>
-
-            <SubmissionTable />
-          </div>
-        }
-        content2={
           <div
-            className="form-section"
-            style={{ height: "100%", overflow: "hidden" }}
+            className="form-section-email"
+            style={{ height: "100%", display: "flex", flexDirection: "column" }}
           >
-            <Row gutter={[8, 8]} wrap style={{ minWidth: 0, height: "100%" }}>
-              <Col span={12}>
-                <h3 style={{ fontSize: "14px", marginBottom: 8 }}>
-                  {t("ftpInfo")}
-                </h3>
-                <CInputLabel
-                  label={t("ftpHost")}
-                  style={{ width: "100%", maxWidth: "100%" }}
-                />
-              </Col>
-
-              <Col span={12}>
-                <h3 style={{ fontSize: "14px", marginBottom: 8 }}>
-                  {t("loginInfo")}
-                </h3>
-                <Row gutter={12}>
-                  <Col xs={24} sm={12} md={12}>
-                    <CInputLabel
-                      label={t("username")}
-                      style={{ width: "100%", maxWidth: "100%" }}
-                    />
-                  </Col>
-                  <Col xs={24} sm={12} md={12}>
-                    <CInputLabel
-                      label={t("password")}
-                      style={{ width: "100%", maxWidth: "100%" }}
-                    />
-                  </Col>
-                </Row>
-              </Col>
-
-              <Col span={24}>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    width: "100%",
-                  }}
-                >
-                  <Checkbox
-                    className="custom-checkbox"
-                    style={{ flexShrink: 0 }}
-                  >
-                    {t("secretKey")}
-                  </Checkbox>
-                  <Radio.Group>
-                    <Radio
-                      className="custom-radio"
-                      style={{ fontWeight: 600 }}
-                      value="sftp"
-                    >
-                      {t("sftp")}
-                    </Radio>
-                  </Radio.Group>
-                  <Input
-                    placeholder=""
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      maxWidth: "calc(100% - 120px)",
-                      border: "1px solid #d9d9d9",
-                    }}
-                    disabled
-                  />
-                  <Button
-                    type="primary"
-                    icon={<FaEllipsis />}
-                    onClick={() => openNativeFilePicker("secretKey")}
-                    style={{ flexShrink: 0 }}
-                  />
-                </div>
-              </Col>
-
-              <Col span={12}>
-                <CInputLabel
-                  label={t("passPhrase")}
-                  style={{ width: "100%", maxWidth: "100%" }}
-                />
-              </Col>
-              <Col span={12}>
-                <CInputLabel
-                  label={t("folder")}
-                  style={{ width: "100%", maxWidth: "100%" }}
-                />
-              </Col>
-              <Col span={24}>
-                <div className="button-area">
-                  <Cbutton
-                    style={{
-                      textTransform: "uppercase",
-                      letterSpacing: "1px",
-                      padding: "0 20px",
-                      fontSize: "12px",
-                    }}
-                    origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
-                  >
-                    {t("reset")}
-                  </Cbutton>
-                  <Cbutton
-                    style={{
-                      display: "flex",
-                      textTransform: "uppercase",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      color: "white",
-                      padding: "0 20px",
-                      fontSize: "12px",
-                    }}
-                    origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
-                  >
-                    {t("save")}
-                  </Cbutton>
-                </div>
-              </Col>
-            </Row>
-          </div>
-        }
-        content3={
-          <Row
-            className="fullheight"
-            style={{ padding: 8 }}
-            gutter={[16, 16]}
-            wrap
-          >
-            <Col className="fullheight" xs={24} sm={12} md={7}>
-              <div className="section-container">
-                <div className="section-header">{t("containerTitle")}</div>
-                <Row gutter={[12, 8]} wrap>
-                  <Radio.Group
-                    value={transitOption}
-                    onChange={(e) =>
-                      setTransitOption((prev) =>
-                        prev === e.target.value ? null : e.target.value
-                      )
-                    }
-                  >
-                    <Radio
-                      style={{ marginBottom: 8 }}
-                      className="custom-radio"
-                      value="typeFile"
-                    >
-                      {t("eachTypeFile")}
-                    </Radio>
-                    <Radio className="custom-radio" value="allFiles">
-                      {t("allInOneFile")}
-                    </Radio>
-                  </Radio.Group>
-
-                  <div className="enhanced-divider-horizontal"></div>
-                  <Checkbox className="custom-checkbox">
-                    {t("sendForwardFile")}
-                  </Checkbox>
-                  <Checkbox className="custom-checkbox">
-                    {t("sendEmptyCODECO")}
-                  </Checkbox>
-                </Row>
-              </div>
-            </Col>
-            {/* CODECO Options */}
-            <Col xs={24} sm={12} md={6}>
-              <div className="section-container">
-                <Row gutter={[12, 12]} wrap>
-                  <Checkbox className="custom-checkbox">
-                    {t("allCODECOCY")}
-                  </Checkbox>
-                  <Checkbox className="custom-checkbox">
-                    {t("allCODEShipside")}
-                  </Checkbox>
-                  <Checkbox className="custom-checkbox">
-                    {t("allCODECOFile")}
-                  </Checkbox>
-                  <Col style={{ padding: 0 }} span={24}>
-                    <Checkbox className="custom-checkbox">
-                      {t("loading")}
-                    </Checkbox>
-                  </Col>
-                  <Checkbox className="custom-checkbox">
-                    {t("discharge")}
-                  </Checkbox>
-                </Row>
-              </div>
-            </Col>
-
-            {/* Additional operations */}
-            <Col xs={24} sm={12} md={5}>
-              <div className="section-container">
-                <Row gutter={[12, 12]} wrap>
-                  <Checkbox className="custom-checkbox">
-                    {t("stuffing")}
-                  </Checkbox>
-                  <Col style={{ padding: 0 }} span={24}>
-                    <Checkbox className="custom-checkbox">
-                      {t("unstuffing")}
-                    </Checkbox>
-                  </Col>
-                  <Checkbox className="custom-checkbox">
-                    {t("deliverGate")}
-                  </Checkbox>
-                  <Checkbox className="custom-checkbox">
-                    {t("emptyPropose")}
-                  </Checkbox>
-                  <Checkbox className="custom-checkbox">
-                    {t("containerRepair")}
-                  </Checkbox>
-                </Row>
-              </div>
-            </Col>
-
-            <Col xs={24} sm={12} md={6}>
-              <div className="section-container">
-                <Row gutter={[12, 12]} wrap>
-                  <Col style={{ padding: 0 }} span={24}>
-                    <Checkbox className="custom-checkbox">
-                      {t("emptyGate")}
-                    </Checkbox>
-                  </Col>
-                  <Col style={{ padding: 0 }} span={24}>
-                    <Checkbox className="custom-checkbox">
-                      {t("fullExportGate")}
-                    </Checkbox>
-                  </Col>
-                  <Col style={{ padding: 0 }} span={24}>
-                    <Checkbox className="custom-checkbox">
-                      {t("emptyShipGate")}
-                    </Checkbox>
-                  </Col>
-                  <Col style={{ padding: 0 }} span={24}>
-                    <Checkbox className="custom-checkbox">
-                      {t("fullExportShipGate")}
-                    </Checkbox>
-                  </Col>
-                </Row>
-              </div>
-            </Col>
-          </Row>
-        }
-        content4={
-          <div className="form-section-email">
-            <Row gutter={[12, 20]} wrap>
+            <Row gutter={[12, 12]} wrap style={{ flex: 1, overflow: "auto" }}>
               <Col span={24}>
                 <h3>{t("emailInfo")}</h3>
               </Col>
@@ -532,7 +344,7 @@ function EDISubmissionSetup() {
                     letterSpacing: "1px",
                     padding: "0 24px",
                   }}
-                  origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+                  origin={{ bgcolor: "#bd2319", hoverBgColor: "#bd2319" }}
                 >
                   {t("reset")}
                 </Cbutton>
@@ -545,7 +357,7 @@ function EDISubmissionSetup() {
                     color: "white",
                     padding: "0 24px",
                   }}
-                  origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
+                  origin={{ bgcolor: "#0f81ba", hoverBgColor: "#0f81ba" }}
                 >
                   {t("save")}
                 </Cbutton>
@@ -553,9 +365,20 @@ function EDISubmissionSetup() {
             </Row>
           </div>
         }
-        content5={
-          <div style={{ height: "100%", overflow: "hidden", padding: "12px" }}>
-            <Row gutter={[8, 12]} wrap style={{ minWidth: 0, height: "100%" }}>
+        content2={
+          <div
+            style={{
+              height: "100%",
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <Row
+              gutter={[8, 12]}
+              wrap
+              style={{ minWidth: 0, flex: 1, overflow: "auto" }}
+            >
               {/* Time Setup Section */}
               <Col span={24}>
                 <div className="section-container" style={{ height: "100%" }}>
@@ -683,6 +506,359 @@ function EDISubmissionSetup() {
                 </div>
               </Col>
             </Row>
+          </div>
+        }
+        content3={
+          <div
+            className="form-section"
+            style={{
+              height: "100%",
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <Row
+              gutter={[8, 8]}
+              wrap
+              style={{ minWidth: 0, flex: 1, overflow: "auto" }}
+            >
+              <Col span={12}>
+                <h3 style={{ fontSize: "14px", marginBottom: 8 }}>
+                  {t("ftpInfo")}
+                </h3>
+                <CInputLabel
+                  label={t("ftpHost")}
+                  style={{ width: "100%", maxWidth: "100%" }}
+                />
+              </Col>
+
+              <Col span={12}>
+                <h3 style={{ fontSize: "14px", marginBottom: 8 }}>
+                  {t("loginInfo")}
+                </h3>
+                <Row gutter={12}>
+                  <Col xs={24} sm={12} md={12}>
+                    <CInputLabel
+                      label={t("username")}
+                      style={{ width: "100%", maxWidth: "100%" }}
+                    />
+                  </Col>
+                  <Col xs={24} sm={12} md={12}>
+                    <CInputLabel
+                      label={t("password")}
+                      style={{ width: "100%", maxWidth: "100%" }}
+                    />
+                  </Col>
+                </Row>
+              </Col>
+
+              <Col span={24}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    width: "100%",
+                  }}
+                >
+                  <Checkbox
+                    className="custom-checkbox"
+                    style={{ flexShrink: 0 }}
+                  >
+                    {t("secretKey")}
+                  </Checkbox>
+                  <Radio.Group>
+                    <Radio
+                      className="custom-radio"
+                      style={{ fontWeight: 600 }}
+                      value="sftp"
+                    >
+                      {t("sftp")}
+                    </Radio>
+                  </Radio.Group>
+                  <Input
+                    placeholder=""
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      maxWidth: "calc(100% - 120px)",
+                      border: "1px solid #d9d9d9",
+                    }}
+                    disabled
+                  />
+                  <Button
+                    type="primary"
+                    icon={<FaEllipsis />}
+                    onClick={() => openNativeFilePicker("secretKey")}
+                    style={{ flexShrink: 0 }}
+                  />
+                </div>
+              </Col>
+
+              <Col span={12}>
+                <CInputLabel
+                  label={t("passPhrase")}
+                  style={{ width: "100%", maxWidth: "100%" }}
+                />
+              </Col>
+              <Col span={12}>
+                <CInputLabel
+                  label={t("folder")}
+                  style={{ width: "100%", maxWidth: "100%" }}
+                />
+              </Col>
+              <Col span={24}>
+                <div className="button-area">
+                  <Cbutton
+                    style={{
+                      textTransform: "uppercase",
+                      letterSpacing: "1px",
+                      padding: "0 20px",
+                      fontSize: "12px",
+                    }}
+                    origin={{ bgcolor: "#bd2319", hoverBgColor: "#bd2319" }}
+                  >
+                    {t("reset")}
+                  </Cbutton>
+                  <Cbutton
+                    style={{
+                      display: "flex",
+                      textTransform: "uppercase",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      color: "white",
+                      padding: "0 20px",
+                      fontSize: "12px",
+                    }}
+                    origin={{ bgcolor: "#0f81ba", hoverBgColor: "#0f81ba" }}
+                  >
+                    {t("save")}
+                  </Cbutton>
+                </div>
+              </Col>
+            </Row>
+          </div>
+        }
+        content4={
+          <div
+            style={{
+              height: "100%",
+              overflow: "hidden",
+              padding: "12px",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            {/* <Title level={5} className="card-title">
+              {t("template")}
+            </Title> */}
+            <div
+              className="template-groups-container"
+              style={{ overflow: "auto" }}
+            >
+              {isCodecoSelected && (
+                <div className="codeco-options">
+                  <span className="codeco-label">CODECO:</span>
+                  <Radio.Group
+                    value={codecoTransit}
+                    onChange={(e) => setCodecoTransit(e.target.value)}
+                    size="small"
+                  >
+                    <Radio className="custom-radio" value="all">
+                      All Transit
+                    </Radio>
+                    <Radio className="custom-radio" value="transist">
+                      Transit
+                    </Radio>
+                    <Radio className="custom-radio" value="none">
+                      None Transit
+                    </Radio>
+                  </Radio.Group>
+                </div>
+              )}
+              <div className="template-tabs">
+                <div className="tabs">
+                  {tabs.map((tab) => (
+                    <div key={tab.key} className="tab-column">
+                      <button
+                        className={`tab ${
+                          activeMessageType === tab.key ? "active" : ""
+                        }`}
+                        onClick={() =>
+                          setActiveMessageType((prev) =>
+                            prev === tab.key ? null : tab.key
+                          )
+                        }
+                      >
+                        <span className="tab-label">{tab.key}</span>
+                        <span className="tab-count">{tab.count}</span>
+                      </button>
+
+                      {activeMessageType === null && (
+                        <div className="tab-list">
+                          {(groupedTemplates[tab.key] as any[])?.map(
+                            (item: any) => (
+                              <div
+                                key={item.id}
+                                className={`template-card ${
+                                  selectedTemplateIds.includes(item.id)
+                                    ? "selected"
+                                    : ""
+                                }`}
+                                onClick={() => handleTemplateSelect(item.id)}
+                              >
+                                <div className="template-card-content">
+                                  <div className="template-icon">
+                                    <FaFileAlt />
+                                  </div>
+                                  <div className="template-info">
+                                    <span className="template-name">
+                                      {item.templateName}
+                                    </span>
+                                    <span className="template-type">
+                                      {item.messageType}
+                                    </span>
+                                  </div>
+                                  <div className="selection-indicator">
+                                    {selectedTemplateIds.includes(item.id) && (
+                                      <FaCheck />
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            )
+                          )}
+                        </div>
+                      )}
+
+                      {activeMessageType === tab.key && null}
+                    </div>
+                  ))}
+                  {tabs.length > 0 && activeMessageType && (
+                    <div
+                      className="tab-slider"
+                      style={{
+                        width: `${100 / tabs.length}%`,
+                        transform: `translateX(${activeTabIndex * 100}%)`,
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+
+              {activeMessageType && (
+                <Row
+                  gutter={[8, 8]}
+                  wrap
+                  className="group-templates"
+                  style={{ marginTop: 8 }}
+                >
+                  {(
+                    groupedTemplates[activeMessageType] as any[] | undefined
+                  )?.map((item: any) => (
+                    <Col span={8} key={item.id}>
+                      <div
+                        className={`template-card ${
+                          selectedTemplateIds.includes(item.id)
+                            ? "selected"
+                            : ""
+                        }`}
+                        onClick={() => handleTemplateSelect(item.id)}
+                      >
+                        <div className="template-card-content">
+                          <div className="template-icon">
+                            <FaFileAlt />
+                          </div>
+                          <div className="template-info">
+                            <span className="template-name">
+                              {item.templateName}
+                            </span>
+                            <span className="template-type">
+                              {item.messageType}
+                            </span>
+                          </div>
+                          <div className="selection-indicator">
+                            {selectedTemplateIds.includes(item.id) && (
+                              <FaCheck />
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </Col>
+                  ))}
+                </Row>
+              )}
+            </div>
+          </div>
+        }
+        content5={
+          <div
+            style={{
+              position: "relative",
+              padding: 12,
+              height: "100%",
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <Row
+              style={{
+                position: "absolute",
+                top: 12,
+                left: 12,
+                right: 0,
+                zIndex: 1,
+              }}
+              gutter={12}
+              wrap
+              align="middle"
+            >
+              <Col xs={24} sm={12} md={3}>
+                <CoperatorSelect
+                  isOpr
+                  style={{ width: "100%", height: "36px" }}
+                  label={
+                    <>
+                      {t("partner")}
+                      <span style={{ color: "red", marginLeft: "4px" }}>*</span>
+                    </>
+                  }
+                  // value={operationCode || undefined}
+                  // onChange={(value) => setOperationCode(value)}
+                />
+              </Col>
+              <Col xs={24} sm={12} md={4}>
+                <CInputLabel
+                  label={t("resendInterval")}
+                  style={{ width: "100%", height: 38 }}
+                  placeholder=""
+                />
+              </Col>
+
+              <Col xs={24} sm={4} md={2}>
+                <div
+                  style={{
+                    backgroundColor: "#1489cc",
+                    height: 38,
+                    width: "100%",
+                    borderRadius: 8,
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    color: "white",
+                    boxShadow: "0 2px 4px rgba(93, 201, 239, 0.3)",
+                    cursor: "pointer",
+                  }}
+                >
+                  <FaPlay size={18} />
+                </div>
+              </Col>
+            </Row>
+
+            <div style={{ flex: 1, overflow: "auto" }}>
+              <SubmissionTable />
+            </div>
           </div>
         }
       />

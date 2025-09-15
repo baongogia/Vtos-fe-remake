@@ -595,6 +595,7 @@ const SubmissionTable: React.FC = () => {
       loading={loading}
       pagination={false}
       total={total}
+      showExportExcel={false}
       paginationPageSize={pageSize}
       onChangePage={(currentPage, pageSize) => {
         setCurrentPage(currentPage);
@@ -606,9 +607,13 @@ const SubmissionTable: React.FC = () => {
         onSave: onSave,
         onDelete: deleteRow,
         onModalOk: handleModalOk,
+        onQuery: () => {
+          fetchDataCus();
+        },
         rowSelected,
         showAddRowsModal: true,
         modalInitialCount: 1,
+        haveQuery: true,
       }}
     />
   );

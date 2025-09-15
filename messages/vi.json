@@ -32,6 +32,7 @@
   },
   "ActionButtons": {
     "add": "Thêm dòng",
+    "query": "Truy vấn",
     "delete": "Xóa",
     "save": "Lưu",
     "confirmDelete": "Bạn có chắc chắn muốn xóa",
@@ -4738,6 +4739,7 @@
     "placeholder": "Số dòng bạn muốn thêm"
   },
   "EDISubmissionSetup": {
+    "template": "Mẫu",
     "partner": "Đối tác",
     "timeSetup": "Thiết lập thời gian",
     "resendInterval": "Khoảng thời gian gửi lại",
