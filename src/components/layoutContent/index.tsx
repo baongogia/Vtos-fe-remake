@@ -1159,6 +1159,83 @@ function LayoutContent({
         </section>
       </CloseOpenModal>
     );
+  } else if (layoutType === 17) {
+    return (
+      <CloseOpenModal
+        layoutType={17}
+        floatButton={option?.floatButton}
+        hideContent={option?.hideContent}
+      >
+        <section
+         style={{
+          width: "100%",
+          display: "flex",
+          gap: "12px",
+          height: "calc(100vh - 80px)",
+        }}
+        >
+          <section
+            className="content1"
+            style={{
+              width: "30%",
+              backgroundColor: "#fff",
+              padding: "12px",
+              marginBottom: "12px",
+              borderRadius: "10px",
+              border: "1px solid #e0e0e0",
+              height: "100%"
+            }}
+          >
+            {content1}
+          </section>
+          <section
+            style={{
+              width: "70%",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+              backgroundColor: "transparent",
+              borderRadius: "10px",
+height: "100%"
+            }}
+          >
+            <section
+              style={{
+                width: "100%",
+                borderRadius: "10px",
+                height: "100%"
+              }}
+            >
+              <section
+                className="content2"
+                style={{
+                  width: "100%",
+                  backgroundColor: "#fff",
+                  padding: "12px",
+                  border: "1px solid #e0e0e0",
+                  borderRadius: "10px",
+                }}
+              >
+                {content2}
+              </section>
+            </section>
+            <section
+              className="content3"
+              style={{
+                width: "100%",
+                padding: "12px",
+                border: "1px solid #e0e0e0",
+                backgroundColor: "#fff",
+                borderRadius: "10px",
+                height: "100%"
+              }}
+            >
+              {content3}
+            </section>
+          </section>
+        </section>
+      </CloseOpenModal>
+    );
   } else if (layoutType === 113) {
     let content2Flex = 1; // Default 25% (1 out of 4 parts)
     let content3Flex = 3; // Default 75% (3 out of 4 parts)

@@ -18,19 +18,20 @@ function Total({
   filter,
   onSubmit,
   activeTabKey,
-  fullData,
+  // fullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
-  fullData?: SumCont;
+  // fullData?: SumCont;
 }) {
   const t = useTranslations("GateInOut");
-  const [toggleViewMode, setToggleViewMode] = useState("chart");
+  const [toggleViewMode, setToggleViewMode] = useState("doc");
   const [rowData, setRowData] = useState<any[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
+  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -115,7 +116,7 @@ function Total({
       }
 
       setRowData(allData);
-
+      setFullData(response.data.sumCont);
       if (allData.length === 0) {
         showWarning(mes("nofind"));
       } else {
@@ -138,69 +139,72 @@ function Total({
     return Number.isFinite(n) ? n : 0;
   };
 
+  const totalItem = rowData.filter((item) => item.oprCD !== "Tổng");
+  const pinnedBottomRowData = useMemo(() => rowData.filter((row) => row.oprCD === "Tổng"), [rowData]);
+
   // compute totals reliably using numbers
-  const totals = Array.isArray(rowData) && rowData.length > 0
-    ? rowData.reduce(
-      (acc, curr) => ({
-        _20fi: acc._20fi + safeNum(curr._20fi),
-        _40fi_dc: acc._40fi_dc + safeNum(curr._40fi_dc),
-        _40fi_hc: acc._40fi_hc + safeNum(curr._40fi_hc),
-        _45fi: acc._45fi + safeNum(curr._45fi),
-        _20ei: acc._20ei + safeNum(curr._20ei),
-        _40ei_dc: acc._40ei_dc + safeNum(curr._40ei_dc),
-        _40ei_hc: acc._40ei_hc + safeNum(curr._40ei_hc),
-        _45ei: acc._45ei + safeNum(curr._45ei),
-        _20firef: acc._20firef + safeNum(curr._20firef),
-        _40firef: acc._40firef + safeNum(curr._40firef),
-        uniti: acc.uniti + safeNum(curr.uniti),
-        teusi: acc.teusi + safeNum(curr.teusi),
+  const totals = pinnedBottomRowData.length > 0
+    ? pinnedBottomRowData.reduce(
+      (row) => ({
+        _20fi: safeNum(row._20fi),
+        _40fi_dc: safeNum(row._40fi_dc),
+        _40fi_hc: safeNum(row._40fi_hc),
+        _45fi: safeNum(row._45fi),
+        _20ei: safeNum(row._20ei),
+        _40ei_dc: safeNum(row._40ei_dc),
+        _40ei_hc: safeNum(row._40ei_hc),
+        _45ei: safeNum(row._45ei),
+        _20firef: safeNum(row._20firef),
+        _40firef: safeNum(row._40firef),
+        uniti: safeNum(row.uniti),
+        teusi: safeNum(row.teusi),
 
-        _20fo: acc._20fo + safeNum(curr._20fo),
-        _40fo_dc: acc._40fo_dc + safeNum(curr._40fo_dc),
-        _40fo_hc: acc._40fo_hc + safeNum(curr._40fo_hc),
-        _45fo: acc._45fo + safeNum(curr._45fo),
-        _20eo: acc._20eo + safeNum(curr._20eo),
-        _40eo_dc: acc._40eo_dc + safeNum(curr._40eo_dc),
-        _40eo_hc: acc._40eo_hc + safeNum(curr._40eo_hc),
-        _45eo: acc._45eo + safeNum(curr._45eo),
-        _20foref: acc._20foref + safeNum(curr._20foref),
-        _40foref: acc._40foref + safeNum(curr._40foref),
-        unito: acc.unito + safeNum(curr.unito),
-        teuso: acc.teuso + safeNum(curr.teuso),
+        _20fo: safeNum(row._20fo),
+        _40fo_dc: safeNum(row._40fo_dc),
+        _40fo_hc: safeNum(row._40fo_hc),
+        _45fo: safeNum(row._45fo),
+        _20eo: safeNum(row._20eo),
+        _40eo_dc: safeNum(row._40eo_dc),
+        _40eo_hc: safeNum(row._40eo_hc),
+        _45eo: safeNum(row._45eo),
+        _20foref: safeNum(row._20foref),
+        _40foref: safeNum(row._40foref),
+        unito: safeNum(row.unito),
+        teuso: safeNum(row.teuso),
 
-        unitio: acc.unitio + safeNum(curr.unitio),
-        teusio: acc.teusio + safeNum(curr.teusio),
+        unitio: safeNum(row.unitio),
+        teusio: safeNum(row.teusio),
       }),
-      {
-        _20fi: 0,
-        _40fi_dc: 0,
-        _40fi_hc: 0,
-        _45fi: 0,
-        _20ei: 0,
-        _40ei_dc: 0,
-        _40ei_hc: 0,
-        _45ei: 0,
-        _20firef: 0,
-        _40firef: 0,
-        uniti: 0,
-        teusi: 0,
+      // {
+      //   _20fi: 0,
+      //   _40fi_dc: 0,
+      //   _40fi_hc: 0,
+      //   _45fi: 0,
+      //   _20ei: 0,
+      //   _40ei_dc: 0,
+      //   _40ei_hc: 0,
+      //   _45ei: 0,
+      //   _20firef: 0,
+      //   _40firef: 0,
+      //   uniti: 0,
+      //   teusi: 0,
 
-        _20fo: 0,
-        _40fo_dc: 0,
-        _40fo_hc: 0,
-        _45fo: 0,
-        _20eo: 0,
-        _40eo_dc: 0,
-        _40eo_hc: 0,
-        _45eo: 0,
-        _20foref: 0,
-        _40foref: 0,
-        unito: 0,
-        teuso: 0,
+      //   _20fo: 0,
+      //   _40fo_dc: 0,
+      //   _40fo_hc: 0,
+      //   _45fo: 0,
+      //   _20eo: 0,
+      //   _40eo_dc: 0,
+      //   _40eo_hc: 0,
+      //   _45eo: 0,
+      //   _20foref: 0,
+      //   _40foref: 0,
+      //   unito: 0,
+      //   teuso: 0,
 
-        unitio: 0,
-        teusio: 0,
-      }
+      //   unitio: 0,
+      //   teusio: 0,
+      // }
     )
     : {
       _20fi: 0,
@@ -233,35 +237,37 @@ function Total({
       teusio: 0,
     };
 
-  const totalItem = rowData.filter((item) => item.oprCD !== "Tổng");
-  const pinnedBottomRowData = useMemo(() => rowData.filter((row) => row.oprCD === "Tổng"), [rowData]);
 
   // Prepare pie data with simple HEX fills (reliable)
   const pieChartData = {
     vaoCong: [
       { name: "20F", value: safeNum(totals._20fi), fill: "#8884d8" },
-      { name: "40DC", value: safeNum(totals._40fi_dc), fill: "#82ca9d" },
-      { name: "40HC", value: safeNum(totals._40fi_hc), fill: "#ffc658" },
+      { name: "40DC F", value: safeNum(totals._40fi_dc), fill: "#82ca9d" },
+      { name: "40HC F", value: safeNum(totals._40fi_hc), fill: "#ffc658" },
       { name: "45F", value: safeNum(totals._45fi), fill: "#ff8042" },
-      { name: "20Ref", value: safeNum(totals._20firef), fill: "#8dd1e1" },
-      { name: "40Ref", value: safeNum(totals._40firef), fill: "#a4de6c" },
+      { name: "20E", value: safeNum(totals._20ei), fill: "#8dd1e1" },
+      { name: "40DC E", value: safeNum(totals._40ei_dc), fill: "#a4de6c" },
+      { name: "40HC E", value: safeNum(totals._40ei_hc), fill: "#d88484" },
+      { name: "45E", value: safeNum(totals._45ei), fill: "#20B2AA" },
+      { name: "20Ref", value: safeNum(totals._20firef), fill: "#FF69B4" },
+      { name: "40Ref", value: safeNum(totals._40firef), fill: "#9370DB" },
     ],
     raCong: [
       { name: "20F", value: safeNum(totals._20fo), fill: "#8884d8" },
       { name: "40DC", value: safeNum(totals._40fo_dc), fill: "#82ca9d" },
       { name: "40HC", value: safeNum(totals._40fo_hc), fill: "#ffc658" },
       { name: "45F", value: safeNum(totals._45fo), fill: "#ff8042" },
-      { name: "20Ref", value: safeNum(totals._20foref), fill: "#8dd1e1" },
-      { name: "40Ref", value: safeNum(totals._40foref), fill: "#a4de6c" },
-    ],
-    tongTEUSUnit: [
-      { name: "Tổng Unit", value: safeNum(totals.unitio), fill: "#FFA07A" },
-      { name: "Tổng TEUS", value: safeNum(totals.teusio), fill: "#20B2AA" },
+      { name: "20E", value: safeNum(totals._20eo), fill: "#8dd1e1" },
+      { name: "40DC E", value: safeNum(totals._40eo_dc), fill: "#a4de6c" },
+      { name: "40HC E", value: safeNum(totals._40eo_hc), fill: "#d88484" },
+      { name: "45E", value: safeNum(totals._45eo), fill: "#20B2AA" },
+      { name: "20Ref", value: safeNum(totals._20foref), fill: "#FF69B4" },
+      { name: "40Ref", value: safeNum(totals._40foref), fill: "#9370DB" },
     ],
   };
 
   const renderPieChart = (data: any[], title: string) => (
-    <div style={{ width: "50%" }}>
+    <div style={{ width: "100%" }}>
       <ResponsiveContainer width="100%" height={350}>
         <PieChart>
           <Pie
@@ -301,14 +307,9 @@ function Total({
     <>
       {toggleViewMode === "chart" && Array.isArray(rowData) && rowData.length > 0 ? (
         <div style={{ position: "relative" }}>
-          <div style={{ display: "flex" }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
             {renderPieChart(pieChartData.vaoCong, "Vào Cổng")}
             {renderPieChart(pieChartData.raCong, "Ra Cổng")}
-          </div>
-          <div style={{ width: "100%", marginTop: 8 }}>
-            <div style={{ display: "flex", justifyContent: "center" }}>
-              {renderPieChart(pieChartData.tongTEUSUnit, "Tổng Unit và TEUS")}
-            </div>
           </div>
         </div>
       ) : toggleViewMode === "doc" ? (
@@ -316,7 +317,7 @@ function Total({
           <AgGridComponent
             rowData={totalItem}
             columnDefs={columnDefs}
-            maxRowsVisible={12}
+            maxRowsVisible={15}
             columnFlex={0}
             gridRef={gridRef}
             showSearch={true}

@@ -8409,5 +8409,15 @@
     "loaihoadon": "Loại hóa đơn",
     "tigia": "Tỉ giá",
     "sohdketiep": "Số hóa đơn kế tiếp"
+  },
+  "ServiceOrder": {
+    "fareNote": "Phiếu tính cước",
+    "ngayLapPhieu": "Ngày lập phiếu",
+    "orderNo":"Số lệnh",
+    "paymentObjectCd": "Mã ĐTTT",
+    "paymentObjectName": "Tên ĐTTT",
+    "paymentMethod":"HTTT",
+    "amount": "Thành tiền",
+    "taxAmount": "Tiền thuế"
   }
 }

@@ -23,26 +23,27 @@ import { getMechanicalEquipment_Total } from "@/services/rp/api";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import ContReport from "@/components/report/ContReport";
 import dayjs from "dayjs";
-import { SumCont } from "./page";
+// import { SumCont } from "./page";
 import "./style.scss";
+import { SumCont } from "./page";
 
 function Total({
   filter,
   onSubmit,
   activeTabKey,
-  fullData,
+  // fullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
-  fullData?: SumCont;
+  // fullData?: SumCont;
 }) {
   const t = useTranslations("Output");
   const [toggleViewMode, setToggleViewMode] = useState("doc");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
   const mes = useTranslations("HandleNotion");
-  // const [fullData, setFullData] = useState<any>({ sumCont: {} });
+  const [fullData, setFullData] = useState<SumCont>({});
 
   const fetchData = useCallback(async () => {
     if (!filter.fromDate || !filter.toDate) {
@@ -73,6 +74,7 @@ function Total({
               : []; // fallback an toàn
               
         setRowData(rows);
+        setFullData(response.data.sumCont);
 
         if (allData.length === 0) {
           showWarning(mes("nofind"));
@@ -94,6 +96,7 @@ function Total({
     {
       headerName: t("device"),
       field: "thietBi",
+      editable: false,
       cellRendererSelector: (params: any) => {
         if (params.node.rowPinned) {
           return {
@@ -114,6 +117,7 @@ function Total({
         const date = dayjs(params.value);
         return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
       },
+      editable: false,
     },
     {
       headerName: t("Total1"),
@@ -127,6 +131,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -134,6 +139,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -141,6 +147,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -148,6 +155,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
           ],
         },
@@ -160,6 +168,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -167,6 +176,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -174,6 +184,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -181,6 +192,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
           ],
         },
@@ -193,6 +205,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -200,6 +213,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -207,6 +221,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -214,6 +229,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
           ],
         },
@@ -226,6 +242,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -233,6 +250,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -240,6 +258,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -247,6 +266,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
           ],
         },
@@ -259,6 +279,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -266,6 +287,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -273,6 +295,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -280,6 +303,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
           ],
         },
@@ -292,6 +316,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -299,6 +324,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -306,6 +332,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -313,6 +340,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
           ],
         },
@@ -325,6 +353,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -332,6 +361,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -339,6 +369,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -346,6 +377,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
           ],
         },
@@ -358,6 +390,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -365,6 +398,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -372,6 +406,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -379,6 +414,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
           ],
         },
@@ -391,6 +427,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -398,6 +435,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -405,6 +443,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -412,6 +451,7 @@ function Total({
               cellStyle: {
                 textAlign: "right",
               },
+              editable: false,
             },
           ],
         },
@@ -423,6 +463,7 @@ function Total({
       cellStyle: {
         textAlign: "right",
       },
+      editable: false,
     },
   ];
 
