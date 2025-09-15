@@ -5,55 +5,73 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
-import { Card, Col, Divider, Form, Row } from "antd";
+import { Button, Card, Col, Divider, Form, Row } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import { forwardRef, useEffect, useImperativeHandle } from "react";
+import { useState } from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoSearchOutline } from "react-icons/io5";
 
-// Add ref type
-export interface FilterRef {
-  submitForm: () => void;
-  getFormValues: () => any;
-  validateForm: () => Promise<boolean>;
-  resetForm: () => void;
+interface FormValues {
+  cusType?: string;
+  cusCD?: string;
+  cusName?: string;
+  vatCD?: string;
+  httt?: string;
 }
 
-const Filter = forwardRef<FilterRef, object>((_, ref) => {
+export interface FilterRef {
+  setFilter: (filter: FormValues) => void;
+  setFilterAction: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+function Filter({ setFilter, setFilterAction }: FilterRef) {
   const t = useTranslations("UnloadCont");
   const [form] = Form.useForm();
+const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
 
-  useEffect(() => {
-    if (!form) return;
+  const onFinish = (values: FormValues) => {
+    const newFilter = { ...values };
+    setFilterAction(true);
+    setFilter(newFilter);
+  };
 
-    const timer = setInterval(() => {
-      form.setFieldValue("invDate", dayjs());
-    }, 1000);
+  // useEffect(() => {
+  //   if (!form) return;
 
-    return () => clearInterval(timer); // cleanup khi unmount
-  }, [form]);
+  //   const timer = setInterval(() => {
+  //     form.setFieldValue("invDate", dayjs());
+  //   }, 1000);
 
-  // Expose form methods through ref
-  useImperativeHandle(ref, () => ({
-    submitForm: () => {
-      form.submit();
-    },
-    getFormValues: () => {
-      return form.getFieldsValue();
-    },
-    validateForm: async () => {
-      try {
-        await form.validateFields();
-        return true;
-      } catch (error: any) {
-        console.log("Form validation error:", error);
-        return false;
-      }
-    },
-    resetForm: () => {
-      form.resetFields();
-    },
-  }));
+  //   return () => clearInterval(timer); // cleanup khi unmount
+  // }, [form]);
+
+  // // Expose form methods through ref
+  // useImperativeHandle(ref, () => ({
+  //   submitForm: () => {
+  //     form.submit();
+  //   },
+  //   getFormValues: () => {
+  //     return form.getFieldsValue();
+  //   },
+  //   validateForm: async () => {
+  //     try {
+  //       await form.validateFields();
+  //       return true;
+  //     } catch (error: any) {
+  //       console.log("Form validation error:", error);
+  //       return false;
+  //     }
+  //   },
+  //   resetForm: () => {
+  //     form.resetFields();
+  //   },
+  // }));
 
   return (
     <>
@@ -61,7 +79,10 @@ const Filter = forwardRef<FilterRef, object>((_, ref) => {
         form={form}
         layout="vertical"
         className="order-form"
-        initialValues={{}}
+        onFinish={onFinish}
+        initialValues={{
+          filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+        }}
       >
         <Card
           className="order-info-card"
@@ -88,37 +109,24 @@ const Filter = forwardRef<FilterRef, object>((_, ref) => {
               <Row gutter={6}>
                 <>
                   <Col span={24}>
-                    <Form.Item
-                      name="date"
-                      style={{ margin: 0 }}
-                      initialValue={[
-                        dayjs().startOf("day"), // Giá trị mặc định: 00:00 ngày hiện tại
-                        dayjs().endOf("day"), // Giá trị mặc định: 23:59 ngày hiện tại
-                      ]}
-                    >
-                      <CRangePicker
-                        // label={t("fromDate")}
-                        label={[t("fromDate"), t("toDate")]}
-                        placeholder={["", ""]}
-                        style={{ width: "100%", height: "36px" }}
-                        onChange={(dates) => {
-                          if (dates?.[0] && dates[1]) {
-                            // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                            const fromDate = dates[0].toISOString();
-                            const toDate = dates[1].toISOString();
-                            form.setFieldsValue({
-                              fromDate,
-                              toDate,
-                            });
-                            return;
-                          }
-                          form.setFieldsValue({
-                            fromDate: undefined,
-                            toDate: undefined,
-                          });
-                        }}
-                      />
-                    </Form.Item>
+                     <Form.Item name="filterDateRange" style={{ width: "100%" }}>
+                                  <CRangePicker
+                                    label={[t("fromDate"), t("toDate")]}
+                                    placeholder={["", ""]}
+                                    style={{ width: "100%", height: "36px" }}
+                                    format={"DD/MM/YYYY HH:mm:ss"}
+                                    value={startDate && endDate ? [startDate, endDate] : null}
+                                    onChange={(dates) => {
+                                      if (dates && dates[0] && dates[1]) {
+                                        setStartDate(dates[0]);
+                                        setEndDate(dates[1]);
+                                      } else {
+                                        setStartDate(null);
+                                        setEndDate(null);
+                                      }
+                                    }}
+                                  />
+                                </Form.Item>
                   </Col>
                   <Col span={12}>
                     <Form.Item name="paymentType">
@@ -193,12 +201,12 @@ const Filter = forwardRef<FilterRef, object>((_, ref) => {
                         label="ĐTTT"
                         placeholder="ĐTTT"
                         allowClear
-                        onPressEnter={() => {}}
+                        onPressEnter={() => { }}
                         suffix={
                           <IoSearchOutline
                             size={20}
                             style={{ color: "#EFB008", cursor: "pointer" }}
-                            onClick={() => {}}
+                            onClick={() => { }}
                           />
                         }
                       />
@@ -241,12 +249,36 @@ const Filter = forwardRef<FilterRef, object>((_, ref) => {
                 </>
               </Row>
             </Col>
+            <div
+              style={{
+                width: "100%",
+                display: "flex",
+                justifyContent: "center",
+              }}
+            >
+              <Button
+                className="btn-query"
+                htmlType="submit"
+                style={{
+                  padding: "18px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                  // width: "100%"
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("query")}
+              </Button>
+            </div>
           </Row>
         </Card>
       </Form>
     </>
   );
-});
+}
 
-Filter.displayName = "Filter";
 export default Filter;

@@ -16,18 +16,19 @@ function TotalWork({
   filter,
   onSubmit,
   activeTabKey,
-  fullData,
+  // fullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
-  fullData?: SumCont;
+  // fullData?: SumCont;
 }) {
   const t = useTranslations("OutputWork");
   const [toggleViewMode, setToggleViewMode] = useState("doc");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
   const mes = useTranslations("HandleNotion");
+  const [fullData, setFullData] = useState<SumCont>({});
 
   const fetchData = useCallback(async () => {
       if (!filter.fromDate || !filter.toDate) {
@@ -58,7 +59,8 @@ function TotalWork({
               : []; // fallback an toàn
               
         setRowData(rows);
-  
+        setFullData(response.data.sumCont);
+
           if (allData.length === 0) {
             showWarning(mes("nofind"));
           } else {

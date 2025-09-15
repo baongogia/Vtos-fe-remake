@@ -58,7 +58,6 @@ function GateInOut() {
   const [submitCount, setSubmitCount] = useState(0);
   const [activeTabKey, setActiveTabKey] = useState("1");
   const [orderOverdue, setOrderOverdue] = useState(false);
-  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
 
   const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
     dayjs().startOf("day")
@@ -86,12 +85,28 @@ function GateInOut() {
   };
 
   const handleStuffUnStuffChange = (
-    key: "loadCargo" | "unloadCargo" | "exclude"
+    key: "loadCargo" | "unloadCargo" | "exclude",
+    checked: boolean
   ) => {
-    setStuffUnStuff((prev) => ({
-      ...prev,
-      [key]: !prev[key], // Đảo trạng thái true/false
-    }));
+    setStuffUnStuff((prev) => {
+      if (key === "exclude") {
+        // nếu đang bật exclude => tắt 2 chọn còn lại
+        if (checked) {
+          return { loadCargo: false, unloadCargo: false, exclude: true };
+        }
+        // tắt exclude thôi
+        return { ...prev, exclude: false };
+      } else {
+        // key là loadCargo hoặc unloadCargo
+        if (checked) {
+          // bật 1 trong 2 => tắt exclude
+          return { ...prev, [key]: true, exclude: false };
+        } else {
+          // tắt checkbox đó thôi
+          return { ...prev, [key]: false };
+        }
+      }
+    });
   };
 
   const items: TabsProps["items"] = [
@@ -104,7 +119,7 @@ function GateInOut() {
             filter={filter}
             onSubmit={submitCount}
             activeTabKey={activeTabKey}
-            setFullData={setFullData}
+            // setFullData={setFullData}
           />
         </>
       ),
@@ -117,7 +132,7 @@ function GateInOut() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
-          fullData={fullData}
+          // fullData={fullData}
         />
       ),
     },
@@ -422,7 +437,7 @@ function GateInOut() {
                         <Checkbox
                           className="custom-checkbox"
                           checked={stuffUnStuff.loadCargo}
-                          onChange={() => handleStuffUnStuffChange("loadCargo")}
+                          onChange={(e) => handleStuffUnStuffChange("loadCargo", e.target.checked)}
                         >
                           {t("loadCargo")}
                         </Checkbox>
@@ -431,8 +446,8 @@ function GateInOut() {
                         <Checkbox
                           className="custom-checkbox"
                           checked={stuffUnStuff.unloadCargo}
-                          onChange={() =>
-                            handleStuffUnStuffChange("unloadCargo")
+                          onChange={(e) =>
+                            handleStuffUnStuffChange("unloadCargo", e.target.checked)
                           }
                         >
                           {t("unloadCargo")}
@@ -442,14 +457,13 @@ function GateInOut() {
                         <Checkbox
                           className="custom-checkbox"
                           checked={stuffUnStuff.exclude}
-                          onChange={() => handleStuffUnStuffChange("exclude")}
+                          onChange={(e) => handleStuffUnStuffChange("exclude", e.target.checked)}
                         >
                           {t("exclude")}
                         </Checkbox>
                       </div>
                     </div>
                   </Form.Item>
-                  {/* </Row> */}
                 </Col>
               </div>
               <div className="">

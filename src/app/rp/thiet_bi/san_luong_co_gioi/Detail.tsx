@@ -8,24 +8,24 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { getMechanicalEquipment_Detail } from "@/services/rp/api";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import ContReport from "@/components/report/ContReport";
-import { SumCont } from "./page";
+// import { SumCont } from "./page";
 
 function Detail({
   filter,
   onSubmit,
   activeTabKey,
-  setFullData,
+  // setFullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
-  setFullData: (data: SumCont) => void;  // Sửa lại kiểu dữ liệu
+  // setFullData: (data: SumCont) => void;  // Sửa lại kiểu dữ liệu
 }) {
   const t = useTranslations("MechanicalEquipmentDeatail");
   const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
-  const [fullDataDetail, setFullDataDetail] = useState<any>({ sumCont: {} });
+  const [fullData, setFullData] = useState<any>({ sumCont: {} });
 
   const fetchData = useCallback(async () => {
     if (!filter.fromDate || !filter.toDate) {
@@ -49,7 +49,6 @@ function Detail({
         const allData = response.data.data;
         setRowData(allData);
         setFullData(response.data.sumCont);
-        setFullDataDetail(response.data.sumCont);
         if (allData.length === 0) {
           showWarning(mes("nofind"));
         } else {
@@ -64,7 +63,7 @@ function Detail({
         showError(msg);
       }
     }
-  }, [filter, mes, t, setFullData]);
+  }, [filter, mes, t]);
 
   useEffect(() => {
     if (onSubmit > 0 && activeTabKey === "1") {
@@ -98,33 +97,22 @@ function Detail({
         field: "cntrNo",
         cellEditorParams: { maxLength: 11 },
         headerName: t("containerNo"), //Container
-        editable: true,
+        editable: false,
       },
-      { field: "isoSztp", headerName: t("isoSize"), editable: true }, //Kích cở Iso
+      { field: "isoSztp", headerName: t("isoSize"), editable: false }, //Kích cở Iso
       { field: "cntrClass", headerName: t("cntrClass"), editable: false }, //Hướng
       {
         field: "fe",
         headerName: t("status"),
         editable: false,
-        valueGetter: (params) => {
-          console.log(params); // Kiểm tra giá trị của params
-          const status = params.data.status;
-          if (status === "F") return "FULL";
-          if (status === "E") return "EMPTY";
-          return status || ""; // Trả về giá trị mặc định nếu không phải "F" hoặc "E"
-        },
       },
       { field: "cYardJob", headerName: t("typeWork"), editable: false }, //Loại Công Việc
-      { field: "note", headerName: t("note"), editable: true },
-      { field: "modifiedBy", headerName: t("Staff"), editable: true }, //Nhân viên
+      { field: "note", headerName: t("note"), editable: false },
+      { field: "modifiedBy", headerName: t("Staff"), editable: false }, //Nhân viên
       {
         field: "position",
         headerName: t("yardPosition"), //Vị trí
         editable: false,
-        // valueGetter: (params: any) => {
-        //   const { cBlock, cBay, cRow, cTier } = params.data;
-        //   return [cBlock, cBay, cRow, cTier].filter(Boolean).join("-");
-        // },
       },
     ],
     [t]
@@ -153,7 +141,7 @@ function Detail({
         }}
       />
       <ContReport
-        fullData={fullDataDetail}
+        fullData={fullData}
         hiddenItems={["20r", "40r", "45r"]}
       />
     </div>
