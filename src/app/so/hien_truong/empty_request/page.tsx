@@ -70,7 +70,7 @@ export default function page() {
     },
   ];
 
-  const handleLoadOrders = async () => {
+  const handleLoadOrders = useCallback(async () => {
     setIsLoading(true);
     try {
       const resultLoad = await emptyRequestApi.getEmptyOrders();
@@ -84,7 +84,7 @@ export default function page() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [t]);
 
   const handleMapQuery = (order: any, filter?: any) => {
     const listFilter: any = [];
@@ -111,28 +111,31 @@ export default function page() {
     return filterQueryStringParams(listFilter);
   };
 
-  const handleLoadContStacking = async (order: any, filter?: any) => {
-    setIsLoading(true);
-    try {
-      if (!order.oprCD || !order.isoSztp) {
-        return;
+  const handleLoadContStacking = useCallback(
+    async (order: any, filter?: any) => {
+      setIsLoading(true);
+      try {
+        if (!order.oprCD || !order.isoSztp) {
+          return;
+        }
+        const queryString = handleMapQuery(order, filter);
+        const resultLoad = await emptyRequestApi.getStackingContainer(
+          queryString
+        );
+        if (resultLoad.data?.data?.length) {
+          const resData = resultLoad.data?.data;
+          setContainerRows(resData);
+        } else {
+          setContainerRows([]);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsLoading(false);
       }
-      const queryString = handleMapQuery(order, filter);
-      const resultLoad = await emptyRequestApi.getStackingContainer(
-        queryString
-      );
-      if (resultLoad.data?.data?.length) {
-        const resData = resultLoad.data?.data;
-        setContainerRows(resData);
-      } else {
-        setContainerRows([]);
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+    []
+  );
 
   const handleComplete = async () => {
     setIsLoading(true);
@@ -146,7 +149,17 @@ export default function page() {
       );
       if (!resultComplete.data?.errorCode) {
         showSuccess("Cấp contaienr thành công!");
-        handleRefresh();
+        // Fetch lại cả orders và container stacking
+        await handleLoadOrders();
+        if (selectedOrder) {
+          await handleLoadContStacking(
+            {
+              oprCD: selectedOrder.oprCD,
+              isoSztp: selectedOrder.isoSztp,
+            },
+            filterContainer
+          );
+        }
       } else {
         showError("Không thể cấp container, vui lòng thử lại!");
       }
@@ -156,11 +169,6 @@ export default function page() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleRefresh = () => {
-    setContainerRows([]);
-    handleLoadOrders();
   };
 
   const onFilterTextBoxChanged = useCallback(() => {
@@ -178,11 +186,11 @@ export default function page() {
       oprCD: selectedOrder.oprCD,
       isoSztp: selectedOrder.isoSztp,
     });
-  }, [selectedOrder]);
+  }, [selectedOrder, handleLoadContStacking]);
 
   useEffect(() => {
     handleLoadOrders();
-  }, []);
+  }, [handleLoadOrders]);
 
   return (
     <Spin spinning={isLoading}>

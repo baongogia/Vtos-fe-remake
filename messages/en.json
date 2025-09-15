@@ -7458,6 +7458,8 @@
     "allColumnsMustBeFilled": "All columns must be filled before saving!"
   },
   "CHE": {
+    "containerNo": "Container No",
+    "yardPosition": "Yard Position",
     "equipment_not_selected": "No equipment selected",
     "container_no_container_below": "Cannot reposition because there is no container below!",
     "equipment_please_select": "Please select equipment before taking the job",

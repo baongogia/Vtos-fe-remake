@@ -7295,6 +7295,8 @@
     "allColumnsMustBeFilled": "Tất cả các cột phải được điền đầy đủ trước khi lưu!"
   },
   "CHE": {
+    "containerNo": "Số Container",
+    "yardPosition": "Vị trí bãi",
     "equipment_not_selected": "Chưa chọn thiết bị",
     "container_no_container_below": "Không thể đảo chuyển vì không có container bên dưới",
     "equipment_please_select": "Vui lòng chọn thiết bị trước khi lấy công việc",

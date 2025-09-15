@@ -336,7 +336,7 @@ function CHE() {
     };
   }, [updateScale]);
 
-  const fetch = async () => {
+  const fetch = useCallback(async () => {
     try {
       if (selectedArea) {
         const areaRes = await getContInArea(selectedArea);
@@ -369,10 +369,64 @@ function CHE() {
         duration: 3,
       });
     }
-  };
+  }, [selectedArea, block, bay, api, t]);
   useEffect(() => {
     fetch();
   }, [block, bay, selectedArea]);
+
+  // Hàm xử lý navigate đến vị trí container
+  const handleNavigateToPosition = useCallback(
+    async (position: {
+      block: string;
+      bay: string;
+      row: string;
+      tier: string;
+      cntrNo: string;
+    }) => {
+      try {
+        // Set block and bay in form
+        form.setFieldsValue({
+          block: position.block,
+          bay: position.bay,
+          area: "Area",
+        });
+
+        // Update state
+        setBlock({ location: position.block, type: "Block" });
+        setBay(position.bay);
+        setSelectedArea("");
+
+        // Fetch bay map data for the new position
+        const res = await getBayMap([
+          {
+            key: "block",
+            type: FilterOperationType.Ilike,
+            value: position.block,
+          },
+          { key: "bay", type: FilterOperationType.Ilike, value: position.bay },
+        ]);
+        setBayMapData(res.data);
+         
+        fetch();
+
+        // Optionally highlight the specific container position
+        api.success({
+          message: t("success"),
+          description: `Container ${position.cntrNo} found at ${position.block}-${position.bay}-${position.row}-${position.tier}`,
+          placement: "topRight",
+          duration: 4,
+        });
+      } catch (error: any) {
+        api.error({
+          message: t("error"),
+          description: error.message || "Navigation failed",
+          placement: "topRight",
+          duration: 3,
+        });
+      }
+    },
+    [form, api, t, fetch]
+  );
 
   const handleGetCongViec = async (
     value?: string,
@@ -1195,6 +1249,7 @@ function CHE() {
                               <SearchContKeyboard
                                 equNo={equip}
                                 onSearch={onSearch}
+                                onNavigateToPosition={handleNavigateToPosition}
                               />
                             </Form.Item>
                           </Col>

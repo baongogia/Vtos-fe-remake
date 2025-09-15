@@ -109,11 +109,11 @@ export const getContInArea = (area: string) => {
 
 export const searchContainer = (
   searchFilter: SearchFilter[] = [],
-  equPre: string,
+  equNo: string,
   cntrNo: string
 ) => {
   return api.get(
-    `/v1/so/che/cont-by-equ${searchFilter}?equPre=${equPre}&cntrNo=${cntrNo}`
+    `/v1/so/che/cont-by-equ${searchFilter}?equNo=${equNo}&cntrNo=${cntrNo}`
   );
 };
 
