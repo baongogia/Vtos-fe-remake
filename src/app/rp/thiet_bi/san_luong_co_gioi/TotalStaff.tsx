@@ -22,23 +22,25 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { SumCont } from "./page";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getMechanicalEquipment_TotalStaff } from "@/services/rp/api";
+import ContReport from "@/components/report/ContReport";
 
 function TotalStaff({
   filter,
   onSubmit,
   activeTabKey,
-  fullData,
+  // fullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
-  fullData?: SumCont;
+  // fullData?: SumCont;
 }) {
   const t = useTranslations("OutputStaff");
   const [toggleViewMode, setToggleViewMode] = useState("doc");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
   const mes = useTranslations("HandleNotion");
+  const [fullData, setFullData] = useState<SumCont>({});
 
   const fetchData = useCallback(async () => {
     if (!filter.fromDate || !filter.toDate) {
@@ -69,6 +71,7 @@ function TotalStaff({
               : []; // fallback an toàn
 
         setRowData(rows);
+        setFullData(response.data.sumCont);
 
         if (allData.length === 0) {
           showWarning(mes("nofind"));
@@ -103,6 +106,7 @@ function TotalStaff({
           return undefined;
         }
       },
+      editable: false,
     }, //Nhân Viên
     {
       headerName: t("totalStaff1"),
@@ -116,6 +120,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -123,6 +128,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -130,6 +136,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -137,6 +144,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
           ],
         },
@@ -149,6 +157,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -156,6 +165,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -163,6 +173,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -170,6 +181,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
           ],
         },
@@ -182,6 +194,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -189,6 +202,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -196,6 +210,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -203,6 +218,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
           ],
         },
@@ -215,6 +231,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -222,6 +239,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -229,6 +247,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -236,6 +255,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
           ],
         },
@@ -248,6 +268,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -255,6 +276,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -262,6 +284,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -269,6 +292,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
           ],
         },
@@ -281,6 +305,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -288,6 +313,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -295,6 +321,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -302,6 +329,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
           ],
         },
@@ -314,6 +342,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -321,6 +350,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -328,6 +358,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -335,6 +366,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
           ],
         },
@@ -347,6 +379,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -354,6 +387,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -361,6 +395,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -368,6 +403,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
           ],
         },
@@ -380,6 +416,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'F",
@@ -387,6 +424,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "20'E",
@@ -394,6 +432,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
             {
               headerName: "40'E",
@@ -401,6 +440,7 @@ function TotalStaff({
               cellStyle: {
                 textAlign: "right", // Căn lề trái cho số
               },
+              editable: false,
             },
           ],
         },
@@ -412,6 +452,7 @@ function TotalStaff({
       cellStyle: {
         textAlign: "right", // Căn lề trái cho số
       },
+      editable: false,
     },
   ];
 
@@ -497,7 +538,7 @@ function TotalStaff({
   //     .sort((a, b) => b.total - a.total);
   // }, [totalItem, sumRowValues]);
 
-  // Fallback activity chart (theo loại công việc) - dùng safeRowData
+  // Fallback activity chart (theo loại công việc) - dùng safeRowDataanh Hi
   const activityChartData = useMemo(() => {
     if (pinnedBottomRowData && pinnedBottomRowData.length > 0) {
       return convertDataFromSingleRow(pinnedBottomRowData[0]);
@@ -570,7 +611,7 @@ function TotalStaff({
           </ResponsiveContainer>
         </div>
       ) : toggleViewMode === "doc" ? (
-        // Table
+        <>
         <AgGridComponent
           rowData={totalItem}
           columnDefs={columnDefs}
@@ -595,13 +636,19 @@ function TotalStaff({
             }
             return "";
           }}
-          showSearch={false}
+          showSearch={true}
           inputSearchProps={{
             id: "filter-text-box",
             placeholder: ("Tìm kiếm..."),
             onInput: onFilterTextBoxChanged,
           }}
         />
+
+        <ContReport
+                    fullData={fullData}
+                    hiddenItems={["20r", "40r", "45r"]}
+                  />
+                </>
       ) : null}
       {/* ToggleButton */}
       <div className="toggle-button-container">

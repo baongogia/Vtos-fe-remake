@@ -6,13 +6,11 @@ import { PrintAllTemplates } from "@/components/TemplatePrintBilling/PrintAllTem
 import TemplateInvoice from "@/components/TemplatePrintBilling/TemplateInvoice";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
-import { PrintOrderItem, PrintOrderResponse } from "@/model/billing/printOrder";
+import { PrintOrderResponse } from "@/model/billing/printOrder";
 import { dtoFeeCalculation } from "@/model/billing/TariffResult";
 import { createLenhGiaoContRong, getPrintOrder } from "@/services/billing/apti";
 import { waitForRef } from "@/utils/client/waitForRef";
-import { Button, Steps } from "antd";
-import { Modal } from "antd";
-import dayjs from "dayjs";
+import { Button, Modal, Steps } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
@@ -43,7 +41,6 @@ export default function DeliveryOrderContainer() {
   const [currentPayload, setCurrentPayload] = useState<any>(null);
   const invoiceRef = React.useRef(null);
   const [orderPrintData, setOrderPrintData] = useState<any>(null);
-  const [liftData, setLiftData] = useState<any>(null);
   const [feeCalculation, setFeeCalculation] = useState<dtoFeeCalculation>();
 
   const handlePayloadCreated = (payload: any) => {
@@ -217,97 +214,6 @@ export default function DeliveryOrderContainer() {
     }
   };
 
-  const mapPrintItemsToOrderData = useCallback((items: PrintOrderItem[]) => {
-    if (!items || items.length === 0) return null;
-    const f = items[0];
-    const etaEtd = [
-      dayjs(f.eta).format("DD/MM/YYYY HH:mm"),
-      dayjs(f.etd).format("DD/MM/YYYY HH:mm"),
-    ]
-      .filter(Boolean)
-      .join(" - ");
-    return {
-      orderCode: f.orderNo || "",
-      issueDate: dayjs(f.issueDate).format("DD/MM/YYYY HH:mm"),
-      expiryDate: f.expDate ? dayjs(f.expDate).format("DD/MM/YYYY HH:mm") : "",
-      deliverTo: f.cusName || f.shipperName || "",
-      billBookingNo: f.bookingNo || "",
-      validTo: dayjs(f.expDate).format("DD/MM/YYYY HH:mm"),
-      vesselName: f.shipName || "",
-      voyageNo: f.imExVoy || "",
-      etaEtd,
-      operator: f.oprCode || "",
-      invoiceNo: f.invNo || f.draftInvNo || "",
-      receivingMethod: f.dMethodCd || "",
-      placeStopOff: f.retLocation || "",
-      localForeign: f.isLocal === "L" ? "Nội" : "Ngoại",
-      freeFreeTime: f.freeDay || "",
-      signaturePersonName: f.nameDd || "",
-      containers: items.map((it) => ({
-        cntrNo: it.cntrNo || "",
-        size: it.isoSztp || "",
-        location: it.yardPosition || "",
-        sealNumber: it.sealNo || "",
-        weight: it.cmdWeight || "",
-        commodityType: it.cargoTypeName || it.cargoType || "",
-        remark: it.remark || "",
-        cjModeName: it.cjModeName || "",
-      })),
-    };
-  }, []);
-
-  const mapPrintItemsToLiftData = useCallback((items: PrintOrderResponse) => {
-    if (!items || items.orders.length === 0) return null;
-    const f = items.orders[0];
-
-    const paymentLabel =
-      (f.paymentType ?? "").toUpperCase() === "C" ? "CREDIT" : "CASH";
-    const transportLabel =
-      (f.isTruckBarge ?? "").toUpperCase() === "T" ? "XE" : "SÀ LAN";
-
-    return {
-      soLenhGiaoNhan: f.orderNo || f.pinCode || "",
-      soBillBooking: f.bookingNo || "",
-      phuongAn: f.dMethodCd || "",
-      kieuThanhToan: paymentLabel,
-      hangKhaiThac: f.oprCode || "",
-      ngay: dayjs(f.issueDate).format("DD/MM/YYYY HH:mm") || "",
-      hieuUocDen: dayjs(f.expDate).format("DD/MM/YYYY HH:mm") || "",
-      phuongXa: transportLabel,
-      phuocGiaoNhan: f.dMethodCd || "",
-      phatHanhBoi: f.nameDd || "",
-      noiDongRoi: f.retLocation || "",
-      chiTietChuHang: {
-        chuHang: f.cusName || f.shipperName || "",
-        daiDienBoi: f.nameDd || "",
-        soCMND: f.personalId || "",
-        diaChi: f.address || "",
-        ghiChu: f.note || "",
-      },
-      chiTietTau: {
-        tenTau: f.shipName || "",
-        chuyenBayDau: f.imExVoy || "",
-        ngayKetThuc: dayjs(f.berthDate).format("DD/MM/YYYY HH:mm") || "",
-      },
-      thongTinContainer: items.containerCount,
-      containers: items.orders.map((it) => ({
-        container: it.cntrNo || "",
-        szTp: it.isoSztp || "",
-        fe: (it.status || "").toUpperCase(),
-        // ngayBay: dayjs(it.dateIn).format("DD/MM/YYYY HH:mm") || "",
-        hangHoa: it.cargoType || "",
-        trongLuong: it.cmdWeight || "",
-        temperature: it.temperature || "",
-        class: it.class || "",
-        unno: it.unno || "",
-        note: it.remark || "",
-        seal: it.sealNo || "",
-        position: it.yardPosition || "",
-        cjModeName: it.cjModeName || "",
-      })),
-      nguoiPhatHanh: f.nameDd || "",
-    };
-  }, []);
   const handlePrintSingleOrder = () => {
     setTemplateType("order");
     setTimeout(() => {
@@ -341,16 +247,12 @@ export default function DeliveryOrderContainer() {
       try {
         const res = await getPrintOrder(orderCode);
         const payload: PrintOrderResponse = res.data;
-        const mapped = mapPrintItemsToOrderData(payload.orders);
-
-        const mappedLift = mapPrintItemsToLiftData(payload);
-        setOrderPrintData(mapped);
-        setLiftData(mappedLift);
+        setOrderPrintData(payload);
       } catch (error) {
         console.error("Lỗi khi lấy dữ liệu in:", error);
       }
     })();
-  }, [orderCode, mapPrintItemsToOrderData, mapPrintItemsToLiftData]);
+  }, [orderCode]); // Remove the dependency on mapping functions
 
   const handleSaveOrder = async () => {
     const selectedPayer = getSelectedPayer();
@@ -397,6 +299,56 @@ export default function DeliveryOrderContainer() {
         showWarning("Dữ liệu cước chưa được tính toán.");
         return;
       }
+      // Đếm số lượng từng loại kích cỡ nội bộ trong currentPayload.listCont
+      const countBySize: { [key: string]: number } = {};
+      if (currentPayload?.listCont && Array.isArray(currentPayload.listCont)) {
+        currentPayload.listCont.forEach((cont: any) => {
+          const size = cont.localSztp || cont.LocalSZPT;
+          if (!size) return;
+          if (countBySize[size]) {
+            countBySize[size] += 1;
+          } else {
+            countBySize[size] = 1;
+          }
+        });
+      }
+
+      // Lấy stackingMap từ filter form
+      const stackingMap = filterRef.current?.getFormValues()?.stackingMap || {};
+      console.log("aa", filterRef.current?.getFormValues());
+
+      console.log("stackingMap", stackingMap);
+      // Cộng thêm số lượng stacking đã có cho từng loại kích cỡ
+      Object.keys(stackingMap).forEach((size) => {
+        if (countBySize[size]) {
+          countBySize[size] += stackingMap[size];
+        } else {
+          countBySize[size] = stackingMap[size];
+        }
+      });
+
+      // Bạn có thể sử dụng countBySize ở đây, ví dụ log ra hoặc truyền đi backend
+      console.log(
+        "Tổng số lượng từng loại kích cỡ (cộng stacking):",
+        countBySize,
+        stackingMap
+      );
+
+      const payloadOrder = {
+        laneID: "*",
+        ...currentPayload,
+      };
+      const dataSavePayment = {
+        pubType: feeCalculation.pubType,
+        stackingAmount: countBySize,
+        eirs: payloadOrder,
+        draftDetails: feeCalculation.draftDetails,
+        draftTotal: feeCalculation.draftTotal,
+      };
+      console.log("dataSavePayment", dataSavePayment);
+      console.log("feeCalculation", feeCalculation);
+      console.log("currentPayload", currentPayload);
+      return;
     } catch (error: any) {
       showWarning(error.response?.data?.message || "Lỗi khi tính cước");
     }
@@ -465,9 +417,10 @@ export default function DeliveryOrderContainer() {
               <div className="displayNone">
                 <PrintAllTemplates
                   ref={componentRef}
-                  orderData={orderPrintData}
-                  orderDataList={liftData}
+                  orderData={null} // No longer needed
+                  orderDataList={null} // No longer needed
                   templateType={templateType}
+                  rawPrintData={orderPrintData} // Pass raw data instead
                 />
                 <TemplateInvoice ref={invoiceRef} />
               </div>
@@ -597,9 +550,9 @@ export default function DeliveryOrderContainer() {
                     type="primary"
                     style={{ cursor: "pointer", marginLeft: "8px" }}
                     onClick={() => {
-                      const { receiptType } = feeCalculation || {};
+                      const { pubType } = feeCalculation || {};
                       const typeLabel =
-                        receiptType === "e-inv"
+                        pubType === "m-inv"
                           ? "hóa đơn điện tử"
                           : "phiếu thu tạm";
                       Modal.confirm({

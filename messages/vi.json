@@ -4740,7 +4740,7 @@
   },
   "EDISubmissionSetup": {
     "template": "Mẫu",
-    "partner": "Đối tác",
+    "partner": "Hãng khai thác",
     "timeSetup": "Thiết lập thời gian",
     "resendInterval": "Khoảng thời gian gửi lại",
     "startTime": "Giờ bắt đầu",
@@ -4778,7 +4778,7 @@
     "description": "Mô tả",
     "email": "Email",
     "ccMail": "Cc Mail",
-    "partnerType": "Loại đối tác",
+    "partnerType": "Loại hãng khai thác",
     "emailInfo": "Thông tin Email",
     "name": "Tên",
     "emailAddress": "Địa chỉ mail",
@@ -4790,8 +4790,8 @@
     "username": "Tên đăng nhập",
     "password": "Mật khẩu",
     "secureLogin": "Đăng nhập bằng Xác thực mật khẩu an toàn",
-    "subject": "Tiêu mục",
-    "body": "Thân",
+    "subject": "Tiêu đề",
+    "body": "Nội dung",
     "reset": "Đặt lại",
     "save": "Lưu",
     "ftpInfo": "Thông tin FTP",
@@ -4809,7 +4809,7 @@
     }
   },
   "EDIFileFormat": {
-    "partnerType": "Loại đối tác",
+    "partnerType": "Loại hãng khai thác",
     "customerCode": "Mã khách hàng",
     "description": "Mô tả",
     "email": "Email",
@@ -7624,8 +7624,8 @@
     "bookingNumber": "Số booking",
     "containerNumber": "Số container",
     "containerNumberPlaceholder": "Nhấn enter để nạp data vào bảng",
-    "cargoOwner": "Chủ hàng/CD",
-    "cargoOwnerRequired": "Chủ hàng/CD là bắt buộc",
+    "cargoOwner": "Chủ hàng",
+    "cargoOwnerRequired": "Chủ hàng là bắt buộc",
     "idNumber": "Số CCCD/SDT",
     "transshipment": "--[Chuyển tải]--",
     "port": "Cảng giao nhận",
@@ -8409,5 +8409,15 @@
     "loaihoadon": "Loại hóa đơn",
     "tigia": "Tỉ giá",
     "sohdketiep": "Số hóa đơn kế tiếp"
+  },
+  "ServiceOrder": {
+    "fareNote": "Phiếu tính cước",
+    "ngayLapPhieu": "Ngày lập phiếu",
+    "orderNo": "Số lệnh",
+    "paymentObjectCd": "Mã ĐTTT",
+    "paymentObjectName": "Tên ĐTTT",
+    "paymentMethod": "HTTT",
+    "amount": "Thành tiền",
+    "taxAmount": "Tiền thuế"
   }
 }

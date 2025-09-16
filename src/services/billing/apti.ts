@@ -191,7 +191,7 @@ export const createLenhGiaoContRong = (data: any) => {
 
 // TÍNH Cức
 export const getTinhCuc = (data: any) => {
-  return api.post("v1/billing/tinh-cuoc", data);
+  return api.post("v1/billing/eir-payment/load-payment", data);
 };
 
 // Unit Code
@@ -384,4 +384,31 @@ export const getEDOManagement = (
 
 export const updateEDOManagement = (id: string, data: dtoEDOManagement) => {
   return api.put(`/v1/billing/thu-tuc/edi-edo/${id}`, data);
+};
+
+// Phát hành hóa đơn
+export const getInvoiceIssuance = (
+  searchFilter: SearchFilter[] = [],
+  fromDate: string,
+  toDate: string,
+  params?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/billing/hoa-don/invoice-issuance${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
+  if (params !== undefined) {
+    url += `&${params}`;
+  }
+  return api.get(url);
+};
+
+export const getInvoiceIssuanceDetail = (
+  searchFilter: SearchFilter[] = [],
+  freightBill: string[],
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/billing/hoa-don/invoice-issuance${queryString}`;
+  if (freightBill !== undefined && freightBill.length > 0) {
+    url += freightBill.map((id) => `&freightBill=${id}`).join("&");
+  }
+  return api.get(url);
 };

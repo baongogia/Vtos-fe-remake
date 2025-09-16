@@ -8,42 +8,26 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ContReport from "./ContReport";
-
-interface SumCont {
-  sum20f: number;
-  sum20e: number;
-  sum40f: number;
-  sum40e: number;
-  sum45f: number;
-  sum45e: number;
-  sum20frf: number;
-  sum20erf: number;
-  sum40erf: number;
-  sum40frf: number;
-  totalContainers: number;
-  totalTeu: number;
-  totalWeight: number;
-}
+import { SumCont } from "./page";
 
 function Detail({
   filter,
   onSubmit,
   activeTabKey,
-  setFullData,
+  // setFullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
-  setFullData: (data: SumCont) => void;  // Sửa lại kiểu dữ liệu
+  // setFullData: (data: SumCont) => void;  // Sửa lại kiểu dữ liệu
 }) {
   const t = useTranslations("GateInOut");
   const [isClient, setIsClient] = useState(false);
   const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<any[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-    const [fullDataDetail, setFullDataDetail] = useState<any>({ sumCont: {} });
+  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
   
-
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -150,7 +134,6 @@ function Detail({
         const allData = response.data.data;
         setRowData(allData);
         setFullData(response.data.sumCont);
-        setFullDataDetail(response.data.sumCont);
         if (allData.length === 0) {
           showWarning(mes("nofind"));
         } else {
@@ -185,7 +168,7 @@ function Detail({
   return (
     <>
       <ContReport
-        fullData={fullDataDetail}
+        fullData={fullData}
         hiddenItems={["20r", "40r", "45r"]}
       />
       <AgGridComponent

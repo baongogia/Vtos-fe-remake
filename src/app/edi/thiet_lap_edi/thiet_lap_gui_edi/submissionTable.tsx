@@ -37,7 +37,6 @@ import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpe
 import {
   addEdiConfig,
   deteleEdiConfig,
-  getEdiConfig,
   updateEdiConfig,
 } from "@/services/edi/api";
 
@@ -78,9 +77,10 @@ const SubmissionTable: React.FC = () => {
   const fetchDataCus = async () => {
     setLoading(true);
     try {
-      const res = await getEdiConfig();
-      const allData = res.data.data;
-      setTotal(res.data.count);
+      // const res = await getEdiConfig();
+      // const allData = res.data.data;
+      const allData: any[] = [];
+      setTotal(allData.length);
       setRowData(allData);
     } catch (error: any) {
       console.error("Error fetching data:", error);

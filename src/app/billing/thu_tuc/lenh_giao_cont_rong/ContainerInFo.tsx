@@ -23,7 +23,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
   excludedIds = [],
   bookingNumber,
   services: externalServices,
-  currentContainerList = [],
+  // currentContainerList = [],
 }) => {
   const t = useTranslations("UnloadCont");
   const gridRef = useRef<AgGridReact>(null);
@@ -70,53 +70,6 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
             }] đang bị giữ tại Cảng!`
           );
         }
-        return;
-      }
-
-      // Lọc ra những container đã được thêm vào containerList
-      const alreadyAddedContainers = selectedRows.filter((row: any) => {
-        return currentContainerList.some(
-          (existingContainer) =>
-            existingContainer.cntrNo === row.cntrNo ||
-            (existingContainer as any).cntrDetailId ===
-              (row as any).cntrDetailId
-        );
-      });
-
-      if (alreadyAddedContainers.length > 0) {
-        const alreadyAddedCntrNos = alreadyAddedContainers
-          .map((item: any) => item.cntrNo)
-          .join(", ");
-        showWarning(
-          `Các container [${alreadyAddedCntrNos}] đã được thêm vào danh sách!`
-        );
-
-        // Bỏ chọn những container đã được thêm
-        gridRef.current.api.forEachNode((node) => {
-          if (
-            alreadyAddedContainers.some(
-              (addedContainer: any) =>
-                (addedContainer as any).cntrDetailId ===
-                  (node.data as any).cntrDetailId ||
-                addedContainer.cntrNo === node.data.cntrNo
-            )
-          ) {
-            node.setSelected(false);
-          }
-        });
-
-        // Chỉ trả về những container chưa được thêm
-        const validSelectedRows = selectedRows.filter(
-          (row: any) =>
-            !alreadyAddedContainers.some(
-              (addedContainer: any) =>
-                (addedContainer as any).cntrDetailId ===
-                  (row as any).cntrDetailId ||
-                addedContainer.cntrNo === row.cntrNo
-            )
-        );
-
-        onSelectRows(validSelectedRows);
         return;
       }
 

@@ -18,6 +18,10 @@
     }
   }
 
+  .custom-form-item {
+    margin-bottom: 0;
+  }
+
   .section-header {
     color: #1890ff;
     font-weight: 600;
@@ -1094,6 +1098,25 @@
     .custom-radio .ant-radio-checked .ant-radio-inner {
       background-color: #5dc9ef !important;
       border-color: #5dc9ef !important;
+    }
+
+    .tabs {
+      .tab {
+        color: #ffffff !important;
+      }
+      .active {
+        color: #0f51a2 !important;
+      }
+      background: #2a2a2a !important;
+    }
+
+    .codeco-options {
+      background: #2a2a2a !important;
+      border-color: #404040 !important;
+      color: #ffffff !important;
+      .codeco-label {
+        color: #ffffff !important;
+      }
     }
 
     // Dark mode for template cards
