@@ -1,16 +1,11 @@
-
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "@/app/globals.css";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import {
-  showError,
-} from "@/hooks/useNotification";
-import {
-  selectAllItemErrors,
-} from "@/lib/store/slices/validationErrorsSlice";
-import { getInvoiceIssuanceDetail } from "@/services/billing/apti";
+import { showError } from "@/hooks/useNotification";
+import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { getInvoiceIssuanceDetail } from "@/services/billing/api";
 import {
   useHasItemFieldError,
   useItemErrorCellStyle,
@@ -34,7 +29,7 @@ interface Props {
 const ServiceOrderDetail: React.FC<Props> = ({ serviceOrderList }) => {
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<any[]>([]);
-  // const [loading, setLoading] = useState(false); 
+  // const [loading, setLoading] = useState(false);
   const t = useTranslations("ServiceOrder");
   const gridRef = useRef<AgGridReact>(null);
   // const [rowSelected, setRowSelected] = useState<number>(0);
@@ -47,9 +42,7 @@ const ServiceOrderDetail: React.FC<Props> = ({ serviceOrderList }) => {
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
 
   const fetchData = useCallback(
-    async (
-      serviceOrder: string[],
-    ) => {
+    async (serviceOrder: string[]) => {
       try {
         // setLoading(true);
         const searchFilter: any = [];
@@ -66,22 +59,19 @@ const ServiceOrderDetail: React.FC<Props> = ({ serviceOrderList }) => {
     [mes]
   );
 
-   const fetchDataFilter = useCallback(() => {
+  const fetchDataFilter = useCallback(() => {
     fetchData(serviceOrderList);
-    }, [fetchData, serviceOrderList]);
+  }, [fetchData, serviceOrderList]);
 
   useEffect(() => {
     fetchDataFilter();
   }, [fetchDataFilter]);
-
 
   useEffect(() => {
     if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.refreshHeader();
     }
   }, [itemErrorsFromRedux]);
-
-
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -224,8 +214,8 @@ const ServiceOrderDetail: React.FC<Props> = ({ serviceOrderList }) => {
   //             flexGrow: 1,
   //           }}
   //         >
-  //           <Cbutton> 
-  //             <IoCalculatorOutline  size={20} /> 
+  //           <Cbutton>
+  //             <IoCalculatorOutline  size={20} />
   //             {t("orderTransfer")}
   //           </Cbutton>
   //         </div>
@@ -252,6 +242,5 @@ const ServiceOrderDetail: React.FC<Props> = ({ serviceOrderList }) => {
     </>
   );
 };
-
 
 export default ServiceOrderDetail;

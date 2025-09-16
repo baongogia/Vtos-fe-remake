@@ -20,7 +20,7 @@
 // import CTextAreaLabel from "@/components/basicUI/CTextArea";
 // import Cbutton from "@/components/basicUI/Cbutton";
 // import { showError, showSuccess } from "@/hooks/useNotification";
-// import { createAssignBooking } from "@/services/billing/apti";
+// import { createAssignBooking } from "@/services/billing/api";
 // import type { CreateAssignBooking } from "@/model/billing/booking";
 // import { FilterOperationType } from "@chax-at/prisma-filter-common";
 

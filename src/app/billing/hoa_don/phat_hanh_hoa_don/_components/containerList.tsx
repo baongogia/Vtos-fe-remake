@@ -4,13 +4,9 @@
 import "@/app/globals.css";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import {
-  showError,
-} from "@/hooks/useNotification";
-import {
-  selectAllItemErrors,
-} from "@/lib/store/slices/validationErrorsSlice";
-import { getInvoiceIssuance } from "@/services/billing/apti";
+import { showError } from "@/hooks/useNotification";
+import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { getInvoiceIssuance } from "@/services/billing/api";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import {
   getItemId,
@@ -40,7 +36,12 @@ interface Props {
   onServiceOrderListChange?: (list: string[]) => void; // callback to update parent
 }
 
-const ContainerList: React.FC<Props> = ({ filter, filterAction, serviceOrderList, onServiceOrderListChange }) => {
+const ContainerList: React.FC<Props> = ({
+  filter,
+  filterAction,
+  serviceOrderList,
+  onServiceOrderListChange,
+}) => {
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -78,7 +79,7 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction, serviceOrderList
       paymentObject?: string,
       paymentType?: string,
       remark?: string,
-      createdBy?: string,
+      createdBy?: string
     ) => {
       try {
         setLoading(true);
@@ -126,7 +127,12 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction, serviceOrderList
             value: createdBy,
           });
 
-        const res = await getInvoiceIssuance(searchFilter, fromDate, toDate, invDate);
+        const res = await getInvoiceIssuance(
+          searchFilter,
+          fromDate,
+          toDate,
+          invDate
+        );
         const allData = res.data.data; // Retrieve all data
         setRowData(allData);
       } catch (error: any) {
@@ -144,10 +150,14 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction, serviceOrderList
       new Date(
         Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)
       ).toISOString();
-    const fromDate = filter.filterDateRange[0] ? toUtcStartOfDay(filter.filterDateRange[0]) : "";
-    const toDate = filter.filterDateRange[1] ? toUtcStartOfDay(filter.filterDateRange[1]) : "";
+    const fromDate = filter.filterDateRange[0]
+      ? toUtcStartOfDay(filter.filterDateRange[0])
+      : "";
+    const toDate = filter.filterDateRange[1]
+      ? toUtcStartOfDay(filter.filterDateRange[1])
+      : "";
     const invDate = String(dayjs(filter.invDate).toISOString()) ?? undefined;
-    
+
     fetchData(
       fromDate,
       toDate,
@@ -158,7 +168,7 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction, serviceOrderList
       filter.paymentObject || undefined,
       filter.paymentType || undefined,
       filter.remark || undefined,
-      filter.createdBy || undefined,
+      filter.createdBy || undefined
     );
   }, [filter, fetchData]);
 
@@ -200,7 +210,11 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction, serviceOrderList
         headerCheckboxSelection: true, // header select-all not implemented here
         cellRendererFramework: (params: any) => {
           const id = String(getItemId(params.data) ?? "");
-          const checked = !!(serviceOrderList && id && serviceOrderList.includes(id));
+          const checked = !!(
+            serviceOrderList &&
+            id &&
+            serviceOrderList.includes(id)
+          );
           return (
             <Checkbox
               checked={checked}
@@ -318,15 +332,15 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction, serviceOrderList
           {t("printChargeSlip")}
         </Cbutton>
         <Button
-        className="btn-add"
-        style={{
-          color: "#265b8e",
-          border: "1px solid #265b8e",
-          backgroundColor: "white",
-          height: "36px",
-          borderRadius: "4px",
-              fontWeight: "bold",
-        }}
+          className="btn-add"
+          style={{
+            color: "#265b8e",
+            border: "1px solid #265b8e",
+            backgroundColor: "white",
+            height: "36px",
+            borderRadius: "4px",
+            fontWeight: "bold",
+          }}
         >
           <IoCalculatorOutline size={20} />
           {t("viewDraftInvoice")}
@@ -357,7 +371,7 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction, serviceOrderList
           hideDivider: true,
           showAddRowsModal: true,
           modalInitialCount: 1,
-          buttonProps
+          buttonProps,
         }}
       />
     </>
