@@ -33,7 +33,8 @@ export default function ServiceOrder() {
           <ContainerList 
           filter={filter} 
           filterAction={filterAction} 
-          // setServiceOrderList={setServiceOrderList}
+          serviceOrderList={serviceOrderList}
+            onServiceOrderListChange={setServiceOrderList}
           />
         </div>
       }

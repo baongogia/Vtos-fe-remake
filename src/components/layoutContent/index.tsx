@@ -158,9 +158,8 @@ function LayoutContent({
           }}
         >
           <div
-            className={`content1 ${
-              option?.hideContent === 1 ? "hideContent" : ""
-            }`}
+            className={`content1 ${option?.hideContent === 1 ? "hideContent" : ""
+              }`}
             style={{
               flex: 7,
               backgroundColor: "#fff",
@@ -172,9 +171,8 @@ function LayoutContent({
             {content1}
           </div>
           <div
-            className={`content2 ${
-              option?.hideContent === 2 ? "hideContent" : ""
-            }`}
+            className={`content2 ${option?.hideContent === 2 ? "hideContent" : ""
+              }`}
             style={{
               flex: 3,
               backgroundColor: "#fff",
@@ -260,9 +258,8 @@ function LayoutContent({
             }}
           >
             <section
-              className={`content1 ${
-                option?.hideContent === 1 ? "hideContent" : ""
-              }`}
+              className={`content1 ${option?.hideContent === 1 ? "hideContent" : ""
+                }`}
               style={{
                 flex: 6.5,
                 padding: "12px",
@@ -278,9 +275,8 @@ function LayoutContent({
               {content1} {/* Left content */}
             </section>
             <section
-              className={`content2 ${
-                option?.hideContent === 2 ? "hideContent" : ""
-              }`}
+              className={`content2 ${option?.hideContent === 2 ? "hideContent" : ""
+                }`}
               style={{
                 flex: 3.5,
                 width: "35%",
@@ -297,9 +293,8 @@ function LayoutContent({
 
           {/* Bottom section for content3 */}
           <section
-            className={`content3 ${
-              option?.hideContent === 3 ? "hideContent" : ""
-            }`}
+            className={`content3 ${option?.hideContent === 3 ? "hideContent" : ""
+              }`}
             style={{
               width: "auto",
               height: "auto",
@@ -311,9 +306,8 @@ function LayoutContent({
             {content3} {/* Bottom content */}
           </section>
           <section
-            className={`content4 ${
-              option?.hideContent === 4 ? "hideContent" : ""
-            }`}
+            className={`content4 ${option?.hideContent === 4 ? "hideContent" : ""
+              }`}
             style={{
               width: "auto",
               height: "auto",
@@ -357,9 +351,8 @@ function LayoutContent({
             }}
           >
             <section
-              className={`content1 ${
-                option?.hideContent === 1 ? "hideContent" : ""
-              }`}
+              className={`content1 ${option?.hideContent === 1 ? "hideContent" : ""
+                }`}
               style={{
                 width: "100%",
                 backgroundColor: "#fff",
@@ -373,9 +366,8 @@ function LayoutContent({
               {content1}
             </section>
             <section
-              className={`content2 ${
-                option?.hideContent === 2 ? "hideContent" : ""
-              }`}
+              className={`content2 ${option?.hideContent === 2 ? "hideContent" : ""
+                }`}
               style={{
                 width: "100%",
                 backgroundColor: "#fff",
@@ -402,9 +394,8 @@ function LayoutContent({
             }}
           >
             <section
-              className={`content3 ${
-                option?.hideContent === 3 ? "hideContent" : ""
-              }`}
+              className={`content3 ${option?.hideContent === 3 ? "hideContent" : ""
+                }`}
               style={{
                 width: "100%",
                 backgroundColor: "#fff",
@@ -424,9 +415,8 @@ function LayoutContent({
                 backgroundColor: "#fff",
                 overflow: "hidden",
               }}
-              className={`content4 ${
-                option?.hideContent === 4 ? "hideContent" : ""
-              }`}
+              className={`content4 ${option?.hideContent === 4 ? "hideContent" : ""
+                }`}
             >
               {content4}
             </section>
@@ -438,9 +428,8 @@ function LayoutContent({
                 overflow: "hidden",
                 height: "calc((100% - 12px) / 2)",
               }}
-              className={`content5 ${
-                option?.hideContent === 5 ? "hideContent" : ""
-              }`}
+              className={`content5 ${option?.hideContent === 5 ? "hideContent" : ""
+                }`}
             >
               {content5}
             </section>
@@ -457,9 +446,8 @@ function LayoutContent({
       >
         <section>
           <section
-            className={`content1 ${
-              option?.hideContent === 1 ? "hideContent" : ""
-            }`}
+            className={`content1 ${option?.hideContent === 1 ? "hideContent" : ""
+              }`}
             style={{
               width: "100%",
               backgroundColor: "#fff",
@@ -487,9 +475,8 @@ function LayoutContent({
               }}
             >
               <section
-                className={`content2 ${
-                  option?.hideContent === 2 ? "hideContent" : ""
-                }`}
+                className={`content2 ${option?.hideContent === 2 ? "hideContent" : ""
+                  }`}
                 style={{
                   width: "100%",
                   backgroundColor: "#fff",
@@ -501,9 +488,8 @@ function LayoutContent({
                 {content2}
               </section>
               <section
-                className={`content3 ${
-                  option?.hideContent === 3 ? "hideContent" : ""
-                }`}
+                className={`content3 ${option?.hideContent === 3 ? "hideContent" : ""
+                  }`}
                 style={{
                   width: "100%",
                   backgroundColor: "#fff",
@@ -518,9 +504,8 @@ function LayoutContent({
             </section>
 
             <section
-              className={`content4 ${
-                option?.hideContent === 4 ? "hideContent" : ""
-              }`}
+              className={`content4 ${option?.hideContent === 4 ? "hideContent" : ""
+                }`}
               style={{
                 flex: 3,
                 width: "30%",
@@ -557,9 +542,8 @@ function LayoutContent({
           }}
         >
           <section
-            className={`content1 ${
-              option?.hideContent === 1 ? "hideContent" : ""
-            }`}
+            className={`content1 ${option?.hideContent === 1 ? "hideContent" : ""
+              }`}
             style={{
               width: "100%",
               backgroundColor: "#fff",
@@ -588,9 +572,8 @@ function LayoutContent({
               }}
             >
               <section
-                className={`content2 ${
-                  option?.hideContent === 2 ? "hideContent" : ""
-                }`}
+                className={`content2 ${option?.hideContent === 2 ? "hideContent" : ""
+                  }`}
                 style={{
                   width: "100%",
                   backgroundColor: "#fff",
@@ -603,9 +586,8 @@ function LayoutContent({
                 {content2}
               </section>
               <section
-                className={`content3 ${
-                  option?.hideContent === 3 ? "hideContent" : ""
-                }`}
+                className={`content3 ${option?.hideContent === 3 ? "hideContent" : ""
+                  }`}
                 style={{
                   width: "100%",
                   backgroundColor: "#fff",
@@ -631,9 +613,8 @@ function LayoutContent({
       >
         <section>
           <section
-            className={`content1 ${
-              option?.hideContent === 1 ? "hideContent" : ""
-            }`}
+            className={`content1 ${option?.hideContent === 1 ? "hideContent" : ""
+              }`}
             style={{
               width: "100%",
               backgroundColor: "#fff",
@@ -662,9 +643,8 @@ function LayoutContent({
               }}
             >
               <section
-                className={`content2 ${
-                  option?.hideContent === 2 ? "hideContent" : ""
-                }`}
+                className={`content2 ${option?.hideContent === 2 ? "hideContent" : ""
+                  }`}
                 style={{
                   flex: 2,
                   width: "20%",
@@ -679,9 +659,8 @@ function LayoutContent({
                 {content2}
               </section>
               <section
-                className={`content3 ${
-                  option?.hideContent === 3 ? "hideContent" : ""
-                }`}
+                className={`content3 ${option?.hideContent === 3 ? "hideContent" : ""
+                  }`}
                 style={{
                   backgroundColor: "#fff",
                   padding: "12px",
@@ -699,9 +678,8 @@ function LayoutContent({
           </section>
           {content4 && option?.hideContent !== 4 && (
             <section
-              className={`content4 ${
-                option?.hideContent === 4 ? "hideContent" : ""
-              }`}
+              className={`content4 ${option?.hideContent === 4 ? "hideContent" : ""
+                }`}
               style={{
                 backgroundColor: "#fff",
                 padding: "12px",
@@ -1167,12 +1145,12 @@ function LayoutContent({
         hideContent={option?.hideContent}
       >
         <section
-         style={{
-          width: "100%",
-          display: "flex",
-          gap: "12px",
-          height: "calc(100vh - 80px)",
-        }}
+          style={{
+            width: "100%",
+            display: "flex",
+            gap: "12px",
+            // height: "calc(100vh - 80px)",
+          }}
         >
           <section
             className="content1"
@@ -1196,14 +1174,14 @@ function LayoutContent({
               gap: "12px",
               backgroundColor: "transparent",
               borderRadius: "10px",
-height: "100%"
+              height: "100%"
             }}
           >
             <section
               style={{
                 width: "100%",
                 borderRadius: "10px",
-                height: "100%"
+                // height: "100%"
               }}
             >
               <section
@@ -1227,7 +1205,7 @@ height: "100%"
                 border: "1px solid #e0e0e0",
                 backgroundColor: "#fff",
                 borderRadius: "10px",
-                height: "100%"
+                // height: "100%"
               }}
             >
               {content3}
@@ -1267,9 +1245,8 @@ height: "100%"
         >
           {/* Content1 - Auto height based on content */}
           <section
-            className={`content1 ${
-              option?.hideContent === 1 ? "hideContent" : ""
-            }`}
+            className={`content1 ${option?.hideContent === 1 ? "hideContent" : ""
+              }`}
             style={{
               width: "100%",
               minHeight: "50px",
@@ -1300,9 +1277,8 @@ height: "100%"
           >
             {/* Content2 - Customizable with sizeAdjust */}
             <section
-              className={`content2 ${
-                option?.hideContent === 2 ? "hideContent" : ""
-              }`}
+              className={`content2 ${option?.hideContent === 2 ? "hideContent" : ""
+                }`}
               style={{
                 flex: option?.hideContent === 2 ? 0 : content2Flex,
                 backgroundColor: "#fff",
@@ -1321,16 +1297,15 @@ height: "100%"
 
             {/* Content3 - Customizable with sizeAdjust */}
             <section
-              className={`content3 ${
-                option?.hideContent === 3 ? "hideContent" : ""
-              }`}
+              className={`content3 ${option?.hideContent === 3 ? "hideContent" : ""
+                }`}
               style={{
                 flex:
                   option?.hideContent === 3
                     ? 0
                     : option?.hideContent === 2
-                    ? content2Flex + content3Flex
-                    : content3Flex,
+                      ? content2Flex + content3Flex
+                      : content3Flex,
                 backgroundColor: "#fff",
                 padding: "1vh",
                 borderRadius: "0.8vh",
