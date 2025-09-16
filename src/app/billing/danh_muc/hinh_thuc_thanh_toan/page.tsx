@@ -40,7 +40,7 @@ import {
   getPayment,
   createPayment,
   updatePayment,
-} from "@/services/billing/apti";
+} from "@/services/billing/api";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 
 const PaymentMethod: React.FC = () => {

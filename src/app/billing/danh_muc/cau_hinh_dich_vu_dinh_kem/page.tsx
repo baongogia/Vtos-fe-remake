@@ -8,7 +8,7 @@ import {
   getServiceAddon,
   getServiceAddonDependent,
   updateServiceAddon,
-} from "@/services/billing/apti";
+} from "@/services/billing/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Checkbox } from "antd";
 import { useTranslations } from "next-intl";

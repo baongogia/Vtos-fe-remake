@@ -22,7 +22,7 @@ import {
   deleteBooking,
   getBooking,
   updateBooking,
-} from "@/services/billing/apti";
+} from "@/services/billing/api";
 import {
   getCargoTypeTableNew,
   getLocalSZPT,

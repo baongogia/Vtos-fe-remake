@@ -16,6 +16,7 @@ import { dtoCamRut } from "@/model/billing/camRutDienLanh";
 import { dtoExchangeRate } from "@/model/billing/tyGiaLoaiTien";
 import { dtoThoiGianLuuBai } from "@/model/billing/thoiGianLuuBai";
 import { dtoEDOManagement } from "@/model/billing/EDOManagement";
+import { saveEInvoiceProps } from "@/model/billing/TariffResult";
 
 export const getContainerData = (
   searchFilter: SearchFilter[] = [],
@@ -192,6 +193,11 @@ export const createLenhGiaoContRong = (data: any) => {
 // TÍNH Cức
 export const getTinhCuc = (data: any) => {
   return api.post("v1/billing/eir-payment/load-payment", data);
+};
+
+//Save e-invoice
+export const saveEInvoice = (data: saveEInvoiceProps) => {
+  return api.post("/v1/billing/eir-payment/save-eir-inv", data);
 };
 
 // Unit Code

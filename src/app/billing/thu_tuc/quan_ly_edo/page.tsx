@@ -20,7 +20,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
-import { getEDOManagement, updateEDOManagement } from "@/services/billing/apti";
+import { getEDOManagement, updateEDOManagement } from "@/services/billing/api";
 import { getOperatorDropdown } from "@/services/selectTableApi";
 import { store } from "@/lib/store";
 import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
@@ -47,11 +47,11 @@ export default function EDOManagement() {
   const [params, setParams] = useState<string | undefined>(undefined);
   const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(null);
   const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(null);
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); 
+  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
   const [editedRows, setEditedRows] = useState<any[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [rowSelected, setRowSelected] = useState<number>(0);
-const [selectOperatorOptions, setSelectOperatorOptions] = useState<
+  const [selectOperatorOptions, setSelectOperatorOptions] = useState<
     { label: string; value: string }[]
   >([]);
 
@@ -59,18 +59,18 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
   console.log(editedRows);
 
   const fetchOperatorFilter = async () => {
-      try {
-        const searchFilterOperator: any = [];
-        const resOpr = await getOperatorDropdown(searchFilterOperator);
-        setSelectOperatorOptions(resOpr.data.data || []);
-      } catch (error) {
-        console.error("Error fetching filter data:", error);
-      }
-    };
+    try {
+      const searchFilterOperator: any = [];
+      const resOpr = await getOperatorDropdown(searchFilterOperator);
+      setSelectOperatorOptions(resOpr.data.data || []);
+    } catch (error) {
+      console.error("Error fetching filter data:", error);
+    }
+  };
 
-    useEffect(() => {
-        fetchOperatorFilter();
-      }, []);
+  useEffect(() => {
+    fetchOperatorFilter();
+  }, []);
 
   const fetchDataCus = useCallback(
     async (
@@ -145,27 +145,38 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
     () => [
       { field: "edoStatus", headerName: t("status"), editable: false },
       { field: "containerNo", headerName: t("containerNo"), editable: true },
-      { field: "deliveryOrder", headerName: t("deliveryOrder"), editable: true },
+      {
+        field: "deliveryOrder",
+        headerName: t("deliveryOrder"),
+        editable: true,
+      },
       { field: "oprCD", headerName: t("oprCD"), editable: true },
       { field: "localSztp", headerName: t("localSztp"), editable: true },
       { field: "isoSztp", headerName: t("isoSztp"), editable: true },
-      { field: "status", headerName: t("fe"), editable: true },  // chưa rõ
+      { field: "status", headerName: t("fe"), editable: true }, // chưa rõ
       { field: "cntrClass", headerName: t("class"), editable: true },
       { field: "edoNo", headerName: t("edoNo"), editable: true }, // chưa rõ
       { field: "edoDate", headerName: t("edoDate"), editable: true },
-      { field: "expDate", headerName: t("expDate"), editable: true,
+      {
+        field: "expDate",
+        headerName: t("expDate"),
+        editable: true,
         valueFormatter: (params) => {
           const date = dayjs(params.value);
           return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
-       },
+      },
       { field: "cusName", headerName: t("cusName"), editable: true },
       { field: "shipName", headerName: t("shipName"), editable: true },
       { field: "imVoy", headerName: t("imVoy"), editable: true },
       { field: "exVoy", headerName: t("exVoy"), editable: true },
       { field: "pod", headerName: t("pod"), editable: true },
       { field: "fpod", headerName: t("fpod"), editable: true },
-      { field: "returnLocation", headerName: t("returnLocation"), editable: true },
+      {
+        field: "returnLocation",
+        headerName: t("returnLocation"),
+        editable: true,
+      },
       { field: "number", headerName: t("freeDayAmount"), editable: true },
       { field: "note", headerName: t("note"), editable: true },
     ],
@@ -234,62 +245,64 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
 
-  const onSave = useCallback(
-    async () => {
-      if (editedRows.length > 0) {
-        try {
-          if (changedValues.length > 0) {
-            await Promise.all(
-              changedValues.map(async (row: any) => {
-                const updateData: any = {
-                  ...row.data, 
-                };
-                await updateEDOManagement(row.id, updateData);
-              })
-            );
-            showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
-          }
-          // Sau khi save: cập nhật trạng thái UI giống trước
-          setRowData((prevRowData) =>
-            prevRowData.map((row) =>
-              editedRows.some((editedRow) => getItemId(editedRow) === getItemId(row))
-                ? { ...row, isError: false, isSaved: true }
-                : row
-            )
+  const onSave = useCallback(async () => {
+    if (editedRows.length > 0) {
+      try {
+        if (changedValues.length > 0) {
+          await Promise.all(
+            changedValues.map(async (row: any) => {
+              const updateData: any = {
+                ...row.data,
+              };
+              await updateEDOManagement(row.id, updateData);
+            })
           );
-          setEditedRows([]);
-          setChangedValues([]);
-          await fetchDataCus(
-            currentPage,
-      pageSize,
-      startDate,
-      endDate,
-            params,
-            form.getFieldValue("oprCode"),
-            form.getFieldValue("cntrNo"),
+          showSuccess(
+            mes("success.customersUpdated", { count: changedValues.length })
           );
-          store.dispatch(clearAllItemErrors());
-        } catch (error: any) {
-          const errorMessage = error.response?.data?.message || error.message || "Unknown error";
-          showError(mes("save.error", { error: errorMessage }));
         }
-      } else {
-        showInfo(mes("info.noChanges"));
+        // Sau khi save: cập nhật trạng thái UI giống trước
+        setRowData((prevRowData) =>
+          prevRowData.map((row) =>
+            editedRows.some(
+              (editedRow) => getItemId(editedRow) === getItemId(row)
+            )
+              ? { ...row, isError: false, isSaved: true }
+              : row
+          )
+        );
+        setEditedRows([]);
+        setChangedValues([]);
+        await fetchDataCus(
+          currentPage,
+          pageSize,
+          startDate,
+          endDate,
+          params,
+          form.getFieldValue("oprCode"),
+          form.getFieldValue("cntrNo")
+        );
+        store.dispatch(clearAllItemErrors());
+      } catch (error: any) {
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
+        showError(mes("save.error", { error: errorMessage }));
       }
-    },
-    [
-      editedRows,
-      mes,
-      changedValues,
-      fetchDataCus,
-      params,
-      currentPage,
-      endDate,
-      startDate,
-      form,
-      pageSize,
-    ]
-  );
+    } else {
+      showInfo(mes("info.noChanges"));
+    }
+  }, [
+    editedRows,
+    mes,
+    changedValues,
+    fetchDataCus,
+    params,
+    currentPage,
+    endDate,
+    startDate,
+    form,
+    pageSize,
+  ]);
 
   const handleQuicksearch = useCallback(
     (
@@ -321,24 +334,24 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
     [columnDefs, currentPage, endDate, fetchDataCus, startDate]
   );
 
-   const buttonProps = {
-      return: (
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "flex-start",
-            gap: "6px",
-            alignItems: "center",
-            flexGrow: 1,
-          }}
-        >
-          <Cbutton> 
-            <IoCalculatorOutline  size={20} /> 
-            {t("orderTransfer")}
-          </Cbutton>
-        </div>
-      ),
-    };
+  const buttonProps = {
+    return: (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "flex-start",
+          gap: "6px",
+          alignItems: "center",
+          flexGrow: 1,
+        }}
+      >
+        <Cbutton>
+          <IoCalculatorOutline size={20} />
+          {t("orderTransfer")}
+        </Cbutton>
+      </div>
+    ),
+  };
 
   return (
     <div className="edo-management-area">
@@ -347,8 +360,8 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
         content1={
           <>
             <Form form={form} onFinish={onFinish} className="form-container">
-              <div style={{display: "flex", width: "100%", gap: "12px"}}>
-                <Col style={{width: "100%"}}>
+              <div style={{ display: "flex", width: "100%", gap: "12px" }}>
+                <Col style={{ width: "100%" }}>
                   <Form.Item
                     name="dateRange"
                     //   rules={!selectedTemplate ? [{ required: true, message: `${t("ngayBatDau")} / ${t("ngayKetThuc")} ${t("required")}` }] : []}
@@ -370,7 +383,7 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
                     />
                   </Form.Item>
                 </Col>
-                <Col style={{width: "100%"}}>
+                <Col style={{ width: "100%" }}>
                   <Form.Item name="oprCode">
                     <Cselect
                       allowClear
@@ -381,7 +394,7 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
                     />
                   </Form.Item>
                 </Col>
-                <Col style={{width: "100%"}}>
+                <Col style={{ width: "100%" }}>
                   <Form.Item name="cntrNo">
                     <CInputLabel
                       label={t("cntrNoSearch")}
@@ -458,7 +471,7 @@ const [selectOperatorOptions, setSelectOperatorOptions] = useState<
                 rowSelected,
                 showAddRowsModal: true,
                 modalInitialCount: 1,
-                buttonProps
+                buttonProps,
               }}
             />
           </>

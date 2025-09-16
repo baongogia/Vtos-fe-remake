@@ -40,7 +40,7 @@ import {
   getService,
   createService,
   updateService,
-} from "@/services/billing/apti";
+} from "@/services/billing/api";
 
 const Service: React.FC = () => {
   const [isClient, setIsClient] = useState(false);

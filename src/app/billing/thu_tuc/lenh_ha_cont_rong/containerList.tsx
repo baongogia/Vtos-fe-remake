@@ -45,7 +45,7 @@ import { getCntrSztpMap } from "@/services/ca/api";
 import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
 import { ContainerAttachService } from "@/model/billing/containerData";
-import { checkContainer } from "@/services/billing/apti";
+import { checkContainer } from "@/services/billing/api";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
 import { MesError } from "@/model/error";
