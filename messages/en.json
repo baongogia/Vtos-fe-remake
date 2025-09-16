@@ -7741,6 +7741,7 @@
     "location": "Location",
     "yardStock": "Yard Stock",
     "destinationPort": "Destination Port",
+    "pleaseEnterFullInformation": "Please enter full information",
     "orderNumber": "Order Number",
     "truckNumber": "Truck Number",
     "time": "Time",

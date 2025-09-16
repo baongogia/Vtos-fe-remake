@@ -176,6 +176,9 @@ function Permission() {
   const [gridData, setGridData] = useState<
     (dtoPermission & { type: string; isExpanded: boolean })[]
   >([]);
+  const [originalData, setOriginalData] = useState<
+    (dtoPermission & { type: string; isExpanded: boolean })[]
+  >([]);
   const [editedRows, setEditedRows] = useState<
     (dtoPermission & { type: string; isExpanded: boolean })[]
   >([]);
@@ -183,12 +186,110 @@ function Permission() {
     {}
   );
   const gridRefPermission = useRef<AgGridReact>(null);
+
+  // Custom search function để search toàn bộ dữ liệu bao gồm cả children đang ẩn
+  const handleCustomSearch = useCallback(
+    (searchValue: string) => {
+      if (!searchValue.trim()) {
+        // Nếu không có search term, hiển thị lại dữ liệu gốc nhưng giữ trạng thái expand
+        const flattenedData = originalData.reduce((acc, item) => {
+          if (item.type === "parent") {
+            acc.push(item);
+            if (item.isExpanded && item.children) {
+              acc.push(
+                ...item.children.map((child) => ({
+                  ...child,
+                  type: child.type || "child",
+                  isExpanded: child.isExpanded ?? false,
+                }))
+              );
+            }
+          }
+          return acc;
+        }, [] as (dtoPermission & { type: string; isExpanded: boolean })[]);
+
+        setGridData(flattenedData);
+        return;
+      }
+
+      const searchLower = searchValue.toLowerCase();
+      const filteredData: (dtoPermission & {
+        type: string;
+        isExpanded: boolean;
+      })[] = [];
+
+      originalData.forEach((item) => {
+        if (item.type === "parent") {
+          let parentMatches = false;
+          let hasMatchingChildren = false;
+          const matchingChildren: (dtoPermission & {
+            type: string;
+            isExpanded: boolean;
+          })[] = [];
+
+          // Kiểm tra parent có match không
+          if (
+            item.menu?.toLowerCase().includes(searchLower) ||
+            item.function?.toLowerCase().includes(searchLower)
+          ) {
+            parentMatches = true;
+          }
+
+          // Kiểm tra children có match không
+          if (item.children) {
+            item.children.forEach((child) => {
+              if (
+                child.menu?.toLowerCase().includes(searchLower) ||
+                child.function?.toLowerCase().includes(searchLower)
+              ) {
+                hasMatchingChildren = true;
+                matchingChildren.push({
+                  ...child,
+                  type: child.type || "child",
+                  isExpanded: child.isExpanded ?? false,
+                });
+              }
+            });
+          }
+
+          // Nếu parent hoặc children match, thêm vào kết quả
+          if (parentMatches || hasMatchingChildren) {
+            const expandedParent = {
+              ...item,
+              isExpanded: hasMatchingChildren, // Tự động mở nếu có children match
+            };
+
+            filteredData.push(expandedParent);
+
+            // Nếu có children match hoặc parent match và được mở, thêm children vào
+            if (hasMatchingChildren) {
+              filteredData.push(...matchingChildren);
+            } else if (parentMatches && item.children) {
+              // Nếu parent match, hiển thị tất cả children của nó
+              expandedParent.isExpanded = true;
+              filteredData.push(
+                ...item.children.map((child) => ({
+                  ...child,
+                  type: child.type || "child",
+                  isExpanded: child.isExpanded ?? false,
+                }))
+              );
+            }
+          }
+        }
+      });
+
+      setGridData(filteredData);
+    },
+    [originalData]
+  );
+
   const onFilterTextBoxChangedPer = useCallback(() => {
-    gridRefPermission.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+    const searchValue =
+      (document.getElementById("filter-text-box") as HTMLInputElement)?.value ||
+      "";
+    handleCustomSearch(searchValue);
+  }, [handleCustomSearch]);
 
   const fetchData = useCallback(
     async (roleName: string, moduleName: string) => {
@@ -226,6 +327,7 @@ function Permission() {
         setScopeMappings(scopeMapping);
 
         const transformedData = transformPermissions(data);
+        setOriginalData(transformedData);
         setGridData(transformedData);
         setIsAllPermissions(true);
       } catch (error: any) {
@@ -238,6 +340,55 @@ function Permission() {
   const handleSelectRole = (selectedRole: any) => {
     form.setFieldsValue({ roleName: selectedRole.roleName });
   };
+
+  const handleRowClick = useCallback(
+    (row: dtoPermission & { type: string; isExpanded: boolean }) => {
+      if (row.type === "parent") {
+        // Cập nhật originalData
+        setOriginalData((prevOriginalData) =>
+          prevOriginalData.map((item) =>
+            item.id === row.id && item.type === "parent"
+              ? { ...item, isExpanded: !item.isExpanded }
+              : item
+          )
+        );
+
+        setGridData((prevData) => {
+          const updatedData = prevData.map((item) =>
+            item.id === row.id && item.type === "parent"
+              ? { ...item, isExpanded: !item.isExpanded }
+              : item
+          );
+
+          const flattenedData = updatedData.reduce((acc, item) => {
+            if (item.type === "parent") {
+              acc.push(item);
+              if (item.isExpanded) {
+                // Tìm children từ originalData thay vì từ prevData
+                const originalParent = originalData.find(
+                  (orig) => orig.id === item.id && orig.type === "parent"
+                );
+                if (originalParent?.children) {
+                  acc.push(
+                    ...originalParent.children.map((child) => ({
+                      ...child,
+                      type: child.type || "child",
+                      isExpanded: child.isExpanded ?? false,
+                      resourceId: child.id,
+                    }))
+                  );
+                }
+              }
+            }
+            return acc;
+          }, [] as (dtoPermission & { type: string; isExpanded: boolean })[]);
+
+          return flattenedData;
+        });
+      }
+    },
+    [originalData]
+  );
 
   const onFinish = (values: FormValues) => {
     console.log(values);
@@ -388,7 +539,7 @@ function Permission() {
         ),
       },
     ],
-    [t]
+    [t, handleRowClick]
   );
 
   // Kiểm tra check box thay đổi
@@ -582,39 +733,6 @@ function Permission() {
 
       return updatedData;
     });
-  };
-
-  const handleRowClick = (
-    row: dtoPermission & { type: string; isExpanded: boolean }
-  ) => {
-    if (row.type === "parent") {
-      setGridData((prevData) => {
-        const updatedData = prevData.map((item) =>
-          item.id === row.id && item.type === "parent"
-            ? { ...item, isExpanded: !item.isExpanded }
-            : item
-        );
-
-        const flattenedData = updatedData.reduce((acc, item) => {
-          if (item.type === "parent") {
-            acc.push(item);
-            if (item.isExpanded) {
-              acc.push(
-                ...(item.children || []).map((child) => ({
-                  ...child,
-                  type: child.type || "child",
-                  isExpanded: child.isExpanded ?? false,
-                  resourceId: child.id,
-                }))
-              );
-            }
-          }
-          return acc;
-        }, [] as (dtoPermission & { type: string; isExpanded: boolean })[]);
-
-        return flattenedData;
-      });
-    }
   };
 
   const handleSelectAll = useCallback(() => {
