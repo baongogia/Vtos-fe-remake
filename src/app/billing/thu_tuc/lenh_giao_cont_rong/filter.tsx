@@ -22,9 +22,9 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
+import { getPayerType } from "../_utils/utils";
 import ContainerGrid from "./ContainerInFo";
 import { FilterProps } from "./indexProp";
-import { getPayerType } from "../_utils/utils";
 
 // Add ref type
 export interface FilterRef {

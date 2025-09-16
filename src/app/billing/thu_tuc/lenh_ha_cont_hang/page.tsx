@@ -17,8 +17,8 @@ import FeeCalculation from "./feeCalculation";
 import Filter, { FilterRef } from "./filter";
 import "./index.scss";
 import dayjs from "dayjs";
-import { PrintAllTemplates } from "@/components/TemplatePrintBilling/PrintAllTemplates";
-import TemplateInvoice from "@/components/TemplatePrintBilling/TemplateInvoice";
+import { PrintAllTemplates } from "@/app/billing/thu_tuc/_components/TemplatePrintBilling/PrintAllTemplates";
+import TemplateInvoice from "@/app/billing/thu_tuc/_components/TemplatePrintBilling/TemplateInvoice";
 
 export default function UnloadCont() {
   const t = useTranslations("UnloadCont");

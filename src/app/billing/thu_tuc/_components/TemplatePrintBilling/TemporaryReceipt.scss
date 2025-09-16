@@ -1,0 +1,650 @@
+.template-order-container {
+  background: white;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.2;
+  color: #000;
+  box-sizing: border-box;
+  width: 100vw;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+
+  @media print {
+    width: 100%;
+    height: auto;
+    font-size: 10px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+
+    @page {
+      size: A4 portrait;
+      margin: 5mm;
+    }
+
+    min-height: auto !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  // Header section
+  .order-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    border-bottom: 2px solid #000;
+    padding: 10px 0;
+    margin: 0;
+
+    .company-logo {
+      display: flex;
+      align-items: center;
+      margin-right: 20px;
+
+      .logo-img {
+        width: 100px;
+        height: 60px;
+        object-fit: contain;
+        display: block;
+      }
+    }
+
+    .company-info {
+      flex: 1;
+      text-align: center;
+
+      .company-title {
+        font-size: 17px;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin: 0 0 2px 0;
+        line-height: 1.1;
+      }
+
+      .company-subtitle {
+        font-size: 14px;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin: 0 0 4px 0;
+        line-height: 1.1;
+      }
+
+      .address-line,
+      .contact-line {
+        font-size: 12px;
+        margin: 2px 0;
+        line-height: 1.1;
+      }
+    }
+  }
+
+  // Title section - centered
+  .title-section {
+    text-align: center;
+    padding: 15px 0;
+    margin: 0;
+
+    .main-title {
+      font-size: 22px;
+      font-weight: bold;
+      text-transform: uppercase;
+      margin: 0 0 4px 0;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+    }
+
+    .sub-title {
+      font-size: 15px;
+      font-style: italic;
+      margin: 0;
+      font-weight: normal;
+      line-height: 1.1;
+    }
+  }
+
+  // Order info section - right corner
+  .order-info-section {
+    display: flex;
+    flex-direction: column;
+    // justify-content: flex-start;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 0;
+    margin: 0;
+
+    .info-row {
+      font-size: 13px;
+      line-height: 1.1;
+      display: flex;
+      gap: 5px;
+
+      .label-bold {
+        min-width: 50px; // Thêm dòng này, có thể điều chỉnh số px cho phù hợp
+        display: inline-block;
+
+        em {
+          font-style: italic;
+          font-weight: normal;
+        }
+      }
+
+      .value {
+        font-weight: bold;
+        min-width: 120px;
+        color: #000;
+        font-size: 12px;
+        // white-space: nowrap;
+      }
+    }
+  }
+
+  // Main content grid
+  .main-content {
+    padding: 0;
+    margin: 0;
+
+    .content-row {
+      margin-bottom: 4px;
+      min-height: 32px;
+
+      // Row có 1 field - canh trái
+      &.row-single {
+        display: grid;
+        grid-template-columns: 1fr;
+        justify-items: start;
+      }
+
+      // Row có 2 fields - trái và phải sát lề
+      &.row-two {
+        display: grid;
+        grid-template-columns: 7fr 3fr;
+        gap: 5px;
+        .field-group:first-child {
+          justify-self: start;
+        }
+
+        .field-group:last-child {
+          justify-self: end;
+          transform: translateX(1px);
+        }
+      }
+
+      // Row có 3 fields - left middle right
+      &.row-three {
+        display: grid;
+        grid-template-columns: 1fr 0.9fr 1.1fr;
+        gap: 5px;
+
+        .field-group:first-child {
+          justify-self: start;
+        }
+
+        .field-group:nth-child(2) {
+          justify-self: center;
+        }
+
+        .field-group:last-child {
+          justify-self: end;
+        }
+      }
+
+      .field-group {
+        width: 100%;
+        position: relative;
+
+        .field-line {
+          .label {
+            font-weight: bold;
+            font-size: 13px;
+          }
+
+          .value {
+            font-weight: normal;
+            font-size: 15px;
+            color: #000;
+            white-space: nowrap;
+          }
+        }
+
+        .field-sublabel {
+          font-size: 10px;
+          font-style: italic;
+          color: #000;
+          font-weight: 400;
+          margin-top: 1px;
+          display: block;
+          line-height: 1.1;
+
+          .value {
+            font-style: normal;
+            font-weight: normal;
+            color: #000;
+            font-size: 12px;
+            white-space: nowrap;
+          }
+        }
+
+        .storage-note {
+          text-align: right;
+          font-size: 11px;
+          line-height: 1.1;
+          font-style: italic;
+          color: #000;
+
+          div {
+            font-style: normal;
+          }
+        }
+      }
+    }
+  }
+
+  // Container table
+  .container-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 0;
+
+    th,
+    td {
+      border: 1px solid #000;
+      padding: 4px 2px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 12px;
+    }
+
+    th {
+      background: #f5f5f5;
+      font-weight: bold;
+      line-height: 1.1;
+      text-align: center;
+
+      em {
+        font-style: italic;
+        font-size: 11px;
+        font-weight: normal;
+      }
+    }
+
+    td {
+      font-size: 13px;
+      line-height: 1.1;
+    }
+
+    .col-container {
+      width: 20%;
+    }
+
+    .col-size {
+      width: 10%;
+    }
+
+    .col-location {
+      width: 15%;
+    }
+
+    .col-seal {
+      width: 14%;
+    }
+
+    .col-weight {
+      width: 12%;
+    }
+
+    .col-commodity {
+      width: 16%;
+    }
+
+    .col-remark {
+      width: 13%;
+    }
+  }
+
+  // Footer section
+  .order-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 0;
+    margin: 0;
+
+    .amount-words {
+      flex: 1;
+      font-size: 13px;
+
+      strong {
+        font-weight: bold;
+      }
+
+      em {
+        font-style: italic;
+        text-transform: capitalize;
+      }
+    }
+
+    .footer-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+
+      .date-location {
+        font-size: 13px;
+        margin-bottom: 2px;
+        font-style: italic;
+      }
+
+      .signature-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        .signature-label {
+          font-size: 13px;
+          font-weight: bold;
+          margin-bottom: 10px;
+        }
+
+        .signature-name {
+          font-size: 13px;
+          font-weight: bold;
+          margin-top: 40px;
+        }
+      }
+    }
+
+    .qr-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      .qr-label {
+        font-size: 12px;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 5px;
+      }
+
+      .qr-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        .ant-qrcode {
+          border-radius: 0;
+          padding: 0;
+          margin: 0;
+
+          canvas {
+            display: block;
+            margin: 0;
+            padding: 0;
+          }
+        }
+      }
+    }
+  }
+
+  .lift-order-form {
+    margin: 20px 0;
+
+    .form-row {
+      display: flex;
+      margin-bottom: 10px;
+      align-items: center;
+
+      .form-field {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+
+        &.full-width {
+          flex: 1;
+        }
+
+        .field-label {
+          font-weight: bold;
+          font-size: 12px;
+          min-width: fit-content;
+        }
+
+        .field-value {
+          font-size: 12px;
+          border-bottom: 1px solid #000;
+          min-width: 100px;
+          padding: 2px 5px;
+        }
+      }
+    }
+
+    .section-title {
+      font-weight: bold;
+      font-size: 14px;
+      margin: 15px 0 10px 0;
+      text-decoration: underline;
+    }
+  }
+
+  .container-info-grid {
+    .container-size-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 5px;
+
+      .size-label {
+        font-size: 11px;
+        font-weight: bold;
+      }
+
+      .size-value {
+        font-size: 11px;
+        border-bottom: 1px solid #000;
+        padding: 1px 3px;
+        min-width: 50px;
+        text-align: center;
+      }
+    }
+  }
+
+  .container-lift-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 10px;
+
+    th,
+    td {
+      border: 1px solid #000;
+      padding: 3px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #f5f5f5;
+      font-weight: bold;
+    }
+  }
+
+  .lift-order-footer {
+    display: flex;
+    justify-content: space-between;
+    margin: 30px 0 20px 0;
+
+    .signature-group {
+      text-align: center;
+      flex: 1;
+
+      .signature-title {
+        font-weight: bold;
+        font-size: 12px;
+        margin-bottom: 40px;
+      }
+    }
+  }
+
+  .final-signature {
+    text-align: center;
+    margin-top: 20px;
+
+    .signature-name {
+      font-size: 14px;
+      font-weight: bold;
+    }
+  }
+
+  // Billing specific styles
+  .billing-info-right {
+    position: absolute;
+    right: 0;
+    top: 0;
+    text-align: right;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .customer-info {
+    margin: 20px 0;
+
+    .info-row {
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+
+      .label {
+        font-weight: bold;
+        margin-right: 10px;
+      }
+
+      .value {
+        flex: 1;
+      }
+
+      .tax-info {
+        margin-left: 30px;
+        font-weight: bold;
+      }
+    }
+  }
+
+  .billing-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 12px;
+    thead {
+      text-align: center;
+
+      th {
+        text-align: center;
+      }
+    }
+    th,
+    td {
+      border: 1px solid #000;
+      padding: 8px 4px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th {
+      background-color: #f5f5f5;
+      font-weight: bold;
+      text-align: center;
+
+      em {
+        font-style: italic;
+        font-size: 10px;
+        font-weight: normal;
+      }
+    }
+
+    .col-seq {
+      width: 5%;
+    }
+    .col-description {
+      width: 30%;
+      text-align: center;
+    }
+    .col-unit {
+      width: 8%;
+    }
+    .col-quantity {
+      width: 10%;
+    }
+    .col-price {
+      width: 12%;
+      text-align: center;
+    }
+    .col-vat {
+      width: 10%;
+      text-align: center;
+    }
+    .col-amount {
+      width: 12%;
+      text-align: center;
+    }
+    .col-remark {
+      width: 13%;
+      text-align: center;
+    }
+
+    .total-row {
+      font-weight: bold;
+
+      .total-label {
+        text-align: center;
+        background-color: #f0f0f0;
+      }
+
+      .total-amount {
+        text-align: right;
+        background-color: #f0f0f0;
+      }
+    }
+  }
+
+  .billing-footer {
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+
+    .date-location {
+      font-size: 13px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .signature-section {
+      text-align: center;
+
+      .signature-name {
+        margin-top: 40px;
+        font-size: 14px;
+        font-weight: bold;
+      }
+    }
+  }
+}
+
+// Print specific styles
+@media print {
+  .template-order-container {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    th {
+      background: #f5f5f5 !important;
+    }
+  }
+
+  div[style*="page-break-after"] {
+    page-break-after: always;
+  }
+}

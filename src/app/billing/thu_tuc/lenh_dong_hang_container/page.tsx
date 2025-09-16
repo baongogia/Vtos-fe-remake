@@ -2,8 +2,8 @@
 "use client";
 import LayoutContent from "@/components/layoutContent";
 import PaymentComplete from "@/components/PaymentComplete";
-import { PrintAllTemplates } from "@/components/TemplatePrintBilling/PrintAllTemplates";
-import TemplateInvoice from "@/components/TemplatePrintBilling/TemplateInvoice";
+import { PrintAllTemplates } from "@/app/billing/thu_tuc/_components/TemplatePrintBilling/PrintAllTemplates";
+import TemplateInvoice from "@/app/billing/thu_tuc/_components/TemplatePrintBilling/TemplateInvoice";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";

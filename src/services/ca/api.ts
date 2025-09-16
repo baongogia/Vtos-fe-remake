@@ -121,7 +121,7 @@ export const deteleDeliveryMethod = (id: string) => {
 //Mapsize
 export const getCntrSztpMap = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/cntr-sztp-map?${queryString}`);
+  return api.get(`/v1/category/cntr-sztp-map${queryString}`);
 };
 
 export const addCntrSztpMap = (data: dtoCntrSztpMap) => {
