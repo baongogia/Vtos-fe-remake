@@ -36,13 +36,13 @@ export interface ContainerData {
   oprCd: string; // changed from oprCD
   localSztp: string;
   isoSztp: string;
-  status: string;
+  status?: string;
   pod?: string;
   fpod?: string;
   cargoTypeCD: string; // changed from cargoTypeCD
   goods?: string;
   vgm?: boolean | number;
-  cmdWeight?: string;
+  cmdWeight?: string | number;
   sealNo?: string;
   sealNo1?: string;
   isLocal: string;

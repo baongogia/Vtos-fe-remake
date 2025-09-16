@@ -1,22 +1,25 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { filterQueryString } from "@/utils/client/filterQueryString ";
-import { SearchFilter } from "../search";
 import api from "@/config/axios";
-import { CreatePayersRequest } from "@/model/billing/payerData";
+import { dtoBieuCuoc, dtoTariffCode } from "@/model/billing/BieuCuoc";
 import { CreateAssignBooking } from "@/model/billing/booking";
+import { dtoCamRut } from "@/model/billing/camRutDienLanh";
 import {
   CalculatePaymentRequest,
   ContainerData,
 } from "@/model/billing/containerData";
-import { dtoBieuCuoc, dtoTariffCode } from "@/model/billing/BieuCuoc";
-import { dtoUnitCode } from "@/model/billing/unitCode";
-import { dtoService } from "@/model/billing/service";
-import { dtoPayment } from "@/model/billing/paymentMethod";
-import { dtoCamRut } from "@/model/billing/camRutDienLanh";
-import { dtoExchangeRate } from "@/model/billing/tyGiaLoaiTien";
-import { dtoThoiGianLuuBai } from "@/model/billing/thoiGianLuuBai";
 import { dtoEDOManagement } from "@/model/billing/EDOManagement";
-import { saveEInvoiceProps } from "@/model/billing/TariffResult";
+import { CreatePayersRequest } from "@/model/billing/payerData";
+import { dtoPayment } from "@/model/billing/paymentMethod";
+import { dtoService } from "@/model/billing/service";
+import {
+  saveEInvoiceProps,
+  saveOrderAndDftProps,
+} from "@/model/billing/TariffResult";
+import { dtoThoiGianLuuBai } from "@/model/billing/thoiGianLuuBai";
+import { dtoExchangeRate } from "@/model/billing/tyGiaLoaiTien";
+import { dtoUnitCode } from "@/model/billing/unitCode";
+import { filterQueryString } from "@/utils/client/filterQueryString ";
+import { SearchFilter } from "../search";
 
 export const getContainerData = (
   searchFilter: SearchFilter[] = [],
@@ -196,8 +199,12 @@ export const getTinhCuc = (data: any) => {
 };
 
 //Save e-invoice
-export const saveEInvoice = (data: saveEInvoiceProps) => {
+export const saveOrderAndDft = (data: saveOrderAndDftProps) => {
   return api.post("/v1/billing/eir-payment/save-eir-inv", data);
+};
+//Hóa đơn điện tử
+export const saveEInvoice = (data: saveEInvoiceProps) => {
+  return api.post("/v1/billing/hoa-don/inv-draft/publish-inv-draft", data);
 };
 
 // Unit Code
@@ -367,9 +374,20 @@ export const checkContainer = (
 ) => {
   return api.post(`/v1/billing/thu-tuc/check-cntr-no`, data);
 };
-
+// In lệnh
 export const getPrintOrder = (pinCode: string) => {
   const url = `/v1/billing/print-order?pinCode=${pinCode}`;
+  return api.get(url);
+};
+
+// IN phiếu tạm thu
+export const getPrintDraftData = (draftNos: string[]) => {
+  const draftParams = draftNos
+    .map(
+      (draftNo, index) => `draftNos[${index}]=${encodeURIComponent(draftNo)}`
+    )
+    .join("&");
+  const url = `/v1/billing/eir-payment/find-data-print-draft?${draftParams}`;
   return api.get(url);
 };
 
@@ -397,10 +415,11 @@ export const getInvoiceIssuance = (
   searchFilter: SearchFilter[] = [],
   fromDate: string,
   toDate: string,
+  invDate: string,
   params?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/billing/hoa-don/invoice-issuance${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
+  let url = `/v1/billing/hoa-don/invoice-issuance${queryString}&fromDate=${fromDate}&toDate=${toDate}&invDate=${invDate}`;
   if (params !== undefined) {
     url += `&${params}`;
   }
@@ -409,7 +428,7 @@ export const getInvoiceIssuance = (
 
 export const getInvoiceIssuanceDetail = (
   searchFilter: SearchFilter[] = [],
-  freightBill: string[],
+  freightBill: string[]
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/billing/hoa-don/invoice-issuance${queryString}`;

@@ -44,7 +44,7 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { getCntrSztpMap } from "@/services/ca/api";
 import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
-import { ContainerAttachService } from "@/model/billing/containerData";
+import { ContainerData } from "@/model/billing/containerData";
 import { checkContainer } from "@/services/billing/api";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
@@ -53,8 +53,8 @@ import usePasteHandler from "@/utils/client/usePasteHandler";
 
 interface ContainerListProps {
   selectedOwner?: string;
-  rowData: ContainerAttachService[];
-  setRowData: React.Dispatch<React.SetStateAction<ContainerAttachService[]>>;
+  rowData: ContainerData[];
+  setRowData: React.Dispatch<React.SetStateAction<ContainerData[]>>;
   selectedPayer?: string;
   onPaymentComplete?: (generatedOrderCode: string) => void;
 }
@@ -78,7 +78,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
     const [loading, setLoading] = useState(false);
 
     const [localSztpOptions, setLocalSztpOptions] = useState<
-      { oprCD: string; localSztp: string }[]
+      { oprCd: string; localSztp: string }[]
     >([]);
     const [cargoOptions, setCargoOptions] = useState<
       { label: string; value: string }[]
@@ -145,18 +145,18 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
     }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
     const validateRowData = useCallback(
-      (data: ContainerAttachService): boolean => {
+      (data: ContainerData): boolean => {
         let isValid = true;
         const itemId = getItemId(data);
         const errorMessages: string[] = [];
 
         // Chỉ validate những trường có headerClass: "header-with-asterisk"
         const requiredFields: Array<{
-          field: keyof ContainerAttachService;
+          field: keyof ContainerData;
           label: string;
         }> = [
           { field: "cntrNo", label: t("soCont") },
-          { field: "oprCD", label: t("hangKhaiThac") },
+          { field: "oprCd", label: t("hangKhaiThac") },
           { field: "localSztp", label: t("kichCoNoiBo") },
           { field: "isoSztp", label: t("kichCoISO") },
           { field: "cargoTypeCD", label: t("loaiHang") },
@@ -208,8 +208,12 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
             .sort((a: { localSztp: string }, b: { localSztp: string }) =>
               a.localSztp.localeCompare(b.localSztp, "vi")
             );
-
-          setLocalSztpOptions(sorted);
+          const data = sorted.map((item: any) => ({
+            ...item,
+            oprCd: item.oprCD,
+          }));
+          console.log("Fetched localSztpOptions:", data);
+          setLocalSztpOptions(data);
         } catch (error) {
           console.error("Error fetching initial localSztp data:", error);
         }
@@ -224,10 +228,10 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       setRowSelected(selectedNodes ? selectedNodes.length : 0);
     }, []);
     const fetchFilteredLocalSZPTOptions = useCallback(
-      (oprCD: string) => {
-        if (!oprCD) return [];
+      (oprCd: string) => {
+        if (!oprCd) return [];
         return localSztpOptions
-          .filter((item) => item.oprCD === oprCD)
+          .filter((item) => item.oprCd === oprCd)
           .map((item) => item.localSztp);
       },
       [localSztpOptions]
@@ -410,7 +414,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
         },
         {
           headerName: t("hangKhaiThac"),
-          field: "oprCD",
+          field: "oprCd",
           headerClass: "header-with-asterisk",
           editable: true,
           cellEditor: AntdSelectCellEditor,
@@ -425,11 +429,11 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           },
           cellStyle: (params: any) => {
             const itemId = params.data ? getItemId(params.data) : "";
-            return itemErrorCellStyle(itemId, "oprCD", params);
+            return itemErrorCellStyle(itemId, "oprCd", params);
           },
           valueSetter: (params: any) => {
             if (params.newValue) {
-              params.data.oprCD = params.newValue.toUpperCase();
+              params.data.oprCd = params.newValue.toUpperCase();
               return true;
             }
             return false;
@@ -574,14 +578,14 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           // Sử dụng hàm checkContainerField đã được cập nhật để xử lý tất cả validation
           await checkContainerField(itemId, id, newValue, unitKey, node);
         }
-        if (fieldName === "oprCD" && event.oldValue !== newValue) {
+        if (fieldName === "oprCd" && event.oldValue !== newValue) {
           try {
             const options = await fetchFilteredLocalSZPTOptions(newValue);
             const localSztp = options.length > 0 ? options[0] : null;
 
             if (options.length === 0) {
               updateRowDataAndTrackChanges(itemId, id, {
-                oprCD: newValue,
+                oprCd: newValue,
                 localSztp,
               });
               if (!localSztp) {
@@ -621,7 +625,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
             {
               key: "oprCD",
               type: FilterOperationType.IContains,
-              value: event.data.oprCD,
+              value: event.data.oprCd,
             },
             {
               key: "localSztp",
@@ -665,12 +669,12 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
     const handleModalOk = useCallback(
       (count: number) => {
         if (count > 0) {
-          const newRows: ContainerAttachService[] = [];
+          const newRows: ContainerData[] = [];
           for (let i = 0; i < count; i++) {
             newRows.push({
               unitKey: `${Date.now()}_${i}`,
               cntrNo: "",
-              oprCD: "",
+              oprCd: "",
               localSztp: "",
               isoSztp: "",
               cargoTypeCD: "",
@@ -808,34 +812,30 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
         foreignKeyMappings
       );
     };
-    const normalizeDataTypes = (item: Partial<ContainerAttachService>) => {
+    const normalizeDataTypes = (item: Partial<ContainerData>) => {
       // Danh sách các fields là string hoặc undefined
       const stringFields = [
         "cntrNo",
-        "oprCD",
+        "oprCd",
         "localSztp",
         "isoSztp",
         "cargoTypeCD",
         "isLocal",
       ];
 
-      const normalizedData: Partial<ContainerAttachService> = { ...item };
+      const normalizedData: Partial<ContainerData> = { ...item };
       stringFields.forEach((field) => {
-        const value = item[field as keyof ContainerAttachService];
+        const value = item[field as keyof ContainerData];
         if (value === undefined || value === null || value === "") {
-          normalizedData[field as keyof ContainerAttachService] = undefined;
+          normalizedData[field as keyof ContainerData] = undefined;
         } else {
-          normalizedData[field as keyof ContainerAttachService] = String(
-            value
-          ) as any;
+          normalizedData[field as keyof ContainerData] = String(value) as any;
         }
       });
       return normalizedData;
     };
 
-    const handleImportData = async (
-      data: Partial<ContainerAttachService>[]
-    ) => {
+    const handleImportData = async (data: Partial<ContainerData>[]) => {
       setLoading(true);
       let dataMes: MesError[] = [];
       const batchSize = 100;
@@ -873,9 +873,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
               const output = batch.filter(
                 (item) => !arr2UnitKeys.includes(item.unitKey)
               );
-              setRowData(
-                (prev) => [...prev, ...output] as ContainerAttachService[]
-              );
+              setRowData((prev) => [...prev, ...output] as ContainerData[]);
               batchErrors = res.data.error.map((erro: any) => {
                 const mesError = {
                   unitKey: erro.item,
@@ -886,9 +884,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
                 return mesError;
               });
             } else {
-              setRowData(
-                (prev) => [...prev, ...batch] as ContainerAttachService[]
-              );
+              setRowData((prev) => [...prev, ...batch] as ContainerData[]);
             }
             return {
               batchIndex,
@@ -1002,8 +998,8 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
       // Tự động cập nhật rowOptions cho từng dòng khi rowData hoặc localSztpOptions thay đổi
       const newRowOptions: Record<number, string[]> = {};
       rowData.forEach((row, idx) => {
-        if (row.oprCD) {
-          newRowOptions[idx] = fetchFilteredLocalSZPTOptions(row.oprCD);
+        if (row.oprCd) {
+          newRowOptions[idx] = fetchFilteredLocalSZPTOptions(row.oprCd);
         } else {
           newRowOptions[idx] = [];
         }

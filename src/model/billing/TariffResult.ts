@@ -82,10 +82,18 @@ export interface EirOrderPayload {
   paymentType: string;
   listCont: ContainerData[];
 }
-export interface saveEInvoiceProps {
+export interface saveOrderAndDftProps {
   pubType?: "credit" | "m-inv" | "dft" | "e-inv";
   stackingAmount?: StackingAmount;
   eir: EirOrderPayload;
+  draftTotal?: DraftTotal;
+  draftDetails?: TariffResult[];
+}
+export interface saveEInvoiceProps {
+  cusTaxCode: string;
+  paymentMethod: string;
+  invType: string;
+  invoiceDate: string;
   draftTotal?: DraftTotal;
   draftDetails?: TariffResult[];
 }

@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   Col,
+  Divider,
   Form,
   Input,
   InputNumber,
@@ -167,9 +168,20 @@ function Filter() {
           padding: "24px 5px !important",
         }}
       >
-        <Title level={5} className="card-title">
+        {/* <Title level={5} className="card-title">
           {t("generalInformation")}
-        </Title>
+        </Title> */}
+        <Col span={24}>
+          <Divider
+            style={{
+              color: "orange",
+              fontWeight: "bold",
+              borderColor: "orange",
+            }}
+          >
+            {t("generalInformation")}
+          </Divider>
+        </Col>
         <Row gutter={12}>
           <Col span={15}>
             <Form.Item className="order-form-item" name="selectedShip">
@@ -260,9 +272,20 @@ function Filter() {
             </Form.Item>
           </Col>
         </Row>
-        <Title level={5} className="card-title">
+        {/* <Title level={5} className="card-title">
           {t("tongcuocphi")}
-        </Title>
+        </Title> */}
+        <Col span={24}>
+          <Divider
+            style={{
+              color: "orange",
+              fontWeight: "bold",
+              borderColor: "orange",
+            }}
+          >
+            {t("tongcuocphi")}
+          </Divider>
+        </Col>
         <div className="total-fee-section">
           <Form.Item
             name="thanhtien"
@@ -327,9 +350,20 @@ function Filter() {
             </div>
           </Form.Item>
         </div>
-        <Title style={{ marginTop: "12px" }} level={5} className="card-title">
+        {/* <Title style={{ marginTop: "12px" }} level={5} className="card-title">
           {t("loaiphathanh")}
-        </Title>
+        </Title> */}
+        <Col span={24}>
+          <Divider
+            style={{
+              color: "orange",
+              fontWeight: "bold",
+              borderColor: "orange",
+            }}
+          >
+            {t("loaiphathanh")}
+          </Divider>
+        </Col>
 
         <div className="tab-slider-container">
           <div className="tab-slider">
@@ -337,9 +371,8 @@ function Filter() {
               ref={(el) => {
                 tabsRef.current[0] = el;
               }}
-              className={`tab-option ${
-                activeTab === "phieuThu" ? "active" : ""
-              }`}
+              className={`tab-option ${activeTab === "phieuThu" ? "active" : ""
+                }`}
               onClick={() => handleTabClick("phieuThu")}
             >
               {t("phieuThu")}
@@ -357,9 +390,8 @@ function Filter() {
               ref={(el) => {
                 tabsRef.current[2] = el;
               }}
-              className={`tab-option ${
-                activeTab === "hdDienTu" ? "active" : ""
-              }`}
+              className={`tab-option ${activeTab === "hdDienTu" ? "active" : ""
+                }`}
               onClick={() => handleTabClick("hdDienTu")}
             >
               {t("hdDienTu")}

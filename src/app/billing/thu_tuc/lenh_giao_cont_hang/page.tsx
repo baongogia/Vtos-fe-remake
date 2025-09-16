@@ -2,7 +2,7 @@
 "use client";
 import LayoutContent from "@/components/layoutContent";
 import PaymentComplete from "@/components/PaymentComplete";
-import { PrintAllTemplates } from "@/components/TemplatePrintBilling/PrintAllTemplates";
+import { PrintAllTemplates } from "@/app/billing/thu_tuc/_components/TemplatePrintBilling/PrintAllTemplates";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";
@@ -18,7 +18,7 @@ import Filter, { FilterRef } from "./Filterr";
 import "./index.scss";
 import dayjs from "dayjs";
 import { PrintOrderItem, PrintOrderResponse } from "@/model/billing/printOrder";
-import TemplateInvoice from "@/components/TemplatePrintBilling/TemplateInvoice";
+import TemplateInvoice from "@/app/billing/thu_tuc/_components/TemplatePrintBilling/TemplateInvoice";
 
 export default function DeliveryOrderContainer() {
   const t = useTranslations("UnloadCont");

@@ -5,12 +5,14 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
+import InputPayer from "@/components/choosePayer";
+import { showSuccess } from "@/hooks/useNotification";
+import { PayerData } from "@/model/billing/payerData";
 import { Button, Card, Col, Divider, Form, Row } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { IoSearchOutline } from "react-icons/io5";
 
 interface FormValues {
   cusType?: string;
@@ -28,18 +30,38 @@ export interface FilterRef {
 function Filter({ setFilter, setFilterAction }: FilterRef) {
   const t = useTranslations("UnloadCont");
   const [form] = Form.useForm();
-const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
     dayjs().startOf("day")
   );
   const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
     dayjs().endOf("day")
   );
+  const [selectedPayer, setSelectedPayer] = useState<PayerData | null>(null);
 
   const onFinish = (values: FormValues) => {
     const newFilter = { ...values };
     setFilterAction(true);
     setFilter(newFilter);
+    console.log("newFilter", newFilter);
   };
+
+  const handleSelectPayer = (payer: PayerData) => {
+      form.setFieldsValue({
+        paymentObject: payer?.cusCD,
+        paymentObjectName: payer?.cusName,
+        address: payer?.address,
+      });
+      // setPaymentType(payer?.paymentType === "Thu sau" ? "C" : "M");
+      setSelectedPayer(payer);
+      // setShowFeeGrid(true);
+  
+      // if (onPayerSelected) {
+      //   onPayerSelected(payer);
+      //   onPaymentTypeChanged?.(payer?.paymentType === "Thu sau" ? "C" : "M");
+      // }
+  
+      showSuccess(t("paymentObjectSelected"));
+    };
 
   // useEffect(() => {
   //   if (!form) return;
@@ -82,6 +104,7 @@ const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
         onFinish={onFinish}
         initialValues={{
           filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+          invDate: dayjs(),
         }}
       >
         <Card
@@ -102,31 +125,31 @@ const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
           }}
         >
           {/* Layout */}
-          <Row gutter={16} className="order-form-row">
+          <Row gutter={12} className="order-form-row">
             {/* Col 1 */}
             <Col span={24}>
               {/* Col 2 */}
-              <Row gutter={6}>
+              <Row gutter={12}>
                 <>
                   <Col span={24}>
-                     <Form.Item name="filterDateRange" style={{ width: "100%" }}>
-                                  <CRangePicker
-                                    label={[t("fromDate"), t("toDate")]}
-                                    placeholder={["", ""]}
-                                    style={{ width: "100%", height: "36px" }}
-                                    format={"DD/MM/YYYY HH:mm:ss"}
-                                    value={startDate && endDate ? [startDate, endDate] : null}
-                                    onChange={(dates) => {
-                                      if (dates && dates[0] && dates[1]) {
-                                        setStartDate(dates[0]);
-                                        setEndDate(dates[1]);
-                                      } else {
-                                        setStartDate(null);
-                                        setEndDate(null);
-                                      }
-                                    }}
-                                  />
-                                </Form.Item>
+                    <Form.Item name="filterDateRange" style={{ width: "100%" }}>
+                      <CRangePicker
+                        label={[t("fromDate"), t("toDate")]}
+                        placeholder={["", ""]}
+                        style={{ width: "100%", height: "36px" }}
+                        format={"DD/MM/YYYY HH:mm:ss"}
+                        value={startDate && endDate ? [startDate, endDate] : null}
+                        onChange={(dates) => {
+                          if (dates && dates[0] && dates[1]) {
+                            setStartDate(dates[0]);
+                            setEndDate(dates[1]);
+                          } else {
+                            setStartDate(null);
+                            setEndDate(null);
+                          }
+                        }}
+                      />
+                    </Form.Item>
                   </Col>
                   <Col span={12}>
                     <Form.Item name="paymentType">
@@ -177,7 +200,7 @@ const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
             </Col>
             <Col span={24}>
               {/* Col 2 */}
-              <Row gutter={6}>
+              <Row gutter={12}>
                 <>
                   <Col span={12}>
                     <Form.Item name="paymentMethod">
@@ -196,20 +219,13 @@ const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
                     </Form.Item>
                   </Col>
                   <Col span={24}>
-                    <Form.Item name="cusID">
-                      <CInputLabel
-                        label="ĐTTT"
-                        placeholder="ĐTTT"
-                        allowClear
-                        onPressEnter={() => { }}
-                        suffix={
-                          <IoSearchOutline
-                            size={20}
-                            style={{ color: "#EFB008", cursor: "pointer" }}
-                            onClick={() => { }}
-                          />
-                        }
-                      />
+                    <Form.Item name="paymentObject">
+                      <InputPayer
+                                      onSelectPayer={handleSelectPayer}
+                                      value={
+                                        selectedPayer ? (selectedPayer as PayerData).cusCD || "" : ""
+                                      }
+                                    />
                     </Form.Item>
                   </Col>
                 </>
@@ -228,7 +244,7 @@ const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
             </Col>
             <Col span={24}>
               {/* Col 2 */}
-              <Row gutter={6}>
+              <Row gutter={12}>
                 <>
                   <Col span={24}>
                     <Form.Item name="invType">

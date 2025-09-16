@@ -4,16 +4,9 @@
 import "@/app/globals.css";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import {
-  showError,
-} from "@/hooks/useNotification";
-import {
-  selectAllItemErrors,
-} from "@/lib/store/slices/validationErrorsSlice";
-import {
-  dtoCustomer,
-} from "@/model/ca/danh_muc_chung/customer";
-import { getInvoiceIssuance } from "@/services/billing/apti";
+import { showError } from "@/hooks/useNotification";
+import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { getInvoiceIssuance } from "@/services/billing/api";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import {
   getItemId,
@@ -22,7 +15,8 @@ import {
 } from "@/utils/client/validationHelpers";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Checkbox } from "antd";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Checkbox } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
@@ -38,21 +32,24 @@ import { useSelector } from "react-redux";
 interface Props {
   filter: any;
   filterAction: boolean;
-  // serviceOrderList: string[];
+  serviceOrderList: string[]; // list of selected ids
+  onServiceOrderListChange?: (list: string[]) => void; // callback to update parent
 }
 
-const ContainerList: React.FC<Props> = ({ filter, filterAction}) => {
+const ContainerList: React.FC<Props> = ({
+  filter,
+  filterAction,
+  serviceOrderList,
+  onServiceOrderListChange,
+}) => {
   const [isClient, setIsClient] = useState(false);
-  const [rowData, setRowData] = useState<dtoCustomer[]>([]);
-  const [loading, setLoading] = useState(false); 
+  const [rowData, setRowData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
   const t = useTranslations("ServiceOrder");
   const gridRef = useRef<AgGridReact>(null);
-  // const [rowSelected, setRowSelected] = useState<number>(0);
   const mes = useTranslations("HandleNotion");
 
-
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
-  // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   const collectErrorMessagesForItem =
@@ -75,21 +72,67 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction}) => {
     async (
       fromDate: string,
       toDate: string,
+      invDate: string,
+      invType?: string,
+      moneyType?: string,
+      paymentMethod?: string,
+      paymentObject?: string,
+      paymentType?: string,
+      remark?: string,
+      createdBy?: string
     ) => {
       try {
         setLoading(true);
         const searchFilter: any = [];
+        if (invType)
+          searchFilter.push({
+            key: "invType",
+            type: FilterOperationType.IContains,
+            value: invType,
+          });
+        if (moneyType)
+          searchFilter.push({
+            key: "moneyType",
+            type: FilterOperationType.IContains,
+            value: moneyType,
+          });
+        if (paymentMethod)
+          searchFilter.push({
+            key: "paymentMethod",
+            type: FilterOperationType.IContains,
+            value: paymentMethod,
+          });
+        if (paymentObject)
+          searchFilter.push({
+            key: "paymentObject",
+            type: FilterOperationType.IContains,
+            value: paymentObject,
+          });
+        if (paymentType)
+          searchFilter.push({
+            key: "paymentType",
+            type: FilterOperationType.IContains,
+            value: paymentType,
+          });
+        if (remark)
+          searchFilter.push({
+            key: "remark",
+            type: FilterOperationType.IContains,
+            value: remark,
+          });
+        if (createdBy)
+          searchFilter.push({
+            key: "createdBy",
+            type: FilterOperationType.IContains,
+            value: createdBy,
+          });
 
-        // if (cusType !== "*" && cusType) {
-        //   searchFilter.push({
-        //     key: cusType,
-        //     type: FilterOperationType.Eq,
-        //     value: true,
-        //   });
-        // }
-
-  
-        const res = await getInvoiceIssuance(searchFilter, fromDate, toDate);
+        const res = await getInvoiceIssuance(
+          searchFilter,
+          fromDate,
+          toDate,
+          invDate
+        );
         const allData = res.data.data; // Retrieve all data
         setRowData(allData);
       } catch (error: any) {
@@ -103,16 +146,30 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction}) => {
   );
 
   const fetchDataFilter = useCallback(() => {
-    // const { cusType, cusCD, cusName, taxcode, httt } = filter;
-
     const toUtcStartOfDay = (d: dayjs.Dayjs) =>
       new Date(
         Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)
       ).toISOString();
-    const fromDate = filter.fromDate ? toUtcStartOfDay(filter.fromDate) : "";
-    const toDate = filter.toDate ? toUtcStartOfDay(filter.toDate) : "";
+    const fromDate = filter.filterDateRange[0]
+      ? toUtcStartOfDay(filter.filterDateRange[0])
+      : "";
+    const toDate = filter.filterDateRange[1]
+      ? toUtcStartOfDay(filter.filterDateRange[1])
+      : "";
+    const invDate = String(dayjs(filter.invDate).toISOString()) ?? undefined;
 
-    fetchData(fromDate, toDate);
+    fetchData(
+      fromDate,
+      toDate,
+      invDate,
+      filter.invType || undefined,
+      filter.moneyType || undefined,
+      filter.paymentMethod || undefined,
+      filter.paymentObject || undefined,
+      filter.paymentType || undefined,
+      filter.remark || undefined,
+      filter.createdBy || undefined
+    );
   }, [filter, fetchData]);
 
   useEffect(() => {
@@ -121,30 +178,53 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction}) => {
     }
   }, [filterAction, filter]);
 
-
   useEffect(() => {
     if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.refreshHeader();
     }
   }, [itemErrorsFromRedux]);
 
-
+  // --- NEW: handle adding/removing id to serviceOrderList ---
+  const handleRowCheckboxChange = useCallback(
+    (rowDataItem: any, checked: boolean) => {
+      if (!onServiceOrderListChange) return;
+      const id = String(getItemId(rowDataItem) ?? "");
+      if (!id) return;
+      const current = Array.isArray(serviceOrderList) ? serviceOrderList : [];
+      let next = [...current];
+      if (checked) {
+        if (!next.includes(id)) next.push(id);
+      } else {
+        next = next.filter((x) => x !== id);
+      }
+      onServiceOrderListChange(next);
+    },
+    [serviceOrderList, onServiceOrderListChange]
+  );
 
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "check",
-        // headerName: t("isOpr"),
+        // first column: custom checkbox per row
         editable: false,
-        headerCheckboxSelection: true,
-        cellRendererFramework: (params: any) => (
-          <Checkbox
-            checked={params.value}
-            onChange={(e) => {
-              params.node.setDataValue("", e.target.checked); // Update cell value
-            }}
-          />
-        ),
+        headerCheckboxSelection: true, // header select-all not implemented here
+        cellRendererFramework: (params: any) => {
+          const id = String(getItemId(params.data) ?? "");
+          const checked = !!(
+            serviceOrderList &&
+            id &&
+            serviceOrderList.includes(id)
+          );
+          return (
+            <Checkbox
+              checked={checked}
+              onChange={(e) => {
+                handleRowCheckboxChange(params.data, e.target.checked);
+              }}
+            />
+          );
+        },
+        width: 60,
       },
       {
         field: "phieuTinhCuocNo",
@@ -189,15 +269,13 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction}) => {
         minWidth: 210,
       },
       {
-        field: "emailDD",
-        headerName: t("emailDD"),
+        field: "total",
+        headerName: t("totalAmount"),
         editable: true,
-        flex: 2,
-        minWidth: 210,
       },
       {
-        field: "total",
-        headerName: t("total"),
+        field: "currency",
+        headerName: t("currency"),
         editable: true,
       },
       {
@@ -206,7 +284,7 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction}) => {
         editable: true,
       },
     ],
-    [t, itemErrorCellStyle]
+    [t, itemErrorCellStyle, serviceOrderList, handleRowCheckboxChange]
   );
 
   useEffect(() => {
@@ -231,23 +309,45 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction}) => {
   }
 
   const buttonProps = {
-        return: (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-start",
-              gap: "6px",
-              alignItems: "center",
-              flexGrow: 1,
-            }}
-          >
-            <Cbutton> 
-              <IoCalculatorOutline  size={20} /> 
-              {t("orderTransfer")}
-            </Cbutton>
-          </div>
-        ),
-      };
+    return: (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "flex-start",
+          gap: "12px",
+          alignItems: "center",
+          flexGrow: 1,
+        }}
+      >
+        <Cbutton disabled>
+          <IoCalculatorOutline size={20} />
+          {t("issuePaperInvoice")}
+        </Cbutton>
+        <Cbutton>
+          <IoCalculatorOutline size={20} />
+          {t("issueElectronicInvoice")}
+        </Cbutton>
+        <Cbutton>
+          <IoCalculatorOutline size={20} />
+          {t("printChargeSlip")}
+        </Cbutton>
+        <Button
+          className="btn-add"
+          style={{
+            color: "#265b8e",
+            border: "1px solid #265b8e",
+            backgroundColor: "white",
+            height: "36px",
+            borderRadius: "4px",
+            fontWeight: "bold",
+          }}
+        >
+          <IoCalculatorOutline size={20} />
+          {t("viewDraftInvoice")}
+        </Button>
+      </div>
+    ),
+  };
 
   return (
     <>
@@ -255,7 +355,6 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction}) => {
         rowData={rowData}
         columnDefs={columnDefs}
         gridRef={gridRef}
-        // onSelectionChanged={onSelectionChanged}
         maxRowsVisible={13}
         loading={loading}
         showSearch={true}
@@ -270,10 +369,9 @@ const ContainerList: React.FC<Props> = ({ filter, filterAction}) => {
           hideDelete: true,
           hideSave: true,
           hideDivider: true,
-          // rowSelected,
           showAddRowsModal: true,
           modalInitialCount: 1,
-          buttonProps
+          buttonProps,
         }}
       />
     </>

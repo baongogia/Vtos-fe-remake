@@ -1,27 +1,17 @@
-
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "@/app/globals.css";
-import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import {
-  showError,
-} from "@/hooks/useNotification";
-import {
-  selectAllItemErrors,
-} from "@/lib/store/slices/validationErrorsSlice";
-import {
-  dtoCustomer,
-} from "@/model/ca/danh_muc_chung/customer";
-import { getInvoiceIssuanceDetail } from "@/services/billing/apti";
+import { showError } from "@/hooks/useNotification";
+import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { getInvoiceIssuanceDetail } from "@/services/billing/api";
 import {
   useHasItemFieldError,
   useItemErrorCellStyle,
 } from "@/utils/client/validationHelpers";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Checkbox } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -30,7 +20,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { IoCalculatorOutline } from "react-icons/io5";
 import { useSelector } from "react-redux";
 
 interface Props {
@@ -39,8 +28,8 @@ interface Props {
 
 const ServiceOrderDetail: React.FC<Props> = ({ serviceOrderList }) => {
   const [isClient, setIsClient] = useState(false);
-  const [rowData, setRowData] = useState<dtoCustomer[]>([]);
-  const [loading, setLoading] = useState(false); 
+  const [rowData, setRowData] = useState<any[]>([]);
+  // const [loading, setLoading] = useState(false);
   const t = useTranslations("ServiceOrder");
   const gridRef = useRef<AgGridReact>(null);
   // const [rowSelected, setRowSelected] = useState<number>(0);
@@ -53,11 +42,9 @@ const ServiceOrderDetail: React.FC<Props> = ({ serviceOrderList }) => {
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
 
   const fetchData = useCallback(
-    async (
-      serviceOrder: string[],
-    ) => {
+    async (serviceOrder: string[]) => {
       try {
-        setLoading(true);
+        // setLoading(true);
         const searchFilter: any = [];
         const res = await getInvoiceIssuanceDetail(searchFilter, serviceOrder);
         const allData = res.data.data; // Retrieve all data
@@ -66,16 +53,19 @@ const ServiceOrderDetail: React.FC<Props> = ({ serviceOrderList }) => {
         console.error("Error fetching data:", error);
         showError(mes("error.serverInfor"));
       } finally {
-        setLoading(false);
+        // setLoading(false);
       }
     },
     [mes]
   );
 
-  useEffect(() => {
+  const fetchDataFilter = useCallback(() => {
     fetchData(serviceOrderList);
-  }, [serviceOrderList]);
+  }, [fetchData, serviceOrderList]);
 
+  useEffect(() => {
+    fetchDataFilter();
+  }, [fetchDataFilter]);
 
   useEffect(() => {
     if (gridRef.current && gridRef.current.api) {
@@ -83,57 +73,85 @@ const ServiceOrderDetail: React.FC<Props> = ({ serviceOrderList }) => {
     }
   }, [itemErrorsFromRedux]);
 
-
-
   const columnDefs: ColDef[] = useMemo(
     () => [
-      {
-        field: "check",
-        // headerName: t("isOpr"),
-        editable: false,
-        headerCheckboxSelection: true,
-        cellRendererFramework: (params: any) => (
-          <Checkbox
-            checked={params.value}
-            onChange={(e) => {
-              params.node.setDataValue("", e.target.checked); // Update cell value
-            }}
-          />
-        ),
-      },
       {
         field: "phieuTinhCuocNo",
         headerName: t("fareNote"),
         editable: false,
       },
       {
-        field: "ngayLapPhieu",
-        headerName: t("ngayLapPhieu"),
+        field: "tariffCD",
+        headerName: t("tariffCD"),
         editable: false,
       },
       {
-        field: "orderNo",
-        headerName: t("orderNo"),
+        field: "description",
+        headerName: t("description"),
+        editable: false,
+      },
+      {
+        field: "measurementUnit",
+        headerName: t("measurementUnit"),
         editable: true,
       },
       {
-        field: "paymentObjectCd",
-        headerName: t("paymentObjectCd"),
+        field: "cargoType",
+        headerName: t("cargoType"),
         editable: true,
       },
       {
-        field: "paymentObjectName",
-        headerName: t("paymentObjectName"),
+        field: "localSztp",
+        headerName: t("localSztp"),
         editable: true,
       },
       {
-        field: "paymentMethod",
-        headerName: t("paymentMethod"),
+        field: "fe",
+        headerName: t("fe"),
+        editable: true,
+      },
+      {
+        field: "isLocal",
+        headerName: t("domesticForeign"),
+        editable: true,
+      },
+      {
+        field: "quantity",
+        headerName: t("quantity"),
+        editable: true,
+        flex: 2,
+        minWidth: 210,
+      },
+      {
+        field: "unitPrice",
+        headerName: t("unitPrice"),
+        editable: true,
+        flex: 2,
+        minWidth: 210,
+      },
+      {
+        field: "discountPercent",
+        headerName: t("discountPercent"),
+        editable: true,
+      },
+      {
+        field: "discountUnitPrice",
+        headerName: t("discountUnitPrice"),
+        editable: true,
+      },
+      {
+        field: "unitPriceAfterDiscount",
+        headerName: t("unitPriceAfterDiscount"),
         editable: true,
       },
       {
         field: "amount",
         headerName: t("amount"),
+        editable: true,
+      },
+      {
+        field: "vat",
+        headerName: t("vat"),
         editable: true,
       },
       {
@@ -144,20 +162,20 @@ const ServiceOrderDetail: React.FC<Props> = ({ serviceOrderList }) => {
         minWidth: 210,
       },
       {
-        field: "emailDD",
-        headerName: t("emailDD"),
+        field: "totalAmount",
+        headerName: t("totalAmount"),
         editable: true,
         flex: 2,
         minWidth: 210,
       },
       {
-        field: "total",
-        headerName: t("total"),
+        field: "note",
+        headerName: t("note"),
         editable: true,
       },
       {
-        field: "createdBy",
-        headerName: t("createdBy"),
+        field: "detail",
+        headerName: t("detail"),
         editable: true,
       },
     ],
@@ -185,24 +203,24 @@ const ServiceOrderDetail: React.FC<Props> = ({ serviceOrderList }) => {
     return null;
   }
 
-  const buttonProps = {
-        return: (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-start",
-              gap: "6px",
-              alignItems: "center",
-              flexGrow: 1,
-            }}
-          >
-            <Cbutton> 
-              <IoCalculatorOutline  size={20} /> 
-              {t("orderTransfer")}
-            </Cbutton>
-          </div>
-        ),
-      };
+  // const buttonProps = {
+  //       return: (
+  //         <div
+  //           style={{
+  //             display: "flex",
+  //             justifyContent: "flex-start",
+  //             gap: "6px",
+  //             alignItems: "center",
+  //             flexGrow: 1,
+  //           }}
+  //         >
+  //           <Cbutton>
+  //             <IoCalculatorOutline  size={20} />
+  //             {t("orderTransfer")}
+  //           </Cbutton>
+  //         </div>
+  //       ),
+  //     };
 
   return (
     <>
@@ -212,28 +230,17 @@ const ServiceOrderDetail: React.FC<Props> = ({ serviceOrderList }) => {
         gridRef={gridRef}
         // onSelectionChanged={onSelectionChanged}
         maxRowsVisible={13}
-        loading={loading}
+        // loading={loading}
         showSearch={true}
         inputSearchProps={{
           id: "filter-text-box",
           placeholder: t("search"),
           onInput: onFilterTextBoxChanged,
         }}
-        showActionButtons={true}
-        actionButtonsProps={{
-          hideAdd: true,
-          hideDelete: true,
-          hideSave: true,
-          hideDivider: true,
-          // rowSelected,
-          showAddRowsModal: true,
-          modalInitialCount: 1,
-          buttonProps
-        }}
+        showActionButtons={false}
       />
     </>
   );
 };
-
 
 export default ServiceOrderDetail;

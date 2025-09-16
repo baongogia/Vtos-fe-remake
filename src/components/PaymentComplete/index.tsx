@@ -11,9 +11,11 @@ interface PaymentCompletePageProps {
   onPrintSingleOrder?: () => void;
   onPrintOrderList?: () => void;
   onPrintInvoice?: () => void;
+  onPrintReceipt?: () => void;
   title?: string;
   subtitle?: string;
   paymentType?: string;
+  feeCalculation?: any;
 }
 
 const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
@@ -22,10 +24,14 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
   onPrintSingleOrder,
   onPrintOrderList,
   onPrintInvoice,
+  onPrintReceipt,
   title = "HOÀN THÀNH !",
   subtitle = "Giao dịch đã được thực hiện thành công!",
   paymentType,
+  feeCalculation,
 }) => {
+  const { pubType } = feeCalculation || {};
+
   const printMenuItems: MenuProps["items"] = [
     {
       key: "single",
@@ -75,19 +81,30 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
             placement="topCenter"
             arrow
           >
-            <Button type="primary" size="large" className="print-btn">
+            <Button type="primary" size="large" className="print-btn-oder">
               IN LỆNH <DownOutlined />
             </Button>
           </Dropdown>
-          <Button
-            type="primary"
-            size="large"
-            onClick={onPrintInvoice}
-            className="invoice-btn"
-            style={{ display: paymentType === 'C' ? 'none' : 'inline-flex' }}
-          >
-            IN HÓA ĐƠN
-          </Button>
+          {pubType === "e-inv" ? (
+            <Button
+              type="primary"
+              size="large"
+              onClick={onPrintInvoice}
+              className="print-btn"
+              style={{ display: paymentType === "C" ? "none" : "inline-flex" }}
+            >
+              IN HÓA ĐƠN
+            </Button>
+          ) : (
+            <Button
+              type="primary"
+              size="large"
+              onClick={onPrintReceipt}
+              className="print-btn"
+            >
+              IN PHIẾU TÍNH CƯỚC
+            </Button>
+          )}
         </div>
       </div>
     </div>

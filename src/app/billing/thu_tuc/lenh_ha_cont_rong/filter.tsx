@@ -4,19 +4,15 @@ import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import InputBarge from "@/components/chooseBarge";
-import { ContainerData } from "@/model/billing/containerData";
-import { Card, Col, Divider, Form, Row } from "antd";
-import type { CheckboxChangeEvent } from "antd/es/checkbox";
+import InputPayer from "@/components/choosePayer";
+import { PayerData } from "@/model/billing/payerData";
+import { Card, Col, Divider, Form, Radio, Row } from "antd";
+import { CheckboxChangeEvent } from "antd/lib";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
-import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
-
-interface FilterProps {
-  excludedIds?: string[];
-  setContainerListData?: React.Dispatch<React.SetStateAction<ContainerData[]>>;
-  onPaymentTypeChange?: (paymentType: string) => void;
-  disabled?: boolean;
-}
+import { forwardRef, useImperativeHandle, useState } from "react";
+import { getPayerType } from "../_utils/utils";
+import { FilterProps } from "./indexProp";
 
 // Add ref type
 export interface FilterRef {
@@ -24,6 +20,8 @@ export interface FilterRef {
   getFormValues: () => any;
   validateForm: () => Promise<boolean>;
   resetForm: () => void;
+  handleCreateNewOrder: () => void;
+  getPayerInfo: () => { payer: PayerData | null; paymentType: string };
 }
 
 const Filter = forwardRef<FilterRef, FilterProps>(
@@ -31,26 +29,46 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
     const [showBargeInput, setShowBargeInput] = useState(false);
-    const [shipperValue, setShipperValue] = useState("");
 
-    // Đồng bộ giá trị shipper từ form với state
-    useEffect(() => {
-      const shipperFieldValue = form.getFieldValue("shipper");
-      if (shipperFieldValue && shipperFieldValue !== shipperValue) {
-        setShipperValue(shipperFieldValue);
-      }
-    }, [form]);
+    // Added state for payer functionality
+    const [selectedPayer, setSelectedPayer] = useState<PayerData | null>(null);
+    const [paymentType, setPaymentType] = useState<string>("C");
+
+    const handleSelectPayer = (payer: PayerData) => {
+      form.setFieldsValue({
+        paymentObject: payer?.cusCD,
+        paymentObjectName: payer?.cusName,
+        paymentType: payer?.paymentType === "Thu sau" ? "C" : "M",
+        address: payer?.address,
+      });
+      console.log("Selected payer:", payer);
+
+      setPaymentType(payer?.paymentType === "Thu sau" ? "C" : "M");
+      setSelectedPayer(payer);
+
+      // if (onPayerSelected) {
+      //   onPayerSelected(payer);
+      //   onPaymentTypeChanged?.(payer?.paymentType === "Thu sau" ? "C" : "M");
+      // }
+
+      // showSuccess(t("paymentObjectSelected"));
+    };
+
+    // Add a function to handle reopening the payer selection
+    // const handleReopenPayerSelection = () => {
+    //   setSelectedPayer(null);
+    //   form.resetFields(["paymentObject", "paymentObjectName", "address"]);
+    // };
 
     const handleSelectBarge = (barge: any) => {
-      const info = barge?.bargeName
-        ? `${barge?.bargeCd}/${barge?.bargeYear}/${barge?.bargeVoy}`
-        : "";
       form.setFieldsValue({
-        bargeInfo: info,
-        bargeCode: barge?.bargeCd,
-        bargeName: barge?.bargeName,
-        bargeYear: barge?.bargeYear,
-        bargeTrip: barge?.bargeVoy,
+        bargeInfo: barge?.name
+          ? `${barge?.name}/${barge?.year}/${barge?.trip}`
+          : "",
+        bargeCode: barge?.code,
+        bargeName: barge?.name,
+        bargeYear: barge?.year,
+        bargeTrip: barge?.trip,
       });
     };
 
@@ -68,18 +86,24 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         });
       }
     };
+    // Hàm này gọi khi tạo lệnh mới, hãy gọi setRefreshKey(prev => prev + 1)
+    const handleCreateNewOrder = () => {};
 
-    const handleShipperChange = (e: any) => {
-      const shipperValue = e.target.value;
-      setShipperValue(shipperValue);
-    };
     // Expose form methods through ref
     useImperativeHandle(ref, () => ({
       submitForm: () => {
         form.submit();
       },
       getFormValues: () => {
-        return form.getFieldsValue();
+        const formValues = form.getFieldsValue();
+        return {
+          ...formValues,
+          paymentType: paymentType,
+          selectedPayer: selectedPayer,
+          // Add additional payer information for easier access
+          payerType: getPayerType(selectedPayer),
+          taxCode: selectedPayer?.vatCode || "",
+        };
       },
       validateForm: async () => {
         try {
@@ -92,15 +116,16 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       },
       resetForm: () => {
         form.resetFields();
-        setShipperValue("");
+        setShowBargeInput(false);
+        setSelectedPayer(null);
+        setPaymentType("");
       },
+      handleCreateNewOrder,
+      getPayerInfo: () => ({
+        payer: selectedPayer,
+        paymentType: paymentType,
+      }),
     }));
-
-    // Add form submit handler
-    const handleFormSubmit = (values: any) => {
-      console.log("Form submitted with values:", values);
-      // Handle form submission logic here
-    };
 
     return (
       <>
@@ -108,19 +133,17 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           form={form}
           layout="vertical"
           className="order-form"
-          onFinish={handleFormSubmit}
+          disabled={disabled}
           initialValues={{
             orderDate: dayjs(),
-            deadline: dayjs().endOf("day"),
-
-            paymentMethod: "THU_NGAY",
-            portTransfer: "",
+            returnDeadline: dayjs(),
+            cutoffTime: dayjs().startOf("day"),
+            freeTimeForContainer: dayjs().add(3, "day").startOf("day"),
           }}
-          disabled={disabled}
         >
           <Card
             className="order-info-card"
-            title= {t("titleContEmpty")}
+            title={t("titleContEmpty")}
             headStyle={{
               background:
                 "linear-gradient(to right, rgb(13, 71, 161), rgb(30, 136, 229))",
@@ -178,7 +201,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   </Col>
                   <Col span={12}>
                     <Form.Item
-                      name="deadline"
+                      name="cutoffTime"
                       rules={[{ required: true, message: t("Cutofftime") }]}
                     >
                       <CdatePicker
@@ -218,23 +241,26 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                 <Row gutter={6}>
                   <Col span={12}>
                     <Form.Item
-                      name="shipper"
+                      name="cargoOwner"
                       rules={[
-                        { required: true, message: t("requiredShipper") },
+                        { required: true, message: t("cargoOwnerRequired") },
                       ]}
                     >
                       <CInputLabel
                         label={
                           <>
-                            {t("shipper")}{" "}
+                            {t("cargoOwner")}
                             <span style={{ color: "red", marginLeft: "4px" }}>
                               *
                             </span>
                           </>
                         }
-                        value={shipperValue}
-                        onChange={handleShipperChange}
                       />
+                    </Form.Item>
+                  </Col>
+                  <Col span={12}>
+                    <Form.Item name="idNumber">
+                      <CInputLabel label={t("idNumber")} />
                     </Form.Item>
                   </Col>
                   <Col span={12}>
@@ -243,22 +269,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     </Form.Item>
                   </Col>
                   <Col span={12}>
-                    <Form.Item name="idPhone">
-                      <CInputLabel label={t("idPhone")} />
-                    </Form.Item>
-                  </Col>
-
-                  <Col span={12}>
-                    <Form.Item
-                      name="email"
-                      // rules={[
-                      //   {
-                      //     type: "email",
-                      //     required: true,
-                      //     message: "Vui lòng nhập đúng định đạng email !!",
-                      //   },
-                      // ]}
-                    >
+                    <Form.Item name="email">
                       <CInputLabel label={t("email")} />
                     </Form.Item>
                   </Col>
@@ -268,17 +279,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     </Form.Item>
                   </Col>
                 </Row>
-              </Col>
-              <Col span={24}>
-                <Divider
-                  style={{
-                    color: "orange",
-                    fontWeight: "bold",
-                    borderColor: "orange",
-                  }}
-                >
-                  {t("transportMethod")}
-                </Divider>
               </Col>
               <Col span={24}>
                 <Row gutter={6}>
@@ -299,6 +299,73 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   </Col>
                 </Row>
               </Col>
+              <Col span={24}>
+                <Divider
+                  style={{
+                    color: "orange",
+                    fontWeight: "bold",
+                    borderColor: "orange",
+                  }}
+                >
+                  Đối tượng thanh toán
+                </Divider>
+              </Col>
+              <Col span={12}>
+                <Form.Item
+                  name="paymentObject"
+                  rules={[
+                    {
+                      required: true,
+                      message: t("paymentObjectRequired"),
+                    },
+                  ]}
+                >
+                  <InputPayer
+                    onSelectPayer={handleSelectPayer}
+                    value={
+                      selectedPayer
+                        ? (selectedPayer as PayerData).cusCD || ""
+                        : ""
+                    }
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="paymentType">
+                  <Radio.Group
+                    options={[
+                      { value: "C", label: "Thu sau" },
+                      { value: "M", label: "Thu ngay" },
+                    ]}
+                    onChange={(e) => {
+                      setPaymentType(e.target.value);
+                    }}
+                    defaultValue="C"
+                    value={paymentType}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                {selectedPayer && (
+                  <div className="info-grid">
+                    {/* <div className="info-item">
+                      <span className="label">{t("taxCode")}:</span>
+                      <span className="value">{selectedPayer?.vatCode}</span>
+                    </div> */}
+
+                    <div className="info-item-full">
+                      <span className="label">{t("customer")}:</span>
+                      <span className="value">{selectedPayer?.cusName}</span>
+                    </div>
+
+                    <div className="info-item-full">
+                      <span className="label">{t("address")}:</span>
+                      <span className="value">{selectedPayer?.address}</span>
+                    </div>
+                  </div>
+                )}
+              </Col>
+              <Col span={12}></Col>
             </Row>
           </Card>
         </Form>

@@ -17,7 +17,7 @@ import { Card, Checkbox, Col, Divider, Form, Modal, Select } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PiUserSwitchDuotone } from "react-icons/pi";
-import { FilterRef } from "../lenh_ha_cont_rong/filter";
+import { FilterRef } from "./filter";
 import dayjs from "dayjs";
 
 export interface FeeData {
@@ -55,7 +55,7 @@ export interface LocalContainerData {
 
 interface ActachedServicesProps {
   containerListData?: ContainerData[];
-  filterRef?: React.Ref<FilterRef>;
+  filterRef: React.Ref<FilterRef>;
   selectedPayerCode?: string;
   onPayerSelected?: (payer: PayerData) => void;
   onPayloadCreated?: (payload: any) => void;

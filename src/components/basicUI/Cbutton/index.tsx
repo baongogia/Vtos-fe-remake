@@ -31,8 +31,8 @@ const Cbutton: React.FC<CustomButtonProps> = ({
       style={{
         display: "inline-block",
         backgroundColor: isHovered
-          ? origin?.hoverBgColor || "#A6E2F7"
-          : origin?.bgcolor || "#5DC9EF",
+          ? origin?.hoverBgColor || "#5082b2"
+          : origin?.bgcolor || "#265b8e",
         borderRadius: "4px",
         transition: "background-color 0.3s, color 0.3s",
         textAlign: "center",
