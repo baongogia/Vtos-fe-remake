@@ -34,13 +34,13 @@ import "./index.scss";
 import { FeeCalculationRef } from "./indexProp";
 const sampleBillingData: BillingData = {
   drNo: "DR/2025/0000102",
-  drDay: "16",
-  drMonth: "09",
-  drYear: "2025",
+  drDay: 16,
+  drMonth: 9,
+  drYear: 2025,
   rowDetail: [
     {
       draftInvNo: "DR/2025/0000102",
-      draftInvDate: "2025-09-16 14:58:48.000",
+      draftInvoiceDate: "2025-09-16T14:58:48.000Z",
       trfDesc: "Hạ container rỗng 20E",
       invUnit: "BOX",
       qty: "1.00",
@@ -51,13 +51,8 @@ const sampleBillingData: BillingData = {
       remark: "HAAU1231312",
       sz: "20",
       fe: "E",
-      taxCode: "0302094276",
-      payerName: " DIEN CONG NGHIEP THANH VINH",
-      payerAddress: "71A CALMETTE P.NGUYEN THAI BINH -Q.1",
-      currencyId: "VND",
-      userName: "PHONGTQ",
-      soThuTu: 1,
-      remarkNote: "HAAU1231312",
+      currencyCode: "VND",
+      stt: 1,
     },
   ],
   totalAmount: "237,600",
@@ -317,7 +312,7 @@ export default function DeliveryOrderContainer() {
         console.error("Lỗi khi lấy dữ liệu in:", error);
       }
     })();
-  }, [orderCode]); // Remove the dependency on mapping functions
+  }, [orderCode, draftNo]); // Remove the dependency on mapping functions
 
   const handleSaveOrder = async (feeCalculation?: dtoFeeCalculation) => {
     const stackingMap = filterRef.current?.getFormValues()?.stackingMap || {};

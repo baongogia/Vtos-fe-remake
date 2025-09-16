@@ -13,7 +13,7 @@ const TemporaryReceipt = React.forwardRef<
   const { userProfile } = useSelector((state: RootState) => state.auth);
 
   // Format date for billing receipt
-  const formatDate = (day: string, month: string, year: string): string => {
+  const formatDate = (day: number, month: number, year: number): string => {
     return `${day} tháng ${month} năm ${year}`;
   };
 
@@ -159,14 +159,14 @@ const TemporaryReceipt = React.forwardRef<
         <tbody>
           {billingData.rowDetail.map((item, index) => (
             <tr key={index}>
-              <td>{item.soThuTu}</td>
+              <td>{item.stt}</td>
               <td>{item.trfDesc}</td>
-              <td>{item.invUnit}</td>
-              <td>{item.qty}</td>
+              <td>{item.invUnit || ""}</td>
+              <td>{item.qty || ""}</td>
               <td>{item.unitRate}</td>
               <td>{item.vat}</td>
               <td>{item.tAmount}</td>
-              <td>{item.remark}</td>
+              <td>{item.remark || ""}</td>
             </tr>
           ))}
           {/* Total row */}
