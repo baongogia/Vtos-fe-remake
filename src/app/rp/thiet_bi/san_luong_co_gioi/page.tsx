@@ -71,8 +71,7 @@ function MechanicalEquipmentProductivity() {
   const [jobTypeOptions, setJobTypeOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  // const [fullData, setFullData] = useState<any>({ sumCont: {} });
-  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
+  // const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
 
   const items: TabsProps["items"] = [
     {
@@ -83,7 +82,7 @@ function MechanicalEquipmentProductivity() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
-          setFullData={setFullData}
+          // setFullData={setFullData}
         />
       ),
     },
@@ -95,7 +94,7 @@ function MechanicalEquipmentProductivity() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
-          fullData={fullData}
+          // fullData={fullData}
         />
       ),
     },
@@ -107,7 +106,7 @@ function MechanicalEquipmentProductivity() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
-          fullData={fullData}
+          // fullData={fullData}
         />
       ),
     },
@@ -119,7 +118,7 @@ function MechanicalEquipmentProductivity() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
-          fullData={fullData}
+          // fullData={fullData}
         />
       ),
     },

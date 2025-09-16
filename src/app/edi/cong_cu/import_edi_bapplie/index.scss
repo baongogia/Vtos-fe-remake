@@ -5,6 +5,18 @@
   background: #f5fbff;
 }
 
+.section-header {
+  color: #1890ff;
+  margin-top: 12px;
+  font-weight: 600;
+  font-size: 11px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e6f7ff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
 .ib-header-title {
   font-weight: 700;
   color: #1890ff;
@@ -133,5 +145,11 @@
       transform: translateY(0);
       box-shadow: 0 1px 3px rgba(93, 201, 239, 0.12) inset;
     }
+  }
+}
+
+html.dark {
+  .import-bapplie-page {
+    background: #1f1f1f !important;
   }
 }

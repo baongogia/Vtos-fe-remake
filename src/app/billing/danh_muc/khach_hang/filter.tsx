@@ -144,7 +144,6 @@ function Filter({ setFilter, setFilterAction }: FilterRef) {
                 width: "100%",
                 display: "flex",
                 justifyContent: "center",
-                marginTop: "12px",
               }}
             >
               <Button

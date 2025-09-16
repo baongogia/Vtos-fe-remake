@@ -12,7 +12,6 @@
   margin-top: 12px;
   width: 100%;
 }
-
 .form-section {
   background: #ffffff;
   border-radius: 8px;
@@ -28,5 +27,19 @@
     height: 3px;
     background: linear-gradient(90deg, #5dc9ef, #1890ff);
     border-radius: 8px 8px 0 0;
+  }
+}
+.partners-table-container {
+  background-color: white;
+}
+html.dark {
+  .partners-table-container {
+    background-color: #1f1f1f;
+  }
+  .form-section {
+    background-color: #1f1f1f !important;
+    .ant-input {
+      background-color: #1f1f1f !important;
+    }
   }
 }

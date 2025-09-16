@@ -64,7 +64,6 @@ const SlidingTab = ({
       style={{
         position: "relative",
         display: "flex",
-        backgroundColor: "#f5f5f5",
         border: "1px solid #e6e6e6",
         boxShadow: "0 0 1px 0 rgba(0, 0, 0, 0.1)",
         borderRadius: "8px",
