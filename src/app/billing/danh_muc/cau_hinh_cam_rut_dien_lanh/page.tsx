@@ -42,7 +42,7 @@ import {
   getCamRutDienLanh,
   createCamRutDienLanh,
   updateCamRutDienLanh,
-} from "@/services/billing/apti";
+} from "@/services/billing/api";
 import { getCustomer } from "@/services/ca/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 
@@ -213,7 +213,9 @@ const CamRutDienLanh: React.FC = () => {
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: { values: roundingOptions },
         valueFormatter: (params) => {
-          const found = roundingOptions.find((item) => item.value === params.value);
+          const found = roundingOptions.find(
+            (item) => item.value === params.value
+          );
           return found ? found.label : params.value;
         },
         cellStyle: (params) => {

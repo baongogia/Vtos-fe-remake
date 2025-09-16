@@ -148,7 +148,7 @@ export default function page() {
         dataSend
       );
       if (!resultComplete.data?.errorCode) {
-        showSuccess("Cấp contaienr thành công!");
+        showSuccess("Cấp container thành công!");
         // Fetch lại cả orders và container stacking
         await handleLoadOrders();
         if (selectedOrder) {

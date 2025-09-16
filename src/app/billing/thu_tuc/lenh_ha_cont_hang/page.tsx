@@ -6,7 +6,7 @@ import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";
 import { PrintOrderItem, PrintOrderResponse } from "@/model/billing/printOrder";
-import { createLenhHaContHang, getPrintOrder } from "@/services/billing/apti";
+import { createLenhHaContHang, getPrintOrder } from "@/services/billing/api";
 import { Button, Steps } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";

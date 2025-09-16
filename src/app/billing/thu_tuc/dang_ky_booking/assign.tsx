@@ -22,7 +22,7 @@ import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
-import { createAssignBooking } from "@/services/billing/apti";
+import { createAssignBooking } from "@/services/billing/api";
 import type {
   CreateAssignBooking,
   ContainerItem,

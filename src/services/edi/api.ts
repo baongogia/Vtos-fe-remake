@@ -207,7 +207,7 @@ export const getEDIContainer = (
   operationCode: string,
   containers?: string[]
 ) => {
-  return api.get(`/v1/edi/xuat-edi-container`, {
+  return api.get(`/v1/edi/cong-cu/xuat-edi-container`, {
     params: {
       messageType,
       templateName,
@@ -220,5 +220,5 @@ export const getEDIContainer = (
 };
 
 export const createEDI = (data: any) => {
-  return api.post(`/v1/edi/xuat-edi-container`, data);
+  return api.post(`/v1/edi/cong-cu/xuat-edi-container`, data);
 };

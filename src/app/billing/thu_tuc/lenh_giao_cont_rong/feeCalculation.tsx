@@ -6,7 +6,7 @@ import { showWarning } from "@/hooks/useNotification";
 import { dtoFeeCalculation, IndexProp } from "@/model/billing/TariffResult";
 import { PayerData } from "@/model/billing/payerData";
 import { fe, hangNoiNgoaiOptions } from "@/model/enumDropdown";
-import { getTinhCuc } from "@/services/billing/apti";
+import { getTinhCuc } from "@/services/billing/api";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { formatVND } from "@/utils/client/formatString/formatString";
 import { ColDef } from "@ag-grid-community/core";
@@ -62,11 +62,11 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
           const payloadFree: dtoFeeCalculation = {
             pubType: receiptType,
             draftTotal: {
-              paymentMethod: paymentMethod,
-              shipKey: "STORE",
+              accCd: paymentMethod,
               sumAmt: res.data.sumAmt,
               sumSubAmt: res.data.sumSubAmt,
               sumVatAmt: res.data.sumVatAmt,
+              sumDisAmt: res.data.sumDisAmt,
               cusTaxCode: payerValue || payload.taxCode || "",
             },
             draftDetails: res.data.results || [],
@@ -123,6 +123,7 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
         draftTotal: {
           ...payloadFree.draftTotal,
           cusTaxCode: payer.vatCode || "",
+          payerData: payer || "",
         },
       });
     };
@@ -406,7 +407,7 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
                     ...payloadFree,
                     draftTotal: {
                       ...payloadFree.draftTotal,
-                      paymentMethod: e.target.value,
+                      accCd: e.target.value,
                     },
                   });
                 }}

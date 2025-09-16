@@ -8,7 +8,7 @@ import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerDataGIAHAN } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";
 import { PrintOrderItem, PrintOrderResponse } from "@/model/billing/printOrder";
-import { createLenhGiaoContRong, getPrintOrder } from "@/services/billing/apti";
+import { createLenhGiaoContRong, getPrintOrder } from "@/services/billing/api";
 import { Button, Steps } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";

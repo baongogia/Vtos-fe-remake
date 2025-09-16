@@ -35,7 +35,12 @@ import {
 } from "@/hooks/useNotification";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { dtoThoiGianLuuBai } from "@/model/billing/thoiGianLuuBai";
-import { createFreeDay, deleteFreeDay, getFreeDay, updateFreeDay } from "@/services/billing/apti";
+import {
+  createFreeDay,
+  deleteFreeDay,
+  getFreeDay,
+  updateFreeDay,
+} from "@/services/billing/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import type { SearchFilter } from "@/services/search";
 
@@ -78,21 +83,47 @@ const ContainerList: React.FC<Props> = ({ criteria, enabled = true }) => {
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
   const fetchData = useCallback(
-    async (shipper?: string, isLocal?: string, ptnrCode?: string, applyDate?: string, expireDate?: string) => {
+    async (
+      shipper?: string,
+      isLocal?: string,
+      ptnrCode?: string,
+      applyDate?: string,
+      expireDate?: string
+    ) => {
       try {
         const searchFilter: any = [];
         // Bỏ qua các giá trị "*" wildcard
         if (shipper && shipper !== "*")
-          searchFilter.push({ key: "shipper", type: FilterOperationType.IContains, value: shipper });
+          searchFilter.push({
+            key: "shipper",
+            type: FilterOperationType.IContains,
+            value: shipper,
+          });
         if (isLocal && isLocal !== "*")
-          searchFilter.push({ key: "isLocal", type: FilterOperationType.IContains, value: isLocal });
+          searchFilter.push({
+            key: "isLocal",
+            type: FilterOperationType.IContains,
+            value: isLocal,
+          });
         if (ptnrCode && ptnrCode !== "*")
-          searchFilter.push({ key: "ptnrCode", type: FilterOperationType.IContains, value: ptnrCode });
+          searchFilter.push({
+            key: "ptnrCode",
+            type: FilterOperationType.IContains,
+            value: ptnrCode,
+          });
         // DateTime field dùng Eq thay vì IContains
         if (applyDate)
-          searchFilter.push({ key: "applyDate", type: FilterOperationType.Eq, value: applyDate });
+          searchFilter.push({
+            key: "applyDate",
+            type: FilterOperationType.Eq,
+            value: applyDate,
+          });
         if (expireDate)
-          searchFilter.push({ key: "expireDate", type: FilterOperationType.Eq, value: expireDate });
+          searchFilter.push({
+            key: "expireDate",
+            type: FilterOperationType.Eq,
+            value: expireDate,
+          });
 
         const res = await getFreeDay(searchFilter);
         setRowData(res.data.data);
@@ -106,7 +137,7 @@ const ContainerList: React.FC<Props> = ({ criteria, enabled = true }) => {
 
   const fetchDataCus = async () => {
     try {
-      const res = await getFreeDay(([] as SearchFilter[]));
+      const res = await getFreeDay([] as SearchFilter[]);
       const allData = res.data.data;
       setRowData(allData);
     } catch (error: any) {
@@ -139,13 +170,13 @@ const ContainerList: React.FC<Props> = ({ criteria, enabled = true }) => {
         field: keyof dtoThoiGianLuuBai;
         label: string;
       }> = [
-          { field: "cntrClass", label: t("direction") },
-          { field: "fe", label: t("fullEmpty") },
-          { field: "cargoType", label: t("cargoType") },
-          { field: "sDate", label: t("startDate") },
-          { field: "eDate", label: t("endDate") },
-          { field: "iFreeday", label: "iFreeday" },
-        ];
+        { field: "cntrClass", label: t("direction") },
+        { field: "fe", label: t("fullEmpty") },
+        { field: "cargoType", label: t("cargoType") },
+        { field: "sDate", label: t("startDate") },
+        { field: "eDate", label: t("endDate") },
+        { field: "iFreeday", label: "iFreeday" },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
         if (
@@ -159,11 +190,11 @@ const ContainerList: React.FC<Props> = ({ criteria, enabled = true }) => {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
@@ -288,7 +319,13 @@ const ContainerList: React.FC<Props> = ({ criteria, enabled = true }) => {
       setRowData([]);
       return;
     }
-    fetchData(criteria?.shipper, criteria?.isLocal, criteria?.ptnrCode, criteria?.applyDate, criteria?.expireDate);
+    fetchData(
+      criteria?.shipper,
+      criteria?.isLocal,
+      criteria?.ptnrCode,
+      criteria?.applyDate,
+      criteria?.expireDate
+    );
   }, [isClient, enabled, JSON.stringify(criteria), fetchData]);
 
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
@@ -375,7 +412,7 @@ const ContainerList: React.FC<Props> = ({ criteria, enabled = true }) => {
       });
     },
     gridRef,
-    () => { }
+    () => {}
   );
 
   const onSave = useCallback(async () => {

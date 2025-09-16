@@ -16,7 +16,7 @@ import {
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
-import { getBieuCuocChuan } from "@/services/billing/apti";
+import { getBieuCuocChuan } from "@/services/billing/api";
 import { getMauBieuCuoc } from "@/services/selectTableApi";
 import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";

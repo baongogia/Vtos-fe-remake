@@ -11,6 +11,7 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FilterRef } from "./filter";
+import { updateContainerListDataWithServices } from "../_utils/utils";
 
 export interface FeeData {
   id: string;
@@ -130,34 +131,10 @@ export default function ActachedServices({
           : {};
       const hasBargeInfo =
         filterFormValues.bargeInfo && filterFormValues.bargeInfo.trim() !== "";
-
-      // Tạo mapping ngược: từ containerId -> feeIds
-      const containerToFeesMapping: Record<string, string[]> = {};
-      Object.entries(feeContainerMapping).forEach(([feeId, containerIds]) => {
-        containerIds.forEach((containerId) => {
-          if (!containerToFeesMapping[containerId]) {
-            containerToFeesMapping[containerId] = [];
-          }
-          containerToFeesMapping[containerId].push(feeId);
-        });
-      });
-
-      // Thêm thông tin attachedServices vào containerListData
-      const updatedContainerListData = containerListData.map((container) => {
-        const containerId = container.unitKey || container.cntrNo;
-        const attachedServices = (
-          containerToFeesMapping[containerId] || []
-        ).map((srvId) => ({
-          srvMoreId: srvId,
-        }));
-        return {
-          ...container,
-          vgm: container.vgm ? 1 : 0,
-          oldStackingAmount: container.stackingAmount || 0,
-          attachedServices: attachedServices,
-        };
-      });
-
+      const updatedContainerListData = updateContainerListDataWithServices(
+        containerListData,
+        feeContainerMapping
+      );
       // Get payer information from filter form values
       const selectedPayerCode = filterFormValues.paymentObject || "";
       const paymentType = filterFormValues.paymentType || "M";

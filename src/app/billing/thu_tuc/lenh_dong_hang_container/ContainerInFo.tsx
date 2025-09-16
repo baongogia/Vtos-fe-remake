@@ -3,7 +3,7 @@
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
-import { getContainerDataBooking } from "@/services/billing/apti";
+import { getContainerDataBooking } from "@/services/billing/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";

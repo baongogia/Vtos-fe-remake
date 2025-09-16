@@ -5,7 +5,7 @@ import PaymentComplete from "@/components/PaymentComplete";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerAttachService } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";
-import { createLenhHaContRong, getPrintOrder } from "@/services/billing/apti";
+import { createLenhHaContRong, getPrintOrder } from "@/services/billing/api";
 import { PrintOrderItem, PrintOrderResponse } from "@/model/billing/printOrder";
 import { Button, Steps } from "antd";
 import { useTranslations } from "next-intl";

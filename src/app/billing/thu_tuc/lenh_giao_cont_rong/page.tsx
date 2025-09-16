@@ -7,8 +7,11 @@ import TemplateInvoice from "@/components/TemplatePrintBilling/TemplateInvoice";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
 import { PrintOrderResponse } from "@/model/billing/printOrder";
-import { dtoFeeCalculation } from "@/model/billing/TariffResult";
-import { createLenhGiaoContRong, getPrintOrder } from "@/services/billing/apti";
+import {
+  dtoFeeCalculation,
+  saveEInvoiceProps,
+} from "@/model/billing/TariffResult";
+import { getPrintOrder, saveEInvoice } from "@/services/billing/api";
 import { waitForRef } from "@/utils/client/waitForRef";
 import { Button, Modal, Steps } from "antd";
 import { useTranslations } from "next-intl";
@@ -20,6 +23,7 @@ import FeeCalculation from "./feeCalculation";
 import Filter, { FilterRef } from "./filter";
 import "./index.scss";
 import { FeeCalculationRef } from "./indexProp";
+import { calculateCountBySize, getPayerType } from "../_utils/utils";
 
 export default function DeliveryOrderContainer() {
   const t = useTranslations("UnloadCont");
@@ -254,21 +258,54 @@ export default function DeliveryOrderContainer() {
     })();
   }, [orderCode]); // Remove the dependency on mapping functions
 
-  const handleSaveOrder = async () => {
-    const selectedPayer = getSelectedPayer();
-    if (!selectedPayer) {
-      showWarning("Vui lòng chọn ĐTTT trước khi lưu lệnh.");
-      return;
+  const handleSaveOrder = async (feeCalculation?: dtoFeeCalculation) => {
+    const stackingMap = filterRef.current?.getFormValues()?.stackingMap || {};
+    const countBySize = calculateCountBySize(
+      currentPayload?.listCont || [],
+      stackingMap
+    );
+    const updatedPayload = { ...currentPayload };
+    if (feeCalculation?.draftTotal?.payerData) {
+      const payerData = feeCalculation.draftTotal.payerData;
+      updatedPayload.cusCode = payerData.cusCD || updatedPayload.cusCode;
+      updatedPayload.taxCode = payerData.vatCode || updatedPayload.taxCode;
+      updatedPayload.payerType =
+        getPayerType(payerData) || updatedPayload.payerType;
     }
-    const payloadWithShipKey = {
-      laneID: "*",
-      ...currentPayload,
-    };
-    const res = await createLenhGiaoContRong(payloadWithShipKey);
-    setIsOrderSaved(true);
-    const pinCode = res.data.pinCode || `PIN_${Date.now()}`;
-    setOrderCode(pinCode);
-    setCurrentStep(3);
+    try {
+      const payloadOrder = {
+        ...updatedPayload,
+      };
+      const dataSavePayment: saveEInvoiceProps = {
+        eir: payloadOrder,
+        pubType: feeCalculation ? feeCalculation.pubType : "credit",
+        ...(feeCalculation && {
+          stackingAmount: countBySize,
+          draftDetails: feeCalculation.draftDetails,
+          draftTotal: feeCalculation.draftTotal,
+        }),
+      };
+      if (feeCalculation && feeCalculation.pubType === "e-inv") {
+        console.log("publishInv nè");
+      } else {
+        const res = await saveEInvoice(dataSavePayment);
+        console.log("res saveEInvoice", res.data);
+        if (feeCalculation) {
+          setIsPaymentCompleted(true);
+        } else {
+          setIsOrderSaved(true);
+        }
+        const pinCode = res.data.dftInfo[0].pinCode || `PIN_${Date.now()}`;
+        setOrderCode(pinCode);
+        setCurrentStep(3);
+      }
+      console.log("dataSavePayment", dataSavePayment);
+      console.log("feeCalculation", feeCalculation);
+      console.log("currentPayload", currentPayload);
+      return;
+    } catch (error: any) {
+      showWarning(error.response?.data?.message || "Lỗi khi tính cước");
+    }
   };
 
   const handlePayment = async () => {
@@ -292,68 +329,6 @@ export default function DeliveryOrderContainer() {
     } catch (error: any) {
       showWarning(error.response?.data?.message || "Lỗi khi tính cước");
     }
-  };
-  const handleSavePayment = async () => {
-    try {
-      if (!feeCalculation) {
-        showWarning("Dữ liệu cước chưa được tính toán.");
-        return;
-      }
-      // Đếm số lượng từng loại kích cỡ nội bộ trong currentPayload.listCont
-      const countBySize: { [key: string]: number } = {};
-      if (currentPayload?.listCont && Array.isArray(currentPayload.listCont)) {
-        currentPayload.listCont.forEach((cont: any) => {
-          const size = cont.localSztp || cont.LocalSZPT;
-          if (!size) return;
-          if (countBySize[size]) {
-            countBySize[size] += 1;
-          } else {
-            countBySize[size] = 1;
-          }
-        });
-      }
-
-      // Lấy stackingMap từ filter form
-      const stackingMap = filterRef.current?.getFormValues()?.stackingMap || {};
-      console.log("aa", filterRef.current?.getFormValues());
-
-      console.log("stackingMap", stackingMap);
-      // Cộng thêm số lượng stacking đã có cho từng loại kích cỡ
-      Object.keys(stackingMap).forEach((size) => {
-        if (countBySize[size]) {
-          countBySize[size] += stackingMap[size];
-        } else {
-          countBySize[size] = stackingMap[size];
-        }
-      });
-
-      // Bạn có thể sử dụng countBySize ở đây, ví dụ log ra hoặc truyền đi backend
-      console.log(
-        "Tổng số lượng từng loại kích cỡ (cộng stacking):",
-        countBySize,
-        stackingMap
-      );
-
-      const payloadOrder = {
-        laneID: "*",
-        ...currentPayload,
-      };
-      const dataSavePayment = {
-        pubType: feeCalculation.pubType,
-        stackingAmount: countBySize,
-        eirs: payloadOrder,
-        draftDetails: feeCalculation.draftDetails,
-        draftTotal: feeCalculation.draftTotal,
-      };
-      console.log("dataSavePayment", dataSavePayment);
-      console.log("feeCalculation", feeCalculation);
-      console.log("currentPayload", currentPayload);
-      return;
-    } catch (error: any) {
-      showWarning(error.response?.data?.message || "Lỗi khi tính cước");
-    }
-    setIsPaymentCompleted(true);
-    setCurrentStep(3);
   };
 
   const renderStepContent = () => {
@@ -531,7 +506,7 @@ export default function DeliveryOrderContainer() {
                     {getCurrentPaymentType() === "C" ? (
                       <Button
                         style={{ cursor: "pointer", marginLeft: "8px" }}
-                        onClick={handleSaveOrder}
+                        onClick={() => handleSaveOrder()}
                       >
                         Lưu thu sau
                       </Button>
@@ -552,7 +527,7 @@ export default function DeliveryOrderContainer() {
                     onClick={() => {
                       const { pubType } = feeCalculation || {};
                       const typeLabel =
-                        pubType === "m-inv"
+                        pubType === "e-inv"
                           ? "hóa đơn điện tử"
                           : "phiếu thu tạm";
                       Modal.confirm({
@@ -560,7 +535,7 @@ export default function DeliveryOrderContainer() {
                         content: `Bạn có chắc muốn xác nhận cước với phát hành ${typeLabel}?`,
                         okText: "Xác nhận",
                         cancelText: "Hủy",
-                        onOk: handleSavePayment,
+                        onOk: () => handleSaveOrder(feeCalculation),
                       });
                     }}
                   >

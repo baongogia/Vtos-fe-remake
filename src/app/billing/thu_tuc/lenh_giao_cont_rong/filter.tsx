@@ -13,7 +13,7 @@ import {
   dtoBookingNotAssign,
 } from "@/model/billing/containerData";
 import { PayerData } from "@/model/billing/payerData";
-import { getContainerDataBooking } from "@/services/billing/apti";
+import { getContainerDataBooking } from "@/services/billing/api";
 import { getTransshipment } from "@/services/selectTableApi";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { Button, Card, Col, Divider, Form, Modal, Radio, Row } from "antd";
@@ -24,6 +24,7 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
 import ContainerGrid from "./ContainerInFo";
 import { FilterProps } from "./indexProp";
+import { getPayerType } from "../_utils/utils";
 
 // Add ref type
 export interface FilterRef {
@@ -287,19 +288,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           paymentType: paymentType,
           selectedPayer: selectedPayer,
           // Add additional payer information for easier access
-          payerType: selectedPayer?.isOwner
-            ? "CNS"
-            : selectedPayer?.isAgency
-            ? "SHA"
-            : selectedPayer?.isOpr
-            ? "SHP"
-            : selectedPayer?.isLogis
-            ? "FWD"
-            : selectedPayer?.isTrans
-            ? "TRK"
-            : selectedPayer?.isOther
-            ? "DIF"
-            : "",
+          payerType: getPayerType(selectedPayer),
           taxCode: selectedPayer?.vatCode || "",
         };
       },

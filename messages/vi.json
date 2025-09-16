@@ -3766,6 +3766,7 @@
     "orderNumber": "Số lệnh",
     "truckNumber": "Số xe",
     "time": "Thời gian",
+    "pleaseEnterFullInformation": "Vui lòng nhập đầy đủ thông tin",
     "searchPlaceholder": "Tìm kiếm số lệnh hoặc số xe",
     "orderNumberLabel": "--Số lệnh--",
     "truckNumberLabel": "--Số xe--",

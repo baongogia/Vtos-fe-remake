@@ -22,7 +22,7 @@ import {
   deleteExchangeRate,
   getExchangeRate,
   updateExchangeRate,
-} from "@/services/billing/apti";
+} from "@/services/billing/api";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import NumericCellEditor from "@/utils/client/validateTable/numericCellEditor";

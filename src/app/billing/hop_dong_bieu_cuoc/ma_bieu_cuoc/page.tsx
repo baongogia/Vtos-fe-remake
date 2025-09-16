@@ -41,7 +41,7 @@ import {
   createTariffCode,
   updateTariffCode,
   getUnitCodes,
-} from "@/services/billing/apti";
+} from "@/services/billing/api";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 
 const MaBieuCuocPage: React.FC = () => {

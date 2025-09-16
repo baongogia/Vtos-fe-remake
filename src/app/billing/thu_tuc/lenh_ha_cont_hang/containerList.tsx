@@ -18,7 +18,7 @@ import {
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ContainerData } from "@/model/billing/containerData";
 import { MesError } from "@/model/error";
-import { checkContainer } from "@/services/billing/apti";
+import { checkContainer } from "@/services/billing/api";
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
   getLocalSZPT,

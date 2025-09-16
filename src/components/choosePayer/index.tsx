@@ -2,7 +2,7 @@
 import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 import { CreatePayerRequest, PayerData } from "@/model/billing/payerData";
 import { ChangedValue } from "@/model/dtoUpdate";
-import { createPayers, getDTTT } from "@/services/billing/apti";
+import { createPayers, getDTTT } from "@/services/billing/api";
 import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { getItemId } from "@/utils/client/validationHelpers";

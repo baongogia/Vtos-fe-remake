@@ -17,7 +17,7 @@ import { showError, showInfo } from "@/hooks/useNotification";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import Cbutton from "@/components/basicUI/Cbutton";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { getBookingContainerTable } from "@/services/billing/apti";
+import { getBookingContainerTable } from "@/services/billing/api";
 
 interface SelectedContainer {
   cntrDetailId: string;
