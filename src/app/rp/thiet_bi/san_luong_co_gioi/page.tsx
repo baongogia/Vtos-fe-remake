@@ -165,10 +165,18 @@ function MechanicalEquipmentProductivity() {
       } else if (equType === "YT") {
         setXeDauKeoOptions(options);
       }
+
+      if (selectedRadio === "cautau") {
+        setMechanicalType("CAU_TAU");
+      } else if (selectedRadio === "xenang") {
+        setMechanicalType("XE_NANG");
+      } else if (selectedRadio === "xedaukeo") {
+        setMechanicalType("XE_DAU_KEO");
+      }
     } catch (error) {
       console.error("Error fetching filter data:", error);
     }
-  }, []);
+  }, [selectedRadio]);
 
   useEffect(() => {
     fetchFilterEquipment(equType);
@@ -182,6 +190,8 @@ function MechanicalEquipmentProductivity() {
         mechanicalType
       );
       setJobTypeOptions(res.data);
+      console.log("JobTypeOptions", res.data);
+      
     } catch (error) {
       console.error("Error fetching filter data:", error);
     }
@@ -261,15 +271,15 @@ function MechanicalEquipmentProductivity() {
     if (selectedRadio === "cautau") {
       mechanicalType = "CAU_TAU";
       mechanicalValue = values.cautau ?? null;
-      setMechanicalType("CAU_TAU");
+      // setMechanicalType("CAU_TAU");
     } else if (selectedRadio === "xenang") {
       mechanicalType = "XE_NANG";
       mechanicalValue = values.xenang ?? null;
-      setMechanicalType("XE_NANG");
+      // setMechanicalType("XE_NANG");
     } else if (selectedRadio === "xedaukeo") {
       mechanicalType = "XE_DAU_KEO";
       mechanicalValue = values.xedaukeo ?? null;
-      setMechanicalType("XE_DAU_KEO");
+      // setMechanicalType("XE_DAU_KEO");
     }
 
     // Build the filter object to send down
@@ -295,7 +305,20 @@ function MechanicalEquipmentProductivity() {
 
   const handleRadioChange = (value: any) => {
     setSelectedRadio(value);
+    // mapping radio -> mechanicalType (giữ cho khớp với API của bạn)
+  const map: Record<string, string> = {
+    cautau: "CAU_TAU",
+    xenang: "XE_NANG",
+    xedaukeo: "XE_DAU_KEO",
   };
+  const newMechanicalType = map[value] ?? "";
+
+  setMechanicalType(newMechanicalType);
+
+  // gọi fetch ngay (tuỳ chọn). fetchFilterJobType đã là useCallback nên có thể gọi trực tiếp
+  fetchFilterJobType(newMechanicalType);
+  };
+
   const handleRadioChangeDate = (value: any) => {
     setSelectedRadioDate(value);
   };

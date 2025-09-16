@@ -415,10 +415,11 @@ export const getInvoiceIssuance = (
   searchFilter: SearchFilter[] = [],
   fromDate: string,
   toDate: string,
+  invDate: string,
   params?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/billing/hoa-don/invoice-issuance${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
+  let url = `/v1/billing/hoa-don/invoice-issuance${queryString}&fromDate=${fromDate}&toDate=${toDate}&invDate=${invDate}`;
   if (params !== undefined) {
     url += `&${params}`;
   }

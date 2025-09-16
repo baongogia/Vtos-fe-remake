@@ -110,7 +110,7 @@ function Total({
         filter.shipKey,
       );
 
-      let allData = response?.data;
+      let allData = response?.data?.data;
       if (!Array.isArray(allData)) {
         allData = [];
       }
