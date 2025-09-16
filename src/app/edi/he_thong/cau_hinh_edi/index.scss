@@ -113,3 +113,15 @@
     height: 100%;
   }
 }
+
+html.dark {
+  .query-section {
+    background: transparent !important;
+  }
+  .cau-hinh-edi-container .query-section .query-textarea {
+    background-color: #1f1f1f !important;
+  }
+  .card-title {
+    color: #5dc9ef !important;
+  }
+}

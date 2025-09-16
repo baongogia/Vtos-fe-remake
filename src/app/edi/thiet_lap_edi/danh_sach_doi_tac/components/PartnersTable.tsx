@@ -7,7 +7,7 @@ import {
   showSuccess,
   showWarning,
 } from "@/hooks/useNotification";
-import { ChangedValue } from "@/model/dtoUpdate";
+
 import { dtoPartnersList } from "@/model/edi/ediSetting/partnersList";
 import {
   addPartnersList,
@@ -208,36 +208,7 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
     [t, oprOptions]
   );
 
-  const [changedPartnerValues, setChangedPartnerValues] = useState<
-    ChangedValue[]
-  >([]);
-
   const onCellValueChanged = useCallback((event: CellValueChangedEvent) => {
-    const id = event.data.id; // Lấy id của dòng
-    const fieldName: any = event.colDef.field; // Tên trường
-    const newValue = event.newValue; // Giá trị mới
-
-    // Cập nhật mảng changedValues
-    setChangedPartnerValues((prevChangedValues) => {
-      const existingItemIndex = prevChangedValues.findIndex(
-        (item) => item.id === id
-      );
-
-      if (existingItemIndex !== -1) {
-        const updatedChangedValues = [...prevChangedValues];
-        updatedChangedValues[existingItemIndex] = {
-          ...updatedChangedValues[existingItemIndex],
-          data: {
-            ...updatedChangedValues[existingItemIndex].data,
-            [fieldName]: newValue,
-          },
-        };
-        return updatedChangedValues;
-      } else {
-        return [...prevChangedValues, { id, data: { [fieldName]: newValue } }];
-      }
-    });
-
     // Cập nhật danh sách các dòng đã chỉnh sửa
     setEditedPartnerRows((prev) => {
       const updatedRows = prev.filter((row) => row.id !== event.data.id);
@@ -274,12 +245,12 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
 
         // Xử lý cập nhật các hàng đã có
         if (updatedRows.length > 0) {
-          // Build full payloads from current rowData for each updated id
-          const updates = updatedRows
+          // Build full payloads array including id for bulk update
+          const payloadUpdates: dtoPartnersList[] = updatedRows
             .filter((r) => !!r.id)
             .map((r) => {
               const current = rowData.find((x) => x.id === r.id) || r;
-              const fullPayload: any = {
+              return {
                 unitKey: Date.now() + "_" + r.id,
                 operatorCode: current.operatorCode ?? "",
                 operatorType: current.operatorType ?? "*",
@@ -292,15 +263,13 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
                 relatedDateFormat: current.relatedDateFormat ?? "",
                 isSender: current.isSender ?? null,
                 prepartionDate: current.prepartionDate ?? null,
-              };
-              return { id: r.id as string, data: fullPayload };
+              } as dtoPartnersList;
             });
 
-          if (updates.length > 0) {
-            await Promise.all(updates.map((u) => updatePartnersList(u.data)));
+          if (payloadUpdates.length > 0) {
+            await updatePartnersList(payloadUpdates);
           }
 
-          setChangedPartnerValues([]);
           showSuccess(
             mes("success.customersUpdated", { count: updatedRows.length })
           );
@@ -321,14 +290,7 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
     } else {
       showInfo(mes("info.noChanges"));
     }
-  }, [
-    editedPartnerRows,
-    mes,
-    fetchData,
-    rowDataTempPartner,
-    changedPartnerValues,
-    rowData,
-  ]);
+  }, [editedPartnerRows, mes, fetchData, rowDataTempPartner, rowData]);
 
   // Xử lý khi nhấn OK trên Modal
   const handleModalPartnersOk = useCallback(
@@ -424,11 +386,11 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
     <div
       style={{
         width: "80%",
-        backgroundColor: "white",
         borderRadius: 10,
         border: "1px solid #e0e0e0",
         padding: 12,
       }}
+      className="partners-table-container"
     >
       <AgGridComponent
         rowData={rowData}

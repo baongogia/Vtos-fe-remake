@@ -295,7 +295,7 @@ function PartnersList() {
                       letterSpacing: "1px",
                       padding: "0 24px",
                     }}
-                    origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
+                    origin={{ bgcolor: "#bd2319", hoverBgColor: "#bd2319" }}
                   >
                     {m("reset")}
                   </Cbutton>
@@ -308,7 +308,7 @@ function PartnersList() {
                       color: "white",
                       padding: "0 24px",
                     }}
-                    origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
+                    origin={{ bgcolor: "#0f81ba", hoverBgColor: "#0f81ba" }}
                   >
                     {m("save")}
                   </Cbutton>
