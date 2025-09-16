@@ -10,8 +10,14 @@ import { PrintOrderResponse } from "@/model/billing/printOrder";
 import {
   dtoFeeCalculation,
   saveEInvoiceProps,
+  saveOrderAndDftProps,
 } from "@/model/billing/TariffResult";
-import { getPrintOrder, saveEInvoice } from "@/services/billing/api";
+import {
+  getPrintDraftData,
+  getPrintOrder,
+  saveEInvoice,
+  saveOrderAndDft,
+} from "@/services/billing/api";
 import { waitForRef } from "@/utils/client/waitForRef";
 import { Button, Modal, Steps } from "antd";
 import { useTranslations } from "next-intl";
@@ -24,6 +30,11 @@ import ContainerList from "./containerList";
 import Filter, { FilterRef } from "./filter";
 import "../_styles/index.scss";
 import { FeeCalculationRef } from "./indexProp";
+import TemporaryReceipt from "../_components/TemplatePrintBilling/TemporaryReceipt";
+import {
+  BillingData,
+  sampleBillingData,
+} from "../_components/TemplatePrintBilling/types";
 
 export default function DeliveryOrderContainer() {
   const t = useTranslations("UnloadCont");
@@ -36,8 +47,10 @@ export default function DeliveryOrderContainer() {
   const [paymentType, setPaymentType] = useState<string>("");
   const [showCompletePage, setShowCompletePage] = useState<boolean>(false);
   const [orderCode, setOrderCode] = useState<string>("");
-
+  const [orderPrintDataDft, setOrderPrintDataDft] =
+    useState<BillingData>(sampleBillingData);
   const filterRef = useRef<FilterRef>(null);
+  const receiptRef = React.useRef(null);
   const feeCalculationRef = useRef<FeeCalculationRef>(null);
   const componentRef = React.useRef(null);
   const [isPaymentCompleted, setIsPaymentCompleted] = useState<boolean>(false);
@@ -45,6 +58,7 @@ export default function DeliveryOrderContainer() {
   const invoiceRef = React.useRef(null);
   const [orderPrintData, setOrderPrintData] = useState<any>(null);
   const [feeCalculation, setFeeCalculation] = useState<dtoFeeCalculation>();
+  const [draftNo, setDraftNo] = useState<string[]>([]);
 
   const handlePayloadCreated = (payload: any) => {
     setCurrentPayload(payload);
@@ -193,6 +207,7 @@ export default function DeliveryOrderContainer() {
     setContainerListData([]);
     setCurrentStep(0);
     setOrderCode("");
+    setDraftNo([]);
     setIsOrderSaved(false);
     setIsPaymentCompleted(false);
     setCurrentPayload(null);
@@ -238,19 +253,35 @@ export default function DeliveryOrderContainer() {
         }
       `,
   });
+  const handlePrintReceipt = useReactToPrint({
+    contentRef: receiptRef,
+    onBeforePrint: handleBeforePrint,
+    onAfterPrint: handleAfterPrint,
+    pageStyle: `
+          @media print {
+            body {
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+          }
+        `,
+  });
 
   useEffect(() => {
     if (!orderCode) return;
     (async () => {
       try {
         const res = await getPrintOrder(orderCode);
+        const resDft = await getPrintDraftData(draftNo);
         const payload: PrintOrderResponse = res.data;
+        const payloadDft: BillingData = resDft.data;
         setOrderPrintData(payload);
+        setOrderPrintDataDft(payloadDft);
       } catch (error) {
         console.error("Lỗi khi lấy dữ liệu in:", error);
       }
     })();
-  }, [orderCode]); // Remove the dependency on mapping functions
+  }, [orderCode, draftNo]); // Remove the dependency on mapping functions
 
   const handleSaveOrder = async (feeCalculation?: dtoFeeCalculation) => {
     const stackingMap = filterRef.current?.getFormValues()?.stackingMap || {};
@@ -270,7 +301,7 @@ export default function DeliveryOrderContainer() {
       const payloadOrder = {
         ...updatedPayload,
       };
-      const dataSavePayment: saveEInvoiceProps = {
+      const dataSavePayment: saveOrderAndDftProps = {
         eir: payloadOrder,
         pubType: feeCalculation ? feeCalculation.pubType : "credit",
         ...(feeCalculation && {
@@ -279,10 +310,23 @@ export default function DeliveryOrderContainer() {
           draftTotal: feeCalculation.draftTotal,
         }),
       };
+      const dataSaveEInvoice: saveEInvoiceProps = {
+        cusTaxCode: payloadOrder.taxCode,
+        paymentMethod: feeCalculation ? feeCalculation.pubType : "credit",
+        invType: feeCalculation
+          ? feeCalculation.draftDetails[0].currencyCode
+          : "VND",
+        invoiceDate: new Date().toISOString(),
+        draftDetails: feeCalculation?.draftDetails,
+        draftTotal: feeCalculation?.draftTotal,
+      };
       if (feeCalculation && feeCalculation.pubType === "e-inv") {
-        console.log("publishInv nè");
+        const res = await saveEInvoice(dataSaveEInvoice);
+        setOrderCode(res.data.fkey);
+        setIsPaymentCompleted(true);
+        setCurrentStep(3);
       } else {
-        const res = await saveEInvoice(dataSavePayment);
+        const res = await saveOrderAndDft(dataSavePayment);
         console.log("res saveEInvoice", res.data);
         if (feeCalculation) {
           setIsPaymentCompleted(true);
@@ -370,7 +414,9 @@ export default function DeliveryOrderContainer() {
                 onPrintSingleOrder={handlePrintSingleOrder}
                 onPrintOrderList={handlePrintOrderList}
                 onPrintInvoice={handlePrintInvoice}
+                onPrintReceipt={handlePrintReceipt}
                 paymentType={getCurrentPaymentType()}
+                feeCalculation={feeCalculation}
                 title={
                   isPaymentCompleted
                     ? "THANH TOÁN HOÀN TẤT!"
@@ -392,6 +438,10 @@ export default function DeliveryOrderContainer() {
                   rawPrintData={orderPrintData} // Pass raw data instead
                 />
                 <TemplateInvoice ref={invoiceRef} />
+                <TemporaryReceipt
+                  ref={receiptRef}
+                  billingData={orderPrintDataDft}
+                />
               </div>
             </>
           );
