@@ -64,6 +64,9 @@ function MenuConfiguration() {
   const [gridData, setGridData] = useState<
     (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]
   >([]);
+  const [originalData, setOriginalData] = useState<
+    (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]
+  >([]);
   const [editedRows, setEditedRows] = useState<
     (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]
   >([]);
@@ -187,6 +190,7 @@ function MenuConfiguration() {
       setScopeMappings(scopeMapping);
 
       const transformedData = transformPermissions(data);
+      setOriginalData(transformedData);
       setGridData(transformedData);
     } catch (error: any) {
       showError(error.response?.data || "Error fetching data");
@@ -206,6 +210,56 @@ function MenuConfiguration() {
   useEffect(() => {
     fetchListParentName();
   }, []);
+
+  // Xử lý expand/collapse
+  const handleRowClick = useCallback(
+    (row: dtoMenuConfiguration & { type: string; isExpanded: boolean }) => {
+      if (row.type === "parent") {
+        // Cập nhật originalData
+        setOriginalData((prevOriginalData) =>
+          prevOriginalData.map((item) =>
+            item.id === row.id && item.type === "parent"
+              ? { ...item, isExpanded: !item.isExpanded }
+              : item
+          )
+        );
+
+        setGridData((prevData) => {
+          // Nếu là parent thì isExpanded
+          const updatedData = prevData.map((item) =>
+            item.id === row.id && item.type === "parent"
+              ? { ...item, isExpanded: !item.isExpanded }
+              : item
+          );
+
+          // re-render lại grid
+          const flattenedData = updatedData.reduce((acc, item) => {
+            if (item.type === "parent") {
+              acc.push(item);
+              if (item.isExpanded) {
+                const originalParent = originalData.find(
+                  (orig) => orig.id === item.id && orig.type === "parent"
+                );
+                if (originalParent?.children) {
+                  acc.push(
+                    ...originalParent.children.map((child) => ({
+                      ...child,
+                      type: child.type || "child",
+                      isExpanded: child.isExpanded ?? false,
+                      resourceId: child.id,
+                    }))
+                  );
+                }
+              }
+            }
+            return acc;
+          }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
+          return flattenedData;
+        });
+      }
+    },
+    [originalData]
+  );
 
   const columnDefs: ColumnDef[] = useMemo(
     () => [
@@ -363,7 +417,7 @@ function MenuConfiguration() {
         ),
       },
     ],
-    [t]
+    [handleRowClick, t]
   );
 
   // Thay đổi khi bấm checkbox
@@ -596,41 +650,6 @@ function MenuConfiguration() {
       return flattenedData;
     });
   }, []);
-
-  // Xử lý expand/collapse
-  const handleRowClick = (
-    row: dtoMenuConfiguration & { type: string; isExpanded: boolean }
-  ) => {
-    if (row.type === "parent") {
-      setGridData((prevData) => {
-        // Nếu là parent thì isExpanded
-        const updatedData = prevData.map((item) =>
-          item.id === row.id && item.type === "parent"
-            ? { ...item, isExpanded: !item.isExpanded }
-            : item
-        );
-
-        // re-render lại grid
-        const flattenedData = updatedData.reduce((acc, item) => {
-          if (item.type === "parent") {
-            acc.push(item);
-            if (item.isExpanded) {
-              acc.push(
-                ...(item.children || []).map((child) => ({
-                  ...child,
-                  type: child.type || "child",
-                  isExpanded: child.isExpanded ?? false,
-                  resourceId: child.id,
-                }))
-              );
-            }
-          }
-          return acc;
-        }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
-        return flattenedData;
-      });
-    }
-  };
 
   const validateRowData = (row: dtoMenuConfiguration) => {
     if (row.type === "child") {
@@ -893,13 +912,106 @@ function MenuConfiguration() {
     setIsModalVisible(false);
   }, []);
 
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current?.api.setFilterModel({
-      quickFilterText: (
-        document.getElementById("filter-text-box") as HTMLInputElement
-      ).value,
-    });
-  }, []);
+  const handleCustomSearch = useCallback(
+    (searchValue: string) => {
+      if (!searchValue.trim()) {
+        // Nếu không có search term, hiển thị lại dữ liệu gốc nhưng giữ trạng thái expand
+        const flattenedData = originalData.reduce((acc, item) => {
+          if (item.type === "parent") {
+            acc.push(item);
+            if (item.isExpanded && item.children) {
+              acc.push(
+                ...item.children.map((child) => ({
+                  ...child,
+                  type: child.type || "child",
+                  isExpanded: child.isExpanded ?? false,
+                }))
+              );
+            }
+          }
+          return acc;
+        }, [] as (dtoMenuConfiguration & { type: string; isExpanded: boolean })[]);
+
+        setGridData(flattenedData);
+        return;
+      }
+
+      const searchLower = searchValue.toLowerCase();
+      const filteredData: (dtoMenuConfiguration & {
+        type: string;
+        isExpanded: boolean;
+      })[] = [];
+
+      originalData.forEach((item) => {
+        if (item.type === "parent") {
+          let parentMatches = false;
+          let childMatches = false;
+          const hasChildMatching: (dtoMenuConfiguration & {
+            type: string;
+            isExpanded: boolean;
+          })[] = [];
+
+          // Nếu parent match
+          if (
+            item.menu.toLowerCase().includes(searchLower) ||
+            item.function.toLowerCase().includes(searchLower)
+          ) {
+            parentMatches = true;
+          }
+
+          // Nếu children match
+          if (item.children) {
+            item.children.forEach((child) => {
+              if (
+                child.menu.toLowerCase().includes(searchLower) ||
+                child.function.toLowerCase().includes(searchLower)
+              ) {
+                childMatches = true;
+                hasChildMatching.push({
+                  ...child,
+                  type: child.type || "child",
+                  isExpanded: child.isExpanded ?? false,
+                });
+              }
+            });
+          }
+
+          if (parentMatches || childMatches) {
+            const expandedParent = {
+              ...item,
+              isExpanded: childMatches,
+            };
+
+            filteredData.push(expandedParent);
+
+            // Nếu có children match hoặc parent match và được mở, thêm children vào
+            if (childMatches) {
+              filteredData.push(...hasChildMatching);
+            } else if (parentMatches && item.children) {
+              // Nếu parent match, hiển thị tất cả children của nó
+              expandedParent.isExpanded = true;
+              filteredData.push(
+                ...item.children.map((child) => ({
+                  ...child,
+                  type: child.type || "child",
+                  isExpanded: child.isExpanded ?? false,
+                }))
+              );
+            }
+          }
+        }
+      });
+      setGridData(filteredData);
+    },
+    [originalData]
+  );
+
+  const onFilterTextBoxChangedPer = useCallback(() => {
+    const searchValue =
+      (document.getElementById("filter-text-box") as HTMLInputElement)?.value ||
+      "";
+    handleCustomSearch(searchValue);
+  }, [handleCustomSearch]);
 
   useEffect(() => {
     fetchData();
@@ -988,7 +1100,7 @@ function MenuConfiguration() {
                 <InputSearch
                   placeholder={t("search")}
                   id="filter-text-box"
-                  onInput={onFilterTextBoxChanged}
+                  onInput={onFilterTextBoxChangedPer}
                 />
               </Col>
               <div
