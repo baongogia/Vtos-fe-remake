@@ -9,6 +9,7 @@ interface TextAreaWithLabelProps extends React.ComponentProps<typeof TextArea> {
   defaultValue?: string;
   value?: string;
   disabled?: boolean;
+  rows?: number;
 }
 
 const CTextAreaLabel: React.FC<TextAreaWithLabelProps> = ({
@@ -16,6 +17,7 @@ const CTextAreaLabel: React.FC<TextAreaWithLabelProps> = ({
   defaultValue,
   value,
   onChange,
+  rows,
   disabled,
   ...textAreaProps
 }) => {
@@ -50,10 +52,11 @@ const CTextAreaLabel: React.FC<TextAreaWithLabelProps> = ({
           onFocus={() => setHasFocus(true)}
           onBlur={() => setHasFocus(false)}
           className="textarea-field"
+          rows={rows}
         />
         <div
-          className={`label 
-          ${hasFocus || textAreaValue || disabled ? "active" : ""} 
+          className={`label
+          ${hasFocus || textAreaValue || disabled ? "active" : ""}
           ${disabled ? "disabled" : ""}`}
         >
           {label}

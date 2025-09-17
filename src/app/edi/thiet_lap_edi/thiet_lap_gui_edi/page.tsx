@@ -2,8 +2,19 @@
 "use client";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import LayoutContent from "@/components/layoutContent";
-import { Row, Col, Input, Radio, Checkbox, Button, message, Form } from "antd";
+import {
+  Row,
+  Col,
+  Input,
+  Radio,
+  Checkbox,
+  Button,
+  message,
+  Form,
+  Tooltip,
+} from "antd";
 import { useTranslations } from "next-intl";
+import Title from "antd/es/typography/Title";
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 import { FaPlay, FaFileAlt, FaCheck } from "react-icons/fa";
 import "./custom.scss";
@@ -12,14 +23,9 @@ import { FaEllipsis } from "react-icons/fa6";
 import FilePreviewModal from "@/components/FilePreviewModal";
 import SubmissionTable from "./submissionTable";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import {
-  getEdiSystemConfig,
-  getEdiConfig,
-  addEdiConfig,
-  updateEdiConfig,
-} from "@/services/edi/api";
-import { showError, showSuccess } from "@/hooks/useNotification";
-import TextArea from "antd/es/input/TextArea";
+import { getEdiSystemConfig } from "@/services/edi/api";
+import { showError } from "@/hooks/useNotification";
+import EdiConfigForm from "./ediConfigForm";
 
 type FileLike = {
   name: string;
@@ -37,19 +43,6 @@ interface FileInfo {
 }
 function EDISubmissionSetup() {
   const t = useTranslations("EDISubmissionSetup");
-  const [form] = Form.useForm();
-
-  // Disable scroll
-  useEffect(() => {
-    document.body.style.overflowX = "hidden";
-    document.documentElement.style.overflowX = "hidden";
-
-    return () => {
-      document.body.style.overflowX = "auto";
-      document.documentElement.style.overflowX = "auto";
-    };
-  }, []);
-
   const [, setSelectedFiles] = useState<Record<string, FileLike>>({});
   const [previewModalVisible, setPreviewModalVisible] = useState(false);
   const [currentFileInfo, setCurrentFileInfo] = useState<FileInfo | null>(null);
@@ -187,10 +180,9 @@ function EDISubmissionSetup() {
     setCurrentFileInfo(null);
     setPendingFileField("");
   };
+
   const [templateData, setTemplateData] = useState<any[]>([]);
-  // Holds names of selected templates as required
   const [selectedTemplates, setSelectedTemplates] = useState<Array<string>>([]);
-  // Holds ids for stable selection even if names duplicate
   const [selectedTemplateIds, setSelectedTemplateIds] = useState<Array<string>>(
     []
   );
@@ -202,60 +194,18 @@ function EDISubmissionSetup() {
   >("all");
   console.log({ selectedTemplates });
 
-  // State cho EDI Config form data
-  const [ediConfigData, setEdiConfigData] = useState<any>(null);
-
-  const fetchTemplate = async () => {
+  const fetchTemplate = useCallback(async () => {
     try {
       const res = await getEdiSystemConfig();
       setTemplateData(res.data.data);
     } catch (error: any) {
       showError(error.response?.data || error.message);
     }
-  };
-
-  const fetchEdiConfig = useCallback(async () => {
-    try {
-      const res = await getEdiConfig();
-      const allData = res.data;
-      if (allData) {
-        setEdiConfigData(allData);
-        // Populate form với dữ liệu từ API
-        form.setFieldsValue({
-          senderName: allData.senderName || "",
-          senderEmail: allData.senderEmail || "",
-          smtpServer: allData.smtpServer || "",
-          smtpPort: allData.smtpPort || "",
-          enableSsl: allData.enableSsl || false,
-          authUsername: allData.authUsername || "",
-          authPassword: allData.authPassword || "",
-          useSecureAuth: allData.useSecureAuth || false,
-          emailSubject: allData.emailSubject || "",
-          emailBody: allData.emailBody || "",
-          intervalHours: allData.intervalHours || "",
-          intervalMinutes: allData.intervalMinutes || "",
-          scheduleStartHour: allData.scheduleStartHour || "",
-          queryCriteriaType: allData.queryCriteriaType || 1,
-          gateinTimeoutEnabled: allData.gateinTimeoutEnabled || false,
-          gateinTimeoutMinutes: allData.gateinTimeoutMinutes || "",
-          ftpHost: allData.ftpHost || "",
-          ftpUsername: allData.ftpUsername || "",
-          ftpPassword: allData.ftpPassword || "",
-          secretKey: allData.secretKey || "",
-          passPhrase: allData.passPhrase || "",
-          folder: allData.folder || "",
-        });
-      }
-    } catch (error: any) {
-      // Nếu không có data thì để form trống
-      console.log("No EDI config data found, using empty form", error);
-    }
-  }, [form]);
+  }, []);
 
   useEffect(() => {
     fetchTemplate();
-    fetchEdiConfig();
-  }, [fetchEdiConfig]);
+  }, [fetchTemplate]);
 
   const handleTemplateSelect = (templateId: string) => {
     setSelectedTemplateIds((prevIds) => {
@@ -328,609 +278,230 @@ function EDISubmissionSetup() {
     return activeMessageType === t("allTab");
   }, [activeMessageType, t]);
 
-  // Handle save EDI config
-  const handleSaveEdiConfig = async () => {
-    try {
-      const values = await form.validateFields();
+  const handleTemplateSelectAll = (tabKey: string) => {
+    // Get current tab templates
+    const currentTabTemplates =
+      tabKey === t("allTab")
+        ? allTemplates
+        : (groupedTemplates[tabKey] as any[]) || [];
 
-      // Convert number fields from string to number
-      const payload = {
-        ...values,
-        terminalCode: "VNCMY", // Default value như trong API response
-        // Convert string numbers to actual numbers
-        smtpPort: values.smtpPort ? parseInt(values.smtpPort, 10) : undefined,
-        intervalHours: values.intervalHours
-          ? parseInt(values.intervalHours, 10)
-          : undefined,
-        intervalMinutes: values.intervalMinutes
-          ? parseInt(values.intervalMinutes, 10)
-          : undefined,
-        scheduleStartHour: values.scheduleStartHour
-          ? parseInt(values.scheduleStartHour, 10)
-          : undefined,
-        gateinTimeoutMinutes: values.gateinTimeoutMinutes
-          ? parseInt(values.gateinTimeoutMinutes, 10)
-          : undefined,
-        queryCriteriaType: values.queryCriteriaType
-          ? parseInt(values.queryCriteriaType, 10)
-          : undefined,
-      };
+    const currentTabIds = currentTabTemplates.map((t) => t.id);
+    const currentTabNames = currentTabTemplates.map((t) => t.templateName);
+    const selectedInCurrentTab = selectedTemplateIds.filter((id) =>
+      currentTabIds.includes(id)
+    );
 
-      if (ediConfigData?.id) {
-        // Có id thì update
-        await updateEdiConfig(ediConfigData.id, payload);
-        showSuccess("Cập nhật cấu hình EDI thành công");
-      } else {
-        // Không có id thì create
-        await addEdiConfig(payload);
-        showSuccess("Tạo cấu hình EDI thành công");
-      }
+    if (selectedInCurrentTab.length === currentTabIds.length) {
+      // Deselect all templates in current tab
+      const newSelectedIds = selectedTemplateIds.filter(
+        (id) => !currentTabIds.includes(id)
+      );
+      const newSelectedNames = selectedTemplates.filter(
+        (name) => !currentTabNames.includes(name)
+      );
 
-      // Refresh data sau khi save
-      await fetchEdiConfig();
-    } catch (error: any) {
-      if (error.errorFields) {
-        showError("Vui lòng kiểm tra lại các trường bắt buộc");
-      } else if (error.response?.data) {
-        // Handle API validation errors
-        const errorData = error.response.data;
+      setSelectedTemplateIds(newSelectedIds);
+      setSelectedTemplates(newSelectedNames);
+    } else {
+      // Select all templates in current tab
+      const newSelectedIds = Array.from(
+        new Set([...selectedTemplateIds, ...currentTabIds])
+      );
+      const newSelectedNames = Array.from(
+        new Set([...selectedTemplates, ...currentTabNames])
+      );
 
-        // Check if it's the new error structure with subErrors
-        if (errorData.subErrors && Array.isArray(errorData.subErrors)) {
-          showError(`Lỗi validation: ${errorData.subErrors.join(", ")}`);
-        }
-        // Check if it's an array of validation rules (old format)
-        else if (Array.isArray(errorData)) {
-          showError(`Lỗi validation: ${errorData.join(", ")}`);
-        } else if (typeof errorData === "string") {
-          showError(errorData);
-        } else {
-          showError("Có lỗi xảy ra khi lưu cấu hình");
-        }
-      } else {
-        showError(error.message || "Có lỗi xảy ra khi lưu cấu hình");
-      }
+      setSelectedTemplateIds(newSelectedIds);
+      setSelectedTemplates(newSelectedNames);
     }
   };
 
-  // Handle reset form
-  const handleResetForm = () => {
-    form.resetFields();
+  // Disable scroll
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
+
+  const isTabAllSelected = (tabKey: string) => {
+    // Get current tab templates
+    const currentTabTemplates =
+      tabKey === t("allTab")
+        ? allTemplates
+        : (groupedTemplates[tabKey] as any[]) || [];
+
+    const currentTabIds = currentTabTemplates.map((t) => t.id);
+    const selectedInCurrentTab = selectedTemplateIds.filter((id) =>
+      currentTabIds.includes(id)
+    );
+
+    return (
+      selectedInCurrentTab.length === currentTabIds.length &&
+      currentTabIds.length > 0
+    );
   };
 
   return (
     <div className="edi-submission-setup">
       <LayoutContent
-        layoutType={7}
-        content1={
-          <Form
-            form={form}
-            layout="vertical"
-            className="form-section-email"
-            style={{ height: "100%", display: "flex", flexDirection: "column" }}
-          >
-            <Row gutter={[12, 0]} wrap style={{ flex: 1, overflow: "auto" }}>
-              <Col span={24}>
-                <h3 style={{ marginBottom: 8 }}>{t("emailInfo")}</h3>
-              </Col>
-              <Col span={12}>
-                <Form.Item
-                  name="senderName"
-                  className="custom-form-item"
-                  rules={[{ required: true, message: "Vui lòng nhập tên" }]}
-                >
-                  <CInputLabel label={t("name")} />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item
-                  name="senderEmail"
-                  className="custom-form-item"
-                  rules={[
-                    { required: true, message: "Vui lòng nhập email" },
-                    { type: "email", message: "Email không hợp lệ" },
-                  ]}
-                >
-                  <CInputLabel label={t("emailAddress")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={24}>
-                <h3 style={{ marginBottom: 8 }}>{t("serverInfo")}</h3>
-              </Col>
-              <Col span={12}>
-                <Form.Item
-                  name="smtpServer"
-                  className="custom-form-item"
-                  rules={[
-                    { required: true, message: "Vui lòng nhập mail server" },
-                  ]}
-                >
-                  <CInputLabel label={t("mailServer")} />
-                </Form.Item>
-              </Col>
-              <Col span={9}>
-                <Form.Item
-                  name="smtpPort"
-                  className="custom-form-item"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Cổng SMTP không được để trống",
-                    },
-                  ]}
-                >
-                  <CInputLabel label={t("port")} type="number" />
-                </Form.Item>
-              </Col>
-              <Col style={{ display: "flex", alignItems: "center" }} span={3}>
-                <Form.Item
-                  name="enableSsl"
-                  valuePropName="checked"
-                  className="custom-form-item"
-                  style={{ margin: 0 }}
-                >
-                  <Checkbox className="custom-checkbox">{t("ssl")}</Checkbox>
-                </Form.Item>
-              </Col>
-
-              <Col span={24}>
-                <h3 style={{ marginBottom: 8 }}>{t("loginInfo")}</h3>
-              </Col>
-
-              <Col span={12}>
-                <Form.Item
-                  name="authUsername"
-                  className="custom-form-item"
-                  rules={[
-                    { required: true, message: "Vui lòng nhập username" },
-                  ]}
-                >
-                  <CInputLabel label={t("username")} />
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item
-                  name="authPassword"
-                  className="custom-form-item"
-                  rules={[
-                    { required: true, message: "Vui lòng nhập password" },
-                  ]}
-                >
-                  <CInputLabel type="password" label={t("password")} />
-                </Form.Item>
-              </Col>
-
-              <Col span={24}>
-                <Form.Item
-                  name="useSecureAuth"
-                  valuePropName="checked"
-                  className="custom-form-item"
-                  style={{ marginTop: "8px" }}
-                >
-                  <Checkbox className="custom-checkbox">
-                    {t("secureLogin")}
-                  </Checkbox>
-                </Form.Item>
-              </Col>
-
-              <Col span={24}>
-                <Form.Item
-                  name="emailSubject"
-                  className="custom-form-item"
-                  rules={[{ required: true, message: "Vui lòng nhập tiêu đề" }]}
-                >
-                  <CInputLabel label={t("subject")} />
-                </Form.Item>
-              </Col>
-              <Col span={24}>
-                <Form.Item
-                  name="emailBody"
-                  className="custom-form-item"
-                  rules={[
-                    { required: true, message: "Vui lòng nhập nội dung" },
-                  ]}
-                >
-                  <TextArea
-                    rows={2}
-                    style={{ width: "100%" }}
-                    placeholder={t("body")}
-                  />
-                </Form.Item>
-              </Col>
-              <div className="button-area">
-                <Cbutton
-                  style={{
-                    textTransform: "uppercase",
-                    letterSpacing: "1px",
-                    padding: "0 24px",
-                  }}
-                  origin={{ bgcolor: "#bd2319", hoverBgColor: "#bd2319" }}
-                  onClick={handleResetForm}
-                >
-                  {t("reset")}
-                </Cbutton>
-                <Cbutton
-                  style={{
-                    display: "flex",
-                    textTransform: "uppercase",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    color: "white",
-                    padding: "0 24px",
-                  }}
-                  origin={{ bgcolor: "#0f81ba", hoverBgColor: "#0f81ba" }}
-                  onClick={handleSaveEdiConfig}
-                >
-                  {t("save")}
-                </Cbutton>
-              </div>
-            </Row>
-          </Form>
-        }
-        content2={
-          <Form
-            form={form}
-            layout="vertical"
-            style={{
-              height: "100%",
-              overflow: "hidden",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <Row
-              gutter={[8, 12]}
-              wrap
-              style={{ minWidth: 0, flex: 1, overflow: "auto" }}
-            >
-              {/* Time Setup Section */}
-              <Col span={24}>
-                <div className="section-container" style={{ height: "100%" }}>
-                  <div className="section-header">{t("timeSetup")}</div>
-                  <Row gutter={[8, 8]} wrap>
-                    <Col span={24}>
-                      <Form.Item
-                        name="intervalHours"
-                        className="custom-form-item"
-                        style={{ marginBottom: 8 }}
-                        rules={[
-                          {
-                            required: true,
-                            message: "Số giờ khoảng cách không được để trống",
-                          },
-                        ]}
-                      >
-                        <CInputLabel
-                          label={t("resendInterval")}
-                          type="number"
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={24}>
-                      <Form.Item
-                        name="scheduleStartHour"
-                        className="custom-form-item"
-                        style={{ marginBottom: 8 }}
-                        rules={[
-                          {
-                            required: true,
-                            message:
-                              "Giờ bắt đầu lịch trình không được để trống",
-                          },
-                        ]}
-                      >
-                        <CInputLabel label={t("startTime")} type="number" />
-                      </Form.Item>
-                    </Col>
-                    <Col xs={24} sm={12} md={12}>
-                      <Form.Item
-                        name="intervalMinutes"
-                        className="custom-form-item"
-                        style={{ marginBottom: 8 }}
-                        rules={[
-                          {
-                            required: true,
-                            message: "Số phút khoảng cách không được để trống",
-                          },
-                        ]}
-                      >
-                        <CInputLabel label={t("delayMinutes")} type="number" />
-                      </Form.Item>
-                    </Col>
-                    <Col xs={24} sm={12} md={12}>
-                      <Form.Item
-                        name="fileExtension"
-                        className="custom-form-item"
-                        style={{ marginBottom: 8 }}
-                        rules={[
-                          {
-                            required: false,
-                            message: "Tệp mở rộng không được để trống",
-                          },
-                        ]}
-                      >
-                        <CInputLabel label={t("extraFile")} />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                </div>
-              </Col>
-
-              {/* Radio and Tally Time Section */}
-              <Col span={24}>
-                <div className="section-container" style={{ height: "100%" }}>
-                  <Row gutter={[8, 8]} wrap>
-                    <Col span={24}>
-                      <Form.Item
-                        name="queryCriteriaType"
-                        className="custom-form-item"
-                        style={{ marginBottom: 8 }}
-                        rules={[
-                          {
-                            required: true,
-                            message:
-                              "Loại tiêu chí truy vấn không được để trống",
-                          },
-                        ]}
-                      >
-                        <Radio.Group>
-                          <Radio
-                            style={{ marginBottom: 6, fontSize: "13px" }}
-                            className="custom-radio"
-                            value={1}
-                          >
-                            {t("queryByTimePoint")}
-                          </Radio>
-                          <Radio
-                            className="custom-radio"
-                            style={{ fontSize: "13px" }}
-                            value={2}
-                          >
-                            {t("queryByGateIn")}
-                          </Radio>
-                        </Radio.Group>
-                      </Form.Item>
-                      <Form.Item
-                        name="gateinTimeoutEnabled"
-                        valuePropName="checked"
-                        className="custom-form-item"
-                        style={{ marginTop: "8px", marginBottom: 8 }}
-                      >
-                        <Checkbox
-                          className="custom-checkbox"
-                          style={{ fontSize: "13px" }}
-                        >
-                          {t("queryGateIn")}
-                        </Checkbox>
-                      </Form.Item>
-                    </Col>
-
-                    <Col span={24}>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                          width: "100%",
-                        }}
-                      >
-                        <span
-                          style={{
-                            fontSize: "13px",
-                            whiteSpace: "nowrap",
-                            minWidth: "fit-content",
-                          }}
-                        >
-                          {t("tallyTime")}
-                        </span>
-                        <Form.Item
-                          name="gateinTimeoutMinutes"
-                          className="custom-form-item"
-                          style={{ margin: 0, flex: 1 }}
-                          rules={[
-                            {
-                              required: true,
-                              message:
-                                "Số phút timeout gatein không được để trống",
-                            },
-                          ]}
-                        >
-                          <Input
-                            type="number"
-                            placeholder=""
-                            addonAfter={t("minutes")}
-                            style={{
-                              minWidth: 0,
-                              maxWidth: "200px",
-                              color: "#000",
-                              borderRadius: 4,
-                            }}
-                          />
-                        </Form.Item>
-                      </div>
-                    </Col>
-                  </Row>
-                </div>
-              </Col>
-
-              {/* EDI Send Options Section */}
-              <Col span={24}>
-                <div
-                  className="section-container"
-                  style={{
-                    height: "100%",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Form.Item
-                    name="ediSendOption"
-                    className="custom-form-item"
-                    style={{ margin: 0 }}
-                  >
-                    <Radio.Group>
-                      <Radio
-                        className="custom-radio"
-                        style={{ fontSize: "13px", marginBottom: 6 }}
-                        value="timePoint"
-                      >
-                        {t("sendEDIByCycle")}
-                      </Radio>
-                      <Radio
-                        className="custom-radio"
-                        style={{ fontSize: "13px" }}
-                        value="gateIn"
-                      >
-                        {t("sendEDIByInterval")}
-                      </Radio>
-                    </Radio.Group>
-                  </Form.Item>
-                </div>
-              </Col>
-            </Row>
-          </Form>
-        }
+        layoutType={113}
+        option={{
+          hideContent: 1,
+          sizeAdjust: [1.2, 3],
+        }}
+        content1={<></>}
+        content2={<EdiConfigForm />}
         content3={
           <div
             style={{
-              height: "100%",
-              overflow: "hidden",
               display: "flex",
               flexDirection: "column",
+              gap: 12,
+              position: "relative",
             }}
           >
-            <Row
-              gutter={[8, 8]}
-              wrap
-              style={{ minWidth: 0, flex: 1, overflow: "auto" }}
+            {/* FTP Info */}
+            <div
+              style={{
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+                marginTop: 16,
+              }}
             >
-              <Col span={4}>
-                <h3 style={{ fontSize: "14px", marginBottom: 8 }}>
-                  {t("ftpInfo")}
-                </h3>
-                <Form.Item
-                  name="ftpHost"
-                  className="custom-form-item"
-                  style={{ marginBottom: 8 }}
-                >
-                  <CInputLabel
-                    label={t("ftpHost")}
-                    style={{ width: "100%", maxWidth: "100%" }}
-                  />
-                </Form.Item>
-              </Col>
-
-              <Col span={8}>
-                <h3 style={{ fontSize: "14px", marginBottom: 8 }}>
-                  {t("loginInfo")}
-                </h3>
-                <Row gutter={12}>
-                  <Col xs={24} sm={12} md={12}>
-                    <Form.Item
-                      name="ftpUsername"
-                      className="custom-form-item"
-                      style={{ marginBottom: 8 }}
-                    >
-                      <CInputLabel
-                        label={t("username")}
-                        style={{ width: "100%", maxWidth: "100%" }}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col xs={24} sm={12} md={12}>
-                    <Form.Item
-                      name="ftpPassword"
-                      className="custom-form-item"
-                      style={{ marginBottom: 8 }}
-                    >
-                      <CInputLabel
-                        label={t("password")}
-                        style={{ width: "100%", maxWidth: "100%" }}
-                      />
-                    </Form.Item>
-                  </Col>
-                </Row>
-              </Col>
-
-              <Col span={12}>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    marginTop: "20px",
-                    height: "100%",
-                    width: "100%",
-                  }}
-                >
-                  <Checkbox
-                    className="custom-checkbox"
-                    style={{ flexShrink: 0 }}
-                  >
-                    {t("secretKey")}
-                  </Checkbox>
-                  <Radio.Group>
-                    <Radio
-                      className="custom-radio"
-                      style={{ fontWeight: 600 }}
-                      value="sftp"
-                    >
-                      {t("sftp")}
-                    </Radio>
-                  </Radio.Group>
+              <Title level={5} className="card-title">
+                {t("ftpInfo")}
+              </Title>
+              <Row gutter={[8, 8]} wrap>
+                <Col span={4}>
                   <Form.Item
-                    name="secretKey"
+                    name="ftpHost"
                     className="custom-form-item"
-                    style={{ margin: 0, flex: 1 }}
+                    style={{ marginBottom: 8 }}
                   >
-                    <Input
-                      placeholder=""
-                      style={{
-                        flex: 1,
-                        minWidth: 0,
-                        maxWidth: "calc(100% - 120px)",
-                        border: "1px solid #d9d9d9",
-                      }}
-                      disabled
+                    <CInputLabel
+                      label={t("ftpHost")}
+                      style={{ width: "100%", maxWidth: "100%" }}
                     />
                   </Form.Item>
-                  <Button
-                    type="primary"
-                    icon={<FaEllipsis />}
-                    onClick={() => openNativeFilePicker("secretKey")}
-                    style={{ flexShrink: 0 }}
-                  />
-                </div>
-              </Col>
+                </Col>
 
-              <Col span={8}>
-                <Form.Item
-                  name="passPhrase"
-                  className="custom-form-item"
-                  style={{ marginBottom: 8 }}
+                <Col span={8}>
+                  <Row gutter={12}>
+                    <Col xs={24} sm={12} md={12}>
+                      <Form.Item
+                        name="ftpUsername"
+                        className="custom-form-item"
+                        style={{ marginBottom: 8 }}
+                      >
+                        <CInputLabel
+                          label={t("username")}
+                          style={{ width: "100%", maxWidth: "100%" }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} sm={12} md={12}>
+                      <Form.Item
+                        name="ftpPassword"
+                        className="custom-form-item"
+                        style={{ marginBottom: 8 }}
+                      >
+                        <CInputLabel
+                          label={t("password")}
+                          style={{ width: "100%", maxWidth: "100%" }}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </Col>
+
+                <Col span={12}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      height: "36px",
+                      width: "100%",
+                    }}
+                  >
+                    <Checkbox
+                      className="custom-checkbox"
+                      style={{ flexShrink: 0 }}
+                    >
+                      {t("secretKey")}
+                    </Checkbox>
+                    <Radio.Group>
+                      <Radio
+                        className="custom-radio"
+                        style={{ fontWeight: 600 }}
+                        value="sftp"
+                      >
+                        {t("sftp")}
+                      </Radio>
+                    </Radio.Group>
+                    <Form.Item
+                      name="secretKey"
+                      className="custom-form-item"
+                      style={{ margin: 0, flex: 1 }}
+                    >
+                      <Input
+                        placeholder=""
+                        style={{
+                          flex: 1,
+                          minWidth: 0,
+                          maxWidth: "calc(100% - 120px)",
+                          border: "1px solid #d9d9d9",
+                        }}
+                        disabled
+                      />
+                    </Form.Item>
+                    <Button
+                      type="primary"
+                      icon={<FaEllipsis />}
+                      onClick={() => openNativeFilePicker("secretKey")}
+                      style={{ flexShrink: 0 }}
+                    />
+                  </div>
+                </Col>
+
+                <Col span={12}>
+                  <Form.Item
+                    name="passPhrase"
+                    className="custom-form-item"
+                    style={{ marginBottom: 8 }}
+                  >
+                    <CInputLabel
+                      label={t("passPhrase")}
+                      style={{ width: "100%", maxWidth: "100%" }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="folder"
+                    className="custom-form-item"
+                    style={{ marginBottom: 8 }}
+                  >
+                    <CInputLabel
+                      label={t("folder")}
+                      style={{ width: "100%", maxWidth: "100%" }}
+                    />
+                  </Form.Item>
+                </Col>
+                {/* <Col span={8}> */}
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    right: 0,
+                  }}
+                  className="button-area"
                 >
-                  <CInputLabel
-                    label={t("passPhrase")}
-                    style={{ width: "100%", maxWidth: "100%" }}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item
-                  name="folder"
-                  className="custom-form-item"
-                  style={{ marginBottom: 8 }}
-                >
-                  <CInputLabel
-                    label={t("folder")}
-                    style={{ width: "100%", maxWidth: "100%" }}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <div className="button-area">
                   <Cbutton
                     style={{
                       textTransform: "uppercase",
@@ -957,268 +528,287 @@ function EDISubmissionSetup() {
                     {t("save")}
                   </Cbutton>
                 </div>
-              </Col>
-            </Row>
-          </div>
-        }
-        content4={
-          <div
-            style={{
-              height: "100%",
-              overflow: "hidden",
-              padding: "12px",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            {/* <Title level={5} className="card-title">
-              {t("template")}
-            </Title> */}
+                {/* </Col> */}
+              </Row>
+            </div>
+            {/* Template */}
             <div
-              className="template-groups-container"
-              style={{ overflow: "auto" }}
+              style={{
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+              }}
             >
-              {showCodecoOptions && (
-                <div className="codeco-options">
-                  <span className="codeco-label">{t("codecoLabel")}</span>
-                  <Radio.Group
-                    value={codecoTransit}
-                    onChange={(e) => setCodecoTransit(e.target.value)}
-                    size="small"
-                  >
-                    <Radio className="custom-radio" value="all">
-                      {t("codeco.allTransit")}
-                    </Radio>
-                    <Radio className="custom-radio" value="transist">
-                      {t("codeco.transit")}
-                    </Radio>
-                    <Radio className="custom-radio" value="none">
-                      {t("codeco.noneTransit")}
-                    </Radio>
-                  </Radio.Group>
-                </div>
-              )}
-              <div className="template-tabs">
-                <div className="tabs">
-                  {tabs.map((tab) => (
-                    <div key={tab.key} className="tab-column">
-                      <button
-                        className={`tab ${
-                          activeMessageType === tab.key ? "active" : ""
-                        }`}
-                        onClick={() =>
-                          setActiveMessageType((prev) =>
-                            prev === tab.key ? null : tab.key
-                          )
-                        }
-                      >
-                        <span className="tab-label">{tab.key}</span>
-                        <span className="tab-count">{tab.count}</span>
-                      </button>
+              <Title level={5} className="card-title" style={{ margin: 0 }}>
+                {t("template")}
+              </Title>
 
-                      {activeMessageType === null && (
-                        <div className="tab-list">
-                          {(groupedTemplates[tab.key] as any[])?.map(
-                            (item: any) => (
-                              <div
-                                key={item.id}
-                                className={`template-card ${
-                                  selectedTemplateIds.includes(item.id)
-                                    ? "selected"
-                                    : ""
-                                }`}
-                                onClick={() => handleTemplateSelect(item.id)}
-                              >
-                                <div className="template-card-content">
-                                  <div className="template-icon">
-                                    <FaFileAlt />
-                                  </div>
-                                  <div className="template-info">
-                                    <span className="template-name">
-                                      {item.templateName}
-                                    </span>
-                                    <span className="template-type">
-                                      {item.messageType}
-                                    </span>
-                                  </div>
-                                  <div className="selection-indicator">
-                                    {selectedTemplateIds.includes(item.id) && (
-                                      <FaCheck />
-                                    )}
+              <div
+                className="template-groups-container"
+                style={{
+                  overflow: "auto",
+                  minHeight: "24vh",
+                  maxHeight: "24vh",
+                }}
+              >
+                {showCodecoOptions && (
+                  <div className="codeco-options">
+                    <span className="codeco-label">{t("codecoLabel")}</span>
+                    <Radio.Group
+                      value={codecoTransit}
+                      onChange={(e) => setCodecoTransit(e.target.value)}
+                      size="small"
+                    >
+                      <Radio className="custom-radio" value="all">
+                        {t("codeco.allTransit")}
+                      </Radio>
+                      <Radio className="custom-radio" value="transist">
+                        {t("codeco.transit")}
+                      </Radio>
+                      <Radio className="custom-radio" value="none">
+                        {t("codeco.noneTransit")}
+                      </Radio>
+                    </Radio.Group>
+                  </div>
+                )}
+
+                <div className="template-tabs">
+                  <div className="tabs">
+                    {tabs.map((tab) => (
+                      <div key={tab.key} className="tab-column">
+                        <button
+                          className={`tab ${
+                            activeMessageType === tab.key ? "active" : ""
+                          }`}
+                          onClick={() =>
+                            setActiveMessageType((prev) =>
+                              prev === tab.key ? null : tab.key
+                            )
+                          }
+                        >
+                          <span className="tab-label">{tab.key}</span>
+                          <span className="tab-count">{tab.count}</span>
+                          <Tooltip title="Chọn tất cả">
+                            <div
+                              className="tab-select-all"
+                              style={{
+                                position: "absolute",
+                                right: "8px",
+                                top: "50%",
+                                transform: "translateY(-50%)",
+                                cursor: "pointer",
+                                padding: "4px",
+                                border: "1px solid #666",
+                                borderRadius: "50%",
+                                backgroundColor: isTabAllSelected(tab.key)
+                                  ? "#1890ff"
+                                  : "transparent",
+                                color: isTabAllSelected(tab.key)
+                                  ? "white"
+                                  : "#666",
+                                transition: "all 0.2s ease",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                width: "20px",
+                                height: "20px",
+                                fontSize: "12px",
+                              }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleTemplateSelectAll(tab.key);
+                              }}
+                            >
+                              <FaCheck />
+                            </div>
+                          </Tooltip>
+                        </button>
+
+                        {activeMessageType === null && (
+                          <div className="tab-list">
+                            {(groupedTemplates[tab.key] as any[])?.map(
+                              (item: any) => (
+                                <div
+                                  key={item.id}
+                                  className={`template-card ${
+                                    selectedTemplateIds.includes(item.id)
+                                      ? "selected"
+                                      : ""
+                                  }`}
+                                  onClick={() => handleTemplateSelect(item.id)}
+                                >
+                                  <div className="template-card-content">
+                                    <div className="template-icon">
+                                      <FaFileAlt />
+                                    </div>
+                                    <div className="template-info">
+                                      <span className="template-name">
+                                        {item.templateName}
+                                      </span>
+                                      <span className="template-type">
+                                        {item.messageType}
+                                      </span>
+                                    </div>
+                                    <div className="selection-indicator">
+                                      {selectedTemplateIds.includes(
+                                        item.id
+                                      ) && <FaCheck />}
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                            )
-                          )}
-                        </div>
-                      )}
+                              )
+                            )}
+                          </div>
+                        )}
 
-                      {activeMessageType === tab.key && null}
-                    </div>
-                  ))}
-                  {tabs.length > 0 && activeMessageType && (
-                    <div
-                      className="tab-slider"
-                      style={{
-                        width: `${100 / tabs.length}%`,
-                        transform: `translateX(${activeTabIndex * 100}%)`,
-                      }}
+                        {activeMessageType === tab.key && null}
+                      </div>
+                    ))}
+                    {tabs.length > 0 && activeMessageType && (
+                      <div
+                        className="tab-slider"
+                        style={{
+                          width: `${100 / tabs.length}%`,
+                          transform: `translateX(${activeTabIndex * 100}%)`,
+                        }}
+                      />
+                    )}
+                  </div>
+                </div>
+
+                {activeMessageType && !isAllTabSelected && (
+                  <Row
+                    gutter={[8, 8]}
+                    wrap
+                    className="group-templates"
+                    style={{ marginTop: 8 }}
+                  >
+                    {(
+                      groupedTemplates[activeMessageType] as any[] | undefined
+                    )?.map((item: any) => (
+                      <Col span={8} key={item.id}>
+                        <div
+                          className={`template-card ${
+                            selectedTemplateIds.includes(item.id)
+                              ? "selected"
+                              : ""
+                          }`}
+                          onClick={() => handleTemplateSelect(item.id)}
+                        >
+                          <div className="template-card-content">
+                            <div className="template-icon">
+                              <FaFileAlt />
+                            </div>
+                            <div className="template-info">
+                              <span className="template-name">
+                                {item.templateName}
+                              </span>
+                              <span className="template-type">
+                                {item.messageType}
+                              </span>
+                            </div>
+                            <div className="selection-indicator">
+                              {selectedTemplateIds.includes(item.id) && (
+                                <FaCheck />
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </Col>
+                    ))}
+                  </Row>
+                )}
+
+                {isAllTabSelected && (
+                  <Row
+                    gutter={[8, 8]}
+                    wrap
+                    className="group-templates"
+                    style={{ marginTop: 8 }}
+                  >
+                    {allTemplates.map((item: any) => (
+                      <Col span={8} key={item.id}>
+                        <div
+                          className={`template-card ${
+                            selectedTemplateIds.includes(item.id)
+                              ? "selected"
+                              : ""
+                          }`}
+                          onClick={() => handleTemplateSelect(item.id)}
+                        >
+                          <div className="template-card-content">
+                            <div className="template-icon">
+                              <FaFileAlt />
+                            </div>
+                            <div className="template-info">
+                              <span className="template-name">
+                                {item.templateName}
+                              </span>
+                              <span className="template-type">
+                                {item.messageType}
+                              </span>
+                            </div>
+                            <div className="selection-indicator">
+                              {selectedTemplateIds.includes(item.id) && (
+                                <FaCheck />
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </Col>
+                    ))}
+                  </Row>
+                )}
+              </div>
+            </div>
+            {/* Submission */}
+            <div>
+              <Title level={5} className="card-title">
+                {t("submission")}
+              </Title>
+              <div
+                style={{
+                  position: "relative",
+                  height: "100%",
+                  display: "flex",
+                  gap: 12,
+                  flexDirection: "column",
+                }}
+              >
+                <Row gutter={12} wrap align="middle">
+                  <Col xs={24} sm={12} md={3}>
+                    <CoperatorSelect
+                      isOpr
+                      style={{ width: "100%", height: "36px" }}
+                      label={
+                        <>
+                          {t("partner")}
+                          <span style={{ color: "red", marginLeft: "4px" }}>
+                            *
+                          </span>
+                        </>
+                      }
                     />
-                  )}
+                  </Col>
+                  <Col xs={24} sm={12} md={4}>
+                    <CInputLabel
+                      label={t("resendInterval")}
+                      style={{ width: "100%", height: 38 }}
+                      placeholder=""
+                    />
+                  </Col>
+
+                  <Col xs={24} sm={4} md={2}>
+                    <div className="play-button">
+                      <FaPlay size={18} />
+                    </div>
+                  </Col>
+                </Row>
+
+                <div style={{ flex: 1, overflow: "auto" }}>
+                  <SubmissionTable />
                 </div>
               </div>
-
-              {activeMessageType && !isAllTabSelected && (
-                <Row
-                  gutter={[8, 8]}
-                  wrap
-                  className="group-templates"
-                  style={{ marginTop: 8 }}
-                >
-                  {(
-                    groupedTemplates[activeMessageType] as any[] | undefined
-                  )?.map((item: any) => (
-                    <Col span={8} key={item.id}>
-                      <div
-                        className={`template-card ${
-                          selectedTemplateIds.includes(item.id)
-                            ? "selected"
-                            : ""
-                        }`}
-                        onClick={() => handleTemplateSelect(item.id)}
-                      >
-                        <div className="template-card-content">
-                          <div className="template-icon">
-                            <FaFileAlt />
-                          </div>
-                          <div className="template-info">
-                            <span className="template-name">
-                              {item.templateName}
-                            </span>
-                            <span className="template-type">
-                              {item.messageType}
-                            </span>
-                          </div>
-                          <div className="selection-indicator">
-                            {selectedTemplateIds.includes(item.id) && (
-                              <FaCheck />
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </Col>
-                  ))}
-                </Row>
-              )}
-              {isAllTabSelected && (
-                <Row
-                  gutter={[8, 8]}
-                  wrap
-                  className="group-templates"
-                  style={{ marginTop: 8 }}
-                >
-                  {allTemplates.map((item: any) => (
-                    <Col span={8} key={item.id}>
-                      <div
-                        className={`template-card ${
-                          selectedTemplateIds.includes(item.id)
-                            ? "selected"
-                            : ""
-                        }`}
-                        onClick={() => handleTemplateSelect(item.id)}
-                      >
-                        <div className="template-card-content">
-                          <div className="template-icon">
-                            <FaFileAlt />
-                          </div>
-                          <div className="template-info">
-                            <span className="template-name">
-                              {item.templateName}
-                            </span>
-                            <span className="template-type">
-                              {item.messageType}
-                            </span>
-                          </div>
-                          <div className="selection-indicator">
-                            {selectedTemplateIds.includes(item.id) && (
-                              <FaCheck />
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </Col>
-                  ))}
-                </Row>
-              )}
-            </div>
-          </div>
-        }
-        content5={
-          <div
-            style={{
-              position: "relative",
-              padding: 12,
-              height: "100%",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <Row
-              style={{
-                position: "absolute",
-                top: 12,
-                left: 12,
-                right: 0,
-                zIndex: 1,
-              }}
-              gutter={12}
-              wrap
-              align="middle"
-            >
-              <Col xs={24} sm={12} md={3}>
-                <CoperatorSelect
-                  isOpr
-                  style={{ width: "100%", height: "36px" }}
-                  label={
-                    <>
-                      {t("partner")}
-                      <span style={{ color: "red", marginLeft: "4px" }}>*</span>
-                    </>
-                  }
-                  // value={operationCode || undefined}
-                  // onChange={(value) => setOperationCode(value)}
-                />
-              </Col>
-              <Col xs={24} sm={12} md={4}>
-                <CInputLabel
-                  label={t("resendInterval")}
-                  style={{ width: "100%", height: 38 }}
-                  placeholder=""
-                />
-              </Col>
-
-              <Col xs={24} sm={4} md={2}>
-                <div
-                  style={{
-                    backgroundColor: "#1489cc",
-                    height: 38,
-                    width: "100%",
-                    borderRadius: 8,
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    color: "white",
-                    boxShadow: "0 2px 4px rgba(93, 201, 239, 0.3)",
-                    cursor: "pointer",
-                  }}
-                >
-                  <FaPlay size={18} />
-                </div>
-              </Col>
-            </Row>
-
-            <div style={{ flex: 1, overflow: "auto" }}>
-              <SubmissionTable />
             </div>
           </div>
         }

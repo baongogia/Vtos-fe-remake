@@ -22,6 +22,19 @@
     margin-bottom: 0;
   }
 
+  .play-button {
+    background-color: #1489cc;
+    height: 38px;
+    width: 100%;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    box-shadow: 0 2px 4px rgba(93, 201, 239, 0.3);
+    cursor: pointer;
+  }
+
   .section-header {
     color: #1890ff;
     font-weight: 600;
@@ -296,7 +309,6 @@
 
   // Template Groups Styling
   .template-groups-container {
-    height: 100%;
     overflow-y: auto;
     padding-right: 4px;
 
@@ -350,7 +362,28 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      position: relative;
       min-width: 0;
+
+      &:not(:first-child)::before {
+        content: "";
+        position: absolute;
+        left: -1px;
+        top: 0%;
+        bottom: 0%;
+        width: 1.5px;
+        background: linear-gradient(
+          to bottom,
+          transparent 0%,
+          rgba(24, 144, 255, 0.3) 20%,
+          rgba(24, 144, 255, 0.6) 50%,
+          rgba(24, 144, 255, 0.3) 80%,
+          transparent 100%
+        );
+        z-index: 10;
+        pointer-events: none;
+        border-radius: 1px;
+      }
     }
 
     .tab {
@@ -596,7 +629,7 @@
     width: 100%;
     justify-content: flex-end;
     flex-wrap: wrap;
-    margin-top: auto;
+    // margin-top: auto;
     gap: 12px;
   }
   // Custom checkbox
@@ -737,301 +770,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  // Override fixed heights from LayoutContent component
-  .content1,
-  .content2,
-  .content5 {
-    box-sizing: border-box;
-    overflow: hidden !important;
-    display: flex !important;
-    flex-direction: column !important;
-    min-height: 0 !important;
-  }
-
-  // Content 1, 2, 3, 5: Fill full height without overflow
-  .content1,
-  .content2,
-  .content3,
-  .content5 {
-    > * {
-      flex: 1;
-      min-height: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-  }
-
-  // Set specific flex ratios for content areas in layout type 7
-  // content1 = 50% of left column
-  .content1 {
-    flex: 0 0 50% !important;
-    height: 50% !important;
-    max-height: 50% !important;
-    min-height: 0 !important;
-    position: relative !important;
-  }
-
-  // Ensure the filter row in content1 is visible
-  .content1 .ant-row {
-    z-index: 1 !important;
-    margin-bottom: 8px !important;
-  }
-
-  // Ensure table area in content1 is properly positioned
-  .content1 > div {
-    height: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-  }
-
-  .content1 > div > div:last-child {
-    flex: 1 !important;
-    min-height: 0 !important;
-    overflow: auto !important;
-  }
-
-  // content2 = 50% of left column
-  .content2 {
-    flex: 0 0 50% !important;
-    height: 50% !important;
-    max-height: 50% !important;
-    min-height: 0 !important;
-  }
-
-  .content3 {
-    flex: 0 0 24.4% !important;
-    height: 24.4% !important;
-    max-height: 24.4% !important;
-    min-height: 0 !important;
-  }
-
-  .content4 {
-    flex: 0 0 22.5% !important;
-    height: 22.5vh !important;
-    min-height: 22.5vh !important;
-    max-height: 22.5vh !important;
-    overflow: auto !important;
-
-    // Ensure template cards fit properly in the container
-    .ant-row {
-      height: 100%;
-      align-content: flex-start;
-    }
-  }
-
-  // content5 = 52% of right column
-  .content5 {
-    flex: 0 0 52% !important;
-    height: 52% !important;
-    overflow: hidden !important;
-    max-height: 52% !important;
-    min-height: 0 !important;
-  }
-
-  // Ensure proper height behavior for the main container
-  .edi-submission-setup {
-    height: 100% !important;
-    overflow: hidden !important;
-  }
-
-  // Ensure tables and other components fit
-  .ant-table-wrapper,
-  .ant-table,
-  .ant-table-container {
-    max-width: 100%;
-    overflow: hidden;
-    height: 100% !important;
-  }
-
-  // Divider column visibility helper for responsive layouts
-  .divider-col {
-    display: none;
-  }
-
-  @media (min-width: 768px) {
-    .divider-col {
-      display: block;
-    }
-  }
-
-  // Force all elements to be responsive and fit within viewport
-  * {
-    box-sizing: border-box !important;
-  }
-
-  // Ensure proper box-sizing for all elements
-  .edi-submission-setup * {
-    box-sizing: border-box !important;
-  }
-
-  // Full height layout utilities - Make content fill containers completely
-  .edi-submission-setup {
-    // Content1: Email form - proportional height distribution
-    .content1 {
-      .form-section-email {
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-
-        .ant-row {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-
-          .ant-col {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            min-height: 0;
-          }
-
-          // Button area at bottom
-          .button-area {
-            flex: 0 0 auto;
-            margin-top: auto;
-          }
-        }
-      }
-    }
-
-    // Content2: Time setup - proportional sections
-    .content2 {
-      > div {
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-
-        .ant-row {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-
-          .ant-col {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-
-            .section-container {
-              flex: 1;
-              display: flex;
-              flex-direction: column;
-
-              .ant-row {
-                flex: 1;
-                display: flex;
-                flex-direction: column;
-
-                .ant-col {
-                  flex: 1;
-                  display: flex;
-                  align-items: center;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Content3: FTP form - proportional height
-    .content3 {
-      .form-section {
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-
-        .ant-row {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-
-          .ant-col {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            min-height: 0;
-          }
-
-          // Button area at bottom
-          .button-area {
-            flex: 0 0 auto;
-            margin-top: auto;
-          }
-        }
-      }
-    }
-
-    // Content5: Submission table - header + table layout
-    .content5 {
-      > div {
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-
-        // Header controls - fixed size
-        .ant-row:first-child {
-          flex: 0 0 auto;
-        }
-
-        // Table area - fill remaining space
-        > div:last-child {
-          flex: 1;
-          min-height: 0;
-          overflow: hidden;
-        }
-      }
-    }
-
-    // Form elements should fill their allocated space
-    .content1,
-    .content2,
-    .content3,
-    .content5 {
-      .ant-input,
-      .ant-input-affix-wrapper,
-      .ant-select-selector,
-      .ant-picker {
-        height: 100% !important;
-        min-height: 32px !important;
-      }
-
-      // Checkboxes and radios center in their space
-      .custom-checkbox,
-      .custom-radio {
-        display: flex !important;
-        align-items: center !important;
-        height: 100% !important;
-        justify-content: center !important;
-      }
-    }
-  }
-
-  * {
-    box-sizing: border-box !important;
-  }
-
-  // Override any fixed heights that might cause overflow
-  [style*="height: calc("] {
-    height: 100% !important;
-    max-height: 100% !important;
-  }
-
-  // Force all child elements to fit within their containers
-  .edi-submission-setup * {
-    max-height: 100% !important;
-    box-sizing: border-box !important;
-  }
-
-  // Remove any padding/margin that might cause overflow
-  .edi-submission-setup > div {
-    margin: 0 !important;
-    padding: 0 !important;
   }
 
   // Dark mode styling
