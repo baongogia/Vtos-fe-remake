@@ -8,14 +8,8 @@ import {
   showWarning,
 } from "@/hooks/useNotification";
 import { selectAllErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoPartnerSchedulesList } from "@/model/edi/ediSetting/partnersList";
-import {
-  addPartnerSchedulesList,
-  detelePartnerSchedulesList,
-  getPartnerSchedulesList,
-  updatePartnerSchedulesList,
-} from "@/services/edi/api";
+import { getPartnersListById, updatePartnersList } from "@/services/edi/api";
 import { TimePickerCellEditor } from "@/utils/client/EditorTimeTable";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import { CellValueChangedEvent } from "@ag-grid-community/core";
@@ -33,17 +27,21 @@ import { useSelector } from "react-redux";
 interface PartnerSchedulesTableProps {
   partnerCode: string;
   partnerType: string;
+  selectedPartnerId: string;
 }
 
 function PartnerSchedulesTable({
   partnerCode,
   partnerType,
+  selectedPartnerId,
 }: PartnerSchedulesTableProps) {
   const t = useTranslations("PartnersList");
+  const e = useTranslations("EDIFileFormat");
   const mes = useTranslations("HandleNotion");
   const partnerScheduleGridRef = useRef<AgGridReact>(null);
-  const [rowData2, setRowData2] = useState<any[]>([]);
+  const [rowData, setrowData] = useState<any[]>([]);
   const [rowDataTempSchedule, setRowDataTempSchedule] = useState<any[]>([]);
+  const [parentRecord, setParentRecord] = useState<any | null>(null);
   const [isClient, setIsClient] = useState(false);
   const [editedScheduleRows, setEditedScheduleRows] = useState<
     dtoPartnerSchedulesList[]
@@ -58,42 +56,100 @@ function PartnerSchedulesTable({
   const [duplicateMessageId, setDuplicateMessageId] = useState<string[]>([]);
 
   const fetchScheduleData = useCallback(async () => {
-    if (partnerCode) {
-      try {
-        const responseShipSchedule = await getPartnerSchedulesList(
-          partnerCode,
-          partnerType
-        );
-        const detailData = Array.isArray(responseShipSchedule.data.data)
-          ? responseShipSchedule.data.data
-          : [];
-        setRowDataTempSchedule(detailData);
-        setRowData2(detailData);
-      } catch (error: any) {
-        console.error("Error fetching ship schedule:", error);
-        showError(mes("error.serverInfor"));
-      }
+    if (!selectedPartnerId) {
+      setRowDataTempSchedule([]);
+      setrowData([]);
+      return;
     }
-  }, [partnerCode, mes, partnerType]);
+
+    try {
+      const responseShipSchedule = await getPartnersListById(selectedPartnerId);
+      const full = responseShipSchedule.data || {};
+      const detailData = full.ediOperatorSchedule || [];
+      setParentRecord(full);
+      setRowDataTempSchedule(detailData);
+      setrowData(detailData);
+    } catch (error: any) {
+      console.error("Error fetching ship schedule:", error);
+      showError(mes("error.serverInfor"));
+    }
+  }, [mes, selectedPartnerId]);
 
   useEffect(() => {
     fetchScheduleData();
   }, [fetchScheduleData]);
 
-  const columnDefs2 = useMemo(
+  // Helpers to keep payload building clean and consistent
+  const mapScheduleItem = useCallback(
+    (row: any, isDeleted = false) => {
+      return {
+        unitKey: row.unitKey || `${Date.now()}_${(row as any).messageType}`,
+        operatorCode: partnerCode,
+        operatorType: partnerType,
+        messageType: (row as any).messageType ?? null,
+        ediOperatorScheduleId:
+          row.id !== undefined && row.id !== null ? Number(row.id) : undefined,
+        beginString: row.beginString ?? null,
+        fileFormat: row.fileFormat ?? null,
+        timeFrom: row.timeFrom ?? null,
+        timeTo: row.timeTo ?? null,
+        sendAt: row.sendAt ?? null,
+        strSubject: row.strSubject ?? null,
+        strBody: row.strBody ?? null,
+        dateFormat: row.dateFormat ?? null,
+        isDeleted,
+      } as dtoPartnerSchedulesList;
+    },
+    [partnerCode, partnerType]
+  );
+
+  const buildParentPayload = useCallback(
+    (scheduleList: dtoPartnerSchedulesList[]) => {
+      const base = parentRecord || {};
+      return [
+        {
+          unitKey: base.unitKey || `${Date.now()}_${selectedPartnerId}`,
+          ediOperatorId: Number(selectedPartnerId),
+          operatorCode: partnerCode,
+          locationId: base.locationId ?? null,
+          senderId: base.senderId ?? null,
+          isSender: base.isSender ?? null,
+          description: base.description ?? "",
+          email: base.email ?? "",
+          ccEmail: base.ccEmail ?? "",
+          relatedString: base.relatedString ?? "",
+          relatedDateFormat: base.relatedDateFormat ?? "",
+          prepartionDate: base.prepartionDate ?? null,
+          ftpServer: base.ftpServer ?? "",
+          ftpUsername: base.ftpUsername ?? "",
+          ftpPassword: base.ftpPassword ?? "",
+          isSftp: base.isSftp ?? false,
+          isPrivateKey: base.isPrivateKey ?? false,
+          privateKeyDic: base.privateKeyDic ?? "",
+          passPhrase: base.passPhrase ?? "",
+          filePath: base.filePath ?? "",
+          isAutoStart: base.isAutoStart ?? false,
+          ediOperatorSchedule: scheduleList,
+        },
+      ];
+    },
+    [parentRecord, partnerCode, selectedPartnerId]
+  );
+
+  const columnDefs = useMemo(
     () => [
       {
         headerName:
           t("messageId") +
-          (validationErrors.includes("messageId") ? " ⚠️" : ""),
+          (validationErrors.includes("messageType") ? " ⚠️" : ""),
         headerClass: "header-with-asterisk",
-        field: "messageId",
+        field: "messageType",
         sortable: true,
         filter: true,
         flex: 1,
         headerTooltip:
           validationErrorsFromRedux.find(
-            (err: any) => err.field === "messageId"
+            (err: any) => err.field === "messageType"
           )?.message || "",
         cellStyle: (params: any) => {
           return duplicateMessageId.includes(params.value)
@@ -102,15 +158,18 @@ function PartnerSchedulesTable({
         },
         valueSetter: (params: any) => {
           if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
-            params.data.messageId = params.newValue.toUpperCase();
+            params.data.messageType = params.newValue.toUpperCase();
             return true;
           }
           return false;
         },
       },
       {
-        headerName: t("startTime"),
+        headerName: e("beginString"),
+        field: "beginString",
+      },
+      {
+        headerName: e("fromDateFormat"),
         field: "timeFrom",
         sortable: true,
         filter: true,
@@ -119,7 +178,7 @@ function PartnerSchedulesTable({
         cellEditor: TimePickerCellEditor,
       },
       {
-        headerName: t("endTime"),
+        headerName: e("toDateFormat"),
         field: "timeTo",
         sortable: true,
         filter: true,
@@ -128,13 +187,8 @@ function PartnerSchedulesTable({
         cellEditor: TimePickerCellEditor,
       },
       {
-        headerName: t("sentTime"),
-        field: "sendAt",
-        sortable: true,
-        filter: true,
-        flex: 1,
-        type: "time",
-        cellEditor: TimePickerCellEditor,
+        headerName: e("fileFormat"),
+        field: "fileFormat",
       },
       {
         headerName: t("subject"),
@@ -142,14 +196,6 @@ function PartnerSchedulesTable({
         sortable: true,
         filter: true,
         flex: 1,
-        valueSetter: (params: any) => {
-          if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
-            params.data.strSubject = params.newValue.toUpperCase();
-            return true;
-          }
-          return false;
-        },
       },
       {
         headerName: t("content"),
@@ -157,14 +203,6 @@ function PartnerSchedulesTable({
         sortable: true,
         filter: true,
         flex: 1,
-        valueSetter: (params: any) => {
-          if (params.newValue) {
-            // Chuyển đổi giá trị thành chữ in hoa
-            params.data.strBody = params.newValue.toUpperCase();
-            return true;
-          }
-          return false;
-        },
       },
       {
         headerName: t("dateFormat"),
@@ -174,47 +212,16 @@ function PartnerSchedulesTable({
         flex: 1,
       },
     ],
-    [t, validationErrors, validationErrorsFromRedux, duplicateMessageId]
+    [t, e, validationErrors, validationErrorsFromRedux, duplicateMessageId]
   );
-
-  const [changedScheduleValues, setChangedScheduleValues] = useState<
-    ChangedValue[]
-  >([]);
 
   const onCellValueChanged = useCallback(
     (event: CellValueChangedEvent) => {
-      const id = event.data.id; // Lấy id của dòng
-      const fieldName: any = event.colDef.field; // Tên trường
-      const newValue = event.newValue; // Giá trị mới
-
-      setChangedScheduleValues((prevChangedValues) => {
-        const existingItemIndex = prevChangedValues.findIndex(
-          (item) => item.id === id
-        );
-
-        if (existingItemIndex !== -1) {
-          const updatedChangedValues = [...prevChangedValues];
-          updatedChangedValues[existingItemIndex] = {
-            ...updatedChangedValues[existingItemIndex],
-            data: {
-              ...updatedChangedValues[existingItemIndex].data,
-              [fieldName]: newValue,
-            },
-          };
-          return updatedChangedValues;
-        } else {
-          return [
-            ...prevChangedValues,
-            { id, data: { [fieldName]: newValue } },
-          ];
-        }
-      });
-
       setEditedScheduleRows((prev) => {
         const updatedRows = prev.filter((row) => row.id !== event.data.id);
         updatedRows.push(event.data);
 
-        const allMessageIds = rowData2.map((row) => row.messageId);
+        const allMessageIds = rowData.map((row) => row.messageType);
         const duplicates = allMessageIds.filter(
           (id, index) => allMessageIds.indexOf(id) !== index
         );
@@ -231,12 +238,14 @@ function PartnerSchedulesTable({
         return updatedRows;
       });
     },
-    [rowData2]
+    [rowData]
   );
 
-  const validateRowData2 = useCallback(
+  const validaterowData = useCallback(
     (data: dtoPartnerSchedulesList): boolean => {
-      const currentStatus = rowStatus.get(data.id || data.messageId || "") || {
+      const currentStatus = rowStatus.get(
+        data.id || data.messageType || ""
+      ) || {
         isSaved: false,
         isError: false,
       };
@@ -245,23 +254,30 @@ function PartnerSchedulesTable({
       let isValid = true;
       const newErrors: string[] = [];
 
-      if (!validateField(t("messageId"), data.messageId, true, "messageId")) {
-        newErrors.push("messageId");
+      if (
+        !validateField(
+          t("messageId"),
+          (data as any).messageType,
+          true,
+          "messageType"
+        )
+      ) {
+        newErrors.push("messageType");
         isValid = false;
       }
       setValidationErrors(newErrors);
 
       setRowStatus((prev) =>
-        new Map(prev).set(data.messageId || "", {
+        new Map(prev).set((data as any).messageType || "", {
           isSaved: isValid,
           isError: !isValid,
         })
       );
 
       // Cập nhật lại rowData nếu cần (ở đây bạn có thể xử lý thêm flag isError, isSaved nếu muốn)
-      setRowData2((prev) =>
-        prev.map((row) =>
-          row.messageId === data.messageId
+      setrowData((prev) =>
+        prev.map((row: any) =>
+          (row as any).messageType === (data as any).messageType
             ? { ...row, isError: !isValid, isSaved: isValid }
             : row
         )
@@ -274,17 +290,22 @@ function PartnerSchedulesTable({
 
   const onSavePartnerSchedulesList = useCallback(async () => {
     if (editedScheduleRows.length > 0) {
-      // Lọc các dòng đã chỉnh sửa, chỉ lấy các dòng duy nhất dựa trên messageId
+      // Lọc các dòng đã chỉnh sửa, chỉ lấy các dòng duy nhất dựa trên messageType
       const uniqueEditedRows = editedScheduleRows.reduce((acc, row) => {
-        if (!acc.some((r: any) => r.messageId === row.messageId)) acc.push(row);
+        if (
+          !acc.some(
+            (r: any) => (r as any).messageType === (row as any).messageType
+          )
+        )
+          acc.push(row);
         return acc;
       }, [] as dtoPartnerSchedulesList[]);
 
-      // Kiểm tra trùng lặp: duplicate nếu messageId giống nhau
+      // Kiểm tra trùng lặp: duplicate nếu messageType giống nhau
       const duplicateRows = uniqueEditedRows.filter((row: any) =>
         rowDataTempSchedule.some(
           (existingRow) =>
-            existingRow.messageId === row.messageId &&
+            (existingRow as any).messageType === (row as any).messageType &&
             !row.id &&
             existingRow !== row
         )
@@ -294,7 +315,7 @@ function PartnerSchedulesTable({
         setValidationErrors(
           duplicateRows.map((row: any) =>
             mes("duplicateEntry", {
-              messageId: row.messageId || "null",
+              messageId: (row as any).messageType || "null",
             })
           )
         );
@@ -306,16 +327,19 @@ function PartnerSchedulesTable({
       const newRows = uniqueEditedRows.filter(
         (row: any) =>
           !rowDataTempSchedule.some(
-            (existing) => existing.messageId === row.messageId
+            (existing) =>
+              (existing as any).messageType === (row as any).messageType
           )
       );
 
-      const updatedRows = editedScheduleRows.filter((row) => {
+      const updatedRows = editedScheduleRows.filter((row: any) => {
         const isUpdated = rowDataTempSchedule.some(
-          (existing) => existing.messageId === row.messageId
+          (existing) =>
+            (existing as any).messageType === (row as any).messageType
         );
-        if (isUpdated && !updatedRowIds.has(row.messageId || "")) {
-          updatedRowIds.add(row.messageId || "");
+        const key = (row as any).messageType || "";
+        if (isUpdated && !updatedRowIds.has(key)) {
+          updatedRowIds.add(key);
           return true;
         }
         return false;
@@ -324,16 +348,17 @@ function PartnerSchedulesTable({
       try {
         // Thực hiện kiểm tra dữ liệu của từng dòng trước khi lưu
         const invalidRows = editedScheduleRows.filter(
-          (row) => !validateRowData2(row)
+          (row) => !validaterowData(row)
         );
 
         if (invalidRows.length > 0) {
           showError(mes("error.invalidData"));
           // Đánh dấu lỗi cho các dòng không hợp lệ
-          setRowData2((prevRowData) =>
+          setrowData((prevRowData) =>
             prevRowData.map((row) =>
               invalidRows.some(
-                (invalidRow) => invalidRow.messageId === row.messageId
+                (invalidRow: any) =>
+                  (invalidRow as any).messageType === (row as any).messageType
               )
                 ? { ...row, isError: true, isSaved: false }
                 : row
@@ -342,56 +367,38 @@ function PartnerSchedulesTable({
           return; // Dừng lại nếu có lỗi
         }
 
-        if (newRows.length > 0) {
-          const payload = newRows.map((row: any) => {
-            const item: dtoPartnerSchedulesList = {
-              unitKey: row.unitKey || undefined,
-              operatorCode: partnerCode,
-              operatorType: partnerType,
-              messageId: row.messageId ?? null,
-              timeFrom: row.timeFrom ?? null,
-              timeTo: row.timeTo ?? null,
-              sendAt: row.sendAt ?? null,
-              strSubject: row.strSubject ?? null,
-              strBody: row.strBody ?? null,
-              dateFormat: row.dateFormat ?? null,
-            } as any;
-            return item;
-          });
-          await addPartnerSchedulesList(payload);
-          showSuccess(mes("success.rowsAdded", { count: payload.length }));
+        // Sử dụng updatePartnersList cho cả thêm mới và cập nhật
+        if (newRows.length > 0 || updatedRows.length > 0) {
+          const allChangedRows = [...newRows, ...updatedRows];
+          const schedulePayload = allChangedRows
+            .map(
+              (row: any) =>
+                rowData.find(
+                  (x: any) =>
+                    (x as any).messageType === (row as any).messageType
+                ) || row
+            )
+            .map((row: any) => mapScheduleItem(row));
+
+          const updatePayload = buildParentPayload(schedulePayload);
+
+          await updatePartnersList(updatePayload as any);
+
+          if (newRows.length > 0) {
+            showSuccess(mes("success.rowsAdded", { count: newRows.length }));
+          }
+          if (updatedRows.length > 0) {
+            showSuccess(
+              mes("success.customersUpdated", { count: updatedRows.length })
+            );
+          }
         }
 
-        // Cập nhật các hàng đã chỉnh sửa
-        if (updatedRows.length > 0) {
-          const payload = updatedRows.map((row: any) => {
-            const current =
-              rowData2.find((x) => x.messageId === row.messageId) || row;
-            const item: dtoPartnerSchedulesList = {
-              unitKey: current.unitKey || undefined,
-              operatorCode: partnerCode,
-              operatorType: partnerType,
-              messageId: current.messageId ?? null,
-              timeFrom: current.timeFrom ?? null,
-              timeTo: current.timeTo ?? null,
-              sendAt: current.sendAt ?? null,
-              strSubject: current.strSubject ?? null,
-              strBody: current.strBody ?? null,
-              dateFormat: current.dateFormat ?? null,
-            } as any;
-            return item;
-          });
-          await updatePartnerSchedulesList(payload);
-          setChangedScheduleValues([]);
-          showSuccess(
-            mes("success.customersUpdated", { count: payload.length })
-          );
-        }
-
-        setRowData2((prevRowData) =>
-          prevRowData.map((row) =>
+        setrowData((prevRowData) =>
+          prevRowData.map((row: any) =>
             editedScheduleRows.some(
-              (editedRow) => editedRow.messageId === row.messageId
+              (editedRow: any) =>
+                (editedRow as any).messageType === (row as any).messageType
             )
               ? { ...row, isError: false, isSaved: true }
               : row
@@ -411,8 +418,7 @@ function PartnerSchedulesTable({
     editedScheduleRows,
     rowDataTempSchedule,
     mes,
-    validateRowData2,
-    changedScheduleValues,
+    validaterowData,
     fetchScheduleData,
   ]);
 
@@ -425,7 +431,7 @@ function PartnerSchedulesTable({
           newRows.push({
             partnerCode: partnerCode,
             partnerType: partnerType,
-            messageId: null,
+            messageType: null,
             timeFrom: null,
             timeTo: null,
             sendAt: null,
@@ -434,7 +440,7 @@ function PartnerSchedulesTable({
             dateFormat: null,
           });
         }
-        setRowData2((prev) => [...newRows, ...prev]);
+        setrowData((prev) => [...newRows, ...prev]);
         showSuccess(mes("success.rowsAdded", { count: newRowsCount }));
       } else {
         showError(mes("error.invalidRowCount"));
@@ -452,17 +458,53 @@ function PartnerSchedulesTable({
     }
 
     const selectedData = selectedNodes.map((node) => node.data);
-    const remainingRows = [...rowData2];
 
     try {
-      for (const data of selectedData) {
-        if (data.id) {
-          await detelePartnerSchedulesList(data.id); // Xóa dòng qua API nếu có ID
-        }
-        const index = remainingRows.findIndex((row) => row.id === data.id);
-        if (index !== -1) remainingRows.splice(index, 1); // Xóa dòng khỏi danh sách
-      }
-      setRowData2(remainingRows);
+      // Build full list; mark selected ones as deleted
+      const schedulePayload = rowData.map((row: any) => {
+        const isDeleted = selectedData.some(
+          (selected: any) =>
+            (selected as any).messageType === (row as any).messageType
+        );
+        return {
+          unitKey: row.unitKey || `${Date.now()}_${(row as any).messageType}`,
+          operatorCode: partnerCode,
+          operatorType: partnerType,
+          messageType: (row as any).messageType ?? null,
+          ediOperatorScheduleId:
+            row.id !== undefined && row.id !== null
+              ? Number(row.id)
+              : undefined,
+          timeFrom: row.timeFrom ?? null,
+          timeTo: row.timeTo ?? null,
+          sendAt: row.sendAt ?? null,
+          strSubject: row.strSubject ?? null,
+          strBody: row.strBody ?? null,
+          dateFormat: row.dateFormat ?? null,
+          isDeleted,
+        } as dtoPartnerSchedulesList;
+      });
+
+      const updatePayload = [
+        {
+          unitKey: `${Date.now()}_${selectedPartnerId}`,
+          operatorCode: partnerCode,
+          operatorType: partnerType,
+          ediOperatorId: Number(selectedPartnerId),
+          ediOperatorSchedule: schedulePayload,
+        },
+      ];
+
+      await updatePartnersList(updatePayload as any);
+      // Update UI state: remove deleted rows locally
+      const remainingRows = rowData.filter(
+        (row: any) =>
+          !selectedData.some(
+            (selected: any) =>
+              (selected as any).messageType === (row as any).messageType
+          )
+      );
+      setrowData(remainingRows);
       showSuccess(mes("success.rowsDeleted"));
       fetchScheduleData(); // Làm mới dữ liệu từ API
     } catch (error: any) {
@@ -470,7 +512,14 @@ function PartnerSchedulesTable({
         mes("error.deletingRows", { error: error.response?.data?.message })
       );
     }
-  }, [rowData2, mes, fetchScheduleData]);
+  }, [
+    rowData,
+    mes,
+    fetchScheduleData,
+    partnerCode,
+    partnerType,
+    selectedPartnerId,
+  ]);
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn ở bảng dưới
@@ -504,8 +553,8 @@ function PartnerSchedulesTable({
 
   return (
     <AgGridComponent
-      rowData={rowData2}
-      columnDefs={columnDefs2}
+      rowData={rowData}
+      columnDefs={columnDefs}
       gridRef={partnerScheduleGridRef}
       onCellValueChanged={onCellValueChanged}
       onSelectionChanged={onSelectionChanged}

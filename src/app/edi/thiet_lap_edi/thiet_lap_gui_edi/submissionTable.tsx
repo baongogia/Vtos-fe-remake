@@ -163,22 +163,8 @@ const SubmissionTable: React.FC = () => {
       {
         headerName: t("select"),
         field: "selected",
-        // headerClass: "header-with-asterisk",
+        width: 120,
         editable: true,
-        cellStyle: (params) => {
-          if (duplicateCusIDs.includes(params.value)) {
-            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
-          }
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "selected", params);
-        },
-        valueSetter: (params) => {
-          if (params.newValue) {
-            params.data.selected = params.newValue.toUpperCase();
-            return true;
-          }
-          return false;
-        },
       },
       {
         headerName: t("customerCode"),
@@ -602,7 +588,7 @@ const SubmissionTable: React.FC = () => {
         setPageSize(pageSize);
       }}
       showSearch={false}
-      showActionButtons={true}
+      showActionButtons={false}
       actionButtonsProps={{
         onSave: onSave,
         onDelete: deleteRow,

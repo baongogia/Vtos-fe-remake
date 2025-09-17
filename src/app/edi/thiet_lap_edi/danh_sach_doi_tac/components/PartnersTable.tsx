@@ -13,6 +13,7 @@ import {
   addPartnersList,
   detelePartnersList,
   getPartnersList,
+  getPartnersListById,
   updatePartnersList,
 } from "@/services/edi/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
@@ -30,7 +31,11 @@ import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 
 interface PartnersTableProps {
-  onRowSelect: (partnerCode: string, partnerType: string) => void;
+  onRowSelect: (
+    partnerCode: string,
+    partnerType: string,
+    partnerId: string
+  ) => void;
 }
 
 function PartnersTable({ onRowSelect }: PartnersTableProps) {
@@ -85,8 +90,20 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
     const rowData = selectedRows[0];
     const partnerCode = rowData.operatorCode || rowData.partnerCode;
     const partnerType = rowData.operatorType || rowData.partnerType;
+    const partnerId = rowData.id;
 
-    onRowSelect(partnerCode, partnerType);
+    if (partnerId) {
+      try {
+        await getPartnersListById(partnerId);
+        onRowSelect(partnerCode, partnerType, partnerId);
+      } catch (error: any) {
+        showError(
+          error.response?.data?.message || "Error fetching partner details"
+        );
+      }
+    } else {
+      onRowSelect(partnerCode, partnerType, "");
+    }
   };
 
   const columnDefs: ColDef[] = useMemo(
@@ -189,13 +206,6 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
         sortable: true,
         filter: true,
         flex: 1,
-        valueSetter: (params: any) => {
-          if (params.newValue) {
-            params.data.relatedString = String(params.newValue).toUpperCase();
-            return true;
-          }
-          return false;
-        },
       },
       {
         headerName: t("relatedDateFormat"),
@@ -233,11 +243,42 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
       try {
         // Xử lý thêm các hàng mới
         if (newRows.length > 0) {
-          const payload = newRows.map((row) => {
-            const filteredRow = Object.fromEntries(
-              Object.entries(row).filter(([value]) => value !== "")
-            ) as unknown as dtoPartnersList;
-            return filteredRow;
+          const payload = newRows.map((row: any) => {
+            const current = row as any;
+            return {
+              unitKey: current.unitKey || `${Date.now()}_${Math.random()}`,
+              operatorCode: (current.operatorCode || "").toString(),
+              operatorType: (current.operatorType || "*").toString(),
+              locationId: current.locationId ?? null,
+              senderId: current.senderId ?? null,
+              isSender: current.isSender ?? null,
+              description: current.description ?? "",
+              email: current.email ?? "",
+              ccEmail: current.ccEmail ?? "",
+              relatedString: current.relatedString ?? "",
+              relatedDateFormat: current.relatedDateFormat ?? "",
+              prepartionDate: current.prepartionDate ?? null,
+              ftpServer: current.ftpServer ?? "",
+              ftpUsername: current.ftpUsername ?? "",
+              ftpPassword: current.ftpPassword ?? "",
+              isSftp: current.isSftp ?? false,
+              isPrivateKey: current.isPrivateKey ?? false,
+              privateKeyDic: current.privateKeyDic ?? "",
+              passPhrase: current.passPhrase ?? "",
+              filePath: current.filePath ?? "",
+              isAutoStart: current.isAutoStart ?? false,
+              terminalCode: current.terminalCode || "VNCMY",
+              ediOperatorSchedule: (current.ediOperatorSchedule || []).map(
+                (s: any) => ({
+                  ...s,
+                  messageType: s.messageType ?? s.messageId ?? null,
+                  ediOperatorScheduleId:
+                    s.id !== undefined && s.id !== null
+                      ? Number(s.id)
+                      : undefined,
+                })
+              ),
+            } as unknown as dtoPartnersList;
           });
           await addPartnersList(payload);
           showSuccess(mes("success.rowsAdded", { count: newRows.length }));
@@ -248,22 +289,44 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
           // Build full payloads array including id for bulk update
           const payloadUpdates: dtoPartnersList[] = updatedRows
             .filter((r) => !!r.id)
-            .map((r) => {
-              const current = rowData.find((x) => x.id === r.id) || r;
+            .map((r: any) => {
+              const current: any = rowData.find((x) => x.id === r.id) || r;
               return {
-                unitKey: Date.now() + "_" + r.id,
-                operatorCode: current.operatorCode ?? "",
-                operatorType: current.operatorType ?? "*",
+                unitKey: current.unitKey || `${Date.now()}_${current.id}`,
+                ediOperatorId:
+                  typeof current.id === "number"
+                    ? current.id
+                    : Number.parseInt(current.id as any, 10),
+                locationId: current.locationId ?? null,
+                senderId: current.senderId ?? null,
+                isSender: current.isSender ?? null,
                 description: current.description ?? "",
                 email: current.email ?? "",
                 ccEmail: current.ccEmail ?? "",
-                senderId: current.senderId ?? "",
-                locationId: current.locationId ?? "",
                 relatedString: current.relatedString ?? "",
+                operatorCode: current.operatorCode ?? "*",
                 relatedDateFormat: current.relatedDateFormat ?? "",
-                isSender: current.isSender ?? null,
                 prepartionDate: current.prepartionDate ?? null,
-              } as dtoPartnersList;
+                ftpServer: current.ftpServer ?? "",
+                ftpUsername: current.ftpUsername ?? "",
+                ftpPassword: current.ftpPassword ?? "",
+                isSftp: current.isSftp ?? false,
+                isPrivateKey: current.isPrivateKey ?? false,
+                privateKeyDic: current.privateKeyDic ?? "",
+                passPhrase: current.passPhrase ?? "",
+                filePath: current.filePath ?? "",
+                isAutoStart: current.isAutoStart ?? false,
+                ediOperatorSchedule: (current.ediOperatorSchedule || []).map(
+                  (s: any) => ({
+                    ...s,
+                    messageType: s.messageType ?? s.messageId ?? null,
+                    ediOperatorScheduleId:
+                      s.id !== undefined && s.id !== null
+                        ? Number(s.id)
+                        : undefined,
+                  })
+                ),
+              } as unknown as dtoPartnersList;
             });
 
           if (payloadUpdates.length > 0) {
@@ -385,7 +448,7 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
   return (
     <div
       style={{
-        width: "80%",
+        width: "100%",
         borderRadius: 10,
         border: "1px solid #e0e0e0",
         padding: 12,

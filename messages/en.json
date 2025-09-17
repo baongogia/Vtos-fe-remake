@@ -5004,6 +5004,8 @@
     "ftpHost": "FTP Host",
     "sftp": "sFTP",
     "secretKey": "Secret Key",
+    "submission": "Customer",
+    "info": "Infomation",
     "passPhrase": "PassPhrase",
     "folder": "Folder",
     "allTab": "All",

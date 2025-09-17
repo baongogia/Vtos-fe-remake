@@ -1,10 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import api from "@/config/axios";
 import { dtoCallsignByOPR } from "@/model/edi/category/callSignByOPR";
-import {
-  dtoPartnerSchedulesList,
-  dtoPartnersList,
-} from "@/model/edi/ediSetting/partnersList";
+import { dtoPartnersList } from "@/model/edi/ediSetting/partnersList";
 import { dtoFileNameList } from "@/model/edi/tool/fileFormat";
 
 // Chuyển đổi mã
@@ -65,6 +62,10 @@ export const getPartnersList = () => {
   return api.get(`/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac`);
 };
 
+export const getPartnersListById = (id: string) => {
+  return api.get(`/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac/${id}`);
+};
+
 export const addPartnersList = (data: dtoPartnersList[]) => {
   return api.post("/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac", {
     payload: data,
@@ -79,39 +80,6 @@ export const updatePartnersList = (data: dtoPartnersList[]) => {
 
 export const detelePartnersList = (id: string) => {
   return api.delete(`/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac/${id}`);
-};
-
-// Danh sách đối tác - partner schedules list
-export const getPartnerSchedulesList = (
-  operatorCode: string,
-  operatorType: string
-) => {
-  return api.get(`/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac`, {
-    params: {
-      operatorCode,
-      operatorType,
-    },
-  });
-};
-
-export const addPartnerSchedulesList = (payload: dtoPartnerSchedulesList[]) => {
-  return api.post("/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac", {
-    payload,
-  });
-};
-
-export const updatePartnerSchedulesList = (
-  payload: dtoPartnerSchedulesList[]
-) => {
-  return api.put("/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac", {
-    payload,
-  });
-};
-
-export const detelePartnerSchedulesList = (id: string) => {
-  return api.delete(
-    `/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac/${id}`
-  );
 };
 
 // Định dạng file EDI

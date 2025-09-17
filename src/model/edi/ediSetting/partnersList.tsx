@@ -16,6 +16,7 @@ export interface dtoPartnersList {
 
 export interface dtoPartnerSchedulesList {
   id?: string;
+  messageType?: string | null;
   partnerCode?: string | null;
   partnerType?: string | null;
   messageId?: string | null;
