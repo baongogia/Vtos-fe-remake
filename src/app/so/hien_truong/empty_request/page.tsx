@@ -150,16 +150,34 @@ export default function page() {
       if (!resultComplete.data?.errorCode) {
         showSuccess("Cấp container thành công!");
         // Fetch lại cả orders và container stacking
-        await handleLoadOrders();
-        if (selectedOrder) {
-          await handleLoadContStacking(
-            {
-              oprCD: selectedOrder.oprCD,
-              isoSztp: selectedOrder.isoSztp,
-            },
-            filterContainer
-          );
-        }
+        // await handleLoadOrders();
+        // if (selectedOrder) {
+        //   await handleLoadContStacking(
+        //     {
+        //       oprCD: selectedOrder.oprCD,
+        //       isoSztp: selectedOrder.isoSztp,
+        //     },
+        //     filterContainer
+        //   );
+        // }
+        
+        // Filter for order's grid
+        const newOrderRows = orderRows.filter((order) => {
+          return order.id !== selectedOrder.id
+        })
+
+        // Update state order row
+        setOrderRows(newOrderRows)
+
+        // Reset selectOrder and selectContainer infomation after submit
+        setSelectedOrder(undefined);
+        setSelectedContainer(undefined);
+
+        // Reset data in container's grid
+        setContainerRows([]);
+
+        // Call handleLoadOrders to sync order data
+        handleLoadOrders();
       } else {
         showError("Không thể cấp container, vui lòng thử lại!");
       }
