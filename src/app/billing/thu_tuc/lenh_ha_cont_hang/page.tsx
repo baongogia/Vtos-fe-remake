@@ -1,70 +1,90 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { PrintAllTemplates } from "@/app/billing/thu_tuc/_components/TemplatePrintBilling/PrintAllTemplates";
+import TemplateInvoice from "@/app/billing/thu_tuc/_components/TemplatePrintBilling/TemplateInvoice";
 import LayoutContent from "@/components/layoutContent";
 import PaymentComplete from "@/components/PaymentComplete";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
-import { PayerData } from "@/model/billing/payerData";
-import { PrintOrderItem, PrintOrderResponse } from "@/model/billing/printOrder";
-import { createLenhHaContHang, getPrintOrder } from "@/services/billing/api";
-import { Button, Steps } from "antd";
+import { PrintOrderResponse } from "@/model/billing/printOrder";
+import {
+  dtoFeeCalculation,
+  saveOrderAndDftProps,
+} from "@/model/billing/TariffResult";
+import {
+  getPrintDraftData,
+  getPrintOrder,
+  saveOrderAndDft,
+} from "@/services/billing/api";
+import { waitForRef } from "@/utils/client/waitForRef";
+import { Button, Modal, Steps } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
+import FeeCalculation from "../_components/FeeCalculation/feeCalculation";
+import TemporaryReceipt from "../_components/TemplatePrintBilling/TemporaryReceipt";
+import {
+  BillingData,
+  sampleBillingData,
+} from "../_components/TemplatePrintBilling/types";
+import "../_styles/index.scss";
+import { calculateCountBySize, getPayerType } from "../_utils/utils";
 import ActachedServices from "./actachedServices";
-import ContainerList, { ContainerListRef } from "./containerList";
-import FeeCalculation from "./feeCalculation";
-import Filter, { FilterRef } from "./filter";
-import "./index.scss";
-import dayjs from "dayjs";
-import { PrintAllTemplates } from "@/app/billing/thu_tuc/_components/TemplatePrintBilling/PrintAllTemplates";
-import TemplateInvoice from "@/app/billing/thu_tuc/_components/TemplatePrintBilling/TemplateInvoice";
+import ContainerList from "./containerList";
+import { FeeCalculationRef, FilterRef } from "./indexProp";
+import {
+  handleAfterPrint,
+  handleBeforePrint,
+  printSingleOrder,
+  printOrderList,
+  invoicePageStyle,
+  receiptPageStyle,
+} from "../_utils/printUtils";
+import Filter from "./filter";
 
-export default function UnloadCont() {
+export default function Page() {
   const t = useTranslations("UnloadCont");
   const [currentStep, setCurrentStep] = useState<number>(0);
-  const [selectedShipKey, setSelectedShipKey] = useState<string>("");
-  const [selectedPayer, setSelectedPayer] = useState<string>("");
-  const [selectedShipper, setSelectedShipper] = useState<string>("");
   const [containerListData, setContainerListData] = useState<ContainerData[]>(
     []
   );
-  const [isPaymentCompleted, setIsPaymentCompleted] = useState<boolean>(false);
+  const [selectedShipKey, setSelectedShipKey] = useState<string>("");
   const [isOrderSaved, setIsOrderSaved] = useState<boolean>(false);
   const [templateType, setTemplateType] = useState<"order" | "lift">("order");
-
+  const [paymentType, setPaymentType] = useState<string>("");
+  const [showCompletePage, setShowCompletePage] = useState<boolean>(false);
+  const [orderCode, setOrderCode] = useState<string>("");
+  const [orderPrintDataDft, setOrderPrintDataDft] =
+    useState<BillingData>(sampleBillingData);
   const filterRef = useRef<FilterRef>(null);
-  const listRef = useRef<ContainerListRef>(null);
-  const [pincode, setPincode] = useState<string>("");
-
+  const receiptRef = React.useRef(null);
+  const feeCalculationRef = useRef<FeeCalculationRef>(null);
   const componentRef = React.useRef(null);
-  const invoiceRef = React.useRef(null);
-  // const [formData, setFormData] = useState<any>(null);
+  const [isPaymentCompleted, setIsPaymentCompleted] = useState<boolean>(false);
   const [currentPayload, setCurrentPayload] = useState<any>(null);
-  const [selectedPayerItem, setSelectedPayerItem] = useState<PayerData | null>(
-    null
-  );
-  const [currentPaymentType, setCurrentPaymentType] = useState<string>("M");
+  const invoiceRef = React.useRef(null);
   const [orderPrintData, setOrderPrintData] = useState<any>(null);
-  const [liftData, setLiftData] = useState<any>(null);
+  const [feeCalculation, setFeeCalculation] = useState<dtoFeeCalculation>();
+  const [draftNo, setDraftNo] = useState<string[]>([]);
 
   const handlePayloadCreated = (payload: any) => {
     setCurrentPayload(payload);
   };
-  const handlePayerSelected = (payer: any) => {
-    setSelectedPayerItem(payer);
-  };
-  const handlePaymentTypeChanged = (paymentType: string) => {
-    setCurrentPaymentType(paymentType);
-  };
-  const handleAfterPrint = useCallback(() => {
-    document.body.style.overflow = "";
-  }, []);
 
-  const handleBeforePrint = useCallback(() => {
-    document.body.style.overflow = "visible";
-    return Promise.resolve();
-  }, []);
+  // Helper functions to get payer information from filter
+  const getPayerInfo = () => {
+    return (
+      filterRef.current?.getPayerInfo() || { payer: null, paymentType: "M" }
+    );
+  };
+
+  const getSelectedPayer = () => {
+    return getPayerInfo().payer;
+  };
+
+  const getCurrentPaymentType = () => {
+    return getPayerInfo().paymentType;
+  };
 
   const printFn = useReactToPrint({
     contentRef: componentRef,
@@ -77,7 +97,7 @@ export default function UnloadCont() {
         }
         @page {
           size: A4;
-          margin: 5mm;
+          margin: 15mm;
         }
         .template-order-container {
           -webkit-print-color-adjust: exact !important;
@@ -94,7 +114,6 @@ export default function UnloadCont() {
       content: "containerList",
     },
     {
-      // title: t("feeCalculation"),
       title: "Dịch vụ đính kèm",
       content: "actachedServices",
     },
@@ -102,9 +121,7 @@ export default function UnloadCont() {
       title: t("feeCalculation"),
       content: "feeCalculation",
       status:
-        currentPaymentType === "C" && currentStep >= 2
-          ? ("error" as const)
-          : undefined,
+        getPayerInfo().paymentType === "C" ? ("error" as const) : undefined,
     },
     {
       title: "Xác nhận",
@@ -117,18 +134,19 @@ export default function UnloadCont() {
       try {
         const errors: string[] = [];
 
-        // 1. Kiểm tra filter form validation
-        const isFilterValid = await filterRef.current?.validateForm();
-        if (!isFilterValid) {
-          errors.push("nhập đầy đủ thông tin tàu và chủ hàng");
-        }
-
-        // 2. Kiểm tra filter form values
         const filterFormValues = filterRef.current?.getFormValues();
         if (!filterFormValues?.shipKey) {
           errors.push("chọn tàu");
         }
-        if (!filterFormValues?.shipper) {
+        // 1. Kiểm tra filter form validation
+        const isFilterValid = await filterRef.current?.validateForm();
+        if (!isFilterValid) {
+          errors.push("nhập đầy đủ thông tin");
+        }
+
+        // 2. Kiểm tra filter form values
+
+        if (!filterFormValues?.cargoOwner) {
           errors.push("nhập thông tin chủ hàng");
         }
 
@@ -137,33 +155,23 @@ export default function UnloadCont() {
           errors.push("thêm ít nhất một container");
         }
 
-        // 4. Validate container list rows
-        const isContainerListValid = listRef.current?.validateRows();
-        if (!isContainerListValid) {
-          errors.push("nhập đầy đủ thông tin cho tất cả container");
-        }
-
-        // 5. Kiểm tra lỗi validation từ itemErrorCellStyle
-        const hasValidationErrors = listRef.current?.hasValidationErrors();
-        if (hasValidationErrors) {
-          errors.push("sửa các lỗi validation trong danh sách container");
-        }
-
         // Hiển thị tất cả lỗi cùng một lúc
         if (errors.length > 0) {
           const errorMessage = errors.join("\n,");
           showWarning(`Vui lòng ${errorMessage}`);
           return;
         }
-
-        // Nếu tất cả đều hợp lệ, chuyển bước
         setCurrentStep(currentStep + 1);
       } catch (error) {
         showError("Có lỗi xảy ra khi kiểm tra dữ liệu");
         console.error("Form validation error:", error);
       }
     } else if (currentStep === 1) {
-      setCurrentStep(currentStep + 1);
+      if (getCurrentPaymentType() === "C") {
+        setCurrentStep(currentStep + 2);
+      } else {
+        setCurrentStep(currentStep + 1);
+      }
     } else if (currentStep === 2) {
       setCurrentStep(currentStep + 1);
     } else if (currentStep < steps.length - 1) {
@@ -173,12 +181,10 @@ export default function UnloadCont() {
 
   const handlePrev = () => {
     if (currentStep > 0) {
-      // Nếu đang ở step 3 (xác nhận) và đã thanh toán thành công, quay về step 0 và clear hết
       if (currentStep === 3 && (isOrderSaved || isPaymentCompleted)) {
         handleCreateNewOrder();
       } else {
         setCurrentStep(currentStep - 1);
-        // Reset trạng thái đã lưu khi quay lại từ step xác nhận
         if (currentStep === 3) {
           setIsOrderSaved(false);
           setIsPaymentCompleted(false);
@@ -187,218 +193,155 @@ export default function UnloadCont() {
     }
   };
 
-  const handlePaymentComplete = (generatedOrderCode: string) => {
-    setPincode(generatedOrderCode); // Lưu pincode
-  };
-
   const handleCreateNewOrder = () => {
     setSelectedShipKey("");
-    setSelectedPayer("");
-    setSelectedShipper("");
     setContainerListData([]);
     setCurrentStep(0);
-    setPincode("");
+    setOrderCode("");
+    setDraftNo([]);
     setIsOrderSaved(false);
     setIsPaymentCompleted(false);
-    setSelectedPayerItem(null);
     setCurrentPayload(null);
-    setCurrentPaymentType("M");
+    setPaymentType("");
+    setShowCompletePage(false);
 
     if (filterRef.current) {
-      filterRef.current.resetForm?.();
+      // Reset form nếu có method resetForm
+      const form = filterRef.current.getFormValues?.();
+      if (form) {
+        filterRef.current.resetForm();
+      }
+      // Gọi luôn handleCreateNewOrder trong filter để tăng refreshKey
+      if (filterRef.current.handleCreateNewOrder) {
+        filterRef.current.handleCreateNewOrder();
+      }
     }
-
-    if (listRef.current) {
-      listRef.current.resetData?.();
-    }
-  };
-  const formatDateTime = (iso?: string | null) => {
-    if (!iso) return "";
-    const d = new Date(iso);
-    const dd = d.getDate().toString().padStart(2, "0");
-    const mm = (d.getMonth() + 1).toString().padStart(2, "0");
-    const yyyy = d.getFullYear();
-    const hh = d.getHours().toString().padStart(2, "0");
-    const min = d.getMinutes().toString().padStart(2, "0");
-    return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
   };
 
-  const formatDateOnly = (iso?: string | null) => {
-    if (!iso) return "";
-    const d = new Date(iso);
-    const dd = d.getDate().toString().padStart(2, "0");
-    const mm = (d.getMonth() + 1).toString().padStart(2, "0");
-    const yyyy = d.getFullYear();
-    return `${dd}/${mm}/${yyyy}`;
-  };
+  const handlePrintSingleOrder = () =>
+    printSingleOrder(setTemplateType, printFn);
 
-  const mapPrintItemsToOrderData = useCallback((items: PrintOrderItem[]) => {
-    if (!items || items.length === 0) return null;
-    const f = items[0];
-    const etaEtd = [formatDateTime(f.eta), formatDateTime(f.etd)]
-      .filter(Boolean)
-      .join(" - ");
-    return {
-      orderCode: f.orderNo || "",
-      issueDate: formatDateTime(f.issueDate),
-      expiryDate: f.expDate ? dayjs(f.expDate).format("DD/MM/YYYY HH:mm") : "",
-      deliverTo: f.cusName || f.shipperName || "",
-      billBookingNo: f.blBkNo ? f.blBkNo : f.bookingNo || "",
-      validTo: formatDateOnly(f.expDate),
-      vesselName: f.shipName || "",
-      voyageNo: f.imExVoy || "",
-      etaEtd,
-      operator: f.oprCode || "",
-      invoiceNo: f.invNo || f.draftInvNo || "",
-      receivingMethod: f.dMethodCd || "",
-      placeStopOff: f.retLocation || "",
-      localForeign: f.isLocal === "L" ? "Nội" : "Ngoại",
-      freeFreeTime: f.freeDay || "",
-      signaturePersonName: f.nameDd || "",
-      containers: items.map((it) => ({
-        cntrNo: it.cntrNo || "",
-        size: it.isoSztp || "",
-        location: it.yardPosition || "",
-        sealNumber: it.sealNo || "",
-        weight: it.cmdWeight || "",
-        commodityType: it.cargoTypeName || it.cargoType || "",
-        remark: it.remark || "",
-        cjModeName: it.cjModeName || "",
-      })),
-    };
-  }, []);
-
-  const mapPrintItemsToLiftData = useCallback((items: PrintOrderResponse) => {
-    if (!items || items.orders.length === 0) return null;
-    const f = items.orders[0];
-
-    const paymentLabel =
-      (f.paymentType ?? "").toUpperCase() === "C" ? "CREDIT" : "CASH";
-    const transportLabel =
-      (f.isTruckBarge ?? "").toUpperCase() === "T" ? "XE" : "SÀ LAN";
-
-    return {
-      soLenhGiaoNhan: f.orderNo || f.pinCode || "",
-      soBillBooking: f.blBkNo ? f.blBkNo : f.bookingNo || "",
-      phuongAn: f.dMethodCd || "",
-      kieuThanhToan: paymentLabel,
-      hangKhaiThac: f.oprCode || "",
-      ngay: dayjs(f.issueDate).format("DD/MM/YYYY HH:mm") || "",
-      hieuUocDen: dayjs(f.expDate).format("DD/MM/YYYY HH:mm") || "",
-      phuongXa: transportLabel,
-      phuocGiaoNhan: f.dMethodCd || "",
-      phatHanhBoi: f.nameDd || "",
-      noiDongRoi: f.retLocation || "",
-      chiTietChuHang: {
-        chuHang: f.cusName || f.shipperName || "",
-        daiDienBoi: f.nameDd || "",
-        soCMND: f.personalId || "",
-        diaChi: f.address || "",
-        ghiChu: f.note || "",
-      },
-      chiTietTau: {
-        tenTau: f.shipName || "",
-        chuyenBayDau: f.imExVoy || "",
-        ngayKetThuc: dayjs(f.berthDate).format("DD/MM/YYYY HH:mm") || "",
-      },
-      thongTinContainer: items.containerCount,
-      containers: items.orders.map((it) => ({
-        container: it.cntrNo || "",
-        szTp: it.isoSztp || "",
-        fe: (it.status || "").toUpperCase(),
-        // ngayBay: dayjs(it.dateIn).format("DD/MM/YYYY HH:mm") || "",
-        hangHoa: it.cargoType || "",
-        trongLuong: it.cmdWeight || "",
-        temperature: it.temperature || "",
-        class: it.class || "",
-        unno: it.unno || "",
-        note: it.remark || "",
-        seal: it.sealNo || "",
-        position: it.yardPosition || "",
-        cjModeName: it.cjModeName || "",
-      })),
-      nguoiPhatHanh: f.nameDd || "",
-    };
-  }, []);
-
-  const handlePrintSingleOrder = () => {
-    setTemplateType("order");
-    setTimeout(() => {
-      printFn();
-    }, 100);
-  };
-
-  const handlePrintOrderList = () => {
-    setTemplateType("lift");
-    setTimeout(() => {
-      printFn();
-    }, 100);
-  };
-
+  const handlePrintOrderList = () => printOrderList(setTemplateType, printFn);
   const handlePrintInvoice = useReactToPrint({
     contentRef: invoiceRef,
     onBeforePrint: handleBeforePrint,
     onAfterPrint: handleAfterPrint,
-    pageStyle: `
-      @media print {
-        body {
-          -webkit-print-color-adjust: exact !important;
-          print-color-adjust: exact !important;
-        }
-      }
-    `,
+    pageStyle: invoicePageStyle,
   });
+  const handlePrintReceipt = useReactToPrint({
+    contentRef: receiptRef,
+    onBeforePrint: handleBeforePrint,
+    onAfterPrint: handleAfterPrint,
+    pageStyle: receiptPageStyle,
+  });
+
   useEffect(() => {
-    if (!pincode) return;
+    if (!orderCode) return;
     (async () => {
       try {
-        const res = await getPrintOrder(pincode);
+        const res = await getPrintOrder(orderCode);
+        const resDft = await getPrintDraftData(draftNo);
         const payload: PrintOrderResponse = res.data;
-        const mapped = mapPrintItemsToOrderData(payload.orders);
-        console.log("Mapped Order Data:", mapped);
-
-        const mappedLift = mapPrintItemsToLiftData(payload);
-        setOrderPrintData(mapped);
-        setLiftData(mappedLift);
+        const payloadDft: BillingData = resDft.data[0];
+        console.log("resDft.data", payloadDft);
+        setOrderPrintData(payload);
+        setOrderPrintDataDft(payloadDft);
       } catch (error) {
         console.error("Lỗi khi lấy dữ liệu in:", error);
       }
     })();
-  }, [pincode, mapPrintItemsToOrderData, mapPrintItemsToLiftData]);
+  }, [orderCode, draftNo]); // Remove the dependency on mapping functions
 
-  const handleSaveOrder = async () => {
-    if (!selectedPayerItem) {
-      showWarning("Vui lòng chọn ĐTTT trước khi lưu lệnh.");
-      return;
+  const handleSaveOrder = async (feeCalculation?: dtoFeeCalculation) => {
+    const stackingMap = filterRef.current?.getFormValues()?.stackingMap || {};
+    const countBySize = calculateCountBySize(
+      currentPayload?.listCont || [],
+      stackingMap
+    );
+    const updatedPayload = { ...currentPayload };
+    if (feeCalculation?.draftTotal?.payerData) {
+      const payerData = feeCalculation.draftTotal.payerData;
+      updatedPayload.cusCode = payerData.cusCD || updatedPayload.cusCode;
+      updatedPayload.taxCode = payerData.vatCode || updatedPayload.taxCode;
+      updatedPayload.payerType =
+        getPayerType(payerData) || updatedPayload.payerType;
     }
-    const payloadWithShipKey = {
-      ...currentPayload,
-      shipKey: selectedShipKey,
-    };
-    const res = await createLenhHaContHang(payloadWithShipKey);
-    setIsOrderSaved(true);
-    const pinCode = res.data.data.pinCode || `PIN_${Date.now()}`;
-    setPincode(pinCode); // Lưu pincode để hiển thị và in
-    setCurrentStep(3); // Chuyển đến step 3
+    try {
+      const payloadOrder = {
+        ...updatedPayload,
+      };
+      const dataSavePayment: saveOrderAndDftProps = {
+        eir: payloadOrder,
+        pubType: feeCalculation ? feeCalculation.pubType : "credit",
+        ...(feeCalculation && {
+          stackingAmount: countBySize,
+          draftDetails: feeCalculation.draftDetails,
+          draftTotal: feeCalculation.draftTotal,
+        }),
+      };
+      const res = await saveOrderAndDft(dataSavePayment);
+      console.log("res saveEInvoice", res.data);
+      if (feeCalculation) {
+        setIsPaymentCompleted(true);
+      } else {
+        setIsOrderSaved(true);
+      }
+      const pinCode = res.data.dftInfo[0].pinCode || `PIN_${Date.now()}`;
+      // Nếu API trả về mảng dftInfo
+      const draftNos = res.data.dftInfo.map((item: any) => item.draftNo);
+      setDraftNo((prev) => [...prev, ...draftNos]);
+      setOrderCode(pinCode);
+      setCurrentStep(3);
+      console.log("dataSavePayment", dataSavePayment);
+      console.log("feeCalculation", feeCalculation);
+      console.log("currentPayload", currentPayload);
+      return;
+    } catch (error: any) {
+      showWarning(error.response?.data?.message || "Lỗi khi tính cước");
+    }
   };
 
-  const handlePayment = () => {
-    setIsOrderSaved(false);
-    setCurrentStep(2);
+  const handlePayment = async () => {
+    try {
+      // Đợi FeeCalculation component được mount và ref được set
+      setIsOrderSaved(false);
+      setCurrentStep(2);
+      try {
+        const feeCalculationComponent = await waitForRef(feeCalculationRef);
+        if (currentPayload) {
+          const payload = {
+            ...currentPayload,
+          };
+          await feeCalculationComponent.calculateFee(payload);
+        }
+      } catch (refError) {
+        console.error("Cannot get FeeCalculation ref:", refError);
+      }
+    } catch (error: any) {
+      showWarning(error.response?.data?.message || "Lỗi khi tính cước");
+    }
   };
 
   const renderStepContent = () => {
+    if (paymentType === "C") {
+      return (
+        <ContainerList
+          selectedShipKey={selectedShipKey}
+          rowData={containerListData}
+          setRowData={setContainerListData}
+          filterRef={filterRef}
+        />
+      );
+    }
+
     switch (currentStep) {
       case 0:
         return (
           <ContainerList
-            ref={listRef}
             selectedShipKey={selectedShipKey}
             rowData={containerListData}
             setRowData={setContainerListData}
-            selectedPayer={selectedPayer}
-            selectedShipper={selectedShipper}
-            onPaymentComplete={handlePaymentComplete}
+            filterRef={filterRef}
           />
         );
       case 1:
@@ -407,23 +350,28 @@ export default function UnloadCont() {
             filterRef={filterRef}
             containerListData={containerListData}
             onPayloadCreated={handlePayloadCreated}
-            onPayerSelected={handlePayerSelected}
-            onPaymentTypeChanged={handlePaymentTypeChanged}
           />
         );
       case 2:
-        return <FeeCalculation />;
+        return (
+          <FeeCalculation
+            ref={feeCalculationRef}
+            onDataFeeChange={setFeeCalculation}
+          />
+        );
       case 3:
-        // Nếu đã lưu lệnh thì hiển thị PaymentComplete
         if (isOrderSaved || isPaymentCompleted) {
           return (
             <>
               <PaymentComplete
-                orderCode={pincode}
+                orderCode={orderCode}
                 onCreateNew={handleCreateNewOrder}
                 onPrintSingleOrder={handlePrintSingleOrder}
                 onPrintOrderList={handlePrintOrderList}
                 onPrintInvoice={handlePrintInvoice}
+                onPrintReceipt={handlePrintReceipt}
+                paymentType={getCurrentPaymentType()}
+                feeCalculation={feeCalculation}
                 title={
                   isPaymentCompleted
                     ? "THANH TOÁN HOÀN TẤT!"
@@ -434,23 +382,26 @@ export default function UnloadCont() {
                     ? "Thanh toán đã được hoàn tất thành công."
                     : "Lệnh đã được lưu thành công, bạn có thể thanh toán sau."
                 }
-                paymentType={currentPaymentType}
               />
 
               <div className="displayNone">
                 <PrintAllTemplates
                   ref={componentRef}
-                  orderData={orderPrintData}
-                  orderDataList={liftData}
+                  orderData={null} // No longer needed
+                  orderDataList={null} // No longer needed
                   templateType={templateType}
+                  rawPrintData={orderPrintData} // Pass raw data instead
                 />
                 <TemplateInvoice ref={invoiceRef} />
+                <TemporaryReceipt
+                  ref={receiptRef}
+                  billingData={orderPrintDataDft}
+                />
               </div>
             </>
           );
         }
 
-        // Nếu chưa lưu lệnh thì hiển thị confirmation
         return (
           <div className="confirmation-step">
             <h3>Xác nhận thông tin</h3>
@@ -461,8 +412,8 @@ export default function UnloadCont() {
                 size="large"
                 onClick={() => {
                   const finalPinCode = `PIN_${Date.now()}`;
-                  setPincode(finalPinCode); // Lưu pincode
-                  setIsOrderSaved(true); // Đánh dấu đã hoàn thành thanh toán
+                  setOrderCode(finalPinCode);
+                  setIsOrderSaved(true);
                   setIsPaymentCompleted(true);
                 }}
               >
@@ -476,33 +427,56 @@ export default function UnloadCont() {
     }
   };
 
-  return (
-    <>
-      <LayoutContent
-        layoutType={5}
-        option={{
-          sizeAdjust: [2.8, 7.2],
-          floatButton: true,
-        }}
-        content1={
-          <div className="unload-cont-page">
-            <Filter
-              ref={filterRef}
-              setSelectedShipKey={setSelectedShipKey}
-              setSelectedPayer={setSelectedPayer}
-              setSelectedShipper={setSelectedShipper}
-              disabled={currentStep >= 1}
-            />
+  if (showCompletePage) {
+    return (
+      <>
+        <PaymentComplete
+          orderCode={orderCode}
+          onCreateNew={handleCreateNewOrder}
+          onPrintSingleOrder={handlePrintSingleOrder}
+          onPrintOrderList={handlePrintOrderList}
+          title="HOÀN THÀNH !"
+          subtitle="Giao dịch đã được thực hiện thành công!"
+        />
+
+        <div className="displayNone">
+          <div ref={componentRef}>
+            <h2>Order Details: {orderCode}</h2>
+            <p>This is a placeholder for the print template.</p>
           </div>
-        }
-        content2={
-          <div className="step-container">
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <LayoutContent
+      layoutType={5}
+      option={{
+        sizeAdjust: [3, 7],
+        floatButton: true,
+      }}
+      content1={
+        <div className="delivery-order-page">
+          <Filter
+            ref={filterRef}
+            setSelectedShipKey={setSelectedShipKey}
+            disabled={currentStep >= 1}
+            onPaymentTypeChange={setPaymentType}
+          />
+        </div>
+      }
+      content2={
+        <div className="step-container">
+          {paymentType !== "C" && (
             <div className="step-header" style={{ padding: "12px" }}>
               <Steps current={currentStep} items={steps} />
             </div>
+          )}
 
-            <div className="step-content">{renderStepContent()}</div>
+          <div className="step-content">{renderStepContent()}</div>
 
+          {paymentType !== "C" && (
             <div className="step-navigation">
               <div
                 className="step-info"
@@ -523,12 +497,12 @@ export default function UnloadCont() {
                   </Button>
                 )}
 
-                {currentStep === 1 && selectedPayerItem ? (
+                {currentStep === 1 && getSelectedPayer() ? (
                   <div>
-                    {currentPaymentType === "C" ? (
+                    {getCurrentPaymentType() === "C" ? (
                       <Button
                         style={{ cursor: "pointer", marginLeft: "8px" }}
-                        onClick={handleSaveOrder}
+                        onClick={() => handleSaveOrder()}
                       >
                         Lưu thu sau
                       </Button>
@@ -542,6 +516,27 @@ export default function UnloadCont() {
                       </Button>
                     )}
                   </div>
+                ) : currentStep === 2 ? (
+                  <Button
+                    type="primary"
+                    style={{ cursor: "pointer", marginLeft: "8px" }}
+                    onClick={() => {
+                      const { pubType } = feeCalculation || {};
+                      const typeLabel =
+                        pubType === "e-inv"
+                          ? "hóa đơn điện tử"
+                          : "phiếu thu tạm";
+                      Modal.confirm({
+                        title: "Xác nhận cước và phát hành",
+                        content: `Bạn có chắc muốn xác nhận cước với phát hành ${typeLabel}?`,
+                        okText: "Xác nhận",
+                        cancelText: "Hủy",
+                        onOk: () => handleSaveOrder(feeCalculation),
+                      });
+                    }}
+                  >
+                    Thanh toán
+                  </Button>
                 ) : currentStep < steps.length - 1 && currentStep !== 1 ? (
                   <Button
                     type="primary"
@@ -553,9 +548,9 @@ export default function UnloadCont() {
                 ) : null}
               </div>
             </div>
-          </div>
-        }
-      />
-    </>
+          )}
+        </div>
+      }
+    />
   );
 }
