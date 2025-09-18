@@ -71,6 +71,15 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
       expiryDate = "",
     } = data;
 
+    // Helper function to check if date is invalid
+    const isInvalidDate = (dateValue: string) => {
+      return (
+        !dateValue ||
+        dateValue.includes("Invalid Date") ||
+        dateValue.trim() === ""
+      );
+    };
+
     return (
       <div ref={ref} className="template-order-container">
         {/* Header với logo */}
@@ -120,13 +129,17 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
             <span className="label-bold">
               Ngày lệnh <em>(Issue Date):</em>
             </span>{" "}
-            <span className="value">{issueDate}</span>
+            <span className="value">
+              {isInvalidDate(issueDate) ? "" : issueDate}
+            </span>
           </div>
           <div className="info-row">
             <span className="label-bold">
               Hạn điện <em>(Plug exp. date):</em>
             </span>{" "}
-            <span className="value">{expPluginDate}</span>
+            <span className="value">
+              {isInvalidDate(expPluginDate) ? "" : expPluginDate}
+            </span>
           </div>
         </div>
 
@@ -158,10 +171,10 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
             <div className="field-group"></div>
             <div className="field-group">
               <div className="field-line">
-                <span className="label">Giá trị đến:</span>&nbsp;&nbsp;&nbsp;
+                <span className="label">Giá trị đến:</span>
                 <span className="value">
                   Lưu bãi:{" "}
-                  <span style={{ fontWeight: "bold" }}>{expiryDate}</span>
+                  <span>{isInvalidDate(expiryDate) ? "" : expiryDate}</span>
                 </span>
               </div>
               <div className="field-sublabel">
@@ -197,7 +210,9 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Ngày đến/ đi:</span>{" "}
-                <span className="value">{etaEtd ? etaEtd : "---"}</span>
+                <span className="value">
+                  {isInvalidDate(etaEtd) ? "---" : etaEtd}
+                </span>
               </div>
               <div className="field-sublabel">
                 <em>ETA / ETD:</em>

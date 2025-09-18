@@ -626,9 +626,10 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         label={<>{t("orderDate")}</>}
                         style={{ width: "100%", height: 36 }}
                         showTime
+                        disabled
                         format="DD/MM/YYYY HH:mm:ss"
                         disabledDate={(current) =>
-                          current && current < dayjs().startOf("day")
+                          current && current < dayjs().endOf("day")
                         }
                       />
                     </Form.Item>
