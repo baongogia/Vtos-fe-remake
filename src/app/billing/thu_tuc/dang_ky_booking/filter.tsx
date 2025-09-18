@@ -144,19 +144,16 @@ export default function FilterBooking(props: FilterProps) {
     }
   }, [selectedOpr, fetchSizeFilter]);
 
-  const toUtcStartOfDay = (d: dayjs.Dayjs) =>
-    new Date(Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)).toISOString();
-  const toUtcEndOfDay = (d: dayjs.Dayjs) =>
-    new Date(
-      Date.UTC(d.year(), d.month(), d.date(), 23, 59, 59, 999)
-    ).toISOString();
+  // const toUtcStartOfDay = (d: dayjs.Dayjs) =>
+  //   new Date(Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)).toISOString();
+  // const toUtcEndOfDay = (d: dayjs.Dayjs) =>
+  //   new Date(
+  //     Date.UTC(d.year(), d.month(), d.date(), 23, 59, 59, 999)
+  //   ).toISOString();
 
   const onFinish = (values: FormValues) => {
-    const fromDate = startDate ? toUtcStartOfDay(startDate) : "";
-    const toDate = endDate ? toUtcEndOfDay(endDate) : "";
-
-    setSelectedFromDate(fromDate);
-    setSelectedToDate(toDate);
+    setSelectedFromDate(dayjs(startDate).toISOString());
+    setSelectedToDate(dayjs(endDate).toISOString());
     setSelectedBookingNo(values.bookingNo || "");
     setSelectedOprCd(values.oprCD || "");
     setSelectedShipKey(selectedShipName || "");

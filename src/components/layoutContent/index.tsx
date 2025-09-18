@@ -36,7 +36,8 @@ function LayoutContent({
         className="content1"
         style={{
           width: "auto",
-          height: "90vh",
+          // height: "90vh",
+          height: "calc(100vh - 104px)",
           overflow: "auto",
           backgroundColor: "#fff",
           padding: "12px",
@@ -550,8 +551,8 @@ function LayoutContent({
               padding: "12px",
               marginBottom: "12px",
               borderRadius: "10px",
-              border: "1px solid rgba(25, 118, 210, 0.2)",
-              boxShadow: "0 0 1px 1px rgba(25, 118, 210, 0.4)",
+              // border: "1px solid rgba(25, 118, 210, 0.2)",
+              // boxShadow: "0 0 1px 1px rgba(25, 118, 210, 0.4)",
             }}
           >
             {content1}
@@ -578,8 +579,8 @@ function LayoutContent({
                   width: "100%",
                   backgroundColor: "#fff",
                   padding: "12px",
-                  border: "1px solid rgba(25, 118, 210, 0.2)",
-                  boxShadow: "0 0 1px 1px rgba(25, 118, 210, 0.4)",
+                  // border: "1px solid rgba(25, 118, 210, 0.2)",
+                  // boxShadow: "0 0 1px 1px rgba(25, 118, 210, 0.4)",
                   borderRadius: "10px",
                 }}
               >
