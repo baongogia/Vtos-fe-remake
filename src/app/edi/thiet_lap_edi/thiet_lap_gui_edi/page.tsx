@@ -16,9 +16,8 @@ import {
 import { useTranslations } from "next-intl";
 import Title from "antd/es/typography/Title";
 import React, { useEffect, useMemo, useState, useCallback } from "react";
-import { FaPlay, FaFileAlt, FaCheck } from "react-icons/fa";
+import { FaPlay, FaFileAlt, FaCheck, FaPause } from "react-icons/fa";
 import "./custom.scss";
-import Cbutton from "@/components/basicUI/Cbutton";
 import { FaEllipsis } from "react-icons/fa6";
 import FilePreviewModal from "@/components/FilePreviewModal";
 import SubmissionTable from "./submissionTable";
@@ -26,6 +25,8 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import { getEdiSystemConfig } from "@/services/edi/api";
 import { showError } from "@/hooks/useNotification";
 import EdiConfigForm from "./ediConfigForm";
+import ComboButton from "@/components/comboButton";
+import CdatePicker from "@/components/basicUI/CdatePicker";
 
 type FileLike = {
   name: string;
@@ -155,6 +156,10 @@ function EDISubmissionSetup() {
       setPreviewModalVisible(true);
       message.success({ content: "Đã chọn tệp", key: msgKey, duration: 1.5 });
     }
+  };
+  const [autoPlay, setAutoPlay] = useState(false);
+  const handlePlay = () => {
+    setAutoPlay(!autoPlay);
   };
 
   const handleConfirmFile = () => {
@@ -502,31 +507,11 @@ function EDISubmissionSetup() {
                   }}
                   className="button-area"
                 >
-                  <Cbutton
-                    style={{
-                      textTransform: "uppercase",
-                      letterSpacing: "1px",
-                      padding: "0 20px",
-                      fontSize: "12px",
-                    }}
-                    origin={{ bgcolor: "#bd2319", hoverBgColor: "#bd2319" }}
-                  >
-                    {t("reset")}
-                  </Cbutton>
-                  <Cbutton
-                    style={{
-                      display: "flex",
-                      textTransform: "uppercase",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      color: "white",
-                      padding: "0 20px",
-                      fontSize: "12px",
-                    }}
-                    origin={{ bgcolor: "#0f81ba", hoverBgColor: "#0f81ba" }}
-                  >
-                    {t("save")}
-                  </Cbutton>
+                  <ComboButton
+                    handleResetForm={() => {}}
+                    handleSaveEdiConfig={() => {}}
+                    hideCreateEDI={true}
+                  />
                 </div>
                 {/* </Col> */}
               </Row>
@@ -780,27 +765,21 @@ function EDISubmissionSetup() {
                     <CoperatorSelect
                       isOpr
                       style={{ width: "100%", height: "36px" }}
-                      label={
-                        <>
-                          {t("partner")}
-                          <span style={{ color: "red", marginLeft: "4px" }}>
-                            *
-                          </span>
-                        </>
-                      }
+                      label={t("partner")}
                     />
                   </Col>
-                  <Col xs={24} sm={12} md={4}>
-                    <CInputLabel
+                  <Col xs={24} sm={12} md={5}>
+                    <CdatePicker
                       label={t("resendInterval")}
-                      style={{ width: "100%", height: 38 }}
-                      placeholder=""
+                      picker="time"
+                      style={{ width: "100%", height: "36px" }}
+                      format="HH:mm"
                     />
                   </Col>
 
                   <Col xs={24} sm={4} md={2}>
-                    <div className="play-button">
-                      <FaPlay size={18} />
+                    <div className="play-button" onClick={handlePlay}>
+                      {autoPlay ? <FaPause size={18} /> : <FaPlay size={18} />}
                     </div>
                   </Col>
                 </Row>

@@ -16,6 +16,9 @@ import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { AgGridReact } from "@ag-grid-community/react";
 import { showError } from "@/hooks/useNotification";
+import ContReport from "@/components/report/ContReport";
+import { SumCont } from "@/model/rp/dtoSumCont";
+import dayjs from "dayjs";
 
 interface FormValues {
   fromDate: string,
@@ -30,8 +33,14 @@ function YardTransferOperations() {
   const t = useTranslations("YardTransferOperations");
   const [rowData, setRowData] = useState<any[]>([]);
   const [form] = Form.useForm();
-  const [fullData, setFullData] = useState<any>(null);
   const gridRef = useRef<AgGridReact>(null);
+  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
 
   const fetchDataCus = async (
     fromDate: string,
@@ -66,9 +75,11 @@ function YardTransferOperations() {
     }
   };
 
+ 
+
   const onFinish = (values: FormValues) => {
-    const fromDate = form.getFieldValue("fromDate");
-    const toDate = form.getFieldValue("toDate");
+    const fromDate = startDate ? dayjs(startDate).toISOString() : "";
+    const toDate = endDate ? dayjs(endDate).toISOString() : "";
 
     fetchDataCus(
       fromDate,
@@ -82,19 +93,19 @@ function YardTransferOperations() {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { headerName: t("container"), field: "container" },
-      { headerName: t("operator"), field: "hangKhaiThac" },
-      { headerName: t("ISO size"), field: "kichCoISO" },
-      { headerName: t("fullEmpty"), field: "fe" },
-      { headerName: t("direction"), field: "huong" },
-      { headerName: t("jobType"), field: "loaiCongViec" },
-      { headerName: t("fromPosition"), field: "tuViTri" },
-      { headerName: t("toPosition"), field: "denViTri" },
-      { headerName: t("shipYearTrip"), field: "tauNamChuyen" },
-      { headerName: t("yardCrane"), field: "cauBai" },
-      { headerName: t("tractor"), field: "xeKeo" },
-      { headerName: t("completionDate"), field: "ngayHoanTat" },
-      { headerName: t("note"), field: "ghiChu" },
+      { headerName: t("container"), field: "containerNo" },
+      { headerName: t("operator"), field: "operationCode" },
+      { headerName: t("ISO size"), field: "isoSizeType" },
+      { headerName: t("fullEmpty"), field: "status" },
+      { headerName: t("direction"), field: "containerClass" },
+      { headerName: t("jobType"), field: "cYardJob" },
+      { headerName: t("fromPosition"), field: "oldYardPos" },
+      { headerName: t("toPosition"), field: "yardPosistion" },
+      { headerName: t("shipYearTrip"), field: "shipValue" },
+      { headerName: t("yardCrane"), field: "equPre" },
+      { headerName: t("tractor"), field: "ctractor" },
+      { headerName: t("completionDate"), field: "fdate" },
+      { headerName: t("note"), field: "note" },
     ],
     [t]
   );
@@ -106,29 +117,31 @@ function YardTransferOperations() {
   }, []);
 
   return (
+    <div className="yardTransferOperations-area">
     <LayoutContent
       layoutType={9}
       content1={
         <Form
           form={form}
           onFinish={onFinish}
+          initialValues={{
+            filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+          }}
         >
-          <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
-            <Col style={{ width: "21%" }}>
-              <Form.Item name="">
+          <Row style={{ display: "flex", alignItems: "center", width: "100%" }} gutter={12}>
+            <Col style={{ width: "100%" }}>
+              <Form.Item name="filterDateRange">
                 <CRangePicker
-                  placeholder={[t("fromday"), t("toDate")]}
+                  label={[t("fromday"), t("toDate")]}
                   className="input-field"
                   onChange={(dates) => {
                     if (dates && dates[0] && dates[1]) {
-                      // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                      const fromDate = dates[0].toISOString();
-                      const toDate = dates[1].toISOString();
-                      // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                      form.setFieldsValue({
-                        fromDate,
-                        toDate,
-                      });
+                      // Lấy giá trị timeIn và timeOut dưới dạng ISO string
+                      setStartDate(dates[0]);
+                      setEndDate(dates[1]);
+                    } else {
+                      setStartDate(null);
+                      setEndDate(null);
                     }
                   }}
                   style={{ width: "100%", height: 36 }}
@@ -136,7 +149,7 @@ function YardTransferOperations() {
               </Form.Item>
             </Col>
 
-            <Col style={{ width: "17%" }}>
+            <Col style={{ width: "100%" }}>
               <Form.Item name="operationCode">
                 <CoperatorSelect
                   style={{ width: "100%", height: 36 }}
@@ -144,7 +157,7 @@ function YardTransferOperations() {
                 />
               </Form.Item>
             </Col>
-            <Col style={{ width: "17%" }}>
+            <Col style={{ width: "100%" }}>
               <Form.Item style={{ margin: 0 }} name="isoSizeType">
                 <Cselect
                   label={t("size")}
@@ -161,7 +174,7 @@ function YardTransferOperations() {
                 />
               </Form.Item>
             </Col>
-            <Col style={{ width: "17%" }}>
+            <Col style={{ width: "100%" }}>
               <Form.Item name="status">
                 <CFESelect
                   style={{ width: "100%", height: 36 }}
@@ -180,8 +193,8 @@ function YardTransferOperations() {
               />
             </Col>
 
-            <Col style={{ alignSelf: "flex-start", width: "17%" }} >
-              <Row gutter={12}>
+            <Col style={{ alignSelf: "flex-start", width: "100%" }} >
+             
                 <Col span={24}>
                   <p style={{ fontWeight: 600 }}>
                     {t("transferType")}
@@ -199,14 +212,13 @@ function YardTransferOperations() {
                     {t("differentBAY")}
                   </CcheckBox>
                 </Col>
-              </Row>
             </Col>
-            <Col style={{ width: "10%" }}>
+            <Col>
               <Button
                 className="btn-query"
                 htmlType="submit"
                 style={{
-                  width: "100%",
+                  // width: "100%",
                   padding: "17px",
                   border: "1px solid #EFB008",
                   borderRadius: "4px",
@@ -225,168 +237,27 @@ function YardTransferOperations() {
       }
       content2={
         <>
+          <ContReport
+            fullData={fullData}
+            hiddenItems={["20r", "40r", "45r"]}
+          />
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
             maxRowsVisible={12}
             columnFlex={0}
             gridRef={React.createRef()}
-            showSearch={false}
-                  inputSearchProps={{
-                    id: "filter-text-box",
-                    placeholder: ("Tìm kiếm..."),
-                    onInput: onFilterTextBoxChanged,
-                  }}
+            showSearch={true}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
           />
         </>
       }
-      content3={
-        <div
-          style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-          className=""
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: "16px",
-            }}>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20F:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum20f" initialValue={0} noStyle>
-                      <span>{fullData?.sum20f ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20E:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum20e" initialValue={0} noStyle>
-                      <span>{fullData?.sum20e ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40F:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum40f" initialValue={0} noStyle>
-                      <span>{fullData?.sum40f ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40E:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum40e" initialValue={0} noStyle>
-                      <span>{fullData?.sum40e ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>45F:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum45f" initialValue={0} noStyle>
-                      <span>{fullData?.sum45f ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>45E:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum45e" initialValue={0} noStyle>
-                      <span>{fullData?.sum45e ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalContainers")}:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="totalContainers" initialValue={0} noStyle>
-                      <span>{fullData?.totalContainers ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalTEU")}:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="totalTeu" initialValue={0} noStyle>
-                      <span>{fullData?.totalTeu ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: "2px",
-            }}
-            className=""
-          >
-            <div style={{ display: "flex", gap: "12px" }}>
-              <span><b>{t("totalWeight")}:</b></span>
-              <span>
-                <b>
-                  <Form.Item name="totalWeight" initialValue={0} noStyle>
-                    <span>{fullData?.totalWeight ?? 1}</span>
-                  </Form.Item>
-                </b>
-              </span>
-            </div>
-          </div>
-        </div>
-      }
     />
+    </div>
   );
 }
 

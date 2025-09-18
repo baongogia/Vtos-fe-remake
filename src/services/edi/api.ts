@@ -120,25 +120,58 @@ export const deteleEdiConfig = (id: string) => {
   return api.delete(`/v1/edi/thiet-lap-gui-edi/cau-hinh/${id}`);
 };
 
+export const addScheduleEdiConfig = (data: any) => {
+  return api.post(
+    `/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac-chi-tiet`,
+    { payload: data }
+  );
+};
+
 // payload
 // {
-//   "senderName": "",
-//   "senderEmail": "",
-//   "smtpServer": "",
-//   "smtpPort": "",
-//   "enableSsl": "",
-//   "authUsername": "",
-//   "authPassword": "",
-//   "useSecureAuth": "",
-//   "emailSubject": "",
-//   "emailBody": "",
-//   "intervalHours": "",
-//   "intervalMinutes": "",
-//   "scheduleStartHour": "",
-//   "queryCriteriaType": "",
-//   "gateinTimeoutEnabled": "",
-//   "gateinTimeoutMinutes": ""
+//   "payload": [
+//     {
+//       "unitKey": "",
+//       "ediOperatorScheduleId": "",
+//       "ediTemplateId": "",
+//       "operatorCode": ""
+//     }
+//   ]
 // }
+
+export const updateScheduleEdiConfig = (id: string, data: any) => {
+  return api.put(
+    `/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac-chi-tiet/${id}`,
+    { payload: data }
+  );
+};
+
+export const deteleScheduleEdiConfig = (id: string) => {
+  return api.delete(
+    `/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac-chi-tiet/${id}`
+  );
+};
+
+export const getScheduleEdiConfig = (
+  quicksearchCols?: Array<string>,
+  quicksearch?: Array<string>
+) => {
+  return api.get(
+    `/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac-chi-tiet`,
+    {
+      params: {
+        quicksearchCols,
+        quicksearch,
+      },
+    }
+  );
+};
+
+export const getScheduleEdiConfigById = (id: string) => {
+  return api.get(
+    `/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac-chi-tiet/${id}`
+  );
+};
 
 // Cau hinh EDI
 export const getEdiSystemConfig = (

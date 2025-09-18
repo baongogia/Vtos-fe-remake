@@ -1151,16 +1151,16 @@ export default function BookingRegistration() {
           selectedFromDate,
           selectedToDate,
           undefined,
-          selectedBookingNo,
-          selectedOprCd,
-          selectedShipKey,
-          selectedLocalSztp,
-          selectedPol,
-          selectedPod,
-          selectedFpod,
-          selectedBookingType,
-          selectedCusName,
-          selectedCargoType
+          selectedBookingNo || undefined,
+          selectedOprCd || undefined,
+          selectedShipKey || undefined,
+          selectedLocalSztp || undefined,
+          selectedPol || undefined,
+          selectedPod || undefined,
+          selectedFpod || undefined,
+          selectedBookingType || undefined,
+          selectedCusName || undefined,
+          selectedCargoType || undefined,
         );
         return;
       }
@@ -1175,19 +1175,34 @@ export default function BookingRegistration() {
         selectedFromDate,
         selectedToDate,
         params,
-        selectedBookingNo,
-        selectedOprCd,
-        selectedShipKey,
-        selectedLocalSztp,
-        selectedPol,
-        selectedPod,
-        selectedFpod,
-        selectedBookingType,
-        selectedCusName,
-        selectedCargoType
+        selectedBookingNo || undefined,
+        selectedOprCd || undefined,
+        selectedShipKey || undefined,
+        selectedLocalSztp || undefined,
+        selectedPol || undefined,
+        selectedPod || undefined,
+        selectedFpod || undefined,
+        selectedBookingType || undefined,
+        selectedCusName || undefined,
+        selectedCargoType || undefined,
       );
     },
-    []
+    [
+      selectedFromDate,
+      selectedToDate,
+      selectedBookingNo,
+      selectedOprCd,
+      selectedShipKey,
+      selectedLocalSztp,
+      selectedPol,
+      selectedPod,
+      selectedFpod,
+      selectedBookingType,
+      selectedCusName,
+      selectedCargoType,
+      columnDefs,
+      fetchData
+    ]
   );
 
   const onSelectionChanged = useCallback(() => {

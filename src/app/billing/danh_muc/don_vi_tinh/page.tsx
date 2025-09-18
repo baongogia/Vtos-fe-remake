@@ -497,6 +497,10 @@ const MeasureUnit: React.FC = () => {
     validateRowData,
     rowData,
     duplicateUnitCodes,
+    currentPage,
+    fetchDataCus,
+    pageSize,
+    params,
   ]);
 
   const handleModalOk = useCallback(
@@ -599,7 +603,7 @@ const MeasureUnit: React.FC = () => {
               onSelectionChanged={onSelectionChanged}
               onFillChanges={fillChangesHandler}
               gridRef={gridRef}
-              maxRowsVisible={11.5}
+              maxRowsVisible={16}
               columnFlex={1}
               pagination={true}
               // inputSearchProps={{

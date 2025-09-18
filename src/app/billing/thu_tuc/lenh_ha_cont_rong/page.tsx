@@ -1,42 +1,48 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import LayoutContent from "@/components/layoutContent";
-import PaymentComplete from "@/components/PaymentComplete";
 import { PrintAllTemplates } from "@/app/billing/thu_tuc/_components/TemplatePrintBilling/PrintAllTemplates";
 import TemplateInvoice from "@/app/billing/thu_tuc/_components/TemplatePrintBilling/TemplateInvoice";
+import LayoutContent from "@/components/layoutContent";
+import PaymentComplete from "@/components/PaymentComplete";
 import { showError, showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
 import { PrintOrderResponse } from "@/model/billing/printOrder";
 import {
   dtoFeeCalculation,
-  saveEInvoiceProps,
   saveOrderAndDftProps,
 } from "@/model/billing/TariffResult";
 import {
   getPrintDraftData,
   getPrintOrder,
-  saveEInvoice,
   saveOrderAndDft,
 } from "@/services/billing/api";
 import { waitForRef } from "@/utils/client/waitForRef";
 import { Button, Modal, Steps } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useReactToPrint } from "react-to-print";
 import FeeCalculation from "../_components/FeeCalculation/feeCalculation";
-import { calculateCountBySize, getPayerType } from "../_utils/utils";
-import ActachedServices from "./actachedServices";
-import ContainerList from "./containerList";
-import Filter, { FilterRef } from "./filter";
-import "../_styles/index.scss";
-import { FeeCalculationRef } from "./indexProp";
 import TemporaryReceipt from "../_components/TemplatePrintBilling/TemporaryReceipt";
 import {
   BillingData,
   sampleBillingData,
 } from "../_components/TemplatePrintBilling/types";
+import "../_styles/index.scss";
+import { calculateCountBySize, getPayerType } from "../_utils/utils";
+import ActachedServices from "./actachedServices";
+import ContainerList from "./containerList";
+import Filter, { FilterRef } from "./filter";
+import { FeeCalculationRef } from "./indexProp";
+import {
+  handleAfterPrint,
+  handleBeforePrint,
+  printSingleOrder,
+  printOrderList,
+  invoicePageStyle,
+  receiptPageStyle,
+} from "../_utils/printUtils";
 
-export default function DeliveryOrderContainer() {
+export default function Page() {
   const t = useTranslations("UnloadCont");
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [containerListData, setContainerListData] = useState<ContainerData[]>(
@@ -78,15 +84,6 @@ export default function DeliveryOrderContainer() {
   const getCurrentPaymentType = () => {
     return getPayerInfo().paymentType;
   };
-
-  const handleAfterPrint = useCallback(() => {
-    document.body.style.overflow = "";
-  }, []);
-
-  const handleBeforePrint = useCallback(() => {
-    document.body.style.overflow = "visible";
-    return Promise.resolve();
-  }, []);
 
   const printFn = useReactToPrint({
     contentRef: componentRef,
@@ -227,44 +224,21 @@ export default function DeliveryOrderContainer() {
     }
   };
 
-  const handlePrintSingleOrder = () => {
-    setTemplateType("order");
-    setTimeout(() => {
-      printFn();
-    }, 100);
-  };
+  const handlePrintSingleOrder = () =>
+    printSingleOrder(setTemplateType, printFn);
 
-  const handlePrintOrderList = () => {
-    setTemplateType("lift");
-    setTimeout(() => {
-      printFn();
-    }, 100);
-  };
+  const handlePrintOrderList = () => printOrderList(setTemplateType, printFn);
   const handlePrintInvoice = useReactToPrint({
     contentRef: invoiceRef,
     onBeforePrint: handleBeforePrint,
     onAfterPrint: handleAfterPrint,
-    pageStyle: `
-        @media print {
-          body {
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-        }
-      `,
+    pageStyle: invoicePageStyle,
   });
   const handlePrintReceipt = useReactToPrint({
     contentRef: receiptRef,
     onBeforePrint: handleBeforePrint,
     onAfterPrint: handleAfterPrint,
-    pageStyle: `
-          @media print {
-            body {
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-          }
-        `,
+    pageStyle: receiptPageStyle,
   });
 
   useEffect(() => {
@@ -274,7 +248,8 @@ export default function DeliveryOrderContainer() {
         const res = await getPrintOrder(orderCode);
         const resDft = await getPrintDraftData(draftNo);
         const payload: PrintOrderResponse = res.data;
-        const payloadDft: BillingData = resDft.data;
+        const payloadDft: BillingData = resDft.data[0];
+        console.log("resDft.data", payloadDft);
         setOrderPrintData(payload);
         setOrderPrintDataDft(payloadDft);
       } catch (error) {
@@ -310,33 +285,19 @@ export default function DeliveryOrderContainer() {
           draftTotal: feeCalculation.draftTotal,
         }),
       };
-      const dataSaveEInvoice: saveEInvoiceProps = {
-        cusTaxCode: payloadOrder.taxCode,
-        paymentMethod: feeCalculation ? feeCalculation.pubType : "credit",
-        invType: feeCalculation
-          ? feeCalculation.draftDetails[0].currencyCode
-          : "VND",
-        invoiceDate: new Date().toISOString(),
-        draftDetails: feeCalculation?.draftDetails,
-        draftTotal: feeCalculation?.draftTotal,
-      };
-      if (feeCalculation && feeCalculation.pubType === "e-inv") {
-        const res = await saveEInvoice(dataSaveEInvoice);
-        setOrderCode(res.data.fkey);
+      const res = await saveOrderAndDft(dataSavePayment);
+      console.log("res saveEInvoice", res.data);
+      if (feeCalculation) {
         setIsPaymentCompleted(true);
-        setCurrentStep(3);
       } else {
-        const res = await saveOrderAndDft(dataSavePayment);
-        console.log("res saveEInvoice", res.data);
-        if (feeCalculation) {
-          setIsPaymentCompleted(true);
-        } else {
-          setIsOrderSaved(true);
-        }
-        const pinCode = res.data.dftInfo[0].pinCode || `PIN_${Date.now()}`;
-        setOrderCode(pinCode);
-        setCurrentStep(3);
+        setIsOrderSaved(true);
       }
+      const pinCode = res.data.dftInfo[0].pinCode || `PIN_${Date.now()}`;
+      // Nếu API trả về mảng dftInfo
+      const draftNos = res.data.dftInfo.map((item: any) => item.draftNo);
+      setDraftNo((prev) => [...prev, ...draftNos]);
+      setOrderCode(pinCode);
+      setCurrentStep(3);
       console.log("dataSavePayment", dataSavePayment);
       console.log("feeCalculation", feeCalculation);
       console.log("currentPayload", currentPayload);

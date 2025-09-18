@@ -74,7 +74,7 @@ export const updateContainerListDataWithServices = (
       vgm: container.vgm ? 1 : 0,
       oldStackingAmount: container.stackingAmount || 0,
       shipKey: container.shipKey || "STORE",
-      laneID: "*",
+      laneID: container.laneID || "*",
       attachedServices,
     };
   });

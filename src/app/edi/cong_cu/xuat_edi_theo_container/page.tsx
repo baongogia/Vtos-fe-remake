@@ -7,8 +7,6 @@ import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { FiRotateCcw, FiSend } from "react-icons/fi";
-import Cbutton from "@/components/basicUI/Cbutton";
 import {
   getEdiSystemConfig,
   createEDI,
@@ -24,6 +22,7 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import dayjs from "dayjs";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { cntrJobTypeOptions, isInOutOptions } from "@/model/enumDropdown";
+import ComboButton from "@/components/comboButton";
 
 function ExportEDIByContainer() {
   const t = useTranslations("ExportEDIByContainer");
@@ -411,41 +410,11 @@ function ExportEDIByContainer() {
                 gap: 12,
               }}
             >
-              <Cbutton
-                icon={<FiRotateCcw size={18} />}
-                style={{
-                  textTransform: "uppercase",
-                  letterSpacing: "1px",
-                  padding: "0 24px",
-                }}
-                origin={{
-                  color: "white",
-                  bgcolor: "#c77b10",
-                  hoverBgColor: "#c77b10",
-                }}
-                onClick={handleReset}
-              >
-                {t("reset")}
-              </Cbutton>
-              <Cbutton
-                icon={<FiSend size={18} />}
-                style={{
-                  display: "flex",
-                  textTransform: "uppercase",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  color: "white",
-                  padding: "0 24px",
-                }}
-                origin={{
-                  color: "white",
-                  bgcolor: "#0077B6",
-                  hoverBgColor: "#005B8E",
-                }}
-                onClick={handleCreateEDI}
-              >
-                {t("createEDI")}
-              </Cbutton>
+              <ComboButton
+                handleResetForm={handleReset}
+                handleCreateEDI={handleCreateEDI}
+                hideSave={true}
+              />
               <Button
                 className="btn-query"
                 type="default"

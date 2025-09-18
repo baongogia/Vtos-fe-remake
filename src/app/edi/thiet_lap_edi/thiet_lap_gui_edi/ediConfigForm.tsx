@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import Cbutton from "@/components/basicUI/Cbutton";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CTextAreaLabel from "@/components/basicUI/CTextArea";
+import ComboButton from "@/components/comboButton";
 import { showError, showSuccess } from "@/hooks/useNotification";
 import {
   addEdiConfig,
@@ -38,10 +38,12 @@ function EdiConfigForm() {
           useSecureAuth: allData.useSecureAuth || false,
           emailSubject: allData.emailSubject || "",
           emailBody: allData.emailBody || "",
-          intervalHours: allData.intervalHours
-            ? dayjs().hour(allData.intervalHours).minute(0)
-            : null,
-          intervalMinutes: allData.intervalMinutes || "",
+          intervalHours:
+            allData.intervalHours && allData.intervalMinutes
+              ? dayjs()
+                  .hour(allData.intervalHours)
+                  .minute(allData.intervalMinutes)
+              : null,
           scheduleStartHour: allData.scheduleStartHour || "",
           queryCriteriaType: allData.queryCriteriaType || 1,
           gateinTimeoutEnabled: allData.gateinTimeoutEnabled || false,
@@ -78,8 +80,8 @@ function EdiConfigForm() {
         intervalHours: values.intervalHours
           ? dayjs(values.intervalHours).hour()
           : undefined,
-        intervalMinutes: values.intervalMinutes
-          ? parseInt(values.intervalMinutes, 10)
+        intervalMinutes: values.intervalHours
+          ? dayjs(values.intervalHours).minute()
           : undefined,
         scheduleStartHour: values.scheduleStartHour
           ? parseInt(values.scheduleStartHour, 10)
@@ -153,31 +155,11 @@ function EdiConfigForm() {
         }}
         className="button-area"
       >
-        <Cbutton
-          style={{
-            textTransform: "uppercase",
-            letterSpacing: "1px",
-            padding: "0 24px",
-          }}
-          origin={{ bgcolor: "#bd2319", hoverBgColor: "#bd2319" }}
-          onClick={handleResetForm}
-        >
-          {t("reset")}
-        </Cbutton>
-        <Cbutton
-          style={{
-            display: "flex",
-            textTransform: "uppercase",
-            justifyContent: "center",
-            alignItems: "center",
-            color: "white",
-            padding: "0 24px",
-          }}
-          origin={{ bgcolor: "#0f81ba", hoverBgColor: "#0f81ba" }}
-          onClick={handleSaveEdiConfig}
-        >
-          {t("save")}
-        </Cbutton>
+        <ComboButton
+          handleResetForm={handleResetForm}
+          handleSaveEdiConfig={handleSaveEdiConfig}
+          hideCreateEDI={true}
+        />
       </div>
 
       <Row
@@ -326,7 +308,7 @@ function EdiConfigForm() {
                   rules={[
                     {
                       required: true,
-                      message: "Số giờ khoảng cách không được để trống",
+                      message: "Khoảng thời gian gửi lại không được để trống",
                     },
                   ]}
                 >
@@ -355,13 +337,13 @@ function EdiConfigForm() {
               </Col>
               <Col xs={24} sm={12} md={12}>
                 <Form.Item
-                  name="intervalMinutes"
+                  name="delayMinutes"
                   className="custom-form-item"
                   style={{ marginBottom: 8 }}
                   rules={[
                     {
-                      required: true,
-                      message: "Số phút khoảng cách không được để trống",
+                      required: false,
+                      message: "Số phút độ trễ không được để trống",
                     },
                   ]}
                 >

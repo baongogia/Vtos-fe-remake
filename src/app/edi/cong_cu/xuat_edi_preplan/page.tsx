@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import Cbutton from "@/components/basicUI/Cbutton";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
@@ -10,6 +9,7 @@ import { Col, Row } from "antd";
 import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import "./index.scss";
+import ComboButton from "@/components/comboButton";
 
 function ExportEDIPrePlan() {
   const t = useTranslations("ExportEDIPrePlan");
@@ -134,29 +134,11 @@ function ExportEDIPrePlan() {
                 gap: 12,
               }}
             >
-              <Cbutton
-                style={{
-                  textTransform: "uppercase",
-                  letterSpacing: "1px",
-                  padding: "0 24px",
-                }}
-                origin={{ bgcolor: "#FC9595", hoverBgColor: "#FC9595" }}
-              >
-                {t("reset")}
-              </Cbutton>
-              <Cbutton
-                style={{
-                  display: "flex",
-                  textTransform: "uppercase",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  color: "white",
-                  padding: "0 24px",
-                }}
-                origin={{ bgcolor: "#B9E7F8", hoverBgColor: "#5DC9EF" }}
-              >
-                {t("createEDI")}
-              </Cbutton>
+              <ComboButton
+                handleResetForm={() => {}}
+                handleCreateEDI={() => {}}
+                hideSave={true}
+              />
             </div>
           </Col>
         </Row>

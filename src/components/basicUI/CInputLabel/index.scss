@@ -18,10 +18,10 @@
   }
 
   .input-field[name="driverPhoneNo"] {
-    -moz-appearance: textfield; 
-    -webkit-appearance: textfield; 
+    -moz-appearance: textfield;
+    -webkit-appearance: textfield;
     appearance: textfield;
-    
+
     &::-webkit-outer-spin-button,
     &::-webkit-inner-spin-button {
       -webkit-appearance: none;
@@ -42,7 +42,7 @@
   }
 
   .label.active {
-    top: -6.3px !important;
+    top: -6px !important;
     left: 12px;
     padding: 0 4px;
     font-size: 13px !important;

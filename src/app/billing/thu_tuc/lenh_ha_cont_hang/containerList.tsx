@@ -54,15 +54,8 @@ import {
   useState,
 } from "react";
 import { useSelector } from "react-redux";
-interface ContainerListProps {
-  selectedShipKey: string;
-  rowData: ContainerData[];
-  setRowData: React.Dispatch<React.SetStateAction<ContainerData[]>>;
-  selectedPayer?: string;
-  selectedShipper?: string;
-  paymentType?: string;
-  onPaymentComplete?: (orderCode: string) => void;
-}
+import { ContainerListProps } from "./indexProp";
+
 export interface ContainerListRef {
   validateRows: () => boolean;
   resetData: () => void;
@@ -71,13 +64,7 @@ export interface ContainerListRef {
 
 const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
   function ContainerList(
-    {
-      selectedShipKey,
-      rowData,
-      setRowData,
-      selectedPayer,
-      selectedShipper,
-    }: ContainerListProps,
+    { selectedShipKey, rowData, setRowData, filterRef }: ContainerListProps,
     ref
   ) {
     const mes = useTranslations("HandleNotion");
@@ -97,6 +84,11 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
     const [cargoOptions, setCargoOptions] = useState<
       { label: string; value: string }[]
     >([]);
+    const {
+      paymentObject = "",
+      cargoOwner = "",
+      laneCD = "",
+    } = filterRef?.current?.getFormValues() || {};
     const itemErrorsFromRedux = useSelector(selectAllItemErrors);
     const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
     const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
@@ -971,6 +963,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
         oprOptions,
         podOptions,
         rowOptions,
+        setRowData,
         t,
         terminalptions,
       ]
@@ -1267,6 +1260,8 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           for (let i = 0; i < count; i++) {
             newRows.push({
               unitKey: `${Date.now()}_${i}`,
+              shipKey: selectedShipKey,
+              laneID: laneCD,
               cntrNo: "",
               bookingNo: "",
               oprCd: "",
@@ -1285,8 +1280,8 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
               issueDate: new Date(),
               payerType: "",
               paymentType: "",
-              cusCd: selectedPayer,
-              shipperName: selectedShipper,
+              cusCd: paymentObject || "",
+              shipperName: cargoOwner || "",
               terminalCode: "",
               class: "",
               unno: "",
@@ -1307,7 +1302,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
           showError(mes("error.invalidRowCount"));
         }
       },
-      [mes, selectedShipKey, selectedPayer, selectedShipper, t]
+      [cargoOwner, mes, paymentObject, selectedShipKey, setRowData]
     );
 
     useImperativeHandle(ref, () => ({
