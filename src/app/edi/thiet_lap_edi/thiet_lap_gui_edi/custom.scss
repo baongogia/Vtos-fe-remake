@@ -23,16 +23,20 @@
   }
 
   .play-button {
-    background-color: #1489cc;
+    background: linear-gradient(90deg, #0050b3, #1890ff);
     height: 38px;
     width: 100%;
     border-radius: 8px;
     display: flex;
     justify-content: center;
     align-items: center;
+    transition: all 0.3s ease;
     color: white;
     box-shadow: 0 2px 4px rgba(93, 201, 239, 0.3);
     cursor: pointer;
+    &:hover {
+      transform: translateY(-1px);
+    }
   }
 
   .section-header {
@@ -627,9 +631,9 @@
     border-radius: 6px;
     display: flex;
     width: 100%;
+    z-index: 1;
     justify-content: flex-end;
     flex-wrap: wrap;
-    // margin-top: auto;
     gap: 12px;
   }
   // Custom checkbox

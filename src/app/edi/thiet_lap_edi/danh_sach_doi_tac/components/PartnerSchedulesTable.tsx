@@ -533,7 +533,7 @@ function PartnerSchedulesTable({
   const onFilterTextBoxChanged = useCallback(() => {
     partnerScheduleGridRef.current!.api.setGridOption(
       "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
+      (document.getElementById("filter-text-box-p") as HTMLInputElement).value
     );
   }, []);
 
@@ -562,7 +562,7 @@ function PartnerSchedulesTable({
       columnFlex={1}
       showSearch={true}
       inputSearchProps={{
-        id: "filter-text-box",
+        id: "filter-text-box-p",
         placeholder: t("search"),
         onInput: onFilterTextBoxChanged,
       }}
