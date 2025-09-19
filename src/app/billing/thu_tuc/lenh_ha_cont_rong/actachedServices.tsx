@@ -12,33 +12,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FilterRef } from "./filter";
 import { updateContainerListDataWithServices } from "../_utils/utils";
-
-export interface FeeData {
-  id: string;
-  checkbox?: boolean;
-  feeTicketNo: string;
-  orderNo: string;
-  feeCode: string;
-  feeName: string;
-  unit: string;
-  jobType: string;
-  transportType: string;
-  cargoType: string;
-  isoSize: string;
-  emptyFull: string;
-  domesticForeign: string;
-  quantity: number;
-  unitPrice: number;
-  discountPercent: number;
-  discountPrice: number;
-  priceAfterDiscount: number;
-  amount: number;
-  taxPercent: number;
-  taxAmount: number;
-  totalAmount: number;
-  currency: string;
-  notes?: string;
-}
+import { dtoCjMode } from "../_types";
 
 export interface LocalContainerData {
   id: string;
@@ -144,6 +118,7 @@ export default function ActachedServices({
 
       const payload = {
         cjModeCD: "TRAR",
+        cjModeName: "Trả rỗng",
         dMethodCD: hasBargeInfo ? "BAI-SALAN" : "BAI-XE",
         issueDate: dayjs().toISOString(),
         expDate: filterFormValues.cutoffTime?.toISOString() || "",
@@ -187,7 +162,7 @@ export default function ActachedServices({
         width: 50,
         filter: false,
         pinned: "left",
-        cellRenderer: (params: { value: boolean; data: FeeData }) => (
+        cellRenderer: (params: { value: boolean; data: dtoCjMode }) => (
           <Checkbox
             checked={params.value || false}
             onChange={(e) => {
@@ -247,7 +222,7 @@ export default function ActachedServices({
         headerName: t("cjModeCode"),
         field: "cjModeCode",
         cellStyle: { textDecoration: "underline" },
-        cellRenderer: (params: { value: string; data: FeeData }) => (
+        cellRenderer: (params: { value: string; data: dtoCjMode }) => (
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <EditOutlined
               style={{ color: "#1890ff", cursor: "pointer" }}

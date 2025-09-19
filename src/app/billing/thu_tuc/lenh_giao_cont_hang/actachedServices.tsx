@@ -116,6 +116,8 @@ export default function ActachedServices({
       const taxCode = filterFormValues.taxCode || "";
 
       const payload = {
+        cjModeCD: "LAYN",
+        cjModeName: "Lấy nguyên",
         issueDate: dayjs().toISOString(),
         expDate: filterFormValues.cutoffTime.toISOString() || "",
         oprExpDate: filterFormValues.freeTimeForContainer.toISOString() || "",

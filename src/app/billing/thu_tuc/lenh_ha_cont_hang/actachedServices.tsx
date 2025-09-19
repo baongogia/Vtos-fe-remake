@@ -118,6 +118,10 @@ export default function ActachedServices({
 
       const payload = {
         cjModeCD: filterFormValues.phuongan.split("/")[1] || "",
+        cjModeName:
+          filterFormValues.phuongan.split("/")[1] === "HBAI"
+            ? "Hạ bãi"
+            : "Xuất giao thẳng",
         dMethodCD: hasBargeInfo
           ? filterFormValues.phuongan?.split("/")[3]
           : filterFormValues.phuongan?.split("/")[2],
