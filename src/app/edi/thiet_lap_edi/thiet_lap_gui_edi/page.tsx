@@ -1,36 +1,36 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import LayoutContent from "@/components/layoutContent";
-import {
-  Row,
-  Col,
-  Input,
-  Radio,
-  Checkbox,
-  Button,
-  message,
-  Form,
-  Tooltip,
-} from "antd";
-import { useTranslations } from "next-intl";
-import Title from "antd/es/typography/Title";
-import React, { useEffect, useMemo, useState, useCallback } from "react";
-import { FaPlay, FaFileAlt, FaCheck, FaPause } from "react-icons/fa";
-import "./custom.scss";
-import { FaEllipsis } from "react-icons/fa6";
-import FilePreviewModal from "@/components/FilePreviewModal";
-import SubmissionTable from "./submissionTable";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CdatePicker from "@/components/basicUI/CdatePicker";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import ComboButton from "@/components/comboButton";
+import FilePreviewModal from "@/components/FilePreviewModal";
+import LayoutContent from "@/components/layoutContent";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 import {
   getEdiSystemConfig,
-  updatePartnersList,
   getPartnersListById,
+  updateEdiSendConfig,
 } from "@/services/edi/api";
-import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
+import {
+  Button,
+  Checkbox,
+  Col,
+  Form,
+  Input,
+  message,
+  Radio,
+  Row,
+  Tooltip,
+} from "antd";
+import Title from "antd/es/typography/Title";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FaCheck, FaFileAlt, FaPause, FaPlay } from "react-icons/fa";
+import { FaEllipsis } from "react-icons/fa6";
+import "./custom.scss";
 import EdiConfigForm from "./ediConfigForm";
-import ComboButton from "@/components/comboButton";
-import CdatePicker from "@/components/basicUI/CdatePicker";
+import SubmissionTable from "./submissionTable";
 
 type FileLike = {
   name: string;
@@ -53,6 +53,7 @@ function EDISubmissionSetup() {
   const [previewModalVisible, setPreviewModalVisible] = useState(false);
   const [currentFileInfo, setCurrentFileInfo] = useState<FileInfo | null>(null);
   const [pendingFileField, setPendingFileField] = useState<string>("");
+  const [form] = Form.useForm();
 
   // Handle file picker
   const openNativeFilePicker = async (fieldKey: string) => {
@@ -368,37 +369,44 @@ function EDISubmissionSetup() {
       const response = await getPartnersListById(rowData.id);
       const detailedData = response.data;
 
+      // Tập hợp tất cả templateIds từ tất cả schedules
+      const allTemplateIds: string[] = [];
+      const allTemplateNames: string[] = [];
+
       if (
         detailedData.ediOperatorSchedule &&
         detailedData.ediOperatorSchedule.length > 0
       ) {
-        const schedule = detailedData.ediOperatorSchedule[0];
-        if (
-          schedule.ediOperatorScheduleDtl &&
-          schedule.ediOperatorScheduleDtl.length > 0
-        ) {
-          const templateIds = schedule.ediOperatorScheduleDtl.map(
-            (dtl: any) => dtl.ediTemplateId
-          );
-          setSelectedTemplateIds(templateIds);
+        detailedData.ediOperatorSchedule.forEach((schedule: any) => {
+          if (
+            schedule.ediOperatorScheduleDtls &&
+            schedule.ediOperatorScheduleDtls.length > 0
+          ) {
+            schedule.ediOperatorScheduleDtls.forEach((dtl: any) => {
+              if (
+                dtl.ediTemplateId &&
+                !allTemplateIds.includes(String(dtl.ediTemplateId))
+              ) {
+                allTemplateIds.push(String(dtl.ediTemplateId));
 
-          const templateNames = schedule.ediOperatorScheduleDtl
-            .map((dtl: any) => {
-              if (dtl.ediTemplates && dtl.ediTemplates.length > 0) {
-                return dtl.ediTemplates[0].templateName;
+                // Tìm template name từ templateData
+                const template = templateData.find(
+                  (t) => t.id === String(dtl.ediTemplateId)
+                );
+                if (
+                  template &&
+                  !allTemplateNames.includes(template.templateName)
+                ) {
+                  allTemplateNames.push(template.templateName);
+                }
               }
-              return null;
-            })
-            .filter(Boolean);
-          setSelectedTemplates(templateNames);
-        } else {
-          setSelectedTemplateIds([]);
-          setSelectedTemplates([]);
-        }
-      } else {
-        setSelectedTemplateIds([]);
-        setSelectedTemplates([]);
+            });
+          }
+        });
       }
+
+      setSelectedTemplateIds(allTemplateIds);
+      setSelectedTemplates(allTemplateNames);
     } catch (error: any) {
       showError(error.response?.data?.message);
     }
@@ -415,32 +423,138 @@ function EDISubmissionSetup() {
         const selectedTemplateData = templateData.filter((template) =>
           selectedTemplateIds.includes(template.id)
         );
-        const ediOperatorScheduleDtl = selectedTemplateData.map((template) => ({
-          isDeleted: false,
-          ediOperatorScheduleDtlId: null,
-          operatorCode: row.operatorCode,
-          ediTemplateId: template.id,
-          ediTemplates: [template],
-        }));
+
         const updatedEdiOperatorSchedule =
           row.ediOperatorSchedule?.map((schedule: any) => {
+            const existingDtls = schedule.ediOperatorScheduleDtls || [];
+
+            // Tạo danh sách dtls mới cho schedule
+            const newDtls: any[] = [];
+
+            // Thêm các template được chọn có cùng messageType
+            selectedTemplateData.forEach((template: any) => {
+              if (template.messageType === schedule.messageType) {
+                const existingDtl = existingDtls.find(
+                  (dtl: any) => dtl.ediTemplateId === Number(template.id)
+                );
+
+                newDtls.push({
+                  isDeleted: false,
+                  ediOperatorScheduleDtlId: existingDtl
+                    ? existingDtl.ediOperatorScheduleDtlId ||
+                      existingDtl.id ||
+                      existingDtl.ediOperatorScheduleId
+                    : null,
+                  ediTemplateId: Number(template.id),
+                });
+              }
+            });
+
+            // Đánh dấu xóa những dtl hiện có nhưng không được chọn
+            existingDtls.forEach((dtl: any) => {
+              if (!selectedTemplateIds.includes(String(dtl.ediTemplateId))) {
+                newDtls.push({
+                  isDeleted: true,
+                  ediOperatorScheduleDtlId:
+                    dtl.ediOperatorScheduleDtlId ||
+                    dtl.id ||
+                    dtl.ediOperatorScheduleId,
+                  ediTemplateId: dtl.ediTemplateId,
+                });
+              }
+            });
+
             return {
               ...schedule,
+              isDeleted: false,
               ediOperatorScheduleId: Number(schedule.id),
-              ediOperatorScheduleDtl: ediOperatorScheduleDtl,
+              operatorCode: schedule.operatorCode,
+              messageType: schedule.messageType,
+              timeFrom: schedule.timeFrom,
+              timeTo: schedule.timeTo,
+              strSubject: schedule.strSubject,
+              strBody: schedule.strBody,
+              dateFormat: schedule.dateFormat,
+              beginString: schedule.beginString,
+              fileFormat: schedule.fileFormat,
+              terminalCode: schedule.terminalCode,
+              createdBy: schedule.createdBy,
+              updatedBy: schedule.updatedBy,
+              ediOperatorScheduleDtls: newDtls,
             };
           }) || [];
+
+        // Thêm các schedule mới cho những messageType chưa có
+        const existingMessageTypes = (row.ediOperatorSchedule || []).map(
+          (s: any) => s.messageType
+        );
+        const uniqueMessageTypes = Array.from(
+          new Set(selectedTemplateData.map((t: any) => t.messageType))
+        );
+        const newMessageTypes = uniqueMessageTypes.filter(
+          (messageType) => !existingMessageTypes.includes(messageType)
+        );
+
+        newMessageTypes.forEach((messageType) => {
+          const templatesForMessageType = selectedTemplateData.filter(
+            (t) => t.messageType === messageType
+          );
+          const newDtls = templatesForMessageType.map((template) => ({
+            isDeleted: false,
+            ediOperatorScheduleDtlId: null,
+            ediTemplateId: Number(template.id),
+          }));
+
+          updatedEdiOperatorSchedule.push({
+            isDeleted: false,
+            ediOperatorScheduleId: null,
+            operatorCode: row.operatorCode,
+            messageType: messageType,
+            timeFrom: form.getFieldValue("timeFrom") || "00:00:00",
+            timeTo: form.getFieldValue("timeTo") || "00:00:00",
+            strSubject:
+              form.getFieldValue("strSubject") || `${messageType} Schedule`,
+            strBody:
+              form.getFieldValue("strBody") ||
+              `Auto generated ${messageType} schedule`,
+            dateFormat: form.getFieldValue("dateFormat") || "dd/mm/yyyy",
+            beginString: form.getFieldValue("beginString") || "start",
+            fileFormat: form.getFieldValue("fileFormat") || "xml",
+            terminalCode: row.terminalCode,
+            createdBy: null,
+            updatedBy: null,
+            ediOperatorScheduleDtls: newDtls,
+          });
+        });
 
         return {
           ...row,
           unitKey: `${Date.now()}_${Math.random()}`,
           ediOperatorId: Number(row.id),
+          ftpServer: form.getFieldValue("ftpHost") ?? "sftp://192.168.1.15",
+          ftpUsername: form.getFieldValue("ftpUsername"),
+          ftpPassword: form.getFieldValue("ftpPassword"),
+          isSftp: row.isSftp ?? false,
+          isPrivateKey: row.isPrivateKey ?? false,
+          privateKeyDic: "/path/to/private/key",
+          passPhrase: form.getFieldValue("passPhrase") ?? "mypassphrase",
+          filePath: form.getFieldValue("folder") ?? "/vtos_recieve_edi_file",
+          operatorCode: row.operatorCode,
+          locationId: row.locationId,
+          senderId: row.senderId,
+          description: row.description,
+          email: row.email,
+          ccEmail: row.ccEmail,
+          relatedString: row.relatedString,
+          relatedDateFormat: row.relatedDateFormat,
+          terminalCode: row.terminalCode,
           isAutoStart: row.isAutoStart,
           ediOperatorSchedule: updatedEdiOperatorSchedule,
         };
       });
+      console.log("payload", payload);
 
-      await updatePartnersList(payload);
+      await updateEdiSendConfig(payload);
       showSuccess("Cập nhật thông tin thành công");
 
       setSelectedRows([]);
@@ -470,440 +584,448 @@ function EDISubmissionSetup() {
         content1={<></>}
         content2={<EdiConfigForm />}
         content3={
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 12,
-              position: "relative",
-            }}
-          >
-            {/* FTP Info */}
+          <Form form={form} layout="vertical">
             <div
               style={{
-                overflow: "hidden",
                 display: "flex",
                 flexDirection: "column",
-                marginTop: 16,
+                gap: 12,
+                position: "relative",
               }}
             >
-              <Title level={5} className="card-title">
-                {t("ftpInfo")}
-              </Title>
-              <Row gutter={[8, 8]} wrap>
-                <Col span={4}>
-                  <Form.Item
-                    name="ftpHost"
-                    className="custom-form-item"
-                    style={{ marginBottom: 8 }}
-                  >
-                    <CInputLabel
-                      label={t("ftpHost")}
-                      style={{ width: "100%", maxWidth: "100%" }}
-                    />
-                  </Form.Item>
-                </Col>
-
-                <Col span={8}>
-                  <Row gutter={12}>
-                    <Col xs={24} sm={12} md={12}>
-                      <Form.Item
-                        name="ftpUsername"
-                        className="custom-form-item"
-                        style={{ marginBottom: 8 }}
-                      >
-                        <CInputLabel
-                          label={t("username")}
-                          style={{ width: "100%", maxWidth: "100%" }}
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col xs={24} sm={12} md={12}>
-                      <Form.Item
-                        name="ftpPassword"
-                        className="custom-form-item"
-                        style={{ marginBottom: 8 }}
-                      >
-                        <CInputLabel
-                          label={t("password")}
-                          style={{ width: "100%", maxWidth: "100%" }}
-                        />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                </Col>
-
-                <Col span={12}>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
-                      height: "36px",
-                      width: "100%",
-                    }}
-                  >
-                    <Checkbox
-                      className="custom-checkbox"
-                      style={{ flexShrink: 0 }}
-                    >
-                      {t("secretKey")}
-                    </Checkbox>
-                    <Radio.Group>
-                      <Radio
-                        className="custom-radio"
-                        style={{ fontWeight: 600 }}
-                        value="sftp"
-                      >
-                        {t("sftp")}
-                      </Radio>
-                    </Radio.Group>
-                    <Form.Item
-                      name="secretKey"
-                      className="custom-form-item"
-                      style={{ margin: 0, flex: 1 }}
-                    >
-                      <Input
-                        placeholder=""
-                        style={{
-                          flex: 1,
-                          minWidth: 0,
-                          maxWidth: "calc(100% - 120px)",
-                          border: "1px solid #d9d9d9",
-                        }}
-                        disabled
-                      />
-                    </Form.Item>
-                    <Button
-                      type="primary"
-                      icon={<FaEllipsis />}
-                      onClick={() => openNativeFilePicker("secretKey")}
-                      style={{ flexShrink: 0 }}
-                    />
-                  </div>
-                </Col>
-
-                <Col span={12}>
-                  <Form.Item
-                    name="passPhrase"
-                    className="custom-form-item"
-                    style={{ marginBottom: 8 }}
-                  >
-                    <CInputLabel
-                      label={t("passPhrase")}
-                      style={{ width: "100%", maxWidth: "100%" }}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    name="folder"
-                    className="custom-form-item"
-                    style={{ marginBottom: 8 }}
-                  >
-                    <CInputLabel
-                      label={t("folder")}
-                      style={{ width: "100%", maxWidth: "100%" }}
-                    />
-                  </Form.Item>
-                </Col>
-                {/* <Col span={8}> */}
-                <div
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    right: 0,
-                  }}
-                  className="button-area"
-                >
-                  <ComboButton
-                    handleResetForm={handleResetForm}
-                    handleSaveEdiConfig={handleSave}
-                    hideCreateEDI={true}
-                  />
-                </div>
-                {/* </Col> */}
-              </Row>
-            </div>
-            {/* Template */}
-            <div
-              style={{
-                overflow: "hidden",
-                display: "flex",
-                flexDirection: "column",
-              }}
-            >
-              <Title level={5} className="card-title" style={{ margin: 0 }}>
-                {t("template")}
-              </Title>
-
+              {/* FTP Info */}
               <div
-                className="template-groups-container"
                 style={{
-                  overflow: "auto",
-                  minHeight: "24vh",
-                  maxHeight: "24vh",
+                  overflow: "hidden",
+                  display: "flex",
+                  flexDirection: "column",
+                  marginTop: 16,
                 }}
               >
-                {showCodecoOptions && (
-                  <div className="codeco-options">
-                    <span className="codeco-label">{t("codecoLabel")}</span>
-                    <Radio.Group
-                      value={codecoTransit}
-                      onChange={(e) => setCodecoTransit(e.target.value)}
-                      size="small"
+                <Title level={5} className="card-title">
+                  {t("ftpInfo")}
+                </Title>
+                <Row gutter={[8, 8]} wrap>
+                  <Col span={4}>
+                    <Form.Item
+                      name="ftpHost"
+                      className="custom-form-item"
+                      style={{ marginBottom: 8 }}
                     >
-                      <Radio className="custom-radio" value="all">
-                        {t("codeco.allTransit")}
-                      </Radio>
-                      <Radio className="custom-radio" value="transist">
-                        {t("codeco.transit")}
-                      </Radio>
-                      <Radio className="custom-radio" value="none">
-                        {t("codeco.noneTransit")}
-                      </Radio>
-                    </Radio.Group>
-                  </div>
-                )}
-
-                <div className="template-tabs">
-                  <div className="tabs">
-                    {tabs.map((tab) => (
-                      <div key={tab.key} className="tab-column">
-                        <button
-                          className={`tab ${
-                            activeMessageType === tab.key ? "active" : ""
-                          }`}
-                          onClick={() =>
-                            setActiveMessageType((prev) =>
-                              prev === tab.key ? null : tab.key
-                            )
-                          }
-                        >
-                          <span className="tab-label">{tab.key}</span>
-                          <span className="tab-count">{tab.count}</span>
-                          <Tooltip title="Chọn tất cả">
-                            <div
-                              className="tab-select-all"
-                              style={{
-                                position: "absolute",
-                                right: "8px",
-                                top: "50%",
-                                transform: "translateY(-50%)",
-                                cursor: "pointer",
-                                padding: "4px",
-                                border: "1px solid #666",
-                                borderRadius: "50%",
-                                backgroundColor: isTabAllSelected(tab.key)
-                                  ? "#1890ff"
-                                  : "transparent",
-                                color: isTabAllSelected(tab.key)
-                                  ? "white"
-                                  : "#666",
-                                transition: "all 0.2s ease",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                width: "20px",
-                                height: "20px",
-                                fontSize: "12px",
-                              }}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleTemplateSelectAll(tab.key);
-                              }}
-                            >
-                              <FaCheck />
-                            </div>
-                          </Tooltip>
-                        </button>
-
-                        {activeMessageType === null && (
-                          <div className="tab-list">
-                            {(groupedTemplates[tab.key] as any[])?.map(
-                              (item: any) => (
-                                <div
-                                  key={item.id}
-                                  className={`template-card ${
-                                    selectedTemplateIds.includes(item.id)
-                                      ? "selected"
-                                      : ""
-                                  }`}
-                                  onClick={() => handleTemplateSelect(item.id)}
-                                >
-                                  <div className="template-card-content">
-                                    <div className="template-icon">
-                                      <FaFileAlt />
-                                    </div>
-                                    <div className="template-info">
-                                      <span className="template-name">
-                                        {item.templateName}
-                                      </span>
-                                      <span className="template-type">
-                                        {item.messageType}
-                                      </span>
-                                    </div>
-                                    <div className="selection-indicator">
-                                      {selectedTemplateIds.includes(
-                                        item.id
-                                      ) && <FaCheck />}
-                                    </div>
-                                  </div>
-                                </div>
-                              )
-                            )}
-                          </div>
-                        )}
-
-                        {activeMessageType === tab.key && null}
-                      </div>
-                    ))}
-                    {tabs.length > 0 && activeMessageType && (
-                      <div
-                        className="tab-slider"
-                        style={{
-                          width: `${100 / tabs.length}%`,
-                          transform: `translateX(${activeTabIndex * 100}%)`,
-                        }}
+                      <CInputLabel
+                        label={t("ftpHost")}
+                        style={{ width: "100%", maxWidth: "100%" }}
                       />
-                    )}
+                    </Form.Item>
+                  </Col>
+
+                  <Col span={8}>
+                    <Row gutter={12}>
+                      <Col xs={24} sm={12} md={12}>
+                        <Form.Item
+                          name="ftpUsername"
+                          className="custom-form-item"
+                          style={{ marginBottom: 8 }}
+                        >
+                          <CInputLabel
+                            label={t("username")}
+                            style={{ width: "100%", maxWidth: "100%" }}
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col xs={24} sm={12} md={12}>
+                        <Form.Item
+                          name="ftpPassword"
+                          className="custom-form-item"
+                          style={{ marginBottom: 8 }}
+                        >
+                          <CInputLabel
+                            label={t("password")}
+                            style={{ width: "100%", maxWidth: "100%" }}
+                          />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                  </Col>
+
+                  <Col span={12}>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        height: "36px",
+                        width: "100%",
+                      }}
+                    >
+                      <Checkbox
+                        className="custom-checkbox"
+                        style={{ flexShrink: 0 }}
+                      >
+                        {t("secretKey")}
+                      </Checkbox>
+                      <Radio.Group>
+                        <Radio
+                          className="custom-radio"
+                          style={{ fontWeight: 600 }}
+                          value="sftp"
+                        >
+                          {t("sftp")}
+                        </Radio>
+                      </Radio.Group>
+                      <Form.Item
+                        name="secretKey"
+                        className="custom-form-item"
+                        style={{ margin: 0, flex: 1 }}
+                      >
+                        <Input
+                          placeholder=""
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            maxWidth: "calc(100% - 120px)",
+                            border: "1px solid #d9d9d9",
+                          }}
+                          disabled
+                        />
+                      </Form.Item>
+                      <Button
+                        type="primary"
+                        icon={<FaEllipsis />}
+                        onClick={() => openNativeFilePicker("secretKey")}
+                        style={{ flexShrink: 0 }}
+                      />
+                    </div>
+                  </Col>
+
+                  <Col span={12}>
+                    <Form.Item
+                      name="passPhrase"
+                      className="custom-form-item"
+                      style={{ marginBottom: 8 }}
+                    >
+                      <CInputLabel
+                        label={t("passPhrase")}
+                        style={{ width: "100%", maxWidth: "100%" }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={12}>
+                    <Form.Item
+                      name="folder"
+                      className="custom-form-item"
+                      style={{ marginBottom: 8 }}
+                    >
+                      <CInputLabel
+                        label={t("folder")}
+                        style={{ width: "100%", maxWidth: "100%" }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  {/* <Col span={8}> */}
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                    }}
+                    className="button-area"
+                  >
+                    <ComboButton
+                      handleResetForm={handleResetForm}
+                      handleSaveEdiConfig={handleSave}
+                      hideCreateEDI={true}
+                    />
                   </div>
-                </div>
-
-                {activeMessageType && !isAllTabSelected && (
-                  <Row
-                    gutter={[8, 8]}
-                    wrap
-                    className="group-templates"
-                    style={{ marginTop: 8 }}
-                  >
-                    {(
-                      groupedTemplates[activeMessageType] as any[] | undefined
-                    )?.map((item: any) => (
-                      <Col span={8} key={item.id}>
-                        <div
-                          className={`template-card ${
-                            selectedTemplateIds.includes(item.id)
-                              ? "selected"
-                              : ""
-                          }`}
-                          onClick={() => handleTemplateSelect(item.id)}
-                        >
-                          <div className="template-card-content">
-                            <div className="template-icon">
-                              <FaFileAlt />
-                            </div>
-                            <div className="template-info">
-                              <span className="template-name">
-                                {item.templateName}
-                              </span>
-                              <span className="template-type">
-                                {item.messageType}
-                              </span>
-                            </div>
-                            <div className="selection-indicator">
-                              {selectedTemplateIds.includes(item.id) && (
-                                <FaCheck />
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </Col>
-                    ))}
-                  </Row>
-                )}
-
-                {isAllTabSelected && (
-                  <Row
-                    gutter={[8, 8]}
-                    wrap
-                    className="group-templates"
-                    style={{ marginTop: 8 }}
-                  >
-                    {allTemplates.map((item: any) => (
-                      <Col span={8} key={item.id}>
-                        <div
-                          className={`template-card ${
-                            selectedTemplateIds.includes(item.id)
-                              ? "selected"
-                              : ""
-                          }`}
-                          onClick={() => handleTemplateSelect(item.id)}
-                        >
-                          <div className="template-card-content">
-                            <div className="template-icon">
-                              <FaFileAlt />
-                            </div>
-                            <div className="template-info">
-                              <span className="template-name">
-                                {item.templateName}
-                              </span>
-                              <span className="template-type">
-                                {item.messageType}
-                              </span>
-                            </div>
-                            <div className="selection-indicator">
-                              {selectedTemplateIds.includes(item.id) && (
-                                <FaCheck />
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </Col>
-                    ))}
-                  </Row>
-                )}
+                  {/* </Col> */}
+                </Row>
               </div>
-            </div>
-            {/* Submission */}
-            <div>
-              <Title level={5} className="card-title">
-                {t("submission")}
-              </Title>
+              {/* Template */}
               <div
                 style={{
-                  position: "relative",
-                  height: "100%",
+                  overflow: "hidden",
                   display: "flex",
-                  gap: 12,
                   flexDirection: "column",
                 }}
               >
-                <Row gutter={12} wrap align="middle">
-                  <Col xs={24} sm={12} md={3}>
-                    <CoperatorSelect
-                      isOpr
-                      style={{ width: "100%", height: "36px" }}
-                      label={t("partner")}
-                    />
-                  </Col>
-                  <Col xs={24} sm={12} md={5}>
-                    <CdatePicker
-                      label={t("resendInterval")}
-                      picker="time"
-                      style={{ width: "100%", height: "36px" }}
-                      format="HH:mm"
-                    />
-                  </Col>
+                <Title level={5} className="card-title" style={{ margin: 0 }}>
+                  {t("template")}
+                </Title>
 
-                  <Col xs={24} sm={4} md={2}>
-                    <div className="play-button" onClick={handlePlay}>
-                      {autoPlay ? <FaPause size={18} /> : <FaPlay size={18} />}
+                <div
+                  className="template-groups-container"
+                  style={{
+                    overflow: "auto",
+                    minHeight: "24vh",
+                    maxHeight: "24vh",
+                  }}
+                >
+                  {showCodecoOptions && (
+                    <div className="codeco-options">
+                      <span className="codeco-label">{t("codecoLabel")}</span>
+                      <Radio.Group
+                        value={codecoTransit}
+                        onChange={(e) => setCodecoTransit(e.target.value)}
+                        size="small"
+                      >
+                        <Radio className="custom-radio" value="all">
+                          {t("codeco.allTransit")}
+                        </Radio>
+                        <Radio className="custom-radio" value="transist">
+                          {t("codeco.transit")}
+                        </Radio>
+                        <Radio className="custom-radio" value="none">
+                          {t("codeco.noneTransit")}
+                        </Radio>
+                      </Radio.Group>
                     </div>
-                  </Col>
-                </Row>
+                  )}
 
-                <div style={{ flex: 1, overflow: "auto" }}>
-                  <SubmissionTable
-                    selectedRows={selectedRows}
-                    onSelectionChange={setSelectedRows}
-                    refreshTrigger={refreshTrigger}
-                    onRowClick={handleRowClick}
-                  />
+                  <div className="template-tabs">
+                    <div className="tabs">
+                      {tabs.map((tab) => (
+                        <div key={tab.key} className="tab-column">
+                          <button
+                            className={`tab ${
+                              activeMessageType === tab.key ? "active" : ""
+                            }`}
+                            onClick={() =>
+                              setActiveMessageType((prev) =>
+                                prev === tab.key ? null : tab.key
+                              )
+                            }
+                          >
+                            <span className="tab-label">{tab.key}</span>
+                            <span className="tab-count">{tab.count}</span>
+                            <Tooltip title="Chọn tất cả">
+                              <div
+                                className="tab-select-all"
+                                style={{
+                                  position: "absolute",
+                                  right: "8px",
+                                  top: "50%",
+                                  transform: "translateY(-50%)",
+                                  cursor: "pointer",
+                                  padding: "4px",
+                                  border: "1px solid #666",
+                                  borderRadius: "50%",
+                                  backgroundColor: isTabAllSelected(tab.key)
+                                    ? "#1890ff"
+                                    : "transparent",
+                                  color: isTabAllSelected(tab.key)
+                                    ? "white"
+                                    : "#666",
+                                  transition: "all 0.2s ease",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  width: "20px",
+                                  height: "20px",
+                                  fontSize: "12px",
+                                }}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleTemplateSelectAll(tab.key);
+                                }}
+                              >
+                                <FaCheck />
+                              </div>
+                            </Tooltip>
+                          </button>
+
+                          {activeMessageType === null && (
+                            <div className="tab-list">
+                              {(groupedTemplates[tab.key] as any[])?.map(
+                                (item: any) => (
+                                  <div
+                                    key={item.id}
+                                    className={`template-card ${
+                                      selectedTemplateIds.includes(item.id)
+                                        ? "selected"
+                                        : ""
+                                    }`}
+                                    onClick={() =>
+                                      handleTemplateSelect(item.id)
+                                    }
+                                  >
+                                    <div className="template-card-content">
+                                      <div className="template-icon">
+                                        <FaFileAlt />
+                                      </div>
+                                      <div className="template-info">
+                                        <span className="template-name">
+                                          {item.templateName}
+                                        </span>
+                                        <span className="template-type">
+                                          {item.messageType}
+                                        </span>
+                                      </div>
+                                      <div className="selection-indicator">
+                                        {selectedTemplateIds.includes(
+                                          item.id
+                                        ) && <FaCheck />}
+                                      </div>
+                                    </div>
+                                  </div>
+                                )
+                              )}
+                            </div>
+                          )}
+
+                          {activeMessageType === tab.key && null}
+                        </div>
+                      ))}
+                      {tabs.length > 0 && activeMessageType && (
+                        <div
+                          className="tab-slider"
+                          style={{
+                            width: `${100 / tabs.length}%`,
+                            transform: `translateX(${activeTabIndex * 100}%)`,
+                          }}
+                        />
+                      )}
+                    </div>
+                  </div>
+
+                  {activeMessageType && !isAllTabSelected && (
+                    <Row
+                      gutter={[8, 8]}
+                      wrap
+                      className="group-templates"
+                      style={{ marginTop: 8 }}
+                    >
+                      {(
+                        groupedTemplates[activeMessageType] as any[] | undefined
+                      )?.map((item: any) => (
+                        <Col span={8} key={item.id}>
+                          <div
+                            className={`template-card ${
+                              selectedTemplateIds.includes(item.id)
+                                ? "selected"
+                                : ""
+                            }`}
+                            onClick={() => handleTemplateSelect(item.id)}
+                          >
+                            <div className="template-card-content">
+                              <div className="template-icon">
+                                <FaFileAlt />
+                              </div>
+                              <div className="template-info">
+                                <span className="template-name">
+                                  {item.templateName}
+                                </span>
+                                <span className="template-type">
+                                  {item.messageType}
+                                </span>
+                              </div>
+                              <div className="selection-indicator">
+                                {selectedTemplateIds.includes(item.id) && (
+                                  <FaCheck />
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </Col>
+                      ))}
+                    </Row>
+                  )}
+
+                  {isAllTabSelected && (
+                    <Row
+                      gutter={[8, 8]}
+                      wrap
+                      className="group-templates"
+                      style={{ marginTop: 8 }}
+                    >
+                      {allTemplates.map((item: any) => (
+                        <Col span={8} key={item.id}>
+                          <div
+                            className={`template-card ${
+                              selectedTemplateIds.includes(item.id)
+                                ? "selected"
+                                : ""
+                            }`}
+                            onClick={() => handleTemplateSelect(item.id)}
+                          >
+                            <div className="template-card-content">
+                              <div className="template-icon">
+                                <FaFileAlt />
+                              </div>
+                              <div className="template-info">
+                                <span className="template-name">
+                                  {item.templateName}
+                                </span>
+                                <span className="template-type">
+                                  {item.messageType}
+                                </span>
+                              </div>
+                              <div className="selection-indicator">
+                                {selectedTemplateIds.includes(item.id) && (
+                                  <FaCheck />
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </Col>
+                      ))}
+                    </Row>
+                  )}
+                </div>
+              </div>
+              {/* Submission */}
+              <div>
+                <Title level={5} className="card-title">
+                  {t("submission")}
+                </Title>
+                <div
+                  style={{
+                    position: "relative",
+                    height: "100%",
+                    display: "flex",
+                    gap: 12,
+                    flexDirection: "column",
+                  }}
+                >
+                  <Row gutter={12} wrap align="middle">
+                    <Col xs={24} sm={12} md={3}>
+                      <CoperatorSelect
+                        isOpr
+                        style={{ width: "100%", height: "36px" }}
+                        label={t("partner")}
+                      />
+                    </Col>
+                    <Col xs={24} sm={12} md={5}>
+                      <CdatePicker
+                        label={t("resendInterval")}
+                        picker="time"
+                        style={{ width: "100%", height: "36px" }}
+                        format="HH:mm"
+                      />
+                    </Col>
+
+                    <Col xs={24} sm={4} md={2}>
+                      <div className="play-button" onClick={handlePlay}>
+                        {autoPlay ? (
+                          <FaPause size={18} />
+                        ) : (
+                          <FaPlay size={18} />
+                        )}
+                      </div>
+                    </Col>
+                  </Row>
+
+                  <div style={{ flex: 1, overflow: "auto" }}>
+                    <SubmissionTable
+                      selectedRows={selectedRows}
+                      onSelectionChange={setSelectedRows}
+                      refreshTrigger={refreshTrigger}
+                      onRowClick={handleRowClick}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </Form>
         }
       />
       <FilePreviewModal
