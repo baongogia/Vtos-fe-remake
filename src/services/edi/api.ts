@@ -2,6 +2,7 @@
 import api from "@/config/axios";
 import { dtoCallsignByOPR } from "@/model/edi/category/callSignByOPR";
 import { dtoPartnersList } from "@/model/edi/ediSetting/partnersList";
+import { dtoEdiSendConfig } from "@/model/edi/sendConfig/sendConfig";
 import { dtoFileNameList } from "@/model/edi/tool/fileFormat";
 
 // Chuyển đổi mã
@@ -74,6 +75,12 @@ export const addPartnersList = (data: dtoPartnersList[]) => {
 
 export const updatePartnersList = (data: dtoPartnersList[]) => {
   return api.put(`/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac`, {
+    payload: data,
+  });
+};
+
+export const updateEdiSendConfig = (data: dtoEdiSendConfig[]) => {
+  return api.put(`/v1/edi/thiet-lap-gui-edi/thiet-lap-gui-edi`, {
     payload: data,
   });
 };

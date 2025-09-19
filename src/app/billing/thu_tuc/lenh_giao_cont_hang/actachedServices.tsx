@@ -126,8 +126,8 @@ export default function ActachedServices({
         retExpDate: !filterFormValues.isEmptyReturn
           ? ""
           : filterFormValues.returnDeadline.toISOString(),
-        do: filterFormValues.deliveryOrder || "",
         retNote: filterFormValues.emptyReturnNote || "",
+        do: filterFormValues.deliveryOrder || "",
         isTruckBarge: hasBargeInfo ? "B" : "T",
         ...(hasBargeInfo && {
           bargeCd: filterFormValues.bargeCd || "",

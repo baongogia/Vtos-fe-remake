@@ -21,7 +21,6 @@ interface ContReportProps {
   hiddenItems?: string[];
 }
 
-
 const ContReport: React.FC<ContReportProps> = ({ fullData, hiddenItems }) => {
   const t = useTranslations("YardStorageReport");
 

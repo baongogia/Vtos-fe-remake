@@ -44,6 +44,10 @@ export default function ContainerList({
   useEffect(() => {
     fetchAllOptions();
   }, []);
+  console.log(
+    "filterRef.current?.getFormValues().isExportContainer",
+    filterRef.current?.getFormValues().isExportContainer
+  );
 
   const gridRef = useRef<AgGridReact>(null);
   const [fe] = useState([
@@ -219,7 +223,7 @@ export default function ContainerList({
         setRowData(remainingData);
         setRowSelected(0);
 
-        // NEW: Update excludedIds for ContainerInfo to uncheck deleted rows
+        // Remove deleted containers from excludedIds so they can be selected again
         if (onUpdateExcludedIds) {
           const deletedIds = selectedRows.map((item) => item.id);
           onUpdateExcludedIds(deletedIds);

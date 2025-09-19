@@ -818,6 +818,7 @@ export const getYardDropOffOrPickupStatistics = (
 
 // Đão chuyển trên bãi
 export const getYardTransferOperations = (
+  searchFilter: SearchFilter[] = [],
   fromDate: string,
   toDate: string,
   operationCode?: string,
@@ -825,7 +826,8 @@ export const getYardTransferOperations = (
   fullEmpty?: string,
   yardJob?: string
 ) => {
-  let url = `/v1/report/dao-chuyen-tren-bai/detail?`;
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/report/dao-chuyen-tren-bai/detail?${queryString}`;
   url += `&fromDate=${fromDate}`;
   url += `&toDate=${toDate}`;
   if (operationCode) {
@@ -1937,4 +1939,47 @@ export const getContainerThroughputReportPortDetail = (
 // Thiet ke mau bao cao
 export const createReportDesign = (data: any) => {
   return api.post("/v1/category/report-template", data);
+};
+
+
+// Báo cáo đóng rút
+export const getStuffingUnstuffingReport = (
+  searchFilter: SearchFilter[] = [],
+  fromDate: string,
+  toDate: string,
+  selectType?: string,
+  operationCode?: string,
+  cjModeCode?: string,
+  dMethodCode?: string,
+  isoSizeType?: string[],
+  isLocal?: string,
+  paymentType?: string,
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/report/san-luong-dong-rut/detail?${queryString}`;
+  url += `&fromDate=${fromDate}`;
+  url += `&toDate=${toDate}`;
+  if (selectType) {
+    url += `&selectType=${selectType}`;
+  }
+  if (operationCode) {
+    url += `&operationCode=${operationCode}`;
+  }
+  if (cjModeCode) {
+    url += `&cjModeCode=${cjModeCode}`;
+  }
+  if (dMethodCode) {
+    url += `&dMethodCode=${dMethodCode}`;
+  }
+  if (isoSizeType !== undefined && isoSizeType.length > 0) {
+    url +=
+      (url ? "&" : "") + isoSizeType.map((id) => `isoSizeType=${id}`).join("&");
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (paymentType) {
+    url += `&paymentType=${paymentType}`;
+  }
+  return api.get(url);
 };

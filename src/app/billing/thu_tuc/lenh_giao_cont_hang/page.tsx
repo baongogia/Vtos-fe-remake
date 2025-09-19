@@ -199,6 +199,21 @@ export default function Page() {
     }
   };
 
+  // Handle removing deleted container IDs from excludedIds
+  const handleRemoveFromExcludedIds = (idsToRemove: string[]) => {
+    setExcludedIds((prevExcludedIds) =>
+      prevExcludedIds.filter((id) => !idsToRemove.includes(id))
+    );
+  };
+
+  // Handle adding container IDs to excludedIds when selected
+  const handleAddToExcludedIds = (idsToAdd: string[]) => {
+    setExcludedIds((prevExcludedIds) => {
+      const newIds = idsToAdd.filter((id) => !prevExcludedIds.includes(id));
+      return [...prevExcludedIds, ...newIds];
+    });
+  };
+
   const handleCreateNewOrder = () => {
     setContainerListData([]);
     setCurrentStep(0);
@@ -341,7 +356,7 @@ export default function Page() {
           rowData={containerListData}
           setRowData={setContainerListData}
           filterRef={filterRef}
-          onUpdateExcludedIds={(ids: string[]) => setExcludedIds(ids)}
+          onUpdateExcludedIds={handleRemoveFromExcludedIds}
         />
       );
     }
@@ -353,7 +368,7 @@ export default function Page() {
             rowData={containerListData}
             setRowData={setContainerListData}
             filterRef={filterRef}
-            onUpdateExcludedIds={(ids: string[]) => setExcludedIds(ids)}
+            onUpdateExcludedIds={handleRemoveFromExcludedIds}
           />
         );
       case 1:
@@ -478,6 +493,7 @@ export default function Page() {
             disabled={currentStep >= 1}
             excludedIds={excludedIds}
             setContainerListData={setContainerListData}
+            onAddToExcludedIds={handleAddToExcludedIds}
           />
         </div>
       }

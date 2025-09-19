@@ -3,10 +3,9 @@
 import LayoutContent from "@/components/layoutContent";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import "./style.scss";
-import { Button, Col, Divider, Form, Row } from "antd";
+import { Button, Col, Divider, Form, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
-import CcheckBox from "@/components/basicUI/CcheckBox";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
 import CRangePicker from "@/components/basicUI/CrangePicker";
@@ -15,7 +14,7 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { AgGridReact } from "@ag-grid-community/react";
-import { showError } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import ContReport from "@/components/report/ContReport";
 import { SumCont } from "@/model/rp/dtoSumCont";
 import dayjs from "dayjs";
@@ -31,6 +30,7 @@ interface FormValues {
 
 function YardTransferOperations() {
   const t = useTranslations("YardTransferOperations");
+  const mes = useTranslations("HandleNotion");
   const [rowData, setRowData] = useState<any[]>([]);
   const [form] = Form.useForm();
   const gridRef = useRef<AgGridReact>(null);
@@ -51,9 +51,9 @@ function YardTransferOperations() {
     yardJob?: string,
   ) => {
     try {
-      // const searchFilter: any = [];
+      const searchFilter: any = [];
       const res = await getYardTransferOperations(
-        // searchFilter,
+        searchFilter,
         fromDate,
         toDate,
         operationCode,
@@ -61,21 +61,28 @@ function YardTransferOperations() {
         fullEmpty,
         yardJob,
       );
-      if (res.data && res.data.data) {
-        setRowData(res.data.data);
+      const allData = res.data.data;
 
+      if (allData.length > 0) {
+        setRowData(allData);
+        showSuccess(mes("successs"));
       } else {
-        console.error("🚨 API response is missing data:", res);
+        setRowData([]);
+        showWarning(mes("nofind"));
       }
 
       setFullData(res.data.sumCont);
-      console.log("fullData", res.data.sumCont);
     } catch (error: any) {
-      showError(error.response.data);
+      const msg =
+        error?.response?.data?.message ??
+        error?.response?.data ??
+        error?.message ??
+        JSON.stringify(error);
+      showError(msg);
     }
   };
 
- 
+
 
   const onFinish = (values: FormValues) => {
     const fromDate = startDate ? dayjs(startDate).toISOString() : "";
@@ -118,145 +125,140 @@ function YardTransferOperations() {
 
   return (
     <div className="yardTransferOperations-area">
-    <LayoutContent
-      layoutType={9}
-      content1={
-        <Form
-          form={form}
-          onFinish={onFinish}
-          initialValues={{
-            filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
-          }}
-        >
-          <Row style={{ display: "flex", alignItems: "center", width: "100%" }} gutter={12}>
-            <Col style={{ width: "100%" }}>
-              <Form.Item name="filterDateRange">
-                <CRangePicker
-                  label={[t("fromday"), t("toDate")]}
-                  className="input-field"
-                  onChange={(dates) => {
-                    if (dates && dates[0] && dates[1]) {
-                      // Lấy giá trị timeIn và timeOut dưới dạng ISO string
-                      setStartDate(dates[0]);
-                      setEndDate(dates[1]);
-                    } else {
-                      setStartDate(null);
-                      setEndDate(null);
-                    }
-                  }}
-                  style={{ width: "100%", height: 36 }}
-                />
-              </Form.Item>
-            </Col>
+      <LayoutContent
+        layoutType={3}
+        content1={
+          <Form
+            form={form}
+            onFinish={onFinish}
+            initialValues={{
+              filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+              yardJob: "CUNGBAY",
+            }}
+          >
+            <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
+              <Col style={{ width: "100%" }}>
+                <Form.Item name="filterDateRange">
+                  <CRangePicker
+                    label={[t("fromday"), t("toDate")]}
+                    className="input-field"
+                    onChange={(dates) => {
+                      if (dates && dates[0] && dates[1]) {
+                        // Lấy giá trị timeIn và timeOut dưới dạng ISO string
+                        setStartDate(dates[0]);
+                        setEndDate(dates[1]);
+                      } else {
+                        setStartDate(null);
+                        setEndDate(null);
+                      }
+                    }}
+                    style={{ width: "100%", height: 36 }}
+                  />
+                </Form.Item>
+              </Col>
 
-            <Col style={{ width: "100%" }}>
-              <Form.Item name="operationCode">
-                <CoperatorSelect
-                  style={{ width: "100%", height: 36 }}
-                  label={t("operator")}
-                />
-              </Form.Item>
-            </Col>
-            <Col style={{ width: "100%" }}>
-              <Form.Item style={{ margin: 0 }} name="isoSizeType">
-                <Cselect
-                  label={t("size")}
+              <Col style={{ width: "100%" }}>
+                <Form.Item name="operationCode">
+                  <CoperatorSelect
+                    style={{ width: "100%", height: 36 }}
+                    label={t("operator")}
+                    isOpr
+                  />
+                </Form.Item>
+              </Col>
+              <Col style={{ width: "100%" }}>
+                <Form.Item style={{ margin: 0 }} name="isoSizeType">
+                  <Cselect
+                    label={t("size")}
+                    style={{
+                      width: "100%",
+                      height: "36px",
+                    }}
+                    options={[
+                      { value: null, label: "*" },
+                      { value: "20", label: "20" },
+                      { value: "40", label: "40" },
+                      { value: "45", label: "45" },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+              <Col style={{ width: "100%" }}>
+                <Form.Item name="fullEmpty">
+                  <CFESelect
+                    style={{ width: "100%", height: 36 }}
+                    label="F/E"
+                  />
+                </Form.Item>
+              </Col>
+
+              <Col className="gutter-row" span={0.5}>
+                <Divider
+                  type="vertical"
                   style={{
-                    width: "100%",
-                    height: "36px",
+                    height: 36,
+                    margin: 0,
                   }}
-                  options={[
-                    { value: null, label: "*" },
-                    { value: "20", label: "20" },
-                    { value: "40", label: "40" },
-                    { value: "45", label: "45" },
-                  ]}
                 />
-              </Form.Item>
-            </Col>
-            <Col style={{ width: "100%" }}>
-              <Form.Item name="status">
-                <CFESelect
-                  style={{ width: "100%", height: 36 }}
-                  label={t("F/E")}
-                />
-              </Form.Item>
-            </Col>
+              </Col>
 
-            <Col className="gutter-row" span={0.5}>
-              <Divider
-                type="vertical"
-                style={{
-                  height: 36,
-                  margin: 0,
-                }}
-              />
-            </Col>
-
-            <Col style={{ alignSelf: "flex-start", width: "100%" }} >
-             
-                <Col span={24}>
+              <Col style={{ width: "max-content", display: "flex", flexDirection: "column" }} >
+                <div style={{ width: "max-content" }}>
                   <p style={{ fontWeight: 600 }}>
                     {t("transferType")}
                   </p>
-                </Col>
-
-                <Col span={12}>
-                  <CcheckBox className="custom-checkbox">
-                    {t("sameBAY")}
-                  </CcheckBox>
-                </Col>
-
-                <Col span={12}>
-                  <CcheckBox className="custom-checkbox">
-                    {t("differentBAY")}
-                  </CcheckBox>
-                </Col>
-            </Col>
-            <Col>
-              <Button
-                className="btn-query"
-                htmlType="submit"
-                style={{
-                  // width: "100%",
-                  padding: "17px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  color: "#EFB008",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                }}
-              >
-                <AiOutlineLoading3Quarters size={20} /> {t("query")}
-              </Button>
-            </Col>
-          </Row>
-        </Form>
-      }
-      content2={
-        <>
-          <ContReport
-            fullData={fullData}
-            hiddenItems={["20r", "40r", "45r"]}
-          />
-          <AgGridComponent
-            rowData={rowData}
-            columnDefs={columnDefs}
-            maxRowsVisible={12}
-            columnFlex={0}
-            gridRef={React.createRef()}
-            showSearch={true}
-            inputSearchProps={{
-              id: "filter-text-box",
-              placeholder: ("Tìm kiếm..."),
-              onInput: onFilterTextBoxChanged,
-            }}
-          />
-        </>
-      }
-    />
+                </div>
+                <Form.Item name="yardJob" style={{ margin: 0, width: "max-content" }}>
+                  <Radio.Group style={{ display: "flex", gap: 10 }} >
+                    <Radio value={"CUNGBAY"}>{t("sameBAY")}</Radio>
+                    <Radio value={"KHACBAY"}>{t("differentBAY")}</Radio>
+                  </Radio.Group>
+                </Form.Item>
+              </Col>
+              <Col>
+                <Button
+                  className="btn-query"
+                  htmlType="submit"
+                  style={{
+                    // width: "100%",
+                    padding: "17px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    color: "#EFB008",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                </Button>
+              </Col>
+            </Row>
+          </Form>
+        }
+        content2={
+          <>
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              maxRowsVisible={12}
+              columnFlex={0}
+              gridRef={React.createRef()}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: ("Tìm kiếm..."),
+                onInput: onFilterTextBoxChanged,
+              }}
+            />
+            <ContReport
+              fullData={fullData}
+              hiddenItems={["20r", "40r", "45r"]}
+            />
+          </>
+        }
+      />
     </div>
   );
 }
