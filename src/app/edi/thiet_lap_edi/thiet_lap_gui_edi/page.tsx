@@ -31,6 +31,7 @@ import { FaEllipsis } from "react-icons/fa6";
 import "./custom.scss";
 import EdiConfigForm from "./ediConfigForm";
 import SubmissionTable from "./submissionTable";
+import { dtoEdiSendConfig } from "@/model/edi/sendConfig/sendConfig";
 
 type FileLike = {
   name: string;
@@ -419,13 +420,15 @@ function EDISubmissionSetup() {
         return;
       }
 
-      const payload = selectedRows.map((row) => {
+      const payload: dtoEdiSendConfig[] = selectedRows.map((row) => {
+        const { id, ...rowWithoutId } = row;
         const selectedTemplateData = templateData.filter((template) =>
           selectedTemplateIds.includes(template.id)
         );
 
         const updatedEdiOperatorSchedule =
           row.ediOperatorSchedule?.map((schedule: any) => {
+            const { id, ...scheduleWithoutId } = schedule;
             const existingDtls = schedule.ediOperatorScheduleDtls || [];
 
             // Tạo danh sách dtls mới cho schedule
@@ -465,9 +468,9 @@ function EDISubmissionSetup() {
             });
 
             return {
-              ...schedule,
+              ...scheduleWithoutId,
               isDeleted: false,
-              ediOperatorScheduleId: Number(schedule.id),
+              ediOperatorScheduleId: Number(id),
               operatorCode: schedule.operatorCode,
               messageType: schedule.messageType,
               timeFrom: schedule.timeFrom,
@@ -501,13 +504,13 @@ function EDISubmissionSetup() {
           );
           const newDtls = templatesForMessageType.map((template) => ({
             isDeleted: false,
-            ediOperatorScheduleDtlId: null,
+            // ediOperatorScheduleDtlId: null,
             ediTemplateId: Number(template.id),
           }));
 
           updatedEdiOperatorSchedule.push({
             isDeleted: false,
-            ediOperatorScheduleId: null,
+            // ediOperatorScheduleId: null,
             operatorCode: row.operatorCode,
             messageType: messageType,
             timeFrom: form.getFieldValue("timeFrom") || "00:00:00",
@@ -521,16 +524,16 @@ function EDISubmissionSetup() {
             beginString: form.getFieldValue("beginString") || "start",
             fileFormat: form.getFieldValue("fileFormat") || "xml",
             terminalCode: row.terminalCode,
-            createdBy: null,
-            updatedBy: null,
+            // createdBy: null,
+            // updatedBy: null,
             ediOperatorScheduleDtls: newDtls,
           });
         });
 
         return {
-          ...row,
+          ...rowWithoutId,
           unitKey: `${Date.now()}_${Math.random()}`,
-          ediOperatorId: Number(row.id),
+          ediOperatorId: Number(id),
           ftpServer: form.getFieldValue("ftpHost") ?? "sftp://192.168.1.15",
           ftpUsername: form.getFieldValue("ftpUsername"),
           ftpPassword: form.getFieldValue("ftpPassword"),
