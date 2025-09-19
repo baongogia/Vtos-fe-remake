@@ -16,6 +16,7 @@ interface PaymentCompletePageProps {
   subtitle?: string;
   paymentType?: string;
   feeCalculation?: any;
+  isPaymentCompleted?: boolean;
 }
 
 const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
@@ -29,8 +30,10 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
   subtitle = "Giao dịch đã được thực hiện thành công!",
   paymentType,
   feeCalculation,
+  isPaymentCompleted,
 }) => {
   const { pubType } = feeCalculation || {};
+  console.log({ isPaymentCompleted });
 
   const printMenuItems: MenuProps["items"] = [
     {
@@ -85,26 +88,30 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
               IN LỆNH <DownOutlined />
             </Button>
           </Dropdown>
-          {pubType === "e-inv" ? (
-            <Button
-              type="primary"
-              size="large"
-              onClick={onPrintInvoice}
-              className="print-btn"
-              style={{ display: paymentType === "C" ? "none" : "inline-flex" }}
-            >
-              IN HÓA ĐƠN
-            </Button>
-          ) : (
-            <Button
-              type="primary"
-              size="large"
-              onClick={onPrintReceipt}
-              className="print-btn"
-            >
-              IN PHIẾU TÍNH CƯỚC
-            </Button>
-          )}
+          {isPaymentCompleted ? (
+            pubType === "e-inv" ? (
+              <Button
+                type="primary"
+                size="large"
+                onClick={onPrintInvoice}
+                className="print-btn"
+                style={{
+                  display: paymentType === "C" ? "none" : "inline-flex",
+                }}
+              >
+                IN HÓA ĐƠN
+              </Button>
+            ) : (
+              <Button
+                type="primary"
+                size="large"
+                onClick={onPrintReceipt}
+                className="print-btn"
+              >
+                IN PHIẾU TÍNH CƯỚC
+              </Button>
+            )
+          ) : null}
         </div>
       </div>
     </div>

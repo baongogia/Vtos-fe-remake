@@ -79,6 +79,10 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
           };
           setCurrentDataFee(res.data);
           setPayloadFree(payloadFree);
+          if (res.data.error && res.data.error.length > 0) {
+            const errorMessage = res.data.error.join("\n");
+            showWarning(errorMessage);
+          }
 
           // Call the callback to update parent state
           if (onDataFeeChange) {
