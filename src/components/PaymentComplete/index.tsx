@@ -4,6 +4,7 @@ import React from "react";
 import { Button, QRCode, Dropdown, MenuProps } from "antd";
 import { CheckCircleOutlined, DownOutlined } from "@ant-design/icons";
 import "./index.scss";
+import { printEInvoice } from "@/services/billing/api";
 
 interface PaymentCompletePageProps {
   orderCode?: string;
@@ -20,11 +21,10 @@ interface PaymentCompletePageProps {
 }
 
 const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
-  orderCode = "10524051362840",
+  orderCode = "",
   onCreateNew,
   onPrintSingleOrder,
   onPrintOrderList,
-  onPrintInvoice,
   onPrintReceipt,
   title = "HOÀN THÀNH !",
   subtitle = "Giao dịch đã được thực hiện thành công!",
@@ -33,7 +33,102 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
   isPaymentCompleted,
 }) => {
   const { pubType } = feeCalculation || {};
-  console.log({ isPaymentCompleted });
+
+  const printPDF = (name: string, content: string) => {
+    console.log("printPDF - name:", name);
+    console.log("printPDF - content type:", typeof content);
+    console.log("printPDF - content length:", content?.length);
+
+    try {
+      if (!content) {
+        console.error("Content is empty!");
+        return;
+      }
+
+      // Xử lý base64 string
+      let base64Data = content;
+
+      // Loại bỏ data URL prefix nếu có
+      if (content.startsWith("data:")) {
+        base64Data = content.split(",")[1];
+      }
+
+      console.log("base64Data length:", base64Data.length);
+
+      // Chuyển base64 thành binary
+      const binaryString = atob(base64Data);
+      const bytes = new Uint8Array(binaryString.length);
+
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+
+      console.log("bytes length:", bytes.length);
+
+      // Tạo blob từ binary data
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      console.log("blob size:", blob.size);
+
+      if (blob.size === 0) {
+        console.error("Blob is empty after processing!");
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const newWindow = window.open(url, "_blank");
+
+      if (newWindow) {
+        newWindow.onload = () => {
+          setTimeout(() => {
+            newWindow.print();
+          }, 1000);
+        };
+
+        // Cleanup URL sau 10 giây
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+        }, 10000);
+      } else {
+        console.log("Popup blocked, fallback to download");
+        // Fallback: download file
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+    } catch (error) {
+      console.error("Error in printPDF:", error);
+    }
+  };
+
+  const handlePrintInvoice = async (orderCode: string) => {
+    try {
+      const data = {
+        sfkey: orderCode,
+        number: 1,
+      };
+      const res = await printEInvoice(data);
+
+      if (res && res.data) {
+        if (!res.data.name) {
+          console.error("Missing name in response");
+          return;
+        }
+        if (!res.data.content) {
+          console.error("Missing content in response");
+          return;
+        }
+        printPDF(res.data.name, res.data.content);
+      } else {
+        console.error("Invalid response structure");
+      }
+    } catch (error) {
+      console.log("error printEInvoice", error);
+    }
+  };
 
   const printMenuItems: MenuProps["items"] = [
     {
@@ -93,7 +188,7 @@ const PaymentComplete: React.FC<PaymentCompletePageProps> = ({
               <Button
                 type="primary"
                 size="large"
-                onClick={onPrintInvoice}
+                onClick={() => handlePrintInvoice(orderCode)}
                 className="print-btn"
                 style={{
                   display: paymentType === "C" ? "none" : "inline-flex",

@@ -50,14 +50,19 @@ import AssignBooking from "./assign";
 import ModalContPicker from "./chooseContModal";
 import FilterBooking from "./filter";
 import "./index.scss";
+import dayjs from "dayjs";
 
 export default function BookingRegistration() {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("BookingRegistration");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
-  const [selectedFromDate, setSelectedFromDate] = useState("");
-  const [selectedToDate, setSelectedToDate] = useState("");
+  const [selectedFromDate, setSelectedFromDate] = useState(
+    dayjs().startOf("day").toISOString()
+  );
+  const [selectedToDate, setSelectedToDate] = useState(
+    dayjs().endOf("day").toISOString()
+  );
   const [selectedBookingNo, setSelectedBookingNo] = useState("");
   const [selectedOprCd, setSelectedOprCd] = useState("");
   const [selectedLocalSztp, setSelectedLocalSztp] = useState("");
@@ -108,8 +113,6 @@ export default function BookingRegistration() {
   const [selectCargoTypeOptions, setSelectCargoTypeOptions] = useState<
     { label: string; value: string }[]
   >([]);
-
-  console.log("selectedBookingType", selectedBookingType);
 
   const fetchOperatorFilter = async () => {
     try {
@@ -211,8 +214,6 @@ export default function BookingRegistration() {
       cusName?: string,
       cargoType?: string
     ) => {
-      console.log("fetchData called with:", bookingType);
-
       try {
         const searchFilter: any = [];
         if (bookingNo)
@@ -1160,7 +1161,7 @@ export default function BookingRegistration() {
           selectedFpod || undefined,
           selectedBookingType || undefined,
           selectedCusName || undefined,
-          selectedCargoType || undefined,
+          selectedCargoType || undefined
         );
         return;
       }
@@ -1184,7 +1185,7 @@ export default function BookingRegistration() {
         selectedFpod || undefined,
         selectedBookingType || undefined,
         selectedCusName || undefined,
-        selectedCargoType || undefined,
+        selectedCargoType || undefined
       );
     },
     [
@@ -1201,7 +1202,7 @@ export default function BookingRegistration() {
       selectedCusName,
       selectedCargoType,
       columnDefs,
-      fetchData
+      fetchData,
     ]
   );
 

@@ -16,7 +16,7 @@ import { Button, Col, Row } from "antd";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import { AgGridReact } from "@ag-grid-community/react";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
-import { FileHandler } from "./fileHandler";
+import { FileHandler } from "../../../../utils/client/printFile/fileHandler";
 import { getFile } from "@/services/ca/api";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import dayjs from "dayjs";

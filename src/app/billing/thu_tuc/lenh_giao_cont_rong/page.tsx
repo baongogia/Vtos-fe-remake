@@ -256,7 +256,6 @@ export default function DeliveryOrderContainer() {
         ) {
           const resDft = await getPrintDraftData(draftNo);
           const payloadDft: BillingData = resDft.data[0];
-          console.log("resDft.data", payloadDft);
           setOrderPrintDataDft(payloadDft);
         }
         const payload: PrintOrderResponse = res.data;
@@ -295,7 +294,6 @@ export default function DeliveryOrderContainer() {
         }),
       };
       const res = await saveOrderAndDft(dataSavePayment);
-      console.log("res saveEInvoice", res.data);
       if (feeCalculation) {
         setIsPaymentCompleted(true);
       } else {
@@ -307,9 +305,6 @@ export default function DeliveryOrderContainer() {
       setDraftNo((prev) => [...prev, ...draftNos]);
       setOrderCode(pinCode);
       setCurrentStep(3);
-      console.log("dataSavePayment", dataSavePayment);
-      console.log("feeCalculation", feeCalculation);
-      console.log("currentPayload", currentPayload);
       return;
     } catch (error: any) {
       showWarning(error.response?.data?.message || "Lỗi khi tính cước");
