@@ -82,6 +82,76 @@ export const detelePartnersList = (id: string) => {
   return api.delete(`/v1/edi/thiet-lap-gui-edi/danh-sach-hang-khai-thac/${id}`);
 };
 
+// {
+//   "payload": [
+//     {
+//       "unitKey": "",
+//       "ediOperatorId": 1,
+//       "operatorCode": "MSC",
+//       "locationId": "string",
+//       "senderId": "string",
+//       "isSender": true,
+//       "description": "string",
+//       "email": "string",
+//       "ccEmail": "string",
+//       "relatedString": "string",
+//       "relatedDateFormat": "string",
+//       "prepartionDate": "string",
+//       "ftpServer": "string",
+//       "ftpUsername": "string",
+//       "ftpPassword": "string",
+//       "isSftp": true,
+//       "isPrivateKey": true,
+//       "privateKeyDic": "string",
+//       "passPhrase": "string",
+//       "filePath": "string",
+//       "isAutoStart": true,
+//       "ediOperatorSchedule": [
+//         {
+//           "isDeleted": false,
+//           "ediOperatorScheduleId": 1,
+//           "messageType": "CODECO",
+//           "strSubject": "Subject",
+//           "strBody": "content",
+//           "dateFormat": "ddMMyyyy",
+//           "beginString": "CODECO_VN",
+//           "fromDateFormat": "ddMMyyyyHHmmss",
+//           "toDateFormat": "ddMMyyyyHHmmss",
+//           "fileFormat": "B",
+//           "transistType": "A",
+//           "ediOperatorScheduleDtls": [
+//             {
+//               "isDeleted": false,
+//               "ediOperatorScheduleDtlId": 1,
+//               "operatorCode": "MSC",
+//               "ediTemplateId": 1,
+//               "ediTemplates": [
+//                 {
+//                   "isDeleted": false,
+//                   "ediTemplateId": 1,
+//                   "templateName": "CODECO_GIE",
+//                   "messageType": "CODECO",
+//                   "queryContent": "SELECT * FROM dbo.Users",
+//                   "ediTemplateDtls": [
+//                     {
+//                       "isDeleted": false,
+//                       "ediTemplateDtlId": 1,
+//                       "rowType": "H",
+//                       "rowName": "EDI Template Detail Name",
+//                       "orderNo": 1,
+//                       "valueExpress": "EDI Template Detail Value Express"
+//                     }
+//                   ]
+//                 }
+//               ]
+//             }
+//           ]
+//         }
+//       ]
+//     }
+//   ]
+// }
+
 // Định dạng file EDI
 export const getEDIFileFormat = (partnerType: string) => {
   return api.get(`/v1/edi/file-format-list?partnerType=${partnerType}`);
@@ -124,52 +194,6 @@ export const addScheduleEdiConfig = (data: any) => {
   return api.post(
     `/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac-chi-tiet`,
     { payload: data }
-  );
-};
-
-// payload
-// {
-//   "payload": [
-//     {
-//       "unitKey": "",
-//       "ediOperatorScheduleId": "",
-//       "ediTemplateId": "",
-//       "operatorCode": ""
-//     }
-//   ]
-// }
-
-export const updateScheduleEdiConfig = (id: string, data: any) => {
-  return api.put(
-    `/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac-chi-tiet/${id}`,
-    { payload: data }
-  );
-};
-
-export const deteleScheduleEdiConfig = (id: string) => {
-  return api.delete(
-    `/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac-chi-tiet/${id}`
-  );
-};
-
-export const getScheduleEdiConfig = (
-  quicksearchCols?: Array<string>,
-  quicksearch?: Array<string>
-) => {
-  return api.get(
-    `/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac-chi-tiet`,
-    {
-      params: {
-        quicksearchCols,
-        quicksearch,
-      },
-    }
-  );
-};
-
-export const getScheduleEdiConfigById = (id: string) => {
-  return api.get(
-    `/v1/edi/thiet-lap-gui-edi/lich-trinh-theo-hang-khai-thac-chi-tiet/${id}`
   );
 };
 

@@ -22,8 +22,12 @@ import { FaEllipsis } from "react-icons/fa6";
 import FilePreviewModal from "@/components/FilePreviewModal";
 import SubmissionTable from "./submissionTable";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import { getEdiSystemConfig } from "@/services/edi/api";
-import { showError } from "@/hooks/useNotification";
+import {
+  getEdiSystemConfig,
+  updatePartnersList,
+  getPartnersListById,
+} from "@/services/edi/api";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 import EdiConfigForm from "./ediConfigForm";
 import ComboButton from "@/components/comboButton";
 import CdatePicker from "@/components/basicUI/CdatePicker";
@@ -42,6 +46,7 @@ interface FileInfo {
   lastModified: Date;
   content?: string;
 }
+
 function EDISubmissionSetup() {
   const t = useTranslations("EDISubmissionSetup");
   const [, setSelectedFiles] = useState<Record<string, FileLike>>({});
@@ -49,6 +54,7 @@ function EDISubmissionSetup() {
   const [currentFileInfo, setCurrentFileInfo] = useState<FileInfo | null>(null);
   const [pendingFileField, setPendingFileField] = useState<string>("");
 
+  // Handle file picker
   const openNativeFilePicker = async (fieldKey: string) => {
     try {
       const input = document.createElement("input");
@@ -157,10 +163,6 @@ function EDISubmissionSetup() {
       message.success({ content: "Đã chọn tệp", key: msgKey, duration: 1.5 });
     }
   };
-  const [autoPlay, setAutoPlay] = useState(false);
-  const handlePlay = () => {
-    setAutoPlay(!autoPlay);
-  };
 
   const handleConfirmFile = () => {
     if (currentFileInfo && pendingFileField) {
@@ -186,8 +188,13 @@ function EDISubmissionSetup() {
     setPendingFileField("");
   };
 
+  const [autoPlay, setAutoPlay] = useState(false);
+
   const [templateData, setTemplateData] = useState<any[]>([]);
   const [selectedTemplates, setSelectedTemplates] = useState<Array<string>>([]);
+  const [selectedRows, setSelectedRows] = useState<any[]>([]);
+  const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
+
   const [selectedTemplateIds, setSelectedTemplateIds] = useState<Array<string>>(
     []
   );
@@ -197,8 +204,13 @@ function EDISubmissionSetup() {
   const [codecoTransit, setCodecoTransit] = useState<
     "all" | "transist" | "none"
   >("all");
-  console.log({ selectedTemplates });
 
+  // Handle play
+  const handlePlay = () => {
+    setAutoPlay(!autoPlay);
+  };
+
+  // Handle fetch template
   const fetchTemplate = useCallback(async () => {
     try {
       const res = await getEdiSystemConfig();
@@ -234,7 +246,7 @@ function EDISubmissionSetup() {
     });
   };
 
-  // Group templates by messageType
+  // Handle display templates
   const groupedTemplates = templateData.reduce((acc, template) => {
     const messageType = template.messageType || "Other";
     if (!acc[messageType]) {
@@ -321,17 +333,6 @@ function EDISubmissionSetup() {
     }
   };
 
-  // Disable scroll
-  useEffect(() => {
-    document.body.style.overflowX = "hidden";
-    document.documentElement.style.overflowX = "hidden";
-
-    return () => {
-      document.body.style.overflowX = "auto";
-      document.documentElement.style.overflowX = "auto";
-    };
-  }, []);
-
   const isTabAllSelected = (tabKey: string) => {
     // Get current tab templates
     const currentTabTemplates =
@@ -348,6 +349,114 @@ function EDISubmissionSetup() {
       selectedInCurrentTab.length === currentTabIds.length &&
       currentTabIds.length > 0
     );
+  };
+
+  // Disable scroll
+  useEffect(() => {
+    document.body.style.overflowX = "hidden";
+    document.documentElement.style.overflowX = "hidden";
+
+    return () => {
+      document.body.style.overflowX = "auto";
+      document.documentElement.style.overflowX = "auto";
+    };
+  }, []);
+
+  // Handle logic
+  const handleRowClick = async (rowData: any) => {
+    try {
+      const response = await getPartnersListById(rowData.id);
+      const detailedData = response.data;
+
+      if (
+        detailedData.ediOperatorSchedule &&
+        detailedData.ediOperatorSchedule.length > 0
+      ) {
+        const schedule = detailedData.ediOperatorSchedule[0];
+        if (
+          schedule.ediOperatorScheduleDtl &&
+          schedule.ediOperatorScheduleDtl.length > 0
+        ) {
+          const templateIds = schedule.ediOperatorScheduleDtl.map(
+            (dtl: any) => dtl.ediTemplateId
+          );
+          setSelectedTemplateIds(templateIds);
+
+          const templateNames = schedule.ediOperatorScheduleDtl
+            .map((dtl: any) => {
+              if (dtl.ediTemplates && dtl.ediTemplates.length > 0) {
+                return dtl.ediTemplates[0].templateName;
+              }
+              return null;
+            })
+            .filter(Boolean);
+          setSelectedTemplates(templateNames);
+        } else {
+          setSelectedTemplateIds([]);
+          setSelectedTemplates([]);
+        }
+      } else {
+        setSelectedTemplateIds([]);
+        setSelectedTemplates([]);
+      }
+    } catch (error: any) {
+      showError(error.response?.data?.message);
+    }
+  };
+
+  const handleSave = async () => {
+    try {
+      if (selectedRows.length === 0) {
+        showInfo("Vui lòng chọn ít nhất một dòng để lưu");
+        return;
+      }
+
+      const payload = selectedRows.map((row) => {
+        const selectedTemplateData = templateData.filter((template) =>
+          selectedTemplateIds.includes(template.id)
+        );
+        const ediOperatorScheduleDtl = selectedTemplateData.map((template) => ({
+          isDeleted: false,
+          ediOperatorScheduleDtlId: null,
+          operatorCode: row.operatorCode,
+          ediTemplateId: template.id,
+          ediTemplates: [template],
+        }));
+        const updatedEdiOperatorSchedule =
+          row.ediOperatorSchedule?.map((schedule: any) => {
+            return {
+              ...schedule,
+              ediOperatorScheduleId: Number(schedule.id),
+              ediOperatorScheduleDtl: ediOperatorScheduleDtl,
+            };
+          }) || [];
+
+        return {
+          ...row,
+          unitKey: `${Date.now()}_${Math.random()}`,
+          ediOperatorId: Number(row.id),
+          isAutoStart: row.isAutoStart,
+          ediOperatorSchedule: updatedEdiOperatorSchedule,
+        };
+      });
+
+      await updatePartnersList(payload);
+      showSuccess("Cập nhật thông tin thành công");
+
+      setSelectedRows([]);
+      setSelectedTemplateIds([]);
+      setSelectedTemplates([]);
+
+      setRefreshTrigger((prev) => prev + 1);
+    } catch (error: any) {
+      showError(error.response?.data?.message);
+    }
+  };
+
+  const handleResetForm = () => {
+    setSelectedRows([]);
+    setSelectedTemplateIds([]);
+    setSelectedTemplates([]);
   };
 
   return (
@@ -508,8 +617,8 @@ function EDISubmissionSetup() {
                   className="button-area"
                 >
                   <ComboButton
-                    handleResetForm={() => {}}
-                    handleSaveEdiConfig={() => {}}
+                    handleResetForm={handleResetForm}
+                    handleSaveEdiConfig={handleSave}
                     hideCreateEDI={true}
                   />
                 </div>
@@ -785,7 +894,12 @@ function EDISubmissionSetup() {
                 </Row>
 
                 <div style={{ flex: 1, overflow: "auto" }}>
-                  <SubmissionTable />
+                  <SubmissionTable
+                    selectedRows={selectedRows}
+                    onSelectionChange={setSelectedRows}
+                    refreshTrigger={refreshTrigger}
+                    onRowClick={handleRowClick}
+                  />
                 </div>
               </div>
             </div>
