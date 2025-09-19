@@ -173,14 +173,20 @@ const TemplateOrder = React.forwardRef<HTMLDivElement, TemplateOrderProps>(
               <div className="field-line">
                 <span className="label">Giá trị đến:</span>
                 <span className="value">
-                  Lưu bãi:{" "}
+                  <span style={{ fontSize: "12px" }}> Lưu bãi: </span>
                   <span>{isInvalidDate(expiryDate) ? "" : expiryDate}</span>
                 </span>
               </div>
               <div className="field-sublabel">
                 <em>Valid Until:</em>
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{" "}
-                <span style={{ fontWeight: "400", fontStyle: "normal" }}>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{" "}
+                <span
+                  style={{
+                    fontWeight: "400",
+                    fontStyle: "normal",
+                    fontSize: "12px",
+                  }}
+                >
                   Lưu cont
                 </span>
               </div>
