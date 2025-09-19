@@ -7,7 +7,17 @@ import InputBarge from "@/components/chooseBarge";
 import { ContainerData } from "@/model/billing/containerData";
 import { getContainerData } from "@/services/billing/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Card, Col, Divider, Form, Modal, Row, Tooltip } from "antd";
+import {
+  Button,
+  Card,
+  Col,
+  Divider,
+  Form,
+  Modal,
+  Radio,
+  Row,
+  Tooltip,
+} from "antd";
 import { CheckboxChangeEvent } from "antd/lib";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
@@ -15,22 +25,16 @@ import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
 import { MdSwapHorizontalCircle } from "react-icons/md";
 import ContainerGrid from "./ContainerInFo";
-import { FilterProps } from "./indexProp";
+import { FilterProps, FilterRef } from "./indexProp";
 import Cselect from "@/components/basicUI/Cselect";
 import {
   getEmptyReturnLocation,
   getTransshipment,
 } from "@/services/selectTableApi";
 import { showWarning } from "@/hooks/useNotification";
-
-// Add ref type
-export interface FilterRef {
-  submitForm: () => void;
-  getFormValues: () => any;
-  validateForm: () => Promise<boolean>;
-  resetForm: () => void;
-  handleCreateNewOrder: () => void;
-}
+import InputPayer from "@/components/choosePayer";
+import { PayerData } from "@/model/billing/payerData";
+import { getPayerType } from "../_utils/utils";
 
 const Filter = forwardRef<FilterRef, FilterProps>(
   ({ disabled = false, setContainerListData, excludedIds }, ref) => {
@@ -63,6 +67,21 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         bargeYear: barge?.year,
         bargeTrip: barge?.trip,
       });
+    };
+    const [selectedPayer, setSelectedPayer] = useState<PayerData | null>(null);
+    const [paymentType, setPaymentType] = useState<string>("C");
+
+    const handleSelectPayer = (payer: PayerData) => {
+      form.setFieldsValue({
+        paymentObject: payer?.cusCD,
+        paymentObjectName: payer?.cusName,
+        paymentType: payer?.paymentType === "Thu sau" ? "C" : "M",
+        address: payer?.address,
+      });
+      console.log("Selected payer:", payer);
+
+      setPaymentType(payer?.paymentType === "Thu sau" ? "C" : "M");
+      setSelectedPayer(payer);
     };
     const fetchFiter = async () => {
       try {
@@ -167,7 +186,15 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         form.submit();
       },
       getFormValues: () => {
-        return form.getFieldsValue();
+        const formValues = form.getFieldsValue();
+        return {
+          ...formValues,
+          paymentType: paymentType,
+          selectedPayer: selectedPayer,
+          payerType: getPayerType(selectedPayer),
+          taxCode: selectedPayer?.vatCode || "",
+          isExportContainer: isExportContainer,
+        };
       },
       resetForm: () => {
         form.resetFields();
@@ -189,6 +216,10 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         }
       },
       handleCreateNewOrder,
+      getPayerInfo: () => ({
+        payer: selectedPayer,
+        paymentType: paymentType,
+      }),
     }));
 
     // Add form submit handler
@@ -583,17 +614,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     </Form.Item>
                   </Col>
 
-                  <Col span={24}>
-                    <Divider
-                      style={{
-                        color: "orange",
-                        fontWeight: "bold",
-                        borderColor: "orange",
-                      }}
-                    >
-                      Phương thức vận chuyển
-                    </Divider>
-                  </Col>
                   <Col span={6}>
                     <Form.Item name="barge" valuePropName="checked">
                       <CcheckBox onChange={handleBargeCheckboxChange}>
@@ -610,6 +630,72 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     </Form.Item>
                   </Col>
                 </Row>
+              </Col>
+              <Col span={24}>
+                <Divider
+                  style={{
+                    color: "orange",
+                    fontWeight: "bold",
+                    borderColor: "orange",
+                  }}
+                >
+                  Đối tượng thanh toán
+                </Divider>
+              </Col>
+              <Col span={12}>
+                <Form.Item
+                  name="paymentObject"
+                  rules={[
+                    {
+                      required: true,
+                      message: t("paymentObjectRequired"),
+                    },
+                  ]}
+                >
+                  <InputPayer
+                    onSelectPayer={handleSelectPayer}
+                    value={
+                      selectedPayer
+                        ? (selectedPayer as PayerData).cusCD || ""
+                        : ""
+                    }
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="paymentType">
+                  <Radio.Group
+                    options={[
+                      { value: "C", label: "Thu sau" },
+                      { value: "M", label: "Thu ngay" },
+                    ]}
+                    onChange={(e) => {
+                      setPaymentType(e.target.value);
+                    }}
+                    defaultValue="C"
+                    value={paymentType}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                {selectedPayer && (
+                  <div className="info-grid">
+                    {/* <div className="info-item">
+                      <span className="label">{t("taxCode")}:</span>
+                      <span className="value">{selectedPayer?.vatCode}</span>
+                    </div> */}
+
+                    <div className="info-item-full">
+                      <span className="label">{t("customer")}:</span>
+                      <span className="value">{selectedPayer?.cusName}</span>
+                    </div>
+
+                    <div className="info-item-full">
+                      <span className="label">{t("address")}:</span>
+                      <span className="value">{selectedPayer?.address}</span>
+                    </div>
+                  </div>
+                )}
               </Col>
             </Row>
           </Card>

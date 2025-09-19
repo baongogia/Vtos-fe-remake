@@ -272,9 +272,9 @@ export default function Page() {
       };
       const dataSavePayment: saveOrderAndDftProps = {
         eir: payloadOrder,
+        stackingAmount: countBySize,
         pubType: feeCalculation ? feeCalculation.pubType : "credit",
         ...(feeCalculation && {
-          stackingAmount: countBySize,
           draftDetails: feeCalculation.draftDetails,
           draftTotal: feeCalculation.draftTotal,
         }),
@@ -372,6 +372,7 @@ export default function Page() {
                 onPrintReceipt={handlePrintReceipt}
                 paymentType={getCurrentPaymentType()}
                 feeCalculation={feeCalculation}
+                isPaymentCompleted={isPaymentCompleted}
                 title={
                   isPaymentCompleted
                     ? "THANH TOÁN HOÀN TẤT!"

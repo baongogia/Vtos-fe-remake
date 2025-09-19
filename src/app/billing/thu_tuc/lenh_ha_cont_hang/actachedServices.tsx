@@ -122,7 +122,7 @@ export default function ActachedServices({
           ? filterFormValues.phuongan?.split("/")[3]
           : filterFormValues.phuongan?.split("/")[2],
         issueDate: dayjs().toISOString(),
-        expDate: filterFormValues.cutoffTime?.toISOString() || "",
+        // expDate: filterFormValues.cutoffTime?.toISOString() || "",
         do: filterFormValues.deliveryOrder || "",
         blNo: filterFormValues.blNo || "",
         bookingNo: filterFormValues.bookingNumber || "",

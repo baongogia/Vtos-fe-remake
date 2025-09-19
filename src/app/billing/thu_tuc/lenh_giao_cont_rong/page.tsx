@@ -29,7 +29,6 @@ import {
 import { calculateCountBySize, getPayerType } from "../_utils/utils";
 import ActachedServices from "./actachedServices";
 import ContainerList from "./containerList";
-import FeeCalculation from "./feeCalculation";
 import Filter, { FilterRef } from "./filter";
 import "./index.scss";
 import { FeeCalculationRef } from "./indexProp";
@@ -41,6 +40,7 @@ import {
   invoicePageStyle,
   receiptPageStyle,
 } from "../_utils/printUtils";
+import FeeCalculation from "../_components/FeeCalculation/feeCalculation";
 
 export default function DeliveryOrderContainer() {
   const t = useTranslations("UnloadCont");
@@ -282,9 +282,9 @@ export default function DeliveryOrderContainer() {
       };
       const dataSavePayment: saveOrderAndDftProps = {
         eir: payloadOrder,
+        stackingAmount: countBySize,
         pubType: feeCalculation ? feeCalculation.pubType : "credit",
         ...(feeCalculation && {
-          stackingAmount: countBySize,
           draftDetails: feeCalculation.draftDetails,
           draftTotal: feeCalculation.draftTotal,
         }),
@@ -313,6 +313,8 @@ export default function DeliveryOrderContainer() {
 
   const handlePayment = async () => {
     try {
+      setIsOrderSaved(false);
+      setCurrentStep(2);
       // Đợi FeeCalculation component được mount và ref được set
       try {
         const feeCalculationComponent = await waitForRef(feeCalculationRef);
@@ -376,6 +378,7 @@ export default function DeliveryOrderContainer() {
                 onPrintReceipt={handlePrintReceipt}
                 paymentType={getCurrentPaymentType()}
                 feeCalculation={feeCalculation}
+                isPaymentCompleted={isPaymentCompleted}
                 title={
                   isPaymentCompleted
                     ? "THANH TOÁN HOÀN TẤT!"
