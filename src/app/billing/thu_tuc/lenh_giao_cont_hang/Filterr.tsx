@@ -37,7 +37,10 @@ import { PayerData } from "@/model/billing/payerData";
 import { getPayerType } from "../_utils/utils";
 
 const Filter = forwardRef<FilterRef, FilterProps>(
-  ({ disabled = false, setContainerListData, excludedIds }, ref) => {
+  (
+    { disabled = false, setContainerListData, excludedIds, onAddToExcludedIds },
+    ref
+  ) => {
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
     const [showBargeInput, setShowBargeInput] = useState(false);
@@ -291,7 +294,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           billOfLading: res.data.data?.[0].blNo,
           cargoOwner: res.data.data?.[0].shipperName,
         });
-      } catch (error) {
+      } catch (error: any) {
+        showWarning(error.response?.data?.message || "Lỗi khi tìm container");
         console.error("Error fetching container data:", error);
       }
     };
@@ -309,8 +313,16 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           if (prev.some((item) => item.id === containerItems.id)) return prev;
           return [...prev, containerItems];
         });
+        // Thêm ID vào excludedIds để không cho chọn lại trong ContainerInFo
+        if (
+          onAddToExcludedIds &&
+          containerItems.id &&
+          !excludedIds?.includes(containerItems.id)
+        ) {
+          onAddToExcludedIds([containerItems.id]);
+        }
       }
-    }, [containerItems, setContainerListData]);
+    }, [containerItems, setContainerListData, onAddToExcludedIds, excludedIds]);
 
     return (
       <>
