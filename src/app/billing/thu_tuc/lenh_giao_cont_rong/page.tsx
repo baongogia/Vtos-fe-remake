@@ -299,7 +299,7 @@ export default function DeliveryOrderContainer() {
       } else {
         setIsOrderSaved(true);
       }
-      const pinCode = res.data.dftInfo[0].pinCode || `PIN_${Date.now()}`;
+      const pinCode = res.data.dftInfo[0].pinCode || res.data.invInfo.fkey;
       // Nếu API trả về mảng dftInfo
       const draftNos = res.data.dftInfo.map((item: any) => item.draftNo);
       setDraftNo((prev) => [...prev, ...draftNos]);

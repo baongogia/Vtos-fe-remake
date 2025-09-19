@@ -216,6 +216,7 @@ export default function BookingRegistration() {
     ) => {
       try {
         const searchFilter: any = [];
+        if (!filterAction) return;
         if (bookingNo)
           searchFilter.push({
             key: "bookingNo",
@@ -292,7 +293,7 @@ export default function BookingRegistration() {
         showError(error?.message || String(error));
       }
     },
-    [mes]
+    [mes, filterAction]
   );
 
   const handleOpenShipModal = useCallback((node: any, data: any) => {
@@ -825,44 +826,6 @@ export default function BookingRegistration() {
       handleOpenShipModal,
     ]
   );
-
-  useEffect(() => {
-    if (filterAction) {
-      fetchData(
-        selectedFromDate,
-        selectedToDate,
-        params,
-        selectedBookingNo,
-        selectedOprCd,
-        selectedShipKey,
-        selectedLocalSztp,
-        selectedPol,
-        selectedPod,
-        selectedFpod,
-        selectedBookingType,
-        selectedCusName,
-        selectedCargoType
-      );
-
-      setFilterAction(false);
-    }
-  }, [
-    filterAction,
-    selectedFromDate,
-    selectedToDate,
-    selectedBookingNo,
-    selectedOprCd,
-    selectedPol,
-    selectedPod,
-    selectedFpod,
-    selectedBookingType,
-    selectedCusName,
-    selectedCargoType,
-    fetchData,
-    params,
-    selectedLocalSztp,
-    selectedShipKey,
-  ]);
 
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
