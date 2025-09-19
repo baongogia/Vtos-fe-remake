@@ -207,6 +207,11 @@ export const saveEInvoice = (data: saveEInvoiceProps) => {
   return api.post("/v1/billing/hoa-don/inv-draft/publish-inv-draft", data);
 };
 
+//in hóa đơn
+export const printEInvoice = (data: { sfkey: string; number: number }) => {
+  return api.post(`/v1/billing/hoa-don/inv-draft/print-inv-draft`, data);
+};
+
 // Unit Code
 export const getUnitCodes = (
   searchFilter: SearchFilter[] = [],

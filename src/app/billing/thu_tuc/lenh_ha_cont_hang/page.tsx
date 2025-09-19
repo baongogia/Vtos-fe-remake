@@ -240,17 +240,22 @@ export default function Page() {
     (async () => {
       try {
         const res = await getPrintOrder(orderCode);
-        const resDft = await getPrintDraftData(draftNo);
+        if (
+          draftNo.length > 0 &&
+          !draftNo.some((item: any) => item === undefined)
+        ) {
+          const resDft = await getPrintDraftData(draftNo);
+          const payloadDft: BillingData = resDft.data[0];
+          console.log("resDft.data", payloadDft);
+          setOrderPrintDataDft(payloadDft);
+        }
         const payload: PrintOrderResponse = res.data;
-        const payloadDft: BillingData = resDft.data[0];
-        console.log("resDft.data", payloadDft);
         setOrderPrintData(payload);
-        setOrderPrintDataDft(payloadDft);
       } catch (error) {
         console.error("Lỗi khi lấy dữ liệu in:", error);
       }
     })();
-  }, [orderCode, draftNo]); // Remove the dependency on mapping functions
+  }, [orderCode, draftNo]);
 
   const handleSaveOrder = async (feeCalculation?: dtoFeeCalculation) => {
     const stackingMap = filterRef.current?.getFormValues()?.stackingMap || {};

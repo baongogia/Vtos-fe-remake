@@ -250,12 +250,16 @@ export default function DeliveryOrderContainer() {
     (async () => {
       try {
         const res = await getPrintOrder(orderCode);
-        const resDft = await getPrintDraftData(draftNo);
+        if (
+          draftNo.length > 0 &&
+          !draftNo.some((item: any) => item === undefined)
+        ) {
+          const resDft = await getPrintDraftData(draftNo);
+          const payloadDft: BillingData = resDft.data[0];
+          setOrderPrintDataDft(payloadDft);
+        }
         const payload: PrintOrderResponse = res.data;
-        const payloadDft: BillingData = resDft.data[0];
-        console.log("resDft.data", payloadDft);
         setOrderPrintData(payload);
-        setOrderPrintDataDft(payloadDft);
       } catch (error) {
         console.error("Lỗi khi lấy dữ liệu in:", error);
       }
@@ -290,21 +294,17 @@ export default function DeliveryOrderContainer() {
         }),
       };
       const res = await saveOrderAndDft(dataSavePayment);
-      console.log("res saveEInvoice", res.data);
       if (feeCalculation) {
         setIsPaymentCompleted(true);
       } else {
         setIsOrderSaved(true);
       }
-      const pinCode = res.data.dftInfo[0].pinCode || `PIN_${Date.now()}`;
+      const pinCode = res.data.dftInfo[0].pinCode || res.data.invInfo.fkey;
       // Nếu API trả về mảng dftInfo
       const draftNos = res.data.dftInfo.map((item: any) => item.draftNo);
       setDraftNo((prev) => [...prev, ...draftNos]);
       setOrderCode(pinCode);
       setCurrentStep(3);
-      console.log("dataSavePayment", dataSavePayment);
-      console.log("feeCalculation", feeCalculation);
-      console.log("currentPayload", currentPayload);
       return;
     } catch (error: any) {
       showWarning(error.response?.data?.message || "Lỗi khi tính cước");

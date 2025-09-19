@@ -103,6 +103,15 @@ const TemplateOrderLift = React.forwardRef<
   } = data;
   const { userProfile } = useSelector((state: RootState) => state.auth);
 
+  // Helper function to check if date is invalid
+  const isInvalidDate = (dateValue: string | undefined) => {
+    return (
+      !dateValue ||
+      dateValue.includes("Invalid Date") ||
+      dateValue.trim() === ""
+    );
+  };
+
   return (
     <div ref={ref} className="template-order-container">
       {/* Header với logo */}
@@ -170,13 +179,17 @@ const TemplateOrderLift = React.forwardRef<
           <div className="ship-column">
             <div className="form-field">
               <span className="field-label">Ngày:</span>
-              <span className="field-value">{ngay}</span>
+              <span className="field-value">
+                {isInvalidDate(ngay) ? "" : ngay}
+              </span>
             </div>
           </div>
           <div className="ship-column">
             <div className="form-field">
               <span className="field-label">Hiệu lực đến:</span>
-              <span className="field-value">{hieuUocDen}</span>
+              <span className="field-value">
+                {isInvalidDate(hieuUocDen) ? "" : hieuUocDen}
+              </span>
             </div>
           </div>
         </div>
@@ -295,8 +308,9 @@ const TemplateOrderLift = React.forwardRef<
             <div className="form-field">
               <span className="field-label">Ngày bắt đầu giao hàng:</span>
               <span className="field-value">
-                {" "}
-                {chiTietTau.ngayKetThuc ? chiTietTau.ngayKetThuc : ""}
+                {isInvalidDate(chiTietTau.ngayKetThuc)
+                  ? ""
+                  : chiTietTau.ngayKetThuc}
               </span>
             </div>
           </div>
@@ -308,8 +322,9 @@ const TemplateOrderLift = React.forwardRef<
             <div className="form-field">
               <span className="field-label">Ngày kết thúc nhận hàng:</span>
               <span className="field-value">
-                {" "}
-                {chiTietTau.ngayKetThuc ? chiTietTau.ngayKetThuc : ""}
+                {isInvalidDate(chiTietTau.ngayKetThuc)
+                  ? ""
+                  : chiTietTau.ngayKetThuc}
               </span>
             </div>
           </div>
@@ -317,7 +332,9 @@ const TemplateOrderLift = React.forwardRef<
             <div className="form-field">
               <span className="field-label">Ngày cập:</span>
               <span className="field-value">
-                {chiTietTau.ngayKetThuc ? chiTietTau.ngayKetThuc : ""}
+                {isInvalidDate(chiTietTau.ngayKetThuc)
+                  ? ""
+                  : chiTietTau.ngayKetThuc}
               </span>
             </div>
           </div>
