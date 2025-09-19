@@ -8,9 +8,22 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import { showError } from "@/hooks/useNotification";
 import { getPartnersList } from "@/services/edi/api";
+import { Checkbox } from "antd";
 import "@/app/globals.css";
 
-const SubmissionTable: React.FC = () => {
+interface SubmissionTableProps {
+  selectedRows: any[];
+  onSelectionChange: (selectedRows: any[]) => void;
+  refreshTrigger?: number;
+  onRowClick?: (rowData: any) => void;
+}
+
+const SubmissionTable: React.FC<SubmissionTableProps> = ({
+  selectedRows,
+  onSelectionChange,
+  refreshTrigger,
+  onRowClick,
+}) => {
   const [isClient, setIsClient] = useState(false);
   const t = useTranslations("EDISubmissionSetup");
   const mes = useTranslations("HandleNotion");
@@ -34,6 +47,13 @@ const SubmissionTable: React.FC = () => {
     fetchDataCus();
   }, []);
 
+  // Refresh khi có trigger
+  useEffect(() => {
+    if (refreshTrigger) {
+      fetchDataCus();
+    }
+  }, [refreshTrigger]);
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -44,6 +64,51 @@ const SubmissionTable: React.FC = () => {
     };
   }, []);
 
+  const handleRowClick = (event: any) => {
+    const currentSelectedRows = [...selectedRows];
+    const existingIndex = currentSelectedRows.findIndex(
+      (row) => row.id === event.data.id
+    );
+
+    if (existingIndex === -1) {
+      // Thêm dòng mới vào selectedRows
+      currentSelectedRows.push(event.data);
+      onSelectionChange(currentSelectedRows);
+    }
+
+    if (onRowClick) {
+      onRowClick(event.data);
+    }
+  };
+
+  const handleRowDoubleClick = (event: any) => {
+    const currentSelectedRows = [...selectedRows];
+    const existingIndex = currentSelectedRows.findIndex(
+      (row) => row.id === event.data.id
+    );
+
+    if (existingIndex !== -1) {
+      currentSelectedRows.splice(existingIndex, 1);
+      onSelectionChange(currentSelectedRows);
+    }
+  };
+
+  const handleCheckboxChange = (e: any, params: any) => {
+    const checked = e.target.checked;
+    params.data.isAutoStart = checked;
+    params.api.refreshCells({ rowNodes: [params.node] });
+
+    const currentSelectedRows = [...selectedRows];
+    const existingIndex = currentSelectedRows.findIndex(
+      (row) => row.id === params.data.id
+    );
+
+    if (existingIndex !== -1) {
+      currentSelectedRows[existingIndex] = params.data;
+      onSelectionChange(currentSelectedRows);
+    }
+  };
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -51,6 +116,14 @@ const SubmissionTable: React.FC = () => {
         field: "isAutoStart",
         width: 120,
         editable: false,
+        cellRenderer: (params: any) => {
+          return (
+            <Checkbox
+              checked={params.data.isAutoStart}
+              onChange={(e) => handleCheckboxChange(e, params)}
+            />
+          );
+        },
         cellStyle: {
           display: "flex",
           alignItems: "center",
@@ -93,7 +166,7 @@ const SubmissionTable: React.FC = () => {
         flex: 1,
       },
     ],
-    [t]
+    [t, selectedRows, onSelectionChange]
   );
 
   useEffect(() => {
@@ -115,6 +188,8 @@ const SubmissionTable: React.FC = () => {
       showExportExcel={false}
       showSearch={false}
       showActionButtons={false}
+      onRowClicked={handleRowClick}
+      onRowDoubleClicked={handleRowDoubleClick}
     />
   );
 };

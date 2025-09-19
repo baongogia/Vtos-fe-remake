@@ -14,6 +14,7 @@ export default function ContainerList({
   rowData,
   setRowData,
   onUpdateExcludedIds,
+  filterRef,
 }: ContainerListProps & {
   onUpdateExcludedIds?: (ids: string[]) => void;
   onPaymentComplete?: (orderCode: string) => void;
@@ -63,7 +64,9 @@ export default function ContainerList({
         filter: true,
       },
       {
-        field: "blNo",
+        field: filterRef.current?.getFormValues().isExportContainer
+          ? "bookingNo"
+          : "blNo",
         headerName: "BL/ BK",
         editable: false,
         sortable: true,
@@ -195,7 +198,7 @@ export default function ContainerList({
         filter: true,
       },
     ],
-    [cargoOptions, fe, hangNoiNgoaiOptions, t]
+    [cargoOptions, fe, filterRef, hangNoiNgoaiOptions, t]
   );
   // Handle selected rows
   const onSelectionChanged = useCallback(() => {
