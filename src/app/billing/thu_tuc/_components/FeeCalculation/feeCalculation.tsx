@@ -83,6 +83,9 @@ const FeeCalculation = forwardRef<FeeCalculationRef, FeeCalculationProps>(
             const errorMessage = res.data.error.join("\n");
             showWarning(errorMessage);
           }
+          if (res.data.noTariffEnd !== "") {
+            showWarning(res.data.noTariffEnd);
+          }
 
           // Call the callback to update parent state
           if (onDataFeeChange) {
