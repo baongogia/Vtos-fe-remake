@@ -171,6 +171,9 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     // Hàm này gọi khi tạo lệnh mới, hãy gọi setRefreshKey(prev => prev + 1)
     const handleCreateNewOrder = () => {
       const bookingNumber = form.getFieldValue("bookingNumber");
+      if (!bookingNumber?.trim()) {
+        return;
+      }
       fetchDataBooking(bookingNumber, "booking");
     };
 
@@ -322,6 +325,15 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       }),
     }));
     const fetchDataBooking = async (bookingOrContNO: string, type: string) => {
+      // Validate input parameter
+      if (!bookingOrContNO || typeof bookingOrContNO !== "string") {
+        console.error(
+          "Invalid input parameter for fetchDataBooking:",
+          bookingOrContNO
+        );
+        return;
+      }
+
       // Fetch container data using the new function
       try {
         const searchFilter: any = [];

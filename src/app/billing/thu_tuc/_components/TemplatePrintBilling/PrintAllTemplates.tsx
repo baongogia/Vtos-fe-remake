@@ -76,7 +76,7 @@ const PrintAllTemplates = React.forwardRef<
       phatHanhBoi: f.nameDd || "",
       noiDongRoi: f.retLocation || "",
       chiTietChuHang: {
-        chuHang: f.cusName || f.shipperName || "",
+        chuHang: f.shipperName || "",
         daiDienBoi: f.nameDd || "",
         soCMND: f.personalId || "",
         diaChi: f.address || "",
@@ -92,7 +92,7 @@ const PrintAllTemplates = React.forwardRef<
         container: it.cntrNo || "",
         szTp: it.isoSztp || "",
         fe: (it.status || "").toUpperCase(),
-        hangHoa: it.cargoType || "",
+        hangHoa: it.cargoTypeName || "",
         trongLuong: it.cmdWeight || "",
         temperature: it.temperature || "",
         class: it.class || "",
