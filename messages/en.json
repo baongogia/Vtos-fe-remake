@@ -4947,6 +4947,7 @@
   "EDISubmissionSetup": {
     "template": "Template",
     "partner": "Partner",
+    "search": "Search",
     "timeSetup": "Time Setup",
     "resendInterval": "Resend Interval",
     "startTime": "Start Time",

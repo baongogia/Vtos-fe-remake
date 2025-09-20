@@ -3,7 +3,13 @@
 "use client";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { useTranslations } from "next-intl";
 import { showError } from "@/hooks/useNotification";
@@ -16,6 +22,7 @@ interface SubmissionTableProps {
   onSelectionChange: (selectedRows: any[]) => void;
   refreshTrigger?: number;
   onRowClick?: (rowData: any) => void;
+  activeRow?: any; // Dòng đang được active để sửa
 }
 
 const SubmissionTable: React.FC<SubmissionTableProps> = ({
@@ -23,6 +30,7 @@ const SubmissionTable: React.FC<SubmissionTableProps> = ({
   onSelectionChange,
   refreshTrigger,
   onRowClick,
+  activeRow,
 }) => {
   const [isClient, setIsClient] = useState(false);
   const t = useTranslations("EDISubmissionSetup");
@@ -109,6 +117,16 @@ const SubmissionTable: React.FC<SubmissionTableProps> = ({
     }
   };
 
+  // Function to get row style based on active row
+  const getRowStyle = (params: any) => {
+    if (activeRow && params.data.id === activeRow.id) {
+      return {
+        backgroundColor: "#e6f7ff", // Light blue background for active row (same as selection)
+      };
+    }
+    return {};
+  };
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -166,8 +184,15 @@ const SubmissionTable: React.FC<SubmissionTableProps> = ({
         flex: 1,
       },
     ],
-    [t, selectedRows, onSelectionChange]
+    [t, selectedRows, onSelectionChange, activeRow]
   );
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
 
   useEffect(() => {
     setIsClient(true);
@@ -186,10 +211,16 @@ const SubmissionTable: React.FC<SubmissionTableProps> = ({
       pagination={false}
       total={total}
       showExportExcel={false}
-      showSearch={false}
+      showSearch={true}
+      inputSearchProps={{
+        id: "filter-text-box",
+        placeholder: t("search"),
+        onInput: onFilterTextBoxChanged,
+      }}
       showActionButtons={false}
       onRowClicked={handleRowClick}
       onRowDoubleClicked={handleRowDoubleClick}
+      getRowStyle={getRowStyle}
     />
   );
 };
