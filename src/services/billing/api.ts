@@ -20,6 +20,7 @@ import { dtoExchangeRate } from "@/model/billing/tyGiaLoaiTien";
 import { dtoUnitCode } from "@/model/billing/unitCode";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
+import { TariffDiscountModel } from "@/model/billing/TariffDiscount";
 
 export const getContainerData = (
   searchFilter: SearchFilter[] = [],
@@ -150,6 +151,56 @@ export const updateTariffStandard = (id: string, data: dtoBieuCuoc) => {
 
 export const deleteMauBieuCuoc = (id: string) => {
   return api.delete(`/v1/billing/bieu-cuoc/tariff-standard/${id}`);
+};
+
+// Hợp đồng
+export const getTemplateHopDong = (): Promise<{
+  data: {
+    nickName: string;
+    operationCode: string;
+    payer: string;
+    applyDate: string;
+    expireDate: string;
+    paymentType: string;
+    refRmk: string;
+    templateCode: string;
+  }[];
+}> => {
+  return api.get("/v1/billing/tariff-discount-template");
+};
+
+export const getHopDong = (
+  searchFilter: SearchFilter[] = [],
+  data: Pick<
+    TariffDiscountModel,
+    | "nickName"
+    | "lane"
+    | "operationCode"
+    | "payer"
+    | "applyDate"
+    | "expireDate"
+    | "paymentType"
+    | "refRmk"
+  >
+) => {
+  const queryString = filterQueryString(searchFilter);
+
+  const extraParamsString = Object.entries(data ?? {})
+    .map(([key, value]) => `${key}=${encodeURIComponent(value || "")}`)
+    .join("&");
+
+  const url = `/v1/billing/tariff-discount${queryString}&${extraParamsString}`;
+  return api.get(url);
+};
+
+export const saveHopDong = (data: TariffDiscountModel[]) => {
+  return api.post("/v1/billing/tariff-discount-save", {
+    payload: data,
+  });
+};
+
+export const deleteHopDong = (id: Pick<TariffDiscountModel, "id">) => {
+  return api.delete(`/v1/billing/tariff-discount/${id}`);
 };
 
 // Mã biểu cước
