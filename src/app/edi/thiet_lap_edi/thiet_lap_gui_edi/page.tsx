@@ -4,12 +4,18 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import ComboButton from "@/components/comboButton";
 import FilePreviewModal from "@/components/FilePreviewModal";
 import LayoutContent from "@/components/layoutContent";
-import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import {
   activeEdiAuto,
   getEdiSystemConfig,
   getPartnersListById,
   updateEdiSendConfig,
+  getEdiConfig,
 } from "@/services/edi/api";
 import {
   Button,
@@ -216,9 +222,11 @@ function EDISubmissionSetup() {
       if (newAutoPlayState) {
         showSuccess("Đã kích hoạt EDI auto");
       } else {
-        showSuccess("Đã tạm dừng EDI auto");
+        showWarning("Đã tạm dừng EDI auto");
       }
     } catch (error: any) {
+      // Revert the state change if API call fails
+      setAutoPlay(!newAutoPlayState);
       showError(error.response?.data?.message || error.message);
     }
   };
@@ -233,9 +241,22 @@ function EDISubmissionSetup() {
     }
   }, []);
 
+  // Handle fetch EDI config
+  const fetchEdiConfig = useCallback(async () => {
+    try {
+      const res = await getEdiConfig();
+      const configData = res.data;
+      // Update autoPlay state based on isStartEdi from server
+      setAutoPlay(configData.isStartEdi || false);
+    } catch (error: any) {
+      showError(error.response?.data?.message || error.message);
+    }
+  }, []);
+
   useEffect(() => {
     fetchTemplate();
-  }, [fetchTemplate]);
+    fetchEdiConfig();
+  }, [fetchTemplate, fetchEdiConfig]);
 
   const handleTemplateSelect = (templateId: string) => {
     setSelectedTemplateIds((prevIds) => {
