@@ -53,6 +53,7 @@ import {
   deleteHopDong,
 } from "@/services/billing/api";
 import { TariffDiscountModel } from "@/model/billing/TariffDiscount";
+import { dtoTemplateHopDong } from "@/model/billing/TemplateHopDong";
 interface FormValues {
   template: string;
   startDate: dayjs.Dayjs | null;
@@ -111,7 +112,6 @@ export default function HopDongPage() {
   const [paymentType, setPaymentType] = useState<string>("");
   const [nickName, setNickName] = useState<string>("");
   const [lane, setLane] = useState<string>("");
-
   const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(null);
   const [refRmk, setRefRmk] = useState<string>("");
   const [isInitialLoad, setIsInitialLoad] = useState<boolean>(true);
@@ -137,6 +137,8 @@ export default function HopDongPage() {
   const [tariffCodeOptions, setTariffCodeOptions] = useState<
     { label: string; value: string; description?: string }[]
   >([]);
+  const [templateData, setTemplateData] = useState<dtoTemplateHopDong[]>([]);
+
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
   const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
@@ -193,13 +195,6 @@ export default function HopDongPage() {
   useEffect(() => {
     const fetchTariffCodes = async () => {
       try {
-        const res = await getDropdownTariffCodes();
-        const options = (res?.data?.data || []).map((item: any) => ({
-          label: item.label,
-          value: item.value,
-          description: item.description,
-        }));
-        setTariffCodeOptions(options);
       } catch (error) {
         console.error("Error fetching tariff codes:", error);
       }
@@ -209,13 +204,23 @@ export default function HopDongPage() {
   useEffect(() => {
     const fetchFilter = async () => {
       try {
+        const resTariff = await getDropdownTariffCodes();
         const res = await getTemplateHopDong();
+        const optionsrTariff = (resTariff?.data?.data || []).map(
+          (item: any) => ({
+            label: item.label,
+            value: item.value,
+            description: item.description,
+          })
+        );
         const options = res.data
           .filter((item) => Boolean(Object.keys(item ?? {}).length))
           .map((item) => ({
             label: (item.templateCode || "").replace("NA", "").trim() || "",
             value: (item.templateCode || "").replace("NA", "").trim() || "",
           }));
+        setTariffCodeOptions(optionsrTariff);
+        setTemplateData(res.data);
         setTemplateOptions(options);
       } catch (error) {
         console.log("Error fetching filter data:", error);
@@ -224,6 +229,8 @@ export default function HopDongPage() {
     fetchFilter();
     fetchAllOptions();
   }, [fetchAllOptions]);
+
+  console.log("templateData", templateData);
   useEffect(() => {
     setRowData((prevRowData) =>
       prevRowData.map((row) => {
