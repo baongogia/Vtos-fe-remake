@@ -21,6 +21,7 @@ import { dtoUnitCode } from "@/model/billing/unitCode";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import { TariffDiscountModel } from "@/model/billing/TariffDiscount";
+import { dtoTemplateHopDong } from "@/model/billing/TemplateHopDong";
 
 export const getContainerData = (
   searchFilter: SearchFilter[] = [],
@@ -157,16 +158,7 @@ export const deleteMauBieuCuoc = (id: string) => {
 
 // Hợp đồng
 export const getTemplateHopDong = (): Promise<{
-  data: {
-    nickName: string;
-    operationCode: string;
-    payer: string;
-    applyDate: string;
-    expireDate: string;
-    paymentType: string;
-    refRmk: string;
-    templateCode: string;
-  }[];
+  data: dtoTemplateHopDong[];
 }> => {
   return api.get("/v1/billing/tariff-discount-template");
 };

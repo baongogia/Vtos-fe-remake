@@ -1,58 +1,55 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { AgGridReact } from "@ag-grid-community/react";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import "@/app/globals.css";
+import CInputLabel from "@/components/basicUI/CInputLabel";
+import CRangePicker from "@/components/basicUI/CrangePicker";
+import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { validateField } from "@/utils/client/validateTable/validateField ";
-import { useTranslations } from "next-intl";
-import "@/app/globals.css";
-import { ChangedValue } from "@/model/dtoUpdate";
-import usePasteHandler from "../../../../utils/client/usePasteHandler";
-import { useSelector } from "react-redux";
-import {
-  clearAllItemErrors,
-  selectAllItemErrors,
-} from "@/lib/store/slices/validationErrorsSlice";
-import {
-  getItemId,
-  useHasItemFieldError,
-  useItemErrorCellStyle,
-} from "@/utils/client/validationHelpers";
-import { store } from "@/lib/store";
 import {
   showError,
   showInfo,
   showSuccess,
   showWarning,
 } from "@/hooks/useNotification";
-import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import Cselect from "@/components/basicUI/Cselect";
-import { Button, Col, Row, Form } from "antd";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import CRangePicker from "@/components/basicUI/CrangePicker";
-import dayjs from "dayjs";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
-import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
-import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
-import { dtoBieuCuoc } from "@/model/billing/BieuCuoc";
-import "./index.scss";
-import { getMauBieuCuoc } from "@/services/selectTableApi";
+import { store } from "@/lib/store";
 import {
-  getBieuCuocChuan,
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
+import { dtoBieuCuoc } from "@/model/billing/BieuCuoc";
+import { ChangedValue } from "@/model/dtoUpdate";
+import {
+  cntrClassOptionsFull,
+  hangNoiNgoaiOptions,
+} from "@/model/enumDropdown";
+import {
   createTariffStandard,
   deleteMauBieuCuoc,
+  getBieuCuocChuan,
   getDropdownTariffCodes,
 } from "@/services/billing/api";
+import { getMauBieuCuoc } from "@/services/selectTableApi";
+import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import { validateField } from "@/utils/client/validateTable/validateField ";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Col, Form, Row } from "antd";
+import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import { useSelector } from "react-redux";
+import usePasteHandler from "../../../../utils/client/usePasteHandler";
+import "./index.scss";
 interface FormValues {
   template: string;
   startDate: dayjs.Dayjs | null;
@@ -77,17 +74,7 @@ export default function BieuCuocChuanPage() {
   const [total, setTotal] = useState(0);
   const [form] = Form.useForm();
   const [params, setParams] = useState<string | undefined>(undefined);
-  const [cntrClassOptions] = useState([
-    { value: "*", label: "*" },
-    { value: "1", label: "Import" },
-    { value: "2", label: "Import Storage " },
-    { value: "3", label: "Export" },
-    { value: "4", label: "Export Storage" },
-  ]);
-  const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: mes("domestic") },
-    { value: "F", label: mes("foreign") },
-  ]);
+
   // State for form fields
   const [selectedTemplate, setSelectedTemplate] = useState<string>("");
   const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(null);
@@ -400,16 +387,8 @@ export default function BieuCuocChuanPage() {
         headerClass: "header-with-asterisk",
         headerName: t("maBieuCuoc"),
         editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: tariffCodeOptions,
-        },
-        valueFormatter: (params) => {
-          const found = tariffCodeOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
+        typeColumn: "Select",
+        selectOptions: tariffCodeOptions,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "tariffCode", params);
@@ -434,17 +413,9 @@ export default function BieuCuocChuanPage() {
         headerClass: "header-with-asterisk",
         headerName: t("huongCont"),
         editable: true,
-        cellEditor: AntdSelectCellEditor,
         type: "string",
-        cellEditorParams: {
-          values: cntrClassOptions,
-        },
-        valueFormatter: (params) => {
-          const found = cntrClassOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
+        typeColumn: "Select",
+        selectOptions: cntrClassOptionsFull,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cntrClassCD", params);
@@ -455,17 +426,9 @@ export default function BieuCuocChuanPage() {
         headerClass: "header-with-asterisk",
         headerName: t("loaiHang"),
         editable: true,
-        cellEditor: AntdSelectCellEditor,
         type: "string",
-        cellEditorParams: {
-          values: cargoOptions,
-        },
-        valueFormatter: (params) => {
-          const found = cargoOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
+        typeColumn: "Select",
+        selectOptions: cargoOptions,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cargoType", params);
@@ -476,17 +439,9 @@ export default function BieuCuocChuanPage() {
         headerClass: "header-with-asterisk",
         headerName: t("loaiCV"),
         editable: true,
-        cellEditor: AntdSelectCellEditor,
         type: "string",
-        cellEditorParams: {
-          values: allJobTypeOptions,
-        },
-        valueFormatter: (params) => {
-          const found = allJobTypeOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
+        typeColumn: "Select",
+        selectOptions: allJobTypeOptions,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "jobCode", params);
@@ -497,16 +452,8 @@ export default function BieuCuocChuanPage() {
         headerClass: "header-with-asterisk",
         headerName: t("phuongAn"),
         editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: deliveryMode,
-        },
-        valueFormatter: (params) => {
-          const found = deliveryMode.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
+        typeColumn: "Select",
+        selectOptions: allJobTypeOptions,
         type: "string",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -518,16 +465,8 @@ export default function BieuCuocChuanPage() {
         headerClass: "header-with-asterisk",
         headerName: t("ptgn"),
         editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: methodOptions,
-        },
-        valueFormatter: (params) => {
-          const found = methodOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
+        typeColumn: "Select",
+        selectOptions: methodOptions,
         type: "string",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -539,14 +478,8 @@ export default function BieuCuocChuanPage() {
         headerClass: "header-with-asterisk",
         headerName: t("loaiHinh"),
         editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: transitMode,
-        },
-        valueFormatter: (params) => {
-          const found = transitMode.find((item) => item.value === params.value);
-          return found ? found.label : params.value;
-        },
+        typeColumn: "Select",
+        selectOptions: transitMode,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "transitCode", params);
@@ -557,16 +490,8 @@ export default function BieuCuocChuanPage() {
         headerClass: "header-with-asterisk",
         headerName: t("noiNgoai"),
         editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: hangNoiNgoaiOptions,
-        },
-        valueFormatter: (params) => {
-          const found = hangNoiNgoaiOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
+        typeColumn: "Select",
+        selectOptions: hangNoiNgoaiOptions,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "isLocal", params);
@@ -593,7 +518,7 @@ export default function BieuCuocChuanPage() {
         field: "f20",
         headerName: t("tien20Full"),
         editable: true,
-        type: "numericColumn",
+        typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "f20", params);
@@ -609,7 +534,7 @@ export default function BieuCuocChuanPage() {
         field: "f40",
         headerName: t("tien40Full"),
         editable: true,
-        type: "numericColumn",
+        typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "f40", params);
@@ -625,7 +550,7 @@ export default function BieuCuocChuanPage() {
         field: "f45",
         headerName: t("tien45Full"),
         editable: true,
-        type: "numericColumn",
+        typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "f45", params);
@@ -641,7 +566,7 @@ export default function BieuCuocChuanPage() {
         field: "e20",
         headerName: t("tien20Empty"),
         editable: true,
-        type: "numericColumn",
+        typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "e20", params);
@@ -657,7 +582,7 @@ export default function BieuCuocChuanPage() {
         field: "e40",
         headerName: t("tien40Empty"),
         editable: true,
-        type: "numericColumn",
+        typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "e40", params);
@@ -673,7 +598,7 @@ export default function BieuCuocChuanPage() {
         field: "e45",
         headerName: t("tien45Empty"),
         editable: true,
-        type: "numericColumn",
+        typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "e45", params);
@@ -689,7 +614,7 @@ export default function BieuCuocChuanPage() {
         field: "nonContainer",
         headerName: t("tienNonCont"),
         editable: true,
-        type: "numericColumn",
+        typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "nonContainer", params);
@@ -713,7 +638,7 @@ export default function BieuCuocChuanPage() {
         field: "vat",
         headerName: t("vat"),
         editable: true,
-        type: "numericColumn",
+        typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "vat", params);
@@ -728,7 +653,7 @@ export default function BieuCuocChuanPage() {
     ],
     [
       t,
-      cntrClassOptions,
+      cntrClassOptionsFull,
       cargoOptions,
       allJobTypeOptions,
       deliveryMode,
@@ -1111,42 +1036,44 @@ export default function BieuCuocChuanPage() {
             "isLocal",
           ]);
 
-          const dataToSave: dtoBieuCuoc[] = changedValues.map((change) => {
-            if (change.id && change.data) {
-              const rowToUpdate = editedRows.find(
-                (row) => row.id === change.id
-              );
-              console.log({
-                rowToUpdate,
-              });
-              if (rowToUpdate) {
-                const hasSplitFieldChanged = Object.keys(change.data).some(
-                  (k) => splitFields.has(k)
+          const dataToSave: dtoBieuCuoc[] = changedValues
+            .map((change) => {
+              if (change.id && change.data) {
+                const rowToUpdate = editedRows.find(
+                  (row) => row.id === change.id
                 );
-                if (hasSplitFieldChanged) {
-                  const createData: dtoBieuCuoc = {
-                    ...rowToUpdate,
-                    ...change.data,
-                    id: undefined,
-                    unitKey: undefined,
-                  } as any;
-                  return createData;
-                  // await createTariffStandard(createData);
-                } else {
-                  const updatedData: dtoBieuCuoc = {
-                    ...rowToUpdate,
-                    ...change.data,
-                  };
-                  return updatedData;
-                  // await updateTariffStandard(change.id, updatedData);
+                console.log({
+                  rowToUpdate,
+                });
+                if (rowToUpdate) {
+                  const hasSplitFieldChanged = Object.keys(change.data).some(
+                    (k) => splitFields.has(k)
+                  );
+                  if (hasSplitFieldChanged) {
+                    const createData: dtoBieuCuoc = {
+                      ...rowToUpdate,
+                      ...change.data,
+                      id: undefined,
+                      unitKey: undefined,
+                    } as any;
+                    return createData;
+                    // await createTariffStandard(createData);
+                  } else {
+                    const updatedData: dtoBieuCuoc = {
+                      ...rowToUpdate,
+                      ...change.data,
+                    };
+                    return updatedData;
+                    // await updateTariffStandard(change.id, updatedData);
+                  }
                 }
+
+                return {} as dtoBieuCuoc;
               }
 
               return {} as dtoBieuCuoc;
-            }
-
-            return {} as dtoBieuCuoc;
-          }).filter(item => Object.keys(item).length > 0);
+            })
+            .filter((item) => Object.keys(item).length > 0);
 
           const resSaved = await createTariffStandard(dataToSave);
           console.log({
