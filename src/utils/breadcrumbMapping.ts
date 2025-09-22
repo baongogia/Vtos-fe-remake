@@ -1247,6 +1247,12 @@ export const createBreadcrumbMapping = (translations: {
       category: billing("title_group_3"),
       subCategoryName: billing("bieu_cuoc_chuan"),
     },
+    {
+      menu: "/billing/hop_dong_bieu_cuoc/hop_dong",
+      moduleName: billing("billing"),
+      category: billing("title_group_3"),
+      subCategoryName: billing("hop_dong"),
+    },
   ];
 
   return mapping;

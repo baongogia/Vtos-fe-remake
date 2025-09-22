@@ -261,6 +261,26 @@ export const getLane = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/category/lane${queryString}`);
 };
 
+// TODO: update API.
+export const getOperation = async (searchFilter: SearchFilter[] = []) => {
+  // const queryString = filterQueryString(searchFilter);
+  // return api.get(`/v1/category/opr${queryString}`);
+
+  return [];
+};
+export const getPayer = async (searchFilter: SearchFilter[] = []) => {
+  // const queryString = filterQueryString(searchFilter);
+  // return api.get(`/v1/category/payer${queryString}`);
+
+  return [];
+};
+export const getPaymentType = async (searchFilter: SearchFilter[] = []) => {
+  // const queryString = filterQueryString(searchFilter);
+  // return api.get(`/v1/category/payment-type${queryString}`);
+
+  return [];
+};
+
 //get Area
 export const getAreaInfor = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
@@ -441,8 +461,10 @@ export const getAllJobType = (searchFilter: SearchFilter[] = []) => {
 // Phương án ràng buộc theo mechanicalType
 export const getJobTypeByMechanicalType = (
   searchFilter: SearchFilter[] = [],
-  mechanicalType: string,
+  mechanicalType: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/dropdown/job-type-by-mechanical-type${queryString}&mechanicalType=${mechanicalType}`);
+  return api.get(
+    `/v1/dropdown/job-type-by-mechanical-type${queryString}&mechanicalType=${mechanicalType}`
+  );
 };

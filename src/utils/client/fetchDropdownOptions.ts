@@ -14,6 +14,10 @@ import {
   getStateMode,
   getModeTable,
   getAllJobType,
+  getOperation,
+  getPayer,
+  getPaymentType,
+  getLane,
 } from "@/services/selectTableApi";
 import { Dispatch, SetStateAction, MutableRefObject } from "react";
 
@@ -33,10 +37,24 @@ export interface DropdownFetchOptions {
   containerStatus?: boolean; // Trạng thái container
   deliveryMode?: boolean; // Phương án
   allJobType?: boolean; // Loại công việc
+  operation?: boolean;
+  payer?: boolean;
+  paymentType?: boolean;
+  lane?: boolean;
 }
 
 // Define the state setters interface
 export interface DropdownStateSetters {
+  setOperationOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+  setPayerOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+  setPaymentTypeOptions?: Dispatch<
+    SetStateAction<{ label: string; value: string }[]>
+  >;
+  setLaneOptions?: Dispatch<SetStateAction<{ label: string; value: string }[]>>;
   setOwnerOptions?: Dispatch<
     SetStateAction<{ label: string; value: string }[]>
   >;
@@ -49,15 +67,9 @@ export interface DropdownStateSetters {
   setBlockOptions?: Dispatch<
     SetStateAction<{ label: string; value: string }[]>
   >;
-  setBayOptions?: Dispatch<
-    SetStateAction<{ label: string; value: string }[]>
-  >;
-  setRowOptions?: Dispatch<
-    SetStateAction<{ label: string; value: string }[]>
-  >;
-  setTierOptions?: Dispatch<
-    SetStateAction<{ label: string; value: string }[]>
-  >;
+  setBayOptions?: Dispatch<SetStateAction<{ label: string; value: string }[]>>;
+  setRowOptions?: Dispatch<SetStateAction<{ label: string; value: string }[]>>;
+  setTierOptions?: Dispatch<SetStateAction<{ label: string; value: string }[]>>;
   setContainerStatusOptions?: Dispatch<
     SetStateAction<{ label: string; value: string }[]>
   >; // Thêm setter cho container status
@@ -81,6 +93,10 @@ export interface DropdownStateSetters {
 
 // Define the result interface
 export interface DropdownOptions {
+  operationOptions?: { label: string; value: string }[];
+  payerOptions?: { label: string; value: string }[];
+  paymentTypeOptions?: { label: string; value: string }[];
+  laneOptions?: { label: string; value: string }[];
   ownerOptions?: { label: string; value: string }[];
   cargoOptions?: { label: string; value: string }[];
   methodOptions?: { label: string; value: string }[];
@@ -109,6 +125,10 @@ export const fetchAllDropdownOptions = async (
   stateSetters: DropdownStateSetters,
   offsetRef: MutableRefObject<number>,
   options: DropdownFetchOptions = {
+    operation: true,
+    payer: true,
+    paymentType: true,
+    lane: true,
     owner: true,
     cargo: true,
     method: true,
@@ -197,6 +217,19 @@ export const fetchAllDropdownOptions = async (
     // Thêm phần gọi API cho allJobType
     if (options.allJobType && stateSetters.setAllJobTypeOptions) {
       apiCalls.push((await getAllJobType()).data);
+    }
+
+    if (options.operation && stateSetters.setOperationOptions) {
+      apiCalls.push(getOperation());
+    }
+    if (options.payer && stateSetters.setPayerOptions) {
+      apiCalls.push(getPayer());
+    }
+    if (options.paymentType && stateSetters.setPaymentTypeOptions) {
+      apiCalls.push(getPaymentType());
+    }
+    if (options.lane && stateSetters.setLaneOptions) {
+      apiCalls.push(getLane());
     }
 
     // If no API calls are needed, return empty result
@@ -299,6 +332,30 @@ export const fetchAllDropdownOptions = async (
       const allJobTypeOptions = responses[responseIndex++].data;
       result.allJobTypeOptions = allJobTypeOptions;
       stateSetters.setAllJobTypeOptions(allJobTypeOptions);
+    }
+
+    if (options.operation && stateSetters.setOperationOptions) {
+      const operationOptions = responses[responseIndex++].data;
+      result.operationOptions = operationOptions;
+      stateSetters.setOperationOptions(operationOptions);
+    }
+
+    if (options.payer && stateSetters.setPayerOptions) {
+      const payerOptions = responses[responseIndex++].data;
+      result.payerOptions = payerOptions;
+      stateSetters.setPayerOptions(payerOptions);
+    }
+
+    if (options.lane && stateSetters.setLaneOptions) {
+      const laneOptions = responses[responseIndex++].data;
+      result.laneOptions = laneOptions;
+      stateSetters.setLaneOptions(laneOptions);
+    }
+
+    if (options.paymentType && stateSetters.setPaymentTypeOptions) {
+      const paymentTypeOptions = responses[responseIndex++].data;
+      result.paymentTypeOptions = paymentTypeOptions;
+      stateSetters.setPaymentTypeOptions(paymentTypeOptions);
     }
 
     return result;

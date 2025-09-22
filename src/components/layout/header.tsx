@@ -1338,6 +1338,12 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: billing("bieu_cuoc_chuan"),
       },
       {
+        menu: "/billing/hop_dong_bieu_cuoc/hop_dong",
+        moduleName: billing("billing"),
+        category: billing("title_group_3"),
+        subCategoryName: billing("hop_dong"),
+      },
+      {
         menu: "/billing/hoa_don/phat_hanh_hoa_don",
         moduleName: billing("billing"),
         category: billing("title_group_4"),
