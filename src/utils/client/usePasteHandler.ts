@@ -201,13 +201,31 @@ const usePasteHandler = (
                     }
                   } else {
                     const normalized = normalizeNumberString(raw);
-                    updatedRowData[targetRowIndex][targetField] = normalized;
-                    changedData[targetField] = normalized;
+                    // Special handling for orderNo field - convert to number
+                    if (targetField === "orderNo") {
+                      const numValue = parseFloat(normalized);
+                      if (!isNaN(numValue)) {
+                        updatedRowData[targetRowIndex][targetField] = numValue;
+                        changedData[targetField] = numValue;
+                      } else {
+                        // If not a valid number, set to 0
+                        updatedRowData[targetRowIndex][targetField] = 0;
+                        changedData[targetField] = 0;
+                      }
+                    } else {
+                      updatedRowData[targetRowIndex][targetField] = normalized;
+                      changedData[targetField] = normalized;
+                    }
                   }
                 } else {
                   // Nếu người dùng paste rỗng, coi như xóa giá trị
-                  updatedRowData[targetRowIndex][targetField] = "";
-                  changedData[targetField] = "";
+                  if (targetField === "orderNo") {
+                    updatedRowData[targetRowIndex][targetField] = 0;
+                    changedData[targetField] = 0;
+                  } else {
+                    updatedRowData[targetRowIndex][targetField] = "";
+                    changedData[targetField] = "";
+                  }
                 }
               }
             }
