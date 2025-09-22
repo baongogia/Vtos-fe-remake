@@ -269,6 +269,14 @@ const TemplateDetails = forwardRef<any, TemplateDetailsProps>(
         headerClass: "header-with-asterisk",
         headerName: t("orderNo"),
         editable: true,
+        valueParser: (params: any) => {
+          const value = params.newValue;
+          if (value === null || value === undefined || value === "") {
+            return 0;
+          }
+          const numValue = parseFloat(value);
+          return isNaN(numValue) ? 0 : numValue;
+        },
         cellStyle: (params: any) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "orderNo", params);

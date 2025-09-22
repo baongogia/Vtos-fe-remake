@@ -78,15 +78,12 @@ const CauHinhEDI: React.FC = () => {
     try {
       setIsLoadingTemplates(true);
       const response = await getEdiSystemConfig(["messageType"], [messageType]);
-      const list = Array.isArray(response?.data?.data)
-        ? response.data.data
-        : response?.data || [];
+      const list = response.data.data;
       const mapped: TemplateData[] = list.map(
         (item: EdiTemplateApiItem, index: number) => ({
           key: String(item?.id ?? index),
           id: item?.id ?? index + 1,
-          templateName:
-            item?.ediTemplate?.templateName || item?.templateName || "",
+          templateName: item?.templateName || "",
         })
       );
       setTemplateData(mapped);
@@ -169,6 +166,12 @@ const CauHinhEDI: React.FC = () => {
 
   const detailsRef = useRef<{ save: () => void } | null>(null);
 
+  const handleDataChanged = () => {
+    if (selectedMessage) {
+      fetchTemplates(selectedMessage, selectedTemplateId);
+    }
+  };
+
   return (
     <div className="cau-hinh-edi-container">
       <LayoutContent
@@ -211,11 +214,7 @@ const CauHinhEDI: React.FC = () => {
               messageType={selectedMessage}
               onRowClicked={onRowClicked}
               queryContent={queryContent}
-              onDataChanged={() => {
-                if (selectedMessage) {
-                  fetchTemplates(selectedMessage, selectedTemplateId);
-                }
-              }}
+              onDataChanged={handleDataChanged}
             />
           </div>
         }
@@ -247,11 +246,7 @@ const CauHinhEDI: React.FC = () => {
                   messageType={selectedMessage}
                   queryContent={queryContent}
                   onQueryContentChange={setQueryContent}
-                  onDataChanged={() => {
-                    if (selectedMessage) {
-                      fetchTemplates(selectedMessage, selectedTemplateId);
-                    }
-                  }}
+                  onDataChanged={handleDataChanged}
                 />
               </div>
             </div>
