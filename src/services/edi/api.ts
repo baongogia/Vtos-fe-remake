@@ -204,6 +204,12 @@ export const addScheduleEdiConfig = (data: any) => {
   );
 };
 
+export const activeEdiAuto = (isAutoStart: boolean) => {
+  return api.post(`/v1/edi/thiet-lap-gui-edi/active-edi-auto`, {
+    isStartEdi: isAutoStart,
+  });
+};
+
 // Cau hinh EDI
 export const getEdiSystemConfig = (
   quicksearchCols?: Array<string>,

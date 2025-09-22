@@ -4744,7 +4744,8 @@
     "partner": "Hãng khai thác",
     "timeSetup": "Thiết lập thời gian",
     "resendInterval": "Khoảng thời gian gửi lại",
-    "startTime": "Giờ bắt đầu",
+    "startTime": "Thời gian bắt đầu",
+    "search": "Tìm kiếm",
     "delayMinutes": "Độ trễ (phút)",
     "extraFile": "Tệp mở rộng",
     "submission": "Khách hàng",
@@ -7834,6 +7835,7 @@
     "mau_bieu_cuoc": "Mẫu biểu cước",
     "ma_bieu_cuoc": "Mã biểu cước",
     "bieu_cuoc_chuan": "Biểu cước chuẩn",
+    "hop_dong": "Hợp đồng",
     "don_vi_tinh": "Đơn vị tính",
     "dich_vu": "Dịch vụ",
     "hinh_thuc_thanh_toan": "Hình thức thanh toán",
@@ -7997,6 +7999,12 @@
     "notFoundID": "Không thể xác định được ID của dòng bên trái."
   },
   "mauBieuCuoc": {
+    "tenHopDongLabel": "Tên hợp đồng",
+    "hangKhaiThacLabel": "Hãng khai thác",
+    "doiTuongThanhToanLabel": "Đối tượng thanh toán",
+    "hinhThucThanhToanLabel": "Hình thức thanh toán",
+    "hanhTrinhTauLabel": "Hành trình tàu",
+
     "loaiBieuCuoc": "Loại biểu cước",
     "search": "Tìm kiếm",
     "maBieuCuoc": "Mã biểu cước",

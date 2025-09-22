@@ -4947,6 +4947,7 @@
   "EDISubmissionSetup": {
     "template": "Template",
     "partner": "Partner",
+    "search": "Search",
     "timeSetup": "Time Setup",
     "resendInterval": "Resend Interval",
     "startTime": "Start Time",
@@ -8031,6 +8032,7 @@
     "mau_bieu_cuoc": "Tariff Template",
     "ma_bieu_cuoc": "Tariff Code",
     "bieu_cuoc_chuan": "Standard Tariff",
+    "hop_dong": "Contract",
     "don_vi_tinh": "Unit of Measurement",
     "dich_vu": "Service",
     "hinh_thuc_thanh_toan": "Payment Method",
@@ -8096,6 +8098,12 @@
     "notFoundID": "Cannot determine left row id."
   },
   "mauBieuCuoc": {
+    "tenHopDongLabel": "Contract Name",
+    "hangKhaiThacLabel": "Operator",
+    "doiTuongThanhToanLabel": "Payer",
+    "hinhThucThanhToanLabel": "Payment Method",
+    "hanhTrinhTauLabel": "Ship Voyage",
+
     "loaiBieuCuoc": "Tariff Type",
     "search": "Search",
     "maBieuCuoc": "Tariff Code",

@@ -1,13 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import ComboButton from "@/components/comboButton";
 import FilePreviewModal from "@/components/FilePreviewModal";
 import LayoutContent from "@/components/layoutContent";
 import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 import {
+  activeEdiAuto,
   getEdiSystemConfig,
   getPartnersListById,
   updateEdiSendConfig,
@@ -195,6 +194,7 @@ function EDISubmissionSetup() {
   const [templateData, setTemplateData] = useState<any[]>([]);
   const [selectedTemplates, setSelectedTemplates] = useState<Array<string>>([]);
   const [selectedRows, setSelectedRows] = useState<any[]>([]);
+  const [activeRow, setActiveRow] = useState<any>(null); // Dòng đang được active để sửa
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
 
   const [selectedTemplateIds, setSelectedTemplateIds] = useState<Array<string>>(
@@ -208,8 +208,19 @@ function EDISubmissionSetup() {
   >("all");
 
   // Handle play
-  const handlePlay = () => {
-    setAutoPlay(!autoPlay);
+  const handlePlay = async () => {
+    const newAutoPlayState = !autoPlay;
+    setAutoPlay(newAutoPlayState);
+    try {
+      await activeEdiAuto(newAutoPlayState);
+      if (newAutoPlayState) {
+        showSuccess("Đã kích hoạt EDI auto");
+      } else {
+        showSuccess("Đã tạm dừng EDI auto");
+      }
+    } catch (error: any) {
+      showError(error.response?.data?.message || error.message);
+    }
   };
 
   // Handle fetch template
@@ -367,6 +378,9 @@ function EDISubmissionSetup() {
   // Handle logic
   const handleRowClick = async (rowData: any) => {
     try {
+      // Set dòng này làm active row
+      setActiveRow(rowData);
+
       const response = await getPartnersListById(rowData.id);
       const detailedData = response.data;
 
@@ -390,7 +404,7 @@ function EDISubmissionSetup() {
               ) {
                 allTemplateIds.push(String(dtl.ediTemplateId));
 
-                // Tìm template name từ templateData
+                // Tìm template name từ templateData hoặc từ ediTemplate
                 const template = templateData.find(
                   (t) => t.id === String(dtl.ediTemplateId)
                 );
@@ -399,6 +413,11 @@ function EDISubmissionSetup() {
                   !allTemplateNames.includes(template.templateName)
                 ) {
                   allTemplateNames.push(template.templateName);
+                } else if (
+                  dtl.ediTemplate &&
+                  !allTemplateNames.includes(dtl.ediTemplate.templateName)
+                ) {
+                  allTemplateNames.push(dtl.ediTemplate.templateName);
                 }
               }
             });
@@ -415,120 +434,231 @@ function EDISubmissionSetup() {
 
   const handleSave = async () => {
     try {
-      if (selectedRows.length === 0) {
-        showInfo("Vui lòng chọn ít nhất một dòng để lưu");
+      if (!activeRow) {
+        showInfo("Vui lòng chọn một dòng để sửa");
         return;
       }
 
-      const payload: dtoEdiSendConfig[] = selectedRows.map((row) => {
+      // Không bắt buộc phải chọn template - cho phép hủy chọn tất cả
+
+      const selectedTemplateData = templateData.filter((template) =>
+        selectedTemplateIds.includes(template.id)
+      );
+
+      // Debug: Check for templates with missing messageType
+      const templatesWithMissingMessageType = selectedTemplateData.filter(
+        (template) => !template.messageType || template.messageType === ""
+      );
+      if (templatesWithMissingMessageType.length > 0) {
+        console.error(
+          "Templates with missing messageType:",
+          templatesWithMissingMessageType
+        );
+      }
+
+      // Chỉ xử lý active row thay vì tất cả selectedRows
+      const payload: dtoEdiSendConfig[] = [activeRow].map((row) => {
         const { id, ...rowWithoutId } = row;
-        const selectedTemplateData = templateData.filter((template) =>
-          selectedTemplateIds.includes(template.id)
+
+        console.log("=== DEBUG: Processing row ===");
+        console.log("Row ID:", id);
+        console.log(
+          "Original row.ediOperatorSchedule:",
+          JSON.stringify(row.ediOperatorSchedule, null, 2)
         );
 
+        // Xử lý ediOperatorSchedule cho từng dòng riêng biệt
         const updatedEdiOperatorSchedule =
-          row.ediOperatorSchedule?.map((schedule: any) => {
-            const { id, ...scheduleWithoutId } = schedule;
-            const existingDtls = schedule.ediOperatorScheduleDtls || [];
+          row.ediOperatorSchedule
+            ?.filter((schedule: any) => {
+              // Lọc bỏ các object rỗng hoặc không có id
+              return (
+                schedule && Object.keys(schedule).length > 0 && schedule.id
+              );
+            })
+            .map((schedule: any) => {
+              console.log("=== DEBUG: Processing schedule for row", id, "===");
+              console.log("Original schedule:", schedule);
 
-            // Tạo danh sách dtls mới cho schedule
-            const newDtls: any[] = [];
+              const { id: scheduleId, ...scheduleWithoutId } = schedule;
+              const existingDtls = schedule.ediOperatorScheduleDtls || [];
 
-            // Thêm các template được chọn có cùng messageType
-            selectedTemplateData.forEach((template: any) => {
-              if (template.messageType === schedule.messageType) {
-                const existingDtl = existingDtls.find(
-                  (dtl: any) => dtl.ediTemplateId === Number(template.id)
-                );
+              // Tạo danh sách dtls mới cho schedule
+              const newDtls: any[] = [];
 
-                newDtls.push({
-                  isDeleted: false,
-                  ediOperatorScheduleDtlId: existingDtl
-                    ? existingDtl.ediOperatorScheduleDtlId ||
-                      existingDtl.id ||
-                      existingDtl.ediOperatorScheduleId
-                    : null,
-                  ediTemplateId: Number(template.id),
-                });
-              }
-            });
+              // Thêm các template được chọn có cùng messageType
+              selectedTemplateData.forEach((template: any) => {
+                const templateMessageType = template.messageType;
+                const scheduleMessageType =
+                  schedule.messageType ||
+                  (existingDtls.length > 0 &&
+                    existingDtls[0].ediTemplate?.messageType);
 
-            // Đánh dấu xóa những dtl hiện có nhưng không được chọn
-            existingDtls.forEach((dtl: any) => {
-              if (!selectedTemplateIds.includes(String(dtl.ediTemplateId))) {
-                newDtls.push({
-                  isDeleted: true,
-                  ediOperatorScheduleDtlId:
-                    dtl.ediOperatorScheduleDtlId ||
-                    dtl.id ||
-                    dtl.ediOperatorScheduleId,
-                  ediTemplateId: dtl.ediTemplateId,
-                });
-              }
-            });
+                if (templateMessageType === scheduleMessageType) {
+                  // Tìm dòng đã tồn tại với cùng ediTemplateId
+                  const existingDtl = existingDtls.find(
+                    (dtl: any) =>
+                      String(dtl.ediTemplateId) === String(template.id)
+                  );
 
-            return {
-              ...scheduleWithoutId,
-              isDeleted: false,
-              ediOperatorScheduleId: Number(id),
-              operatorCode: schedule.operatorCode,
-              messageType: schedule.messageType,
-              timeFrom: schedule.timeFrom,
-              timeTo: schedule.timeTo,
-              strSubject: schedule.strSubject,
-              strBody: schedule.strBody,
-              dateFormat: schedule.dateFormat,
-              beginString: schedule.beginString,
-              fileFormat: schedule.fileFormat,
-              terminalCode: schedule.terminalCode,
-              createdBy: schedule.createdBy,
-              updatedBy: schedule.updatedBy,
-              ediOperatorScheduleDtls: newDtls,
-            };
-          }) || [];
+                  if (existingDtl) {
+                    // Tìm thấy dòng với cùng ediTemplateId
+                    const dtlId =
+                      existingDtl.id || existingDtl.ediOperatorScheduleDtlId;
+
+                    if (dtlId && dtlId !== 0) {
+                      // Có ID từ server - đây là dòng đã lưu trong DB
+                      newDtls.push({
+                        isDeleted: false,
+                        ediOperatorScheduleDtlId: Number(dtlId),
+                        ediTemplateId: Number(template.id),
+                      });
+                    } else {
+                      // Không có ID - đây là dòng mới chưa lưu
+                      newDtls.push({
+                        isDeleted: false,
+                        ediTemplateId: Number(template.id),
+                      });
+                    }
+                  } else {
+                    // Không tìm thấy dòng với cùng ediTemplateId - dòng hoàn toàn mới
+                    newDtls.push({
+                      isDeleted: false,
+                      ediTemplateId: Number(template.id),
+                    });
+                  }
+                }
+              });
+
+              // Đánh dấu xóa những dtl hiện có nhưng không được chọn
+              // Nếu không có template nào được chọn (selectedTemplateIds.length === 0),
+              // thì tất cả dtl hiện có sẽ bị đánh dấu xóa
+              existingDtls.forEach((dtl: any) => {
+                if (!selectedTemplateIds.includes(String(dtl.ediTemplateId))) {
+                  newDtls.push({
+                    isDeleted: true,
+                    ediOperatorScheduleDtlId: Number(
+                      dtl.ediOperatorScheduleDtlId ||
+                        dtl.id ||
+                        dtl.ediOperatorScheduleId ||
+                        0
+                    ),
+                    ediTemplateId: Number(dtl.ediTemplateId),
+                  });
+                }
+              });
+
+              // Lấy messageType từ schedule hoặc từ template được chọn đầu tiên
+              const firstSelectedTemplate = selectedTemplateData.find(
+                (template) => template.messageType === schedule.messageType
+              );
+              const scheduleMessageType =
+                schedule.messageType ||
+                firstSelectedTemplate?.messageType ||
+                "UNKNOWN";
+
+              return {
+                ...scheduleWithoutId,
+                isDeleted: false,
+                ediOperatorScheduleId: Number(scheduleId),
+                operatorCode: schedule.operatorCode,
+                messageType: scheduleMessageType,
+                timeFrom: schedule.timeFrom,
+                timeTo: schedule.timeTo,
+                strSubject: schedule.strSubject,
+                strBody: schedule.strBody,
+                dateFormat: schedule.dateFormat,
+                beginString: schedule.beginString,
+                fileFormat: schedule.fileFormat,
+                terminalCode: schedule.terminalCode,
+                createdBy: schedule.createdBy,
+                updatedBy: schedule.updatedBy,
+                ediOperatorScheduleDtls: newDtls,
+              };
+            }) || [];
 
         // Thêm các schedule mới cho những messageType chưa có
-        const existingMessageTypes = (row.ediOperatorSchedule || []).map(
-          (s: any) => s.messageType
-        );
-        const uniqueMessageTypes = Array.from(
-          new Set(selectedTemplateData.map((t: any) => t.messageType))
-        );
-        const newMessageTypes = uniqueMessageTypes.filter(
-          (messageType) => !existingMessageTypes.includes(messageType)
-        );
-
-        newMessageTypes.forEach((messageType) => {
-          const templatesForMessageType = selectedTemplateData.filter(
-            (t) => t.messageType === messageType
+        // Chỉ tạo schedule mới khi có template được chọn
+        if (selectedTemplateIds.length > 0) {
+          const existingMessageTypes = (row.ediOperatorSchedule || []).map(
+            (s: any) => s.messageType
           );
-          const newDtls = templatesForMessageType.map((template) => ({
-            isDeleted: false,
-            // ediOperatorScheduleDtlId: null,
-            ediTemplateId: Number(template.id),
-          }));
+          const uniqueMessageTypes = Array.from(
+            new Set(
+              selectedTemplateData
+                .map((t: any) => t.messageType)
+                .filter((mt: any) => mt != null && mt !== "")
+            )
+          );
+          const newMessageTypes = uniqueMessageTypes.filter(
+            (messageType) => !existingMessageTypes.includes(messageType)
+          );
 
-          updatedEdiOperatorSchedule.push({
-            isDeleted: false,
-            // ediOperatorScheduleId: null,
-            operatorCode: row.operatorCode,
-            messageType: messageType,
-            timeFrom: form.getFieldValue("timeFrom") || "00:00:00",
-            timeTo: form.getFieldValue("timeTo") || "00:00:00",
-            strSubject:
-              form.getFieldValue("strSubject") || `${messageType} Schedule`,
-            strBody:
-              form.getFieldValue("strBody") ||
-              `Auto generated ${messageType} schedule`,
-            dateFormat: form.getFieldValue("dateFormat") || "dd/mm/yyyy",
-            beginString: form.getFieldValue("beginString") || "start",
-            fileFormat: form.getFieldValue("fileFormat") || "xml",
-            terminalCode: row.terminalCode,
-            // createdBy: null,
-            // updatedBy: null,
-            ediOperatorScheduleDtls: newDtls,
+          newMessageTypes.forEach((messageType) => {
+            // Validate messageType is not null/undefined
+            if (!messageType) {
+              console.error(
+                "Found null/undefined messageType in newMessageTypes:",
+                newMessageTypes
+              );
+              return;
+            }
+
+            const templatesForMessageType = selectedTemplateData.filter(
+              (t) => t.messageType === messageType
+            );
+            const newDtls = templatesForMessageType
+              .filter(
+                (template) =>
+                  template.id &&
+                  template.id !== null &&
+                  template.id !== undefined
+              )
+              .map((template) => ({
+                isDeleted: false,
+                ediTemplateId: Number(template.id),
+              }));
+
+            // Chỉ tạo schedule mới nếu có templates hợp lệ
+            if (newDtls.length > 0) {
+              updatedEdiOperatorSchedule.push({
+                isDeleted: false,
+                ediOperatorScheduleId: 0,
+                operatorCode: row.operatorCode,
+                messageType: messageType,
+                timeFrom: form.getFieldValue("timeFrom") || "00:00:00",
+                timeTo: form.getFieldValue("timeTo") || "00:00:00",
+                strSubject:
+                  form.getFieldValue("strSubject") || `${messageType} Schedule`,
+                strBody:
+                  form.getFieldValue("strBody") ||
+                  `Auto generated ${messageType} schedule`,
+                dateFormat: form.getFieldValue("dateFormat") || "dd/mm/yyyy",
+                beginString: form.getFieldValue("beginString") || "start",
+                fileFormat: form.getFieldValue("fileFormat") || "xml",
+                terminalCode: row.terminalCode,
+                ediOperatorScheduleDtls: newDtls,
+              });
+            }
           });
-        });
+        }
+
+        // Validate that all schedules have messageType
+        const validatedSchedules = updatedEdiOperatorSchedule.map(
+          (schedule: any) => {
+            if (!schedule.messageType) {
+              console.error("Schedule missing messageType:", schedule);
+              throw new Error(`Schedule is missing required messageType field`);
+            }
+            return schedule;
+          }
+        );
+
+        console.log("=== DEBUG: Final payload for row", id, "===");
+        console.log(
+          "Validated schedules:",
+          JSON.stringify(validatedSchedules, null, 2)
+        );
 
         return {
           ...rowWithoutId,
@@ -552,17 +682,15 @@ function EDISubmissionSetup() {
           relatedDateFormat: row.relatedDateFormat,
           terminalCode: row.terminalCode,
           isAutoStart: row.isAutoStart,
-          ediOperatorSchedule: updatedEdiOperatorSchedule,
+          ediOperatorSchedule: validatedSchedules,
         };
       });
-      console.log("payload", payload);
+
+      console.log("=== DEBUG: Final payload ===");
+      console.log(JSON.stringify(payload, null, 2));
 
       await updateEdiSendConfig(payload);
       showSuccess("Cập nhật thông tin thành công");
-
-      setSelectedRows([]);
-      setSelectedTemplateIds([]);
-      setSelectedTemplates([]);
 
       setRefreshTrigger((prev) => prev + 1);
     } catch (error: any) {
@@ -572,6 +700,7 @@ function EDISubmissionSetup() {
 
   const handleResetForm = () => {
     setSelectedRows([]);
+    setActiveRow(null);
     setSelectedTemplateIds([]);
     setSelectedTemplates([]);
   };
@@ -989,33 +1118,19 @@ function EDISubmissionSetup() {
                     flexDirection: "column",
                   }}
                 >
-                  <Row gutter={12} wrap align="middle">
-                    <Col xs={24} sm={12} md={3}>
-                      <CoperatorSelect
-                        isOpr
-                        style={{ width: "100%", height: "36px" }}
-                        label={t("partner")}
-                      />
-                    </Col>
-                    <Col xs={24} sm={12} md={5}>
-                      <CdatePicker
-                        label={t("resendInterval")}
-                        picker="time"
-                        style={{ width: "100%", height: "36px" }}
-                        format="HH:mm"
-                      />
-                    </Col>
-
-                    <Col xs={24} sm={4} md={2}>
-                      <div className="play-button" onClick={handlePlay}>
-                        {autoPlay ? (
-                          <FaPause size={18} />
-                        ) : (
-                          <FaPlay size={18} />
-                        )}
-                      </div>
-                    </Col>
-                  </Row>
+                  <div className="play-button-container">
+                    <Row gutter={12} wrap align="middle">
+                      <Col xs={24} sm={4} md={2}>
+                        <div className="play-button" onClick={handlePlay}>
+                          {autoPlay ? (
+                            <FaPause size={18} />
+                          ) : (
+                            <FaPlay size={18} />
+                          )}
+                        </div>
+                      </Col>
+                    </Row>
+                  </div>
 
                   <div style={{ flex: 1, overflow: "auto" }}>
                     <SubmissionTable
@@ -1023,6 +1138,7 @@ function EDISubmissionSetup() {
                       onSelectionChange={setSelectedRows}
                       refreshTrigger={refreshTrigger}
                       onRowClick={handleRowClick}
+                      activeRow={activeRow}
                     />
                   </div>
                 </div>

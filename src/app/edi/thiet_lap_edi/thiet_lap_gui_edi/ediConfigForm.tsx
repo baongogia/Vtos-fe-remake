@@ -9,7 +9,7 @@ import {
   getEdiConfig,
   updateEdiConfig,
 } from "@/services/edi/api";
-import { Checkbox, Col, Form, Input, Radio, Row } from "antd";
+import { Checkbox, Col, Form, Input, Row } from "antd";
 import Title from "antd/es/typography/Title";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
@@ -39,12 +39,21 @@ function EdiConfigForm() {
           emailSubject: allData.emailSubject || "",
           emailBody: allData.emailBody || "",
           intervalHours:
-            allData.intervalHours && allData.intervalMinutes
+            allData.intervalHours !== undefined &&
+            allData.intervalMinutes !== undefined
               ? dayjs()
                   .hour(allData.intervalHours)
                   .minute(allData.intervalMinutes)
               : null,
-          scheduleStartHour: allData.scheduleStartHour || "",
+          scheduleStartHour:
+            allData.scheduleStartHour !== undefined &&
+            allData.scheduleStartMinutes !== undefined
+              ? dayjs()
+                  .hour(allData.scheduleStartHour)
+                  .minute(allData.scheduleStartMinutes)
+              : allData.scheduleStartHour !== undefined
+              ? dayjs().hour(allData.scheduleStartHour).minute(0)
+              : null,
           queryCriteriaType: allData.queryCriteriaType || 1,
           gateinTimeoutEnabled: allData.gateinTimeoutEnabled || false,
           gateinTimeoutMinutes: allData.gateinTimeoutMinutes || "",
@@ -84,7 +93,10 @@ function EdiConfigForm() {
           ? dayjs(values.intervalHours).minute()
           : undefined,
         scheduleStartHour: values.scheduleStartHour
-          ? parseInt(values.scheduleStartHour, 10)
+          ? dayjs(values.scheduleStartHour).hour()
+          : undefined,
+        scheduleStartMinutes: values.scheduleStartHour
+          ? dayjs(values.scheduleStartHour).minute()
           : undefined,
         gateinTimeoutMinutes: values.gateinTimeoutMinutes
           ? parseInt(values.gateinTimeoutMinutes, 10)
@@ -328,29 +340,20 @@ function EdiConfigForm() {
                   rules={[
                     {
                       required: true,
-                      message: "Giờ bắt đầu lịch trình không được để trống",
+                      message: "Thời gian bắt đầu không được để trống",
                     },
                   ]}
                 >
-                  <CInputLabel label={t("startTime")} type="number" />
+                  <CdatePicker
+                    picker="time"
+                    format="HH:mm"
+                    style={{ width: "100%", height: 36 }}
+                    label={t("startTime")}
+                  />
                 </Form.Item>
               </Col>
-              <Col xs={24} sm={12} md={12}>
-                <Form.Item
-                  name="delayMinutes"
-                  className="custom-form-item"
-                  style={{ marginBottom: 8 }}
-                  rules={[
-                    {
-                      required: false,
-                      message: "Số phút độ trễ không được để trống",
-                    },
-                  ]}
-                >
-                  <CInputLabel label={t("delayMinutes")} type="number" />
-                </Form.Item>
-              </Col>
-              <Col xs={24} sm={12} md={12}>
+
+              <Col span={24}>
                 <Form.Item
                   name="fileExtension"
                   className="custom-form-item"
@@ -374,34 +377,6 @@ function EdiConfigForm() {
           <div className="section-container" style={{ height: "100%" }}>
             <Row gutter={[8, 8]} wrap>
               <Col span={24}>
-                <Form.Item
-                  name="queryCriteriaType"
-                  className="custom-form-item"
-                  style={{ marginBottom: 8 }}
-                  rules={[
-                    {
-                      required: true,
-                      message: "Loại tiêu chí truy vấn không được để trống",
-                    },
-                  ]}
-                >
-                  <Radio.Group>
-                    <Radio
-                      style={{ marginBottom: 6, fontSize: "13px" }}
-                      className="custom-radio"
-                      value={1}
-                    >
-                      {t("queryByTimePoint")}
-                    </Radio>
-                    <Radio
-                      className="custom-radio"
-                      style={{ fontSize: "13px" }}
-                      value={2}
-                    >
-                      {t("queryByGateIn")}
-                    </Radio>
-                  </Radio.Group>
-                </Form.Item>
                 <Form.Item
                   name="gateinTimeoutEnabled"
                   valuePropName="checked"
@@ -461,42 +436,6 @@ function EdiConfigForm() {
                 </div>
               </Col>
             </Row>
-          </div>
-        </Col>
-
-        {/* EDI Send Options Section */}
-        <Col span={24}>
-          <div
-            className="section-container"
-            style={{
-              height: "100%",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-            }}
-          >
-            <Form.Item
-              name="ediSendOption"
-              className="custom-form-item"
-              style={{ margin: 0 }}
-            >
-              <Radio.Group>
-                <Radio
-                  className="custom-radio"
-                  style={{ fontSize: "13px", marginBottom: 6 }}
-                  value="timePoint"
-                >
-                  {t("sendEDIByCycle")}
-                </Radio>
-                <Radio
-                  className="custom-radio"
-                  style={{ fontSize: "13px" }}
-                  value="gateIn"
-                >
-                  {t("sendEDIByInterval")}
-                </Radio>
-              </Radio.Group>
-            </Form.Item>
           </div>
         </Col>
       </Row>

@@ -50,7 +50,6 @@ import { getMauBieuCuoc } from "@/services/selectTableApi";
 import {
   getBieuCuocChuan,
   createTariffStandard,
-  updateTariffStandard,
   deleteMauBieuCuoc,
   getDropdownTariffCodes,
 } from "@/services/billing/api";
@@ -1063,35 +1062,42 @@ export default function BieuCuocChuanPage() {
         }
 
         if (newRows.length > 0) {
-          const newEntries = await Promise.all(
-            newRows.map(async (row) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(
-                  ([, value]) => value !== null && value !== ""
-                )
-              ) as dtoBieuCuoc;
-              // Xóa unitKey trước khi gửi API
-              delete filteredRow.unitKey;
-              // Chuẩn hóa ngày về UTC đầu ngày (kể cả khi đã có sẵn trên dòng split)
-              if (startDate) {
-                filteredRow.fromDate = toUtcStartOfDayIso(startDate);
-              } else if (filteredRow.fromDate) {
-                filteredRow.fromDate = toUtcStartOfDayIso(
-                  dayjs(filteredRow.fromDate)
-                );
-              }
-              if (endDate) {
-                filteredRow.toDate = toUtcStartOfDayIso(endDate);
-              } else if (filteredRow.toDate) {
-                filteredRow.toDate = toUtcStartOfDayIso(
-                  dayjs(filteredRow.toDate)
-                );
-              }
-              await createTariffStandard(filteredRow);
-            })
-          );
+          const dataToSave = newRows.map((row) => {
+            const filteredRow = Object.fromEntries(
+              Object.entries(row).filter(
+                ([, value]) => value !== null && value !== ""
+              )
+            ) as dtoBieuCuoc;
+            // Xóa unitKey trước khi gửi API
+            delete filteredRow.unitKey;
+            // Chuẩn hóa ngày về UTC đầu ngày (kể cả khi đã có sẵn trên dòng split)
+            if (startDate) {
+              filteredRow.fromDate = toUtcStartOfDayIso(startDate);
+            } else if (filteredRow.fromDate) {
+              filteredRow.fromDate = toUtcStartOfDayIso(
+                dayjs(filteredRow.fromDate)
+              );
+            }
+            if (endDate) {
+              filteredRow.toDate = toUtcStartOfDayIso(endDate);
+            } else if (filteredRow.toDate) {
+              filteredRow.toDate = toUtcStartOfDayIso(
+                dayjs(filteredRow.toDate)
+              );
+            }
 
-          showSuccess(mes("success.rowsAdded", { count: newEntries.length }));
+            if (reference) {
+              filteredRow.note = reference;
+            }
+
+            return filteredRow;
+          });
+
+          const resCreated = await createTariffStandard(dataToSave);
+
+          console.log({ resCreated });
+
+          showSuccess(mes("success.rowsAdded", { count: dataToSave.length }));
         }
 
         if (changedValues.length > 0) {
@@ -1105,35 +1111,50 @@ export default function BieuCuocChuanPage() {
             "isLocal",
           ]);
 
-          await Promise.all(
-            changedValues.map(async (change) => {
-              if (change.id && change.data) {
-                const rowToUpdate = editedRows.find(
-                  (row) => row.id === change.id
+          const dataToSave: dtoBieuCuoc[] = changedValues.map((change) => {
+            if (change.id && change.data) {
+              const rowToUpdate = editedRows.find(
+                (row) => row.id === change.id
+              );
+              console.log({
+                rowToUpdate,
+              });
+              if (rowToUpdate) {
+                const hasSplitFieldChanged = Object.keys(change.data).some(
+                  (k) => splitFields.has(k)
                 );
-                if (rowToUpdate) {
-                  const hasSplitFieldChanged = Object.keys(change.data).some(
-                    (k) => splitFields.has(k)
-                  );
-                  if (hasSplitFieldChanged) {
-                    const createData: dtoBieuCuoc = {
-                      ...rowToUpdate,
-                      ...change.data,
-                      id: undefined,
-                      unitKey: undefined,
-                    } as any;
-                    await createTariffStandard(createData);
-                  } else {
-                    const updatedData = {
-                      ...rowToUpdate,
-                      ...change.data,
-                    };
-                    await updateTariffStandard(change.id, updatedData);
-                  }
+                if (hasSplitFieldChanged) {
+                  const createData: dtoBieuCuoc = {
+                    ...rowToUpdate,
+                    ...change.data,
+                    id: undefined,
+                    unitKey: undefined,
+                  } as any;
+                  return createData;
+                  // await createTariffStandard(createData);
+                } else {
+                  const updatedData: dtoBieuCuoc = {
+                    ...rowToUpdate,
+                    ...change.data,
+                  };
+                  return updatedData;
+                  // await updateTariffStandard(change.id, updatedData);
                 }
               }
-            })
-          );
+
+              return {} as dtoBieuCuoc;
+            }
+
+            return {} as dtoBieuCuoc;
+          }).filter(item => Object.keys(item).length > 0);
+
+          const resSaved = await createTariffStandard(dataToSave);
+          console.log({
+            resSaved,
+          });
+          // await Promise.all(
+
+          // );
           showSuccess(
             mes("success.customersUpdated", { count: changedValues.length })
           );
