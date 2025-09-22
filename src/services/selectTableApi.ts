@@ -261,27 +261,18 @@ export const getLane = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/category/lane${queryString}`);
 };
 
-// TODO: update API.
+// // TODO: update API.
 export const getOperation = async (searchFilter: SearchFilter[] = []) => {
-  // const queryString = filterQueryString(searchFilter);
-  // return api.get(`/v1/category/opr${queryString}`);
-  console.log(searchFilter);
-
-  return [];
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/opr${queryString}`);
 };
 export const getPayer = async (searchFilter: SearchFilter[] = []) => {
-  // const queryString = filterQueryString(searchFilter);
-  // return api.get(`/v1/category/payer${queryString}`);
-  console.log(searchFilter);
-
-  return [];
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/payer${queryString}`);
 };
 export const getPaymentType = async (searchFilter: SearchFilter[] = []) => {
-  // const queryString = filterQueryString(searchFilter);
-  // return api.get(`/v1/category/payment-type${queryString}`);
-  console.log(searchFilter);
-
-  return [];
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/payment-type${queryString}`);
 };
 
 //get Area

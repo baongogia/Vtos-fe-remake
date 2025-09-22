@@ -16,6 +16,14 @@ export const cntrClassOptions = [
   { value: "5", label: "Xuất chuyển cảng" },
 ];
 
+export const cntrClassOptionsFull = [
+  { value: "*", label: "*" },
+  { value: "1", label: "Import" },
+  { value: "2", label: "Import Storage " },
+  { value: "3", label: "Export" },
+  { value: "4", label: "Export Storage" },
+];
+
 export const cntrJobTypeOptions = [
   { value: "TRAR", label: "Trả rỗng" },
   { value: "HBAI", label: "Hạ bãi" },
