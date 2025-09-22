@@ -265,18 +265,21 @@ export const getLane = (searchFilter: SearchFilter[] = []) => {
 export const getOperation = async (searchFilter: SearchFilter[] = []) => {
   // const queryString = filterQueryString(searchFilter);
   // return api.get(`/v1/category/opr${queryString}`);
+  console.log(searchFilter);
 
   return [];
 };
 export const getPayer = async (searchFilter: SearchFilter[] = []) => {
   // const queryString = filterQueryString(searchFilter);
   // return api.get(`/v1/category/payer${queryString}`);
+  console.log(searchFilter);
 
   return [];
 };
 export const getPaymentType = async (searchFilter: SearchFilter[] = []) => {
   // const queryString = filterQueryString(searchFilter);
   // return api.get(`/v1/category/payment-type${queryString}`);
+  console.log(searchFilter);
 
   return [];
 };
