@@ -140,8 +140,10 @@ export const calculatePayment = (data: CalculatePaymentRequest) => {
   return api.post("/v1/billing/tinh-cuoc", data);
 };
 // Biểu cước chuẩn
-export const createTariffStandard = (data: dtoBieuCuoc) => {
-  return api.post("/v1/billing/bieu-cuoc/tariff-standard", data);
+export const createTariffStandard = (data: dtoBieuCuoc[]) => {
+  return api.post("/v1/billing/bieu-cuoc/tariff-standard", {
+    payload: data,
+  });
 };
 
 export const updateTariffStandard = (id: string, data: dtoBieuCuoc) => {
