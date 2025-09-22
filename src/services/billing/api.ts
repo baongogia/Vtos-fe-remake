@@ -168,14 +168,15 @@ export const getHopDong = (
   data: Pick<
     TariffDiscountModel,
     | "nickName"
-    | "lane"
     | "operationCode"
     | "payer"
     | "applyDate"
     | "expireDate"
     | "paymentType"
     | "refRmk"
-  >
+    | "lane"
+  >,
+  params?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
 
@@ -183,7 +184,7 @@ export const getHopDong = (
     .map(([key, value]) => `${key}=${encodeURIComponent(value || "")}`)
     .join("&");
 
-  const url = `/v1/billing/tariff-discount${queryString}&${extraParamsString}`;
+  const url = `/v1/billing/tariff-discount${queryString}&${extraParamsString}&${params}`;
   return api.get(url);
 };
 
