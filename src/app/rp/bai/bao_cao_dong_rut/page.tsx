@@ -144,7 +144,7 @@ function StuffingUnstuffingReport() {
   }, []);
 
   useEffect(() => {
-    const fetchTemplateOptions = async () => {
+    const fetchDeliveryMethodOptions = async () => {
       try {
         const res = await getDeliveryMethod();
         const options = (res?.data?.data || []).map((item: any) => ({
@@ -153,11 +153,11 @@ function StuffingUnstuffingReport() {
         }));
         setDeliveryMethodOptions(options);
       } catch (error) {
-        console.error("Error fetching template options:", error);
+        console.error("Error fetching Delivery Method options:", error);
         setDeliveryMethodOptions([]);
       }
     };
-    fetchTemplateOptions();
+    fetchDeliveryMethodOptions();
   }, []);
 
   const onFinish = (values: any) => {
