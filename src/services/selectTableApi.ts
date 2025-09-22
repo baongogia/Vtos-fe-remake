@@ -20,7 +20,6 @@ export const getVesseDetail = (
 };
 export const getOPR = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-
   return api.get(`/v1/category/customer${queryString}`);
 };
 

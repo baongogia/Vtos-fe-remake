@@ -298,7 +298,7 @@ function EdiConfigForm() {
             <CTextAreaLabel
               style={{ width: "100%" }}
               label={t("body")}
-              rows={5}
+              rows={10}
             />
           </Form.Item>
         </Col>

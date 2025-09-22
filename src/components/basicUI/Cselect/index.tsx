@@ -19,6 +19,8 @@ type MySelectProps = Pick<
   | "allowClear"
   | "maxTagCount"
   | "maxTagPlaceholder"
+  | "suffixIcon"
+  | "prefix"
 > & {
   label?: any;
   activeLabelBgColor?: string;
@@ -40,6 +42,8 @@ const Cselect: React.FC<MySelectProps> = ({
   maxTagCount,
   maxTagPlaceholder,
   activeLabelBgColor = "#fff",
+  suffixIcon,
+  prefix,
 }) => {
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -95,6 +99,8 @@ const Cselect: React.FC<MySelectProps> = ({
         maxTagPlaceholder={maxTagPlaceholder}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
+        suffixIcon={suffixIcon}
+        prefix={prefix}
       />
     </div>
   );

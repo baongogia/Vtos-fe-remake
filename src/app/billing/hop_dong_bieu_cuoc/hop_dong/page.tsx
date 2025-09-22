@@ -1,72 +1,46 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
-import { AgGridReact } from "@ag-grid-community/react";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import "@/app/globals.css";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { validateField } from "@/utils/client/validateTable/validateField ";
-import { useTranslations } from "next-intl";
-import "@/app/globals.css";
-import { ChangedValue } from "@/model/dtoUpdate";
-import usePasteHandler from "../../../../utils/client/usePasteHandler";
-import { useSelector } from "react-redux";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
+import { TariffDiscountModel } from "@/model/billing/TariffDiscount";
+import {
+  cntrClassOptionsFull,
+  hangNoiNgoaiOptions,
+} from "@/model/enumDropdown";
+import { deleteHopDong, getHopDong, saveHopDong } from "@/services/billing/api";
+import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import { validateField } from "@/utils/client/validateTable/validateField ";
 import {
   getItemId,
   useHasItemFieldError,
   useItemErrorCellStyle,
 } from "@/utils/client/validationHelpers";
-import { store } from "@/lib/store";
-import {
-  showError,
-  showInfo,
-  showSuccess,
-  showWarning,
-} from "@/hooks/useNotification";
-import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import Cselect from "@/components/basicUI/Cselect";
-import { Button, Col, Row, Form } from "antd";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import CRangePicker from "@/components/basicUI/CrangePicker";
-import dayjs from "dayjs";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
-import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
-import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
+import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSelector } from "react-redux";
+import usePasteHandler from "../../../../utils/client/usePasteHandler";
+import Filter from "./Filter";
 import "./index.scss";
-import {
-  getDropdownTariffCodes,
-  getTemplateHopDong,
-  getHopDong,
-  saveHopDong,
-  deleteHopDong,
-} from "@/services/billing/api";
-import { TariffDiscountModel } from "@/model/billing/TariffDiscount";
-import { dtoTemplateHopDong } from "@/model/billing/TemplateHopDong";
-interface FormValues {
-  template: string;
-  startDate: dayjs.Dayjs | null;
-  endDate: dayjs.Dayjs | null;
-  reference: string;
-}
+import { FilterRef, FormValues } from "./indexProp";
 type TTariffDiscountModel = TariffDiscountModel & {
   unitKey?: string;
 };
 export default function HopDongPage() {
+  const filterRef = useRef<FilterRef>(null);
   const [rowData, setRowData] = useState<TTariffDiscountModel[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-  const [editedRows, setEditedRows] = useState<TTariffDiscountModel[]>([]);
   const [isClient, setIsClient] = useState(false);
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("mauBieuCuoc");
@@ -79,49 +53,34 @@ export default function HopDongPage() {
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
-  const [form] = Form.useForm();
   const [params, setParams] = useState<string | undefined>(undefined);
-  const [operationOptions, setOperationOptions] = useState<
-    { label: string; value: string }[]
+  const [form, setForm] = useState<FormValues>({
+    template: "",
+    dateRange: null,
+    endDate: null,
+    nickName: "",
+    operationCode: "",
+    payer: "",
+    paymentType: "",
+    refRmk: "",
+    lane: "",
+    startDate: null,
+  });
+  const [tariffCodeOptions, setTariffCodeOptions] = useState<
+    { label: string; value: string; description?: string }[]
   >([]);
-  const [payerOptions, setPayerOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [paymentTypeOptions, setPaymentTypeOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [laneOptions, setLaneOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [cntrClassOptions] = useState([
-    { value: "*", label: "*" },
-    { value: "1", label: "Import" },
-    { value: "2", label: "Import Storage " },
-    { value: "3", label: "Export" },
-    { value: "4", label: "Export Storage" },
-  ]);
-  const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: mes("domestic") },
-    { value: "F", label: mes("foreign") },
-  ]);
+  useEffect(() => {
+    const filterData = filterRef.current?.getFormValues();
+    setForm(filterData);
+  }, [filterRef]);
   // State for form fields
-  const [selectedTemplate, setSelectedTemplate] = useState<string>("");
-  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(null);
-  const [operationCode, setOperationCode] = useState<string>("");
-  const [payer, setPayer] = useState<string>("");
-  const [paymentType, setPaymentType] = useState<string>("");
-  const [nickName, setNickName] = useState<string>("");
-  const [lane, setLane] = useState<string>("");
-  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(null);
-  const [refRmk, setRefRmk] = useState<string>("");
+
   const [isInitialLoad, setIsInitialLoad] = useState<boolean>(true);
   const [isAddingRows, setIsAddingRows] = useState<boolean>(false);
   const [cargoOptions, setCargoOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  const [templateOptions, setTemplateOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
+
   const [allJobTypeOptions, setAllJobTypeOptions] = useState<
     { label: string; value: string }[]
   >([]);
@@ -134,33 +93,10 @@ export default function HopDongPage() {
   const [deliveryMode, setDeliveryModeOptions] = useState<
     { label: string; value: string }[]
   >([]); //Phương án
-  const [tariffCodeOptions, setTariffCodeOptions] = useState<
-    { label: string; value: string; description?: string }[]
-  >([]);
-  const [templateData, setTemplateData] = useState<dtoTemplateHopDong[]>([]);
 
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
   const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
-  // Chuẩn hóa thời gian về UTC đầu ngày để đồng bộ với truy vấn
-  const toUtcStartOfDayIso = useCallback(
-    (d: dayjs.Dayjs) =>
-      new Date(
-        Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)
-      ).toISOString(),
-    []
-  );
-  // Khóa nhận diện bản ghi để so trùng
-  const keyFields: Array<keyof TTariffDiscountModel> = [
-    "tariffCode",
-    "ixcd",
-    "cargoType",
-    "jobKind",
-    "cntrJobType",
-    "dmethodCd",
-    "transitCd",
-    "isLocal",
-  ];
   const fetchAllOptions = useCallback(async () => {
     try {
       await fetchAllDropdownOptions(
@@ -170,10 +106,6 @@ export default function HopDongPage() {
           setTransitModeOptions,
           setDeliveryModeOptions,
           setAllJobTypeOptions,
-          setOperationOptions,
-          setPayerOptions,
-          setPaymentTypeOptions,
-          setLaneOptions,
         },
         offsetRef,
         {
@@ -182,10 +114,6 @@ export default function HopDongPage() {
           transit: true,
           deliveryMode: true,
           allJobType: true,
-          operation: true,
-          payer: true,
-          paymentType: true,
-          lane: true,
         }
       );
     } catch (error) {
@@ -193,44 +121,9 @@ export default function HopDongPage() {
     }
   }, []);
   useEffect(() => {
-    const fetchTariffCodes = async () => {
-      try {
-      } catch (error) {
-        console.error("Error fetching tariff codes:", error);
-      }
-    };
-    fetchTariffCodes();
-  }, []);
-  useEffect(() => {
-    const fetchFilter = async () => {
-      try {
-        const resTariff = await getDropdownTariffCodes();
-        const res = await getTemplateHopDong();
-        const optionsrTariff = (resTariff?.data?.data || []).map(
-          (item: any) => ({
-            label: item.label,
-            value: item.value,
-            description: item.description,
-          })
-        );
-        const options = res.data
-          .filter((item) => Boolean(Object.keys(item ?? {}).length))
-          .map((item) => ({
-            label: (item.templateCode || "").replace("NA", "").trim() || "",
-            value: (item.templateCode || "").replace("NA", "").trim() || "",
-          }));
-        setTariffCodeOptions(optionsrTariff);
-        setTemplateData(res.data);
-        setTemplateOptions(options);
-      } catch (error) {
-        console.log("Error fetching filter data:", error);
-      }
-    };
-    fetchFilter();
     fetchAllOptions();
   }, [fetchAllOptions]);
 
-  console.log("templateData", templateData);
   useEffect(() => {
     setRowData((prevRowData) =>
       prevRowData.map((row) => {
@@ -248,17 +141,12 @@ export default function HopDongPage() {
   const fetchDataCus = async (
     currentPage: number,
     pageSize: number,
-    params?: string,
-    template?: string,
-    startDate?: dayjs.Dayjs | null,
-    endDate?: dayjs.Dayjs | null,
-    reference?: string
+    form: FormValues,
+    params?: string
   ) => {
     setLoading(true);
-    // if (startDate && endDate && template) {
-    //   showWarning("Vui lòng chọn mẫu biểu cước!!");
-    //   return;
-    // }
+    console.log("params in form", form);
+
     let offset = currentPage - 1;
     if (offset <= 0) {
       offset = 0;
@@ -266,35 +154,30 @@ export default function HopDongPage() {
       offset = (currentPage - 1) * pageSize;
     }
     try {
-      console.log("Fetching data with params:", {
-        currentPage,
-        pageSize,
-        params,
-        template,
-        startDate,
-        endDate,
-        reference,
-      });
-      const toUtcStartOfDay = (d: dayjs.Dayjs) =>
-        new Date(
-          Date.UTC(d.year(), d.month(), d.date(), 0, 0, 0, 0)
-        ).toISOString();
-      const fromDate = startDate ? toUtcStartOfDay(startDate) : "";
-      const toDate = endDate ? toUtcStartOfDay(endDate) : "";
       const searchFilter: any = [
         { key: "limit", type: "=", value: pageSize },
         { key: "offset", type: "=", value: offset },
       ];
-      const res = await getHopDong(searchFilter, {
-        nickName: "",
-        lane: "",
-        operationCode: "",
-        payer: "",
-        applyDate: fromDate,
-        expireDate: toDate,
-        paymentType: "",
-        refRmk: "",
-      });
+      const res = await getHopDong(
+        searchFilter,
+        {
+          nickName: form?.nickName || "",
+          operationCode: form?.operationCode || "",
+          payer: form?.payer || "",
+          applyDate:
+            form.dateRange && form.dateRange[0]
+              ? form.dateRange[0].toISOString()
+              : null,
+          expireDate:
+            form.dateRange && form.dateRange[1]
+              ? form.dateRange[1].toISOString()
+              : null,
+          paymentType: form?.paymentType || "",
+          refRmk: form?.refRmk || "",
+          lane: form?.lane || "",
+        },
+        params
+      );
       const allData = res.data.data;
       setTotal(res.data.count);
       setRowData(allData);
@@ -306,65 +189,8 @@ export default function HopDongPage() {
     }
   };
   const onFinish = (values: FormValues) => {
-    fetchDataCus(
-      currentPage,
-      pageSize,
-      params,
-      values.template,
-      startDate,
-      endDate,
-      values.reference
-    );
+    fetchDataCus(currentPage, pageSize, values, params);
   };
-
-  // Handle template selection
-  const handleTemplateChange = useCallback(
-    (value: string) => {
-      setSelectedTemplate(value);
-
-      if (value) {
-        const parts = value.split("-");
-        if (parts.length >= 3) {
-          const startDateStr = parts[0].trim();
-          const endDateStr = parts[1].trim();
-          const referencePart = parts.slice(2).join("-").trim();
-
-          // Set dates
-          const parsedStartDate = dayjs(startDateStr, "DD/MM/YYYY");
-          const parsedEndDate = dayjs(endDateStr, "DD/MM/YYYY");
-          setStartDate(parsedStartDate);
-          setEndDate(parsedEndDate);
-          form.setFieldsValue({
-            dateRange: [parsedStartDate, parsedEndDate], // Update dateRange field
-            reference: referencePart,
-          });
-
-          // Set reference
-          setRefRmk(referencePart);
-          setCurrentPage(1);
-          setEditedRows([]);
-          setChangedValues([]);
-          setIsInitialLoad(true);
-          setIsAddingRows(false);
-
-          showSuccess(mes("success.successLoaded"));
-        }
-      } else {
-        setRowData([]);
-        setTotal(0);
-        setStartDate(null);
-        setEndDate(null);
-        setRefRmk("");
-        setEditedRows([]);
-        setChangedValues([]);
-        form.setFieldsValue({
-          dateRange: null,
-          reference: "",
-        });
-      }
-    },
-    [pageSize, mes]
-  );
 
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -404,6 +230,7 @@ export default function HopDongPage() {
         { field: "transitCd", label: t("loaiHinh") },
         { field: "isLocal", label: t("noiNgoai") },
         { field: "cntrJobType", label: t("phuongAn") },
+        { field: "vat", label: t("vat") },
       ];
 
       requiredFields.forEach(({ field, label }) => {
@@ -445,16 +272,8 @@ export default function HopDongPage() {
           headerClass: "header-with-asterisk",
           headerName: t("maBieuCuoc"),
           editable: true,
-          cellEditor: AntdSelectCellEditor,
-          cellEditorParams: {
-            values: tariffCodeOptions,
-          },
-          valueFormatter: (params) => {
-            const found = tariffCodeOptions.find(
-              (item) => item.value === params.value
-            );
-            return found ? found.label : params.value;
-          },
+          typeColumn: "Select",
+          selectOptions: tariffCodeOptions,
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "tariffCode", params);
@@ -462,6 +281,7 @@ export default function HopDongPage() {
         },
         {
           field: "trfStdDesc",
+          headerClass: "header-with-asterisk",
           headerName: t("dienGiai"),
           editable: true,
           valueGetter: (params: any) => {
@@ -479,17 +299,8 @@ export default function HopDongPage() {
           headerClass: "header-with-asterisk",
           headerName: t("huongCont"),
           editable: true,
-          cellEditor: AntdSelectCellEditor,
-          type: "string",
-          cellEditorParams: {
-            values: cntrClassOptions,
-          },
-          valueFormatter: (params) => {
-            const found = cntrClassOptions.find(
-              (item) => item.value === params.value
-            );
-            return found ? found.label : params.value;
-          },
+          typeColumn: "Select",
+          selectOptions: cntrClassOptionsFull,
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "ixcd", params);
@@ -500,17 +311,8 @@ export default function HopDongPage() {
           headerClass: "header-with-asterisk",
           headerName: t("loaiHang"),
           editable: true,
-          cellEditor: AntdSelectCellEditor,
-          type: "string",
-          cellEditorParams: {
-            values: cargoOptions,
-          },
-          valueFormatter: (params) => {
-            const found = cargoOptions.find(
-              (item) => item.value === params.value
-            );
-            return found ? found.label : params.value;
-          },
+          typeColumn: "Select",
+          selectOptions: cargoOptions,
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "cargoType", params);
@@ -521,17 +323,8 @@ export default function HopDongPage() {
           headerClass: "header-with-asterisk",
           headerName: t("loaiCV"),
           editable: true,
-          cellEditor: AntdSelectCellEditor,
-          type: "string",
-          cellEditorParams: {
-            values: allJobTypeOptions,
-          },
-          valueFormatter: (params) => {
-            const found = allJobTypeOptions.find(
-              (item) => item.value === params.value
-            );
-            return found ? found.label : params.value;
-          },
+          typeColumn: "Select",
+          selectOptions: allJobTypeOptions,
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "jobKind", params);
@@ -542,17 +335,8 @@ export default function HopDongPage() {
           headerClass: "header-with-asterisk",
           headerName: t("phuongAn"),
           editable: true,
-          cellEditor: AntdSelectCellEditor,
-          cellEditorParams: {
-            values: deliveryMode,
-          },
-          valueFormatter: (params) => {
-            const found = deliveryMode.find(
-              (item) => item.value === params.value
-            );
-            return found ? found.label : params.value;
-          },
-          type: "string",
+          typeColumn: "Select",
+          selectOptions: deliveryMode,
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "cntrJobType", params);
@@ -563,17 +347,8 @@ export default function HopDongPage() {
           headerClass: "header-with-asterisk",
           headerName: t("ptgn"),
           editable: true,
-          cellEditor: AntdSelectCellEditor,
-          cellEditorParams: {
-            values: methodOptions,
-          },
-          valueFormatter: (params) => {
-            const found = methodOptions.find(
-              (item) => item.value === params.value
-            );
-            return found ? found.label : params.value;
-          },
-          type: "string",
+          typeColumn: "Select",
+          selectOptions: methodOptions,
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "dmethodCd", params);
@@ -584,16 +359,8 @@ export default function HopDongPage() {
           headerClass: "header-with-asterisk",
           headerName: t("loaiHinh"),
           editable: true,
-          cellEditor: AntdSelectCellEditor,
-          cellEditorParams: {
-            values: transitMode,
-          },
-          valueFormatter: (params) => {
-            const found = transitMode.find(
-              (item) => item.value === params.value
-            );
-            return found ? found.label : params.value;
-          },
+          typeColumn: "Select",
+          selectOptions: transitMode,
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "transitCd", params);
@@ -604,16 +371,8 @@ export default function HopDongPage() {
           headerClass: "header-with-asterisk",
           headerName: t("noiNgoai"),
           editable: true,
-          cellEditor: AntdSelectCellEditor,
-          cellEditorParams: {
-            values: hangNoiNgoaiOptions,
-          },
-          valueFormatter: (params) => {
-            const found = hangNoiNgoaiOptions.find(
-              (item) => item.value === params.value
-            );
-            return found ? found.label : params.value;
-          },
+          typeColumn: "Select",
+          selectOptions: hangNoiNgoaiOptions,
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "isLocal", params);
@@ -621,6 +380,7 @@ export default function HopDongPage() {
         },
         {
           field: "currencyId",
+          headerClass: "header-with-asterisk",
           headerName: t("loaiTien"),
           editable: true,
           cellEditor: "agSelectCellEditor",
@@ -638,9 +398,10 @@ export default function HopDongPage() {
         },
         {
           field: "amtF20",
+          headerClass: "header-with-asterisk",
           headerName: t("tien20Full"),
           editable: true,
-          type: "numericColumn",
+          typeColumn: "Number",
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "f20", params);
@@ -654,9 +415,10 @@ export default function HopDongPage() {
         },
         {
           field: "amtF40",
+          headerClass: "header-with-asterisk",
           headerName: t("tien40Full"),
           editable: true,
-          type: "numericColumn",
+          typeColumn: "Number",
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "f40", params);
@@ -670,9 +432,10 @@ export default function HopDongPage() {
         },
         {
           field: "amtF45",
+          headerClass: "header-with-asterisk",
           headerName: t("tien45Full"),
           editable: true,
-          type: "numericColumn",
+          typeColumn: "Number",
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "f45", params);
@@ -686,9 +449,10 @@ export default function HopDongPage() {
         },
         {
           field: "amtE20",
+          headerClass: "header-with-asterisk",
           headerName: t("tien20Empty"),
           editable: true,
-          type: "numericColumn",
+          typeColumn: "Number",
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "e20", params);
@@ -702,9 +466,10 @@ export default function HopDongPage() {
         },
         {
           field: "amtE40",
+          headerClass: "header-with-asterisk",
           headerName: t("tien40Empty"),
           editable: true,
-          type: "numericColumn",
+          typeColumn: "Number",
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "e40", params);
@@ -718,9 +483,10 @@ export default function HopDongPage() {
         },
         {
           field: "amtE45",
+          headerClass: "header-with-asterisk",
           headerName: t("tien45Empty"),
           editable: true,
-          type: "numericColumn",
+          typeColumn: "Number",
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "e45", params);
@@ -736,7 +502,8 @@ export default function HopDongPage() {
           field: "amtNcntr",
           headerName: t("tienNonCont"),
           editable: true,
-          type: "numericColumn",
+          headerClass: "header-with-asterisk",
+          typeColumn: "Number",
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "amtNcntr", params);
@@ -750,6 +517,7 @@ export default function HopDongPage() {
         },
         {
           field: "includeVat",
+          headerClass: "header-with-asterisk",
           headerName: t("baoGomThue"),
           editable: true,
           cellStyle: { display: "flex", justifyContent: "center" },
@@ -760,7 +528,8 @@ export default function HopDongPage() {
           field: "vat",
           headerName: t("vat"),
           editable: true,
-          type: "numericColumn",
+          headerClass: "header-with-asterisk",
+          typeColumn: "Number",
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "vat", params);
@@ -775,7 +544,7 @@ export default function HopDongPage() {
       ] as ColDef<TTariffDiscountModel>[],
     [
       t,
-      cntrClassOptions,
+      cntrClassOptionsFull,
       cargoOptions,
       allJobTypeOptions,
       deliveryMode,
@@ -824,11 +593,8 @@ export default function HopDongPage() {
     setIsClient(true); // Xác định client-side rendering
   }, []);
 
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
-
   const onCellValueChanged = useCallback(
     async (event: CellValueChangedEvent) => {
-      const id = event.data.id;
       const itemId = getItemId(event.data);
       const { newValue } = event;
       const fieldName: any = event.colDef.field;
@@ -851,52 +617,11 @@ export default function HopDongPage() {
           )
         );
       }
-
-      setChangedValues((prevChangedValues) => {
-        const rowId = id;
-        if (!rowId) return prevChangedValues;
-
-        const existingItemIndex = prevChangedValues.findIndex(
-          (item) => item.id === rowId
-        );
-
-        if (existingItemIndex !== -1) {
-          const updatedChangedValues = [...prevChangedValues];
-          updatedChangedValues[existingItemIndex] = {
-            ...updatedChangedValues[existingItemIndex],
-            data: {
-              ...updatedChangedValues[existingItemIndex].data,
-              [fieldName]: newValue,
-            },
-          };
-          return updatedChangedValues;
-        } else {
-          return [
-            ...prevChangedValues,
-            { id: rowId, data: { [fieldName]: newValue } },
-          ];
-        }
-      });
-
-      setEditedRows((prev) => {
-        const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
-        updatedRows.push({ ...event.data, [fieldName]: newValue });
-
-        if (gridRef.current && gridRef.current.api) {
-          gridRef.current.api.refreshCells({
-            force: true,
-            rowNodes: [event.node],
-          });
-        }
-
-        return updatedRows;
-      });
     },
     [rowData, mes, validateField, tariffCodeOptions]
   );
 
   // !! Step 7
-  // Sử dụng hook để hỗ trợ dán dữ liệu
   const { handleFillChanges: fillChangesHandler } = usePasteHandler(
     () => rowData,
     (newData) => {
@@ -918,323 +643,62 @@ export default function HopDongPage() {
             }
           }
         });
-
         return processedItem;
       });
-
       setRowData(processedData);
-      setEditedRows((prevEditedRows) => {
-        const updatedEditedRows = [...prevEditedRows];
-
-        processedData.forEach((newItem) => {
-          const existingIndex = updatedEditedRows.findIndex(
-            (editedItem) => getItemId(editedItem) === getItemId(newItem)
-          );
-
-          if (existingIndex !== -1) {
-            updatedEditedRows[existingIndex] = {
-              ...updatedEditedRows[existingIndex],
-              ...newItem,
-            };
-          } else {
-            updatedEditedRows.push(newItem);
-          }
-        });
-
-        return updatedEditedRows;
-      });
     },
     gridRef,
-    (changes) => {
-      // Apply the same boolean conversion to changes
-      const processedChanges = changes.map((change) => {
-        if (!change.id || !change.data) return change;
-
-        const processedData = { ...change.data };
-        // Handle known boolean fields
-        if ("vgm" in processedData && typeof processedData.vgm === "string") {
-          processedData.vgm =
-            processedData.vgm?.toString().toLowerCase() === "true" ||
-            processedData.vgm === "1";
-        }
-
-        return { ...change, data: processedData };
-      });
-
-      setChangedValues((prevChangedValues) => {
-        const updatedChanges = [...prevChangedValues];
-
-        processedChanges.forEach((newChange) => {
-          if (!newChange.id) return;
-          const existingIndex = updatedChanges.findIndex(
-            (change) => change.id === newChange.id
-          );
-
-          if (existingIndex !== -1) {
-            updatedChanges[existingIndex] = {
-              ...updatedChanges[existingIndex],
-              data: {
-                ...updatedChanges[existingIndex].data,
-                ...newChange.data,
-              },
-            };
-          } else {
-            updatedChanges.push(newChange);
-          }
-        });
-
-        return updatedChanges;
-      });
-    }
+    () => {}
   );
 
   // !! Step 8
   const onSave = useCallback(async () => {
-    if (editedRows.length > 0) {
-      // if (duplicateCusIDs.length > 0) {
-      //   showError(mes("error.duplicateIDs"));
-      //   return;
-      // }
+    const filterData = filterRef.current?.getFormValues();
+    console.log("rowData before save", rowData);
 
-      const newRows = editedRows.filter(
-        (row) => !row.id && row.unitKey !== undefined
-      );
+    if (filterData) {
+      const mappedData = {
+        nickName: filterData.nickName || "",
+        operationCode: filterData.operationCode || "",
+        payer: filterData.payer || "",
+        applyDate: filterData.dateRange
+          ? filterData.dateRange[0].toISOString()
+          : "",
+        expireDate: filterData.dateRange
+          ? filterData.dateRange[1].toISOString()
+          : "",
+        paymentType: filterData.paymentType || "",
+        refRmk: filterData.refRmk || "",
+        lane: filterData.lane || "",
+        // terminalCode: "",
+      };
+      //map vào row
+      const updatedRowData = rowData.map((row) => ({
+        ...row,
+        ...mappedData,
+      }));
 
       try {
-        let allRowsToValidate: TTariffDiscountModel[] = [];
-
-        if (newRows.length > 0) {
-          allRowsToValidate = [...allRowsToValidate, ...newRows];
-        }
-
-        if (changedValues.length > 0) {
-          const updatedRows = editedRows.filter((row) =>
-            changedValues.some((change) => change.id === row.id)
-          );
-          allRowsToValidate = [...allRowsToValidate, ...updatedRows];
-        }
-
-        // Thực hiện kiểm tra tính hợp lệ cho tất cả các dòng
-        const invalidRows = allRowsToValidate.filter(
-          (row) => !validateRowData(row)
-        );
-
-        if (invalidRows.length > 0) {
-          setRowData((prevRowData) =>
-            prevRowData.map((row) =>
-              invalidRows.some(
-                (invalidRow) =>
-                  (invalidRow.unitKey && invalidRow.unitKey === row.unitKey) ||
-                  (invalidRow.id && invalidRow.id === row.id)
-              )
-                ? { ...row, isError: true, isSaved: false }
-                : row
-            )
-          );
-
-          if (
-            gridRef.current &&
-            gridRef.current.api &&
-            invalidRows.length > 0
-          ) {
-            const firstInvalidRowIndex = rowData.findIndex(
-              (row) => getItemId(row) === getItemId(invalidRows[0])
-            );
-            if (firstInvalidRowIndex >= 0) {
-              gridRef.current.api.ensureIndexVisible(
-                firstInvalidRowIndex,
-                "middle"
-              );
-            }
-          }
-
-          return;
-        }
-
-        // Kiểm tra trùng cho split và update
-        const duplicateRows: string[] = [];
-        newRows.forEach((newRow) => {
-          const hasRequiredFields = keyFields.every(
-            (field) =>
-              newRow[field] && newRow[field] !== "" && newRow[field] !== "*"
-          );
-
-          if (hasRequiredFields) {
-            const existingRow = rowData.find(
-              (existing) =>
-                existing.id && // Chỉ check với dòng đã lưu
-                keyFields.every((field) => existing[field] === newRow[field])
-            );
-            if (existingRow) {
-              const existingRowIndex =
-                rowData.findIndex((r) => r.id === existingRow.id) + 1;
-              duplicateRows.push(`Dòng mới trùng với hàng ${existingRowIndex}`);
-            }
-          }
-        });
-
-        // Kiểm tra changedValues (update/split)
-        changedValues.forEach((change) => {
-          if (change.id && change.data) {
-            const rowToUpdate = editedRows.find((row) => row.id === change.id);
-            if (rowToUpdate) {
-              const updatedRowData = { ...rowToUpdate, ...change.data };
-
-              // Kiểm tra trùng với dòng khác (không phải chính nó)
-              const duplicateRow = rowData.find(
-                (existing) =>
-                  existing.id &&
-                  existing.id !== change.id && // Không check với chính nó
-                  keyFields.every(
-                    (field) => existing[field] === updatedRowData[field]
-                  )
-              );
-
-              if (duplicateRow) {
-                const currentRowIndex =
-                  rowData.findIndex((r) => r.id === change.id) + 1;
-                const duplicateRowIndex =
-                  rowData.findIndex((r) => r.id === duplicateRow.id) + 1;
-                duplicateRows.push(
-                  `Hàng ${currentRowIndex} trùng với hàng ${duplicateRowIndex}`
-                );
-              }
-            }
-          }
-        });
-
-        if (duplicateRows.length > 0) {
-          showWarning(`Phát hiện dữ liệu trùng:\n${duplicateRows.join("\n")}`);
-          return;
-        }
-
-        if (newRows.length > 0) {
-          const newEntries = await Promise.all(
-            newRows.map(async (row) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(
-                  ([, value]) => value !== null && value !== ""
-                )
-              ) as TTariffDiscountModel;
-              // Xóa unitKey trước khi gửi API
-              delete filteredRow.unitKey;
-              // Chuẩn hóa ngày về UTC đầu ngày (kể cả khi đã có sẵn trên dòng split)
-              if (startDate) {
-                filteredRow.applyDate = toUtcStartOfDayIso(startDate);
-              } else if (filteredRow.applyDate) {
-                filteredRow.applyDate = toUtcStartOfDayIso(
-                  dayjs(filteredRow.applyDate)
-                );
-              }
-              if (endDate) {
-                filteredRow.expireDate = toUtcStartOfDayIso(endDate);
-              } else if (filteredRow.expireDate) {
-                filteredRow.expireDate = toUtcStartOfDayIso(
-                  dayjs(filteredRow.expireDate)
-                );
-              }
-              await saveHopDong([filteredRow]);
-            })
-          );
-
-          showSuccess(mes("success.rowsAdded", { count: newEntries.length }));
-        }
-
-        if (changedValues.length > 0) {
-          const splitFields = new Set([
-            "cntrClassCD",
-            "cargoType",
-            "jobCode",
-            "cntrJobType",
-            "dMethodCD",
-            "transitCode",
-            "isLocal",
-          ]);
-
-          await Promise.all(
-            changedValues.map(async (change) => {
-              if (change.id && change.data) {
-                const rowToUpdate = editedRows.find(
-                  (row) => row.id === change.id
-                );
-                if (rowToUpdate) {
-                  const hasSplitFieldChanged = Object.keys(change.data).some(
-                    (k) => splitFields.has(k)
-                  );
-                  if (hasSplitFieldChanged) {
-                    const createData: TTariffDiscountModel = {
-                      ...rowToUpdate,
-                      ...change.data,
-                      id: undefined,
-                      unitKey: undefined,
-                    } as any;
-                    await saveHopDong([createData]);
-                  } else {
-                    const updatedData = {
-                      ...rowToUpdate,
-                      ...change.data,
-                    };
-                    await saveHopDong([updatedData]);
-                  }
-                }
-              }
-            })
-          );
-          showSuccess(
-            mes("success.customersUpdated", { count: changedValues.length })
-          );
-        }
-
-        setRowData((prevRowData) =>
-          prevRowData.map((row) =>
-            editedRows.some(
-              (editedRow) => getItemId(editedRow) === getItemId(row)
-            )
-              ? { ...row, isError: false, isSaved: true }
-              : row
-          )
-        );
-
-        await fetchDataCus(
-          currentPage,
-          pageSize,
-          params,
-          form.getFieldValue("template"),
-          startDate,
-          endDate,
-          form.getFieldValue("reference")
-        );
-
-        setEditedRows([]);
-        setChangedValues([]);
+        await saveHopDong(updatedRowData);
+        fetchDataCus(1, defaultPageSize, form, undefined);
+        setCurrentPage(1);
+        setPageSize(defaultPageSize);
+        setParams(undefined);
         store.dispatch(clearAllItemErrors());
+        showSuccess(mes("success.dataSaved"));
+        filterRef.current?.refetch();
       } catch (error: any) {
-        const errorMessage =
-          error.response?.data?.message || error.message || "Unknown error";
-        showError(mes("error.processingRows", { error: errorMessage }));
+        console.log("Error saving data:", error);
+        showWarning(error.response?.data?.message || mes("error.serverInfor"));
       }
-    } else {
-      showInfo(mes("info.noChanges"));
     }
-  }, [
-    editedRows,
-    mes,
-    fetchDataCus,
-    currentPage,
-    pageSize,
-    params,
-    form,
-    startDate,
-    endDate,
-    changedValues,
-    validateRowData,
-    rowData,
-  ]);
+  }, [rowData]);
 
   // Handler for adding rows
   const handleModalOk = useCallback(
     (count: number) => {
-      if (!selectedTemplate && (!startDate || !endDate)) {
+      const form = filterRef.current?.getFormValues();
+      if (!form?.template && (!form?.startDate || !form?.endDate)) {
         showWarning(
           `${t("ngayBatDau")} / ${t("ngayKetThuc")} ${t("required")}`
         );
@@ -1295,7 +759,7 @@ export default function HopDongPage() {
         showError(mes("error.invalidRowCount"));
       }
     },
-    [mes, startDate, endDate, selectedTemplate, t]
+    [mes, t]
   );
 
   // !! Step 11
@@ -1320,12 +784,6 @@ export default function HopDongPage() {
             remainingDisplayRows.splice(rowDataIndex, 1);
           }
         }
-        setEditedRows((prevEditedRows) =>
-          prevEditedRows.filter(
-            (row) =>
-              !selectedData.some((data) => getItemId(row) === getItemId(data))
-          )
-        );
         setRowData(remainingDisplayRows);
         showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
@@ -1345,17 +803,10 @@ export default function HopDongPage() {
       filterValues: string | "",
       paginationSize: number
     ) => {
+      const form = filterRef.current?.getFormValues();
       if (!searchText && !filterValues) {
         setParams(undefined);
-        fetchDataCus(
-          currentPage,
-          paginationSize,
-          undefined,
-          form.getFieldValue("template"),
-          startDate,
-          endDate,
-          form.getFieldValue("reference")
-        );
+        fetchDataCus(1, paginationSize, form, undefined);
         return;
       }
       const params = buildQuicksearchParams(
@@ -1365,15 +816,7 @@ export default function HopDongPage() {
         columnDefs
       );
       setParams(params);
-      fetchDataCus(
-        currentPage,
-        paginationSize,
-        params,
-        form.getFieldValue("template"),
-        startDate,
-        endDate,
-        form.getFieldValue("reference")
-      );
+      fetchDataCus(1, paginationSize, form, params);
     },
     []
   );
@@ -1388,172 +831,18 @@ export default function HopDongPage() {
         layoutType={3}
         content1={
           <>
-            <Form form={form} onFinish={onFinish} className="form-container">
-              <Row gutter={[12, 16]}>
-                <Col span={6}>
-                  <Form.Item name="template">
-                    <Cselect
-                      allowClear
-                      label={t("mauBieuCuocLabel")}
-                      value={selectedTemplate}
-                      onChange={handleTemplateChange}
-                      style={{ width: "100%", height: "36px" }}
-                      options={templateOptions}
-                    />
-                  </Form.Item>
-                </Col>
-
-                {/* Tên hợp đồng */}
-                <Col span={6}>
-                  <Form.Item name="nickName">
-                    <CInputLabel
-                      label={t("tenHopDongLabel")}
-                      style={{ width: "100%", height: 36 }}
-                      value={nickName || ""}
-                      onChange={(e) => setNickName(e.target.value)}
-                    />
-                  </Form.Item>
-                </Col>
-
-                {/* Hãng khai thác */}
-                <Col span={6}>
-                  <Form.Item name="operationCode">
-                    <Cselect
-                      allowClear
-                      label={t("hangKhaiThacLabel")}
-                      value={operationCode || ""}
-                      onChange={(e) => setOperationCode(e.target.value)}
-                      style={{ width: "100%", height: "36px" }}
-                      options={operationOptions}
-                    />
-                  </Form.Item>
-                </Col>
-
-                {/* Đối tượng thanh toán */}
-                <Col span={6}>
-                  <Form.Item name="payer">
-                    <Cselect
-                      allowClear
-                      label={t("doiTuongThanhToanLabel")}
-                      value={payer || ""}
-                      onChange={(e) => setPayer(e.target.value)}
-                      style={{ width: "100%", height: "36px" }}
-                      options={payerOptions}
-                    />
-                  </Form.Item>
-                </Col>
-
-                {/* Đối tượng thanh toán */}
-                <Col span={6}>
-                  <Form.Item name="payer">
-                    <Cselect
-                      allowClear
-                      label={t("doiTuongThanhToanLabel")}
-                      value={paymentType || ""}
-                      onChange={(e) => setPaymentType(e.target.value)}
-                      style={{ width: "100%", height: "36px" }}
-                      options={paymentTypeOptions}
-                    />
-                  </Form.Item>
-                </Col>
-
-                {/* Hình thức thanh toán */}
-                <Col span={6}>
-                  <Form.Item name="paymentType">
-                    <Cselect
-                      allowClear
-                      label={t("hinhThucThanhToanLabel")}
-                      value={paymentType || ""}
-                      onChange={(e) => setPaymentType(e.target.value)}
-                      style={{ width: "100%", height: "36px" }}
-                      options={paymentTypeOptions}
-                    />
-                  </Form.Item>
-                </Col>
-
-                {/* Hành trình tàu */}
-                <Col span={6}>
-                  <Form.Item name="lane">
-                    <Cselect
-                      allowClear
-                      label={t("hanhTrinhTauLabel")}
-                      value={lane || ""}
-                      onChange={(e) => setLane(e.target.value)}
-                      style={{ width: "100%", height: "36px" }}
-                      options={laneOptions}
-                    />
-                  </Form.Item>
-                </Col>
-
-                <Col span={6}>
-                  <Form.Item
-                    name="dateRange"
-                    rules={
-                      !selectedTemplate
-                        ? [
-                            {
-                              required: true,
-                              message: `${t("ngayBatDau")} / ${t(
-                                "ngayKetThuc"
-                              )} ${t("required")}`,
-                            },
-                          ]
-                        : []
-                    }
-                  >
-                    <CRangePicker
-                      placeholder={[t("ngayBatDau"), t("ngayKetThuc")]}
-                      style={{ width: "100%", height: "36px" }}
-                      format={"DD/MM/YYYY HH:mm:ss"}
-                      value={startDate && endDate ? [startDate, endDate] : null}
-                      onChange={(dates) => {
-                        if (dates && dates[0] && dates[1]) {
-                          setStartDate(dates[0]);
-                          setEndDate(dates[1]);
-                        } else {
-                          setStartDate(null);
-                          setEndDate(null);
-                        }
-                      }}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col span={6}>
-                  <Form.Item name="reference">
-                    <CInputLabel
-                      label={t("thamChieu")}
-                      style={{ width: "100%", height: 36 }}
-                      value={refRmk}
-                      onChange={(e) => setRefRmk(e.target.value)}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col span={6}>
-                  <Form.Item>
-                    <Button
-                      className="query-btn"
-                      type="primary"
-                      style={{
-                        padding: "12px",
-                        border: "1px solid #EFB008",
-                        borderRadius: "4px",
-                        height: "36px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#EFB008",
-                      }}
-                      htmlType="submit"
-                    >
-                      <AiOutlineLoading3Quarters
-                        size={20}
-                        className="loading-icon"
-                      />
-                      {t("truyVan")}
-                    </Button>
-                  </Form.Item>
-                </Col>
-              </Row>
-            </Form>
+            <Filter
+              ref={filterRef}
+              onFinish={onFinish}
+              onValueData={(tariffCodeOptions) => {
+                setTariffCodeOptions(tariffCodeOptions);
+              }}
+              onReset={() => {
+                setRowData([]);
+                setCurrentPage(1);
+                setTotal(0);
+              }}
+            />
           </>
         }
         content2={
@@ -1574,15 +863,7 @@ export default function HopDongPage() {
               onChangePage={(currentPage, pageSize) => {
                 setCurrentPage(currentPage);
                 setPageSize(pageSize);
-                fetchDataCus(
-                  currentPage,
-                  pageSize,
-                  params,
-                  form.getFieldValue("template"),
-                  startDate,
-                  endDate,
-                  form.getFieldValue("reference")
-                );
+                fetchDataCus(currentPage, pageSize, form, params);
               }}
               showSearch={true}
               showActionButtons={true}

@@ -16,6 +16,8 @@ import {
   getPartnersListById,
   updateEdiSendConfig,
   getEdiConfig,
+  getPartnersList,
+  sendMailEdi,
 } from "@/services/edi/api";
 import {
   Button,
@@ -27,6 +29,7 @@ import {
   Radio,
   Row,
   Tooltip,
+  Modal,
 } from "antd";
 import Title from "antd/es/typography/Title";
 import { useTranslations } from "next-intl";
@@ -37,6 +40,13 @@ import "./custom.scss";
 import EdiConfigForm from "./ediConfigForm";
 import SubmissionTable from "./submissionTable";
 import { dtoEdiSendConfig } from "@/model/edi/sendConfig/sendConfig";
+import { BsSendFill } from "react-icons/bs";
+import dayjs from "dayjs";
+import { FaChevronDown } from "react-icons/fa";
+import Cbutton from "@/components/basicUI/Cbutton";
+import { TbCancel } from "react-icons/tb";
+import Cselect from "@/components/basicUI/Cselect";
+import CRangePicker from "@/components/basicUI/CrangePicker";
 
 type FileLike = {
   name: string;
@@ -209,24 +219,115 @@ function EDISubmissionSetup() {
   const [activeMessageType, setActiveMessageType] = useState<string | null>(
     null
   );
+
   const [codecoTransit, setCodecoTransit] = useState<
     "all" | "transist" | "none"
   >("all");
 
-  // Handle play
-  const handlePlay = async () => {
+  // Handle start/stop EDI auto
+  const handleEdiAuto = async () => {
     const newAutoPlayState = !autoPlay;
     setAutoPlay(newAutoPlayState);
     try {
       await activeEdiAuto(newAutoPlayState);
       if (newAutoPlayState) {
-        showSuccess("Đã kích hoạt EDI auto");
+        showSuccess(t("autoPlayOn"));
       } else {
-        showWarning("Đã tạm dừng EDI auto");
+        showWarning(t("autoPlayOff"));
       }
     } catch (error: any) {
       // Revert the state change if API call fails
       setAutoPlay(!newAutoPlayState);
+      showError(error.response?.data?.message || error.message);
+    }
+  };
+
+  // Handle send mail
+  const [sendMailVisible, setSendMailVisible] = useState(false);
+  const [sendMailForm] = Form.useForm();
+  const [partners, setPartners] = useState<any[]>([]);
+  const [modalTemplates, setModalTemplates] = useState<any[]>([]);
+
+  const openSendMailModal = async () => {
+    setSendMailVisible(true);
+    sendMailForm.setFieldsValue({
+      dateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+      templates: selectedTemplateIds,
+    });
+    try {
+      const res = await getPartnersList();
+      setPartners(res.data?.data || res.data || []);
+      setModalTemplates(allTemplates);
+    } catch (error: any) {
+      showError(error.response?.data?.message || error.message);
+    } finally {
+    }
+  };
+
+  const handleSendMail = () => {
+    openSendMailModal();
+  };
+
+  const handlePartnerChange = async (partnerId: string) => {
+    const partner = partners.find((p) => String(p.id) === String(partnerId));
+    if (partner) {
+      const emailValue =
+        partner.email || partner.ccEmail || partner?.mail || "";
+      sendMailForm.setFieldsValue({ email: emailValue });
+    }
+
+    try {
+      const resp = await getPartnersListById(partnerId);
+      const detailedData = resp.data;
+      const types: string[] = (detailedData?.ediOperatorSchedule || [])
+        .map((s: any) => s?.messageType)
+        .filter((mt: any) => typeof mt === "string" && mt.trim() !== "");
+      const uniqueTypes = Array.from(new Set(types));
+
+      if (uniqueTypes.length > 0) {
+        const filtered = allTemplates.filter((tpl: any) =>
+          uniqueTypes.includes(tpl.messageType)
+        );
+        setModalTemplates(filtered);
+
+        // drop invalid selected values
+        const currentSelected: string[] =
+          sendMailForm.getFieldValue("templates") || [];
+        const allowed = new Set(filtered.map((t: any) => t.id));
+        const nextSelected = (currentSelected || []).filter((id) =>
+          allowed.has(id)
+        );
+        sendMailForm.setFieldsValue({ templates: nextSelected });
+      } else {
+        setModalTemplates(allTemplates);
+      }
+    } catch {
+      setModalTemplates(allTemplates);
+    }
+  };
+
+  const handleConfirmSendMail = async () => {
+    try {
+      const values = await sendMailForm.validateFields();
+      const [from, to] = values.dateRange || [];
+      if (!from || !to) {
+        showWarning("Vui lòng chọn khoảng thời gian");
+        return;
+      }
+
+      const payload = {
+        fromDate: dayjs(from).format("YYYY-MM-DD HH:mm:ss"),
+        toDate: dayjs(to).format("YYYY-MM-DD HH:mm:ss"),
+        partnerId: values.partnerId,
+        email: values.email,
+        templateIds: values.templates || [],
+      };
+
+      await sendMailEdi(payload);
+      showSuccess(t("sendMail"));
+      setSendMailVisible(false);
+    } catch (error: any) {
+      if (error?.errorFields) return;
       showError(error.response?.data?.message || error.message);
     }
   };
@@ -399,11 +500,20 @@ function EDISubmissionSetup() {
   // Handle logic
   const handleRowClick = async (rowData: any) => {
     try {
-      // Set dòng này làm active row
       setActiveRow(rowData);
-
       const response = await getPartnersListById(rowData.id);
       const detailedData = response.data;
+
+      form.setFieldsValue({
+        ftpHost: detailedData?.ftpServer,
+        ftpUsername: detailedData?.ftpUsername,
+        ftpPassword: detailedData?.ftpPassword,
+        passPhrase: detailedData?.passPhrase,
+        folder: detailedData?.filePath,
+        isSftp: detailedData?.isSftp,
+        isPrivateKey: detailedData?.isPrivateKey,
+        privateKeyDic: detailedData?.privateKeyDic,
+      });
 
       // Tập hợp tất cả templateIds từ tất cả schedules
       const allTemplateIds: string[] = [];
@@ -459,14 +569,9 @@ function EDISubmissionSetup() {
         showInfo("Vui lòng chọn một dòng để sửa");
         return;
       }
-
-      // Không bắt buộc phải chọn template - cho phép hủy chọn tất cả
-
       const selectedTemplateData = templateData.filter((template) =>
         selectedTemplateIds.includes(template.id)
       );
-
-      // Debug: Check for templates with missing messageType
       const templatesWithMissingMessageType = selectedTemplateData.filter(
         (template) => !template.messageType || template.messageType === ""
       );
@@ -480,14 +585,6 @@ function EDISubmissionSetup() {
       // Chỉ xử lý active row thay vì tất cả selectedRows
       const payload: dtoEdiSendConfig[] = [activeRow].map((row) => {
         const { id, ...rowWithoutId } = row;
-
-        console.log("=== DEBUG: Processing row ===");
-        console.log("Row ID:", id);
-        console.log(
-          "Original row.ediOperatorSchedule:",
-          JSON.stringify(row.ediOperatorSchedule, null, 2)
-        );
-
         // Xử lý ediOperatorSchedule cho từng dòng riêng biệt
         const updatedEdiOperatorSchedule =
           row.ediOperatorSchedule
@@ -498,15 +595,10 @@ function EDISubmissionSetup() {
               );
             })
             .map((schedule: any) => {
-              console.log("=== DEBUG: Processing schedule for row", id, "===");
-              console.log("Original schedule:", schedule);
-
               const { id: scheduleId, ...scheduleWithoutId } = schedule;
               const existingDtls = schedule.ediOperatorScheduleDtls || [];
-
               // Tạo danh sách dtls mới cho schedule
               const newDtls: any[] = [];
-
               // Thêm các template được chọn có cùng messageType
               selectedTemplateData.forEach((template: any) => {
                 const templateMessageType = template.messageType;
@@ -551,9 +643,6 @@ function EDISubmissionSetup() {
                 }
               });
 
-              // Đánh dấu xóa những dtl hiện có nhưng không được chọn
-              // Nếu không có template nào được chọn (selectedTemplateIds.length === 0),
-              // thì tất cả dtl hiện có sẽ bị đánh dấu xóa
               existingDtls.forEach((dtl: any) => {
                 if (!selectedTemplateIds.includes(String(dtl.ediTemplateId))) {
                   newDtls.push({
@@ -569,14 +658,13 @@ function EDISubmissionSetup() {
                 }
               });
 
-              // Lấy messageType từ schedule hoặc từ template được chọn đầu tiên
               const firstSelectedTemplate = selectedTemplateData.find(
                 (template) => template.messageType === schedule.messageType
               );
               const scheduleMessageType =
                 schedule.messageType ||
                 firstSelectedTemplate?.messageType ||
-                "UNKNOWN";
+                "";
 
               return {
                 ...scheduleWithoutId,
@@ -598,8 +686,6 @@ function EDISubmissionSetup() {
               };
             }) || [];
 
-        // Thêm các schedule mới cho những messageType chưa có
-        // Chỉ tạo schedule mới khi có template được chọn
         if (selectedTemplateIds.length > 0) {
           const existingMessageTypes = (row.ediOperatorSchedule || []).map(
             (s: any) => s.messageType
@@ -616,7 +702,6 @@ function EDISubmissionSetup() {
           );
 
           newMessageTypes.forEach((messageType) => {
-            // Validate messageType is not null/undefined
             if (!messageType) {
               console.error(
                 "Found null/undefined messageType in newMessageTypes:",
@@ -675,24 +760,18 @@ function EDISubmissionSetup() {
           }
         );
 
-        console.log("=== DEBUG: Final payload for row", id, "===");
-        console.log(
-          "Validated schedules:",
-          JSON.stringify(validatedSchedules, null, 2)
-        );
-
         return {
           ...rowWithoutId,
           unitKey: `${Date.now()}_${Math.random()}`,
           ediOperatorId: Number(id),
-          ftpServer: form.getFieldValue("ftpHost") ?? "sftp://192.168.1.15",
+          ftpServer: form.getFieldValue("ftpHost") ?? "",
           ftpUsername: form.getFieldValue("ftpUsername"),
           ftpPassword: form.getFieldValue("ftpPassword"),
-          isSftp: row.isSftp ?? false,
-          isPrivateKey: row.isPrivateKey ?? false,
-          privateKeyDic: "/path/to/private/key",
-          passPhrase: form.getFieldValue("passPhrase") ?? "mypassphrase",
-          filePath: form.getFieldValue("folder") ?? "/vtos_recieve_edi_file",
+          isSftp: form.getFieldValue("isSftp") ?? false,
+          isPrivateKey: form.getFieldValue("isPrivateKey") ?? false,
+          privateKeyDic: form.getFieldValue("privateKeyDic") ?? "",
+          passPhrase: form.getFieldValue("passPhrase") ?? "",
+          filePath: form.getFieldValue("folder") ?? "",
           operatorCode: row.operatorCode,
           locationId: row.locationId,
           senderId: row.senderId,
@@ -706,9 +785,6 @@ function EDISubmissionSetup() {
           ediOperatorSchedule: validatedSchedules,
         };
       });
-
-      console.log("=== DEBUG: Final payload ===");
-      console.log(JSON.stringify(payload, null, 2));
 
       await updateEdiSendConfig(payload);
       showSuccess("Cập nhật thông tin thành công");
@@ -811,23 +887,33 @@ function EDISubmissionSetup() {
                         width: "100%",
                       }}
                     >
-                      <Checkbox
-                        className="custom-checkbox"
-                        style={{ flexShrink: 0 }}
+                      <Form.Item
+                        name="isPrivateKey"
+                        valuePropName="checked"
+                        style={{ margin: 0 }}
                       >
-                        {t("secretKey")}
-                      </Checkbox>
-                      <Radio.Group>
-                        <Radio
-                          className="custom-radio"
-                          style={{ fontWeight: 600 }}
-                          value="sftp"
+                        <Checkbox
+                          className="custom-checkbox"
+                          style={{ flexShrink: 0, cursor: "pointer" }}
+                        >
+                          {t("secretKey")}
+                        </Checkbox>
+                      </Form.Item>
+
+                      <Form.Item
+                        name="isSftp"
+                        valuePropName="checked"
+                        style={{ margin: 0 }}
+                      >
+                        <Checkbox
+                          className="custom-checkbox"
+                          style={{ fontWeight: 600, cursor: "pointer" }}
                         >
                           {t("sftp")}
-                        </Radio>
-                      </Radio.Group>
+                        </Checkbox>
+                      </Form.Item>
                       <Form.Item
-                        name="secretKey"
+                        name="privateKeyDic"
                         className="custom-form-item"
                         style={{ margin: 0, flex: 1 }}
                       >
@@ -1142,13 +1228,22 @@ function EDISubmissionSetup() {
                   <div className="play-button-container">
                     <Row gutter={12} wrap align="middle">
                       <Col xs={24} sm={4} md={2}>
-                        <div className="play-button" onClick={handlePlay}>
-                          {autoPlay ? (
-                            <FaPause size={18} />
-                          ) : (
-                            <FaPlay size={18} />
-                          )}
-                        </div>
+                        <Tooltip title={t("autoSendEDI")}>
+                          <div className="play-button" onClick={handleEdiAuto}>
+                            {autoPlay ? (
+                              <FaPause size={18} />
+                            ) : (
+                              <FaPlay size={18} />
+                            )}
+                          </div>
+                        </Tooltip>
+                      </Col>
+                      <Col xs={24} sm={4} md={2}>
+                        <Tooltip title={t("sendMail")}>
+                          <div className="test-button" onClick={handleSendMail}>
+                            <BsSendFill size={18} />
+                          </div>
+                        </Tooltip>
                       </Col>
                     </Row>
                   </div>
@@ -1174,6 +1269,134 @@ function EDISubmissionSetup() {
         onConfirm={handleConfirmFile}
         fileInfo={currentFileInfo}
       />
+
+      {/* Send mail modal */}
+      <Modal
+        open={sendMailVisible}
+        onCancel={() => setSendMailVisible(false)}
+        centered
+        title={t("sendMail")}
+        footer={null}
+        width={720}
+        // className="envelope-modal"
+      >
+        <div className="">
+          <div className="">
+            <Form form={sendMailForm} layout="vertical">
+              <Row gutter={[12, 8]} wrap>
+                <Col span={12}>
+                  <Form.Item
+                    name="dateRange"
+                    style={{ marginBottom: 12 }}
+                    rules={[
+                      { required: true, message: "Chọn khoảng thời gian" },
+                    ]}
+                  >
+                    <CRangePicker
+                      style={{ width: "100%" }}
+                      showTime={{ format: "HH:mm" }}
+                      format="YYYY-MM-DD HH:mm"
+                      label={["From date", "To date"]}
+                      className="blue-picker"
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="partnerId"
+                    rules={[{ required: true, message: "Chọn OPR" }]}
+                    style={{ marginBottom: 12 }}
+                  >
+                    <Cselect
+                      label="Chọn OPR"
+                      suffixIcon={<FaChevronDown color="#1890ff" />}
+                      onChange={handlePartnerChange}
+                      allowClear
+                      options={partners.map((p) => ({
+                        label: `${p.operatorCode} `.trim(),
+                        value: String(p.id),
+                      }))}
+                      showSearch
+                      className="blue-input"
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={24}>
+                  <Form.Item
+                    name="templates"
+                    rules={[{ required: true, message: "Chọn template" }]}
+                    style={{ marginBottom: 12 }}
+                  >
+                    <Cselect
+                      mode="multiple"
+                      label={t("template")}
+                      suffixIcon={<FaChevronDown color="#1890ff" />}
+                      options={(modalTemplates.length > 0
+                        ? modalTemplates
+                        : allTemplates
+                      ).map((tpl: any) => ({
+                        label: `${tpl.templateName} (${tpl.messageType})`,
+                        value: tpl.id,
+                      }))}
+                      showSearch
+                      className="blue-input"
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={24}>
+                  <Form.Item
+                    name="email"
+                    rules={[
+                      {
+                        required: true,
+                        type: "email",
+                        message: "Email không hợp lệ",
+                      },
+                    ]}
+                  >
+                    <CInputLabel className="blue-text-input" label="Email" />
+                  </Form.Item>
+                </Col>
+                <Col
+                  span={24}
+                  style={{
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    gap: 8,
+                  }}
+                >
+                  <Cbutton
+                    origin={{
+                      bgcolor: "#ffffff",
+                      hoverBgColor: "#961e15",
+                      border: "1px solid #961e15",
+                      color: "#961e15",
+                      hoverColor: "#ffffff",
+                    }}
+                    icon={<TbCancel size={18} />}
+                    onClick={() => setSendMailVisible(false)}
+                  >
+                    {t("cancel")}
+                  </Cbutton>
+                  <Cbutton
+                    origin={{
+                      bgcolor: "#ffffff",
+                      hoverBgColor: "#005B8E",
+                      border: "1px solid #005B8E",
+                      color: "#005B8E",
+                      hoverColor: "#ffffff",
+                    }}
+                    icon={<BsSendFill size={18} />}
+                    onClick={handleConfirmSendMail}
+                  >
+                    {t("sendMail")}
+                  </Cbutton>
+                </Col>
+              </Row>
+            </Form>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -30,6 +30,8 @@ type InputPayerProps = {
   value?: string | undefined;
   disabled?: boolean;
   showAsIcon?: boolean; // true: hiển thị icon, false: hiển thị input
+  label?: string; // Custom label text, defaults to "Mã số thuế"
+  showActionButtons?: boolean; // Whether to show action buttons in the grid
 };
 
 const InputPayer: React.FC<InputPayerProps> = ({
@@ -37,6 +39,8 @@ const InputPayer: React.FC<InputPayerProps> = ({
   onClear,
   value,
   showAsIcon = false,
+  label = "Mã số thuế",
+  showActionButtons = true,
 }) => {
   const gridRef = useRef<AgGridReact>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -404,7 +408,7 @@ const InputPayer: React.FC<InputPayerProps> = ({
           label={
             <>
               {/* {t("payer")} */}
-              Mã số thuế
+              {label}
               <span style={{ color: "red", marginLeft: "4px" }}>*</span>
             </>
           }
@@ -474,7 +478,7 @@ const InputPayer: React.FC<InputPayerProps> = ({
           }}
           onQuicksearch={handleQuicksearch}
           showSearch={true}
-          showActionButtons={true}
+          showActionButtons={showActionButtons}
           actionButtonsProps={{
             hideDelete: true,
             showAddRowsModal: true,
