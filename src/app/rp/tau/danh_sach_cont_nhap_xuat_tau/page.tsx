@@ -25,8 +25,9 @@ import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CStateModeSelect from "@/components/basicUI/CapiSelect/StateModeSelect";
 import { getDeliveryMethod, getMethodDelivery } from "@/services/ca/api";
-import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
+import CRangePicker from "@/components/basicUI/CrangePicker";
+import dayjs from "dayjs";
 
 function ExportingImportingListVessel() {
   const t = useTranslations("ExportingImportingListVessel");
@@ -40,7 +41,10 @@ function ExportingImportingListVessel() {
   const [deliveryMethodOptions, setDeliveryMethodOptions] = useState<
     { label: string; value: string }[]
   >([]);
+  const [fDate, setFDate] = useState("");
 
+  console.log("fDate", fDate);
+  
 
   useEffect(() => {
     const fetchDeliveryModeOptions = async () => {
@@ -89,7 +93,7 @@ function ExportingImportingListVessel() {
             filter={filter}
             onSubmit={submitCount}
             activeTabKey={activeTabKey}
-          // setFullData={setFullData}
+          setFDate={setFDate}
           />
         </>
       ),
@@ -120,6 +124,20 @@ function ExportingImportingListVessel() {
     setSubmitCount((prev) => prev + 1);
   };
 
+  useEffect(() => {
+    if (fDate) {
+      const d = dayjs(fDate);
+      if (d.isValid()) {
+        form.setFieldsValue({
+          filterDateRange: [d, d], // range: [start, end]
+        });
+      }
+    } else {
+      // nếu muốn clear khi fDate rỗng
+      form.setFieldsValue({ filterDateRange: [null, null] });
+    }
+  }, [fDate, form]);
+
   return (
     <div className="gateInOut_area">
       <LayoutContent
@@ -131,7 +149,7 @@ function ExportingImportingListVessel() {
             onFinish={onFinish}
             initialValues={{
               direction: "Im",
-              // filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+              // filterDateRange: fDate ? [dayjs(fDate), dayjs(fDate)] : [null, null],
             }}
           >
             <Row
@@ -142,7 +160,7 @@ function ExportingImportingListVessel() {
                 <div className="inOut-checkbox">
 
                   <Form.Item name="direction">
-                    <Radio.Group style={{ display: "flex", gap: 10 }} >
+                    <Radio.Group style={{ display: "flex", gap: 10, justifyContent: "space-evenly" }} >
                       <Radio value={"Im"} className="select-item">{t("import")}</Radio>
                       <Radio value={"Ex"} className="select-item">{t("export")}</Radio>
                     </Radio.Group>
@@ -150,25 +168,6 @@ function ExportingImportingListVessel() {
 
                 </div>
               </Col>
-              {/* <Col span={24}>
-                <Form.Item name="filterDateRange" style={{ width: "100%" }}>
-                  <CRangePicker
-                    placeholder={[t("timeIn"), t("timeOut")]}
-                    className="input-field"
-                    onChange={(dates) => {
-                      if (dates && dates[0] && dates[1]) {
-                        // Lấy giá trị timeIn và timeOut dưới dạng ISO string
-                        setStartDate(dates[0]);
-                        setEndDate(dates[1]);
-                      } else {
-                        setStartDate(null);
-                        setEndDate(null);
-                      }
-                    }}
-                    style={{ width: "100%", height: "36px" }}
-                  />
-                </Form.Item>
-              </Col> */}
               <Col span={24}>
                 <Form.Item name="shipKey">
                   <InputShip onSelectShip={handleSelectShip} />
@@ -229,10 +228,10 @@ function ExportingImportingListVessel() {
                     label={t("size")}
                     allowClear
                     options={[
-                      {
-                        value: null,
-                        label: t("all"),
-                      },
+                      // {
+                      //   value: null,
+                      //   label: t("all"),
+                      // },
                       {
                         value: "20",
                         label: "20",
@@ -262,9 +261,65 @@ function ExportingImportingListVessel() {
               </Col>
               <Col span={24}>
                 <Form.Item style={{ margin: 0 }} name="equipment">
-                  <CEquipmentSelect
+                  {/* <CEquipmentSelect
                     style={{ width: "100%", height: 36 }}
                     label={t("equipment")}
+                  /> */}
+                  <Cselect
+                    className="full"
+                    label={t("equipment")}
+                    allowClear
+                    options={[
+                      // {
+                      //   value: null,
+                      //   label: t("all"),
+                      // },
+                      {
+                        value: "QC1",
+                        label: "QC1",
+                      },
+                      {
+                        value: "QC2",
+                        label: "QC2",
+                      },
+                      {
+                        value: "QC3",
+                        label: "QC3",
+                      },
+                      {
+                        value: "QC4",
+                        label: "QC4",
+                      },
+                      {
+                        value: "QC5",
+                        label: "QC5",
+                      },
+                      {
+                        value: "QC6",
+                        label: "QC6",
+                      },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item name="filterDateRange" style={{ width: "100%" }}>
+                  <CRangePicker
+                    label={[t("timeIn"), t("timeOut")]}
+                    className="input-field"
+                    // onChange={(dates) => {
+                    //   if (dates && dates[0] && dates[1]) {
+                    //     // Lấy giá trị timeIn và timeOut dưới dạng ISO string
+                    //     setStartDate(dates[0]);
+                    //     setEndDate(dates[1]);
+                    //   } else {
+                    //     setStartDate(null);
+                    //     setEndDate(null);
+                    //   }
+                    // }}
+                    disabled
+                    // value={fDate ? [dayjs(fDate), dayjs(fDate)] : [null, null]}
+                    style={{ width: "100%", height: "36px" }}
                   />
                 </Form.Item>
               </Col>

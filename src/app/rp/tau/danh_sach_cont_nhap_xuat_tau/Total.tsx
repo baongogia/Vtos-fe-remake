@@ -51,11 +51,11 @@ function Total({
       }, // Phương án
       { field: "operationCode", headerName: t("operator"), editable: false }, // Hãng khai thác
       { field: "description", headerName: t("cargoType"), editable: false }, // Loại hàng
-      { field: "fQty", headerName: "FULL QTY", editable: false }, // Full QTY
-      { field: "eQty", headerName: "EMPTY QTY", editable: false }, // Empty QTY
-      { field: "totalFQty", headerName: "TOTAL FULL", editable: false }, // Tổng hàng
-      { field: "totalEQty", headerName: "TOTAL EMPTY", editable: false }, // Tổng rỗng
-      { field: "totalFEQty", headerName: "TOTAL", editable: false }, // Tổng
+      { field: "fQty", headerName: "FULL QTY (20/20HC/40/40HC/45)", editable: false }, // Full QTY
+      { field: "eQty", headerName: "EMPTY QTY (20/20HC/40/40HC/45)", editable: false }, // Empty QTY
+      { field: "totalFQty", headerName: "TOTAL FULL (VAN/TEU)", editable: false }, // Tổng hàng
+      { field: "totalEQty", headerName: "TOTAL EMPTY (VAN/TEU)", editable: false }, // Tổng rỗng
+      { field: "totalFEQty", headerName: "TOTAL (VAN/TEU)", editable: false }, // Tổng
     ],
     [t]
   );
@@ -110,153 +110,220 @@ function Total({
     return Number.isFinite(n) ? n : 0;
   };
 
-  // Some APIs use operationCode, some use oprCD — pick what's available for labels
-  const getOperatorName = (row: any) => {
-    return row.operationCode || row.oprCD || row.operator || row.opr || row.cjModeCD || "UNKNOWN";
+  const safeRowData = Array.isArray(rowData) ? rowData : [];
+  // For grid display: filter out TOTAL/GRAND rows for the body, keep totals pinned
+  const totalItem = useMemo(() => safeRowData.filter((item) => item?.cjModeCD !== "GRAND TOTAL"), [safeRowData]);
+
+  const pinnedBottomRowData = useMemo(
+    () => safeRowData.filter((row) => row?.cjModeCD === "GRAND TOTAL"),
+    [safeRowData]
+  );
+
+  // ---------- New logic for charts (as requested) ----------
+  // Parse fQty/eQty string "4/0/3/0/0" => array of 5 numbers [4,0,3,0,0]
+  const parseQtyString = (qtyStr: string | null | undefined) => {
+    if (!qtyStr || typeof qtyStr !== "string") return [0, 0, 0, 0, 0];
+    const parts = qtyStr.split("/").map((p) => {
+      const n = Number(p);
+      return Number.isFinite(n) ? n : 0;
+    });
+    // ensure length 5
+    while (parts.length < 5) parts.push(0);
+    return parts.slice(0, 5);
   };
 
-  // totalItem: filter out aggregated/totals rows — common marker: oprCD === "Tổng" or operationCode startsWith('Total')
-  const totalItem = rowData.filter((item) => {
-    const name = getOperatorName(item);
-    if (typeof name === "string") {
-      const normalized = name.trim().toLowerCase();
-      if (normalized === "tổng" || normalized.startsWith("total") || normalized.includes("total(")) {
-        return false;
+  // Extract ship/operator name from operationCode like "Total(ONE)" => "ONE"
+  const extractNameFromTotalOperation = (opCode: string | null | undefined) => {
+    if (!opCode || typeof opCode !== "string") return null;
+    const match = opCode.match(/total\s*\(\s*([^)]+)\s*\)/i);
+    if (match && match[1]) return match[1].trim();
+    return null;
+  };
+
+  // Filter rows where operationCode includes "Total(" (case-insensitive)
+  const totalRowsForOperators = useMemo(() => {
+    return safeRowData.filter((r) => {
+      const op = r?.operationCode;
+      return typeof op === "string" && /total\s*\(/i.test(op);
+    });
+  }, [safeRowData]);
+
+  // Build chart data: for each Total(...) row, produce object:
+  // { name: "ONE", f_20: x, f_20hc: y, f_40: z, ..., e_45: w, totalUnits: n }
+  const finalChartData = useMemo(() => {
+    const data: any[] = [];
+
+    totalRowsForOperators.forEach((row) => {
+      const op = row.operationCode as string;
+      const name = extractNameFromTotalOperation(op) || op;
+
+      const [f20, f20hc, f40, f40hc, f45] = parseQtyString(row.fQty);
+      const [e20, e20hc, e40, e40hc, e45] = parseQtyString(row.eQty);
+
+      const obj: any = {
+        name,
+        // full
+        f_20: f20,
+        f_20hc: f20hc,
+        f_40: f40,
+        f_40hc: f40hc,
+        f_45: f45,
+        // empty
+        e_20: e20,
+        e_20hc: e20hc,
+        e_40: e40,
+        e_40hc: e40hc,
+        e_45: e45,
+      };
+
+      // compute a total units number for convenience (sum of all 10 parts)
+      obj.totalUnits =
+        f20 +
+        f20hc +
+        f40 +
+        f40hc +
+        f45 +
+        e20 +
+        e20hc +
+        e40 +
+        e40hc +
+        e45;
+
+      data.push(obj);
+    });
+
+    return data;
+  }, [totalRowsForOperators]);
+
+  // If no Total(...) rows found, fallback: try to use rows where cjModeCD startsWith("Total(") or use pinned totals row
+  const fallbackChartData = useMemo(() => {
+    if (finalChartData.length > 0) return finalChartData;
+
+    // try rows where cjModeCD contains 'Total('
+    const alt = safeRowData
+      .filter((r) => typeof r?.cjModeCD === "string" && /total\s*\(/i.test(r.cjModeCD))
+      .map((row) => {
+        const nameMatch = (row.cjModeCD as string).match(/total\s*\(\s*([^)]+)\s*\)/i);
+        const name = (nameMatch && nameMatch[1]) || "TOTAL";
+        const [f20, f20hc, f40, f40hc, f45] = parseQtyString(row.fQty);
+        const [e20, e20hc, e40, e40hc, e45] = parseQtyString(row.eQty);
+        return {
+          name,
+          f_20: f20,
+          f_20hc: f20hc,
+          f_40: f40,
+          f_40hc: f40hc,
+          f_45: f45,
+          e_20: e20,
+          e_20hc: e20hc,
+          e_40: e40,
+          e_40hc: e40hc,
+          e_45: e45,
+          totalUnits: f20 + f20hc + f40 + f40hc + f45 + e20 + e20hc + e40 + e40hc + e45,
+        };
+      });
+
+    if (alt.length > 0) return alt;
+
+    // last fallback: try to build from GRAND TOTAL pinned row (single bar)
+    if (pinnedBottomRowData.length > 0) {
+      const pinned = pinnedBottomRowData[0];
+      const [f20, f20hc, f40, f40hc, f45] = parseQtyString(pinned.fQty);
+      const [e20, e20hc, e40, e40hc, e45] = parseQtyString(pinned.eQty);
+      return [
+        {
+          name: "GRAND TOTAL",
+          f_20: f20,
+          f_20hc: f20hc,
+          f_40: f40,
+          f_40hc: f40hc,
+          f_45: f45,
+          e_20: e20,
+          e_20hc: e20hc,
+          e_40: e40,
+          e_40hc: e40hc,
+          e_45: e45,
+          totalUnits: f20 + f20hc + f40 + f40hc + f45 + e20 + e20hc + e40 + e40hc + e45,
+        },
+      ];
+    }
+
+    return [];
+  }, [finalChartData, safeRowData, pinnedBottomRowData]);
+
+  // Build pie/donut data: use totalFEQty (fallback totalFQty), parse first part before "/"
+  const grandPieData = useMemo(() => {
+    const pie: any[] = [];
+
+    // prefer rows that are Total(...) (same source as bar chart pipeline), but for pie we want the operator totals
+    const sourceRows = totalRowsForOperators.length > 0 ? totalRowsForOperators : safeRowData.filter((r) => typeof r?.operationCode === "string" && r.operationCode.toLowerCase().includes("total("));
+
+    sourceRows.forEach((row) => {
+      const op = row.operationCode as string;
+      const name = extractNameFromTotalOperation(op) || op || "UNKNOWN";
+
+      const qtyStr = row.totalFEQty || row.totalFQty || "";
+      let unit = 0;
+      if (typeof qtyStr === "string") {
+        const parts = qtyStr.split("/");
+        unit = safeNum(parts[0]);
+      } else {
+        unit = 0;
       }
-    }
-    // also keep rows where cjModeCD is not Total(...)
-    if (item.cjModeCD && typeof item.cjModeCD === "string") {
-      const cm = item.cjModeCD.toLowerCase();
-      if (cm.startsWith("total")) return false;
-    }
-    return true;
-  });
 
-  const pinnedBottomRowData = useMemo(() => rowData.filter((row) => {
-    const name = getOperatorName(row);
-    return typeof name === "string" && (name.trim().toLowerCase() === "tổng" || name.trim().toLowerCase() === "grand total" || name.toLowerCase().includes("grand"));
-  }), [rowData]);
+      // if no unit and chart data contains totalUnits for the same name, use that fallback
+      if (!unit) {
+        const found = fallbackChartData.find((d) => String(d.name).toLowerCase() === String(name).toLowerCase());
+        if (found) unit = safeNum(found.totalUnits);
+      }
 
-  // Define the list of keys we'll use for the stacked bars (both full and empty in/out)
-  const STACK_KEYS = [
-    // Inbound Full
-    "_20fi",
-    "_40fi_dc",
-    "_40fi_hc",
-    "_45fi",
-    // Inbound Empty
-    "_20ei",
-    "_40ei_dc",
-    "_40ei_hc",
-    "_45ei",
-    // Outbound Full
-    "_20fo",
-    "_40fo_dc",
-    "_40fo_hc",
-    "_45fo",
-    // Outbound Empty
-    "_20eo",
-    "_40eo_dc",
-    "_40eo_hc",
-    "_45eo",
-    // Refs (if available)
-    "_20firef",
-    "_40firef",
-  ];
-
-  // Map each operator to chart row: { name: 'ONE', _20fi: 2, ... }
-  const chartData = totalItem.map((row) => {
-    const base: any = { name: String(getOperatorName(row)) };
-
-    STACK_KEYS.forEach((k) => {
-      base[k] = safeNum(row[k]);
+      if (unit > 0) {
+        pie.push({ name, value: unit });
+      }
     });
 
-    // also include a computed total (sum of the stack keys) for convenience
-    base.total = STACK_KEYS.reduce((acc, k) => acc + (safeNum(row[k]) || 0), 0);
+    // If still empty, try to use fallbackChartData aggregating by name
+    if (pie.length === 0 && fallbackChartData.length > 0) {
+      fallbackChartData.forEach((d) => {
+        pie.push({ name: d.name, value: safeNum(d.totalUnits) });
+      });
+    }
 
-    return base;
-  });
+    return pie;
+  }, [totalRowsForOperators, safeRowData, fallbackChartData]);
 
-  // If chartData is empty but pinnedBottomRowData contains totals per size, we can build a single-bar chart from totals
-  const fallbackTotalsFromPinned = pinnedBottomRowData.length > 0 ? (() => {
-    // reduce pinned rows to a single totals object like earlier logic
-    const tRow = pinnedBottomRowData[0]; // if API returns single totals row
-    const base: any = { name: "TOTAL" };
-    STACK_KEYS.forEach((k) => {
-      base[k] = safeNum(tRow[k]);
-    });
-    base.total = STACK_KEYS.reduce((acc, k) => acc + (safeNum(tRow[k]) || 0), 0);
-    return [base];
-  })() : [];
-
-  const finalChartData = chartData.length > 0 ? chartData : fallbackTotalsFromPinned;
-
-  // Colors for stacks (reliable set of hex)
+  // Colors / stack order
+  // We want each column to stack: full 5 categories then empty 5 categories (so visual groups)
+  const STACK_ORDER = ["f_20", "f_20hc", "f_40", "f_40hc", "f_45", "e_20", "e_20hc", "e_40", "e_40hc", "e_45"];
   const STACK_COLORS: Record<string, string> = {
-    _20fi: "#1f77b4",
-    _40fi_dc: "#ff7f0e",
-    _40fi_hc: "#2ca02c",
-    _45fi: "#d62728",
-    _20ei: "#9467bd",
-    _40ei_dc: "#8c564b",
-    _40ei_hc: "#e377c2",
-    _45ei: "#7f7f7f",
-    _20fo: "#bcbd22",
-    _40fo_dc: "#17becf",
-    _40fo_hc: "#aec7e8",
-    _45fo: "#ffbb78",
-    _20eo: "#98df8a",
-    _40eo_dc: "#c5b0d5",
-    _40eo_hc: "#ff9896",
-    _45eo: "#c49c94",
-    _20firef: "#f7b6d2",
-    _40firef: "#dbdb8d",
+    f_20: "#1f77b4",
+    f_20hc: "#2ca02c",
+    f_40: "#ff7f0e",
+    f_40hc: "#d62728",
+    f_45: "#9467bd",
+    e_20: "#8dd1e1",
+    e_20hc: "#a4de6c",
+    e_40: "#ffc658",
+    e_40hc: "#ff8042",
+    e_45: "#c49c94",
   };
 
-  // Build grand total pie data: sum per operator (use finalChartData totals)
-  const grandMap: Record<string, number> = {};
-  finalChartData.forEach((r: any) => {
-    const name = r.name || "UNKNOWN";
-    grandMap[name] = (grandMap[name] || 0) + (safeNum(r.total) || 0);
-  });
-
-  const grandPieData = Object.entries(grandMap)
-    .map(([name, value]) => ({ name, value }))
-    .filter((d) => d.value > 0);
-
-  // Fallback: if grandPieData is empty but pinnedBottomRowData has a GRAND TOTAL row, build single slice
-  if (grandPieData.length === 0 && pinnedBottomRowData.length > 0) {
-    const pinned = pinnedBottomRowData[0];
-    const pinnedTotal = STACK_KEYS.reduce((acc, k) => acc + safeNum(pinned[k]), 0);
-    if (pinnedTotal > 0) {
-      grandPieData.push({ name: "GRAND TOTAL", value: pinnedTotal });
-    }
-  }
-
-  // Renderers
+  // Render stacked bar chart
   const renderStackedChart = () => (
-    <div style={{ width: "100%", height: 420 }}>
+    <div style={{ width: "100%", height: 460 }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={finalChartData} margin={{ top: 20, right: 30, left: 0, bottom: 50 }}>
+        <BarChart data={fallbackChartData} margin={{ top: 20, right: 30, left: 0, bottom: 80 }}>
           <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="name" angle={-25} textAnchor="end" interval={0} height={60} />
+          <XAxis dataKey="name" angle={-35} textAnchor="end" interval={0} height={80} />
           <YAxis />
           <Tooltip />
-          <Legend verticalAlign="top" />
-          {/* render Bars in the order of STACK_KEYS */}
-          {STACK_KEYS.map((key) => (
-            <Bar
-              key={key}
-              dataKey={key}
-              stackId="a"
-              name={key.replace(/^_/, "")}
-              fill={STACK_COLORS[key] || "#8884d8"}
-            />
+          <Legend />
+          {STACK_ORDER.map((key) => (
+            <Bar key={key} dataKey={key} stackId="a" name={key.replace(/^./, (s) => (s === "f" ? "F " : "E ") ) + key.replace(/^f_|^e_/, "").toUpperCase()} fill={STACK_COLORS[key] || "#8884d8"} />
           ))}
         </BarChart>
       </ResponsiveContainer>
-      <h4 style={{ textAlign: "center", marginTop: 8 }}>Stacked: Tổng và chi tiết loại container theo hãng</h4>
+      <h4 style={{ textAlign: "center", marginTop: 8 }}>Tổng và chi tiết loại container (Full + Empty) theo hãng</h4>
     </div>
   );
 
@@ -276,7 +343,7 @@ function Total({
   ];
 
   const renderGrandPieChart = () => (
-    <div style={{ width: "100%", height: 350 }}>
+    <div style={{ width: "100%", height: 400 }}>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <Pie
@@ -284,6 +351,7 @@ function Total({
             data={grandPieData}
             cx="50%"
             cy="50%"
+            innerRadius={60}
             outerRadius={110}
             label={(entry) => `${entry.name}: ${entry.value}`}
           >
@@ -292,12 +360,14 @@ function Total({
             ))}
           </Pie>
           <Tooltip />
-          <Legend />
+          <Legend layout="vertical" verticalAlign="middle" align="right" />
         </PieChart>
       </ResponsiveContainer>
-      <h4 style={{ textAlign: "center", marginTop: 8 }}>Grand Total — Tỉ lệ theo hãng</h4>
+      <h4 style={{ textAlign: "center", marginTop: 8 }}>Tỉ trọng tổng container theo hãng (unit)</h4>
     </div>
   );
+
+  // ---------------------------------------------------------
 
   useEffect(() => {
     if (gridRef.current) {
@@ -314,12 +384,12 @@ function Total({
   return (
     <>
       {toggleViewMode === "chart" && Array.isArray(rowData) && rowData.length > 0 ? (
-        <div style={{ position: "relative", display: "flex", gap: 24, alignItems: "flex-start", flexWrap: "wrap" }}>
-          <div style={{ flex: "1 1 700px", minWidth: 320 }}>
+        <div style={{ position: "relative", display: "flex", gap: 24,flexDirection: "column", alignItems: "center", marginBottom: 16, height: "100%" }}>
+          <div style={{ width: "100%", height: "50%" }}>
             {renderStackedChart()}
           </div>
 
-          <div style={{ width: 360, minWidth: 300 }}>
+          <div style={{ width: "100%", height: "50%" }}>
             {renderGrandPieChart()}
           </div>
         </div>
