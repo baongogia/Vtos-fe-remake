@@ -568,7 +568,7 @@ function Total({
   return (
     <div className="equipment">
       {toggleViewMode === "chart" ? (
-        <div style={{ display: "flex", height: "100%", flexDirection: "column" }}>
+        <div style={{ display: "flex", height: 600, flexDirection: "column" }}>
           {/* Biểu đồ tròn */}
           <ResponsiveContainer width="100%" height="50%">
             <PieChart>
