@@ -13,7 +13,6 @@ import {
   addPartnersList,
   detelePartnersList,
   getPartnersList,
-  getPartnersListById,
   updatePartnersList,
 } from "@/services/edi/api";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
@@ -92,18 +91,7 @@ function PartnersTable({ onRowSelect }: PartnersTableProps) {
     const partnerType = rowData.operatorType || rowData.partnerType;
     const partnerId = rowData.id;
 
-    if (partnerId) {
-      try {
-        await getPartnersListById(partnerId);
-        onRowSelect(partnerCode, partnerType, partnerId);
-      } catch (error: any) {
-        showError(
-          error.response?.data?.message || "Error fetching partner details"
-        );
-      }
-    } else {
-      onRowSelect(partnerCode, partnerType, "");
-    }
+    onRowSelect(partnerCode, partnerType, partnerId || "");
   };
 
   const columnDefs: ColDef[] = useMemo(
