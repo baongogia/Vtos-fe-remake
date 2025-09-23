@@ -2,40 +2,39 @@
 "use client";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import InputShip from "@/components/chooseShip";
+import InputPayer from "@/components/choosePayer";
 import { showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
-import { getContainerDataBooking } from "@/services/billing/api";
+import { PayerData } from "@/model/billing/payerData";
+import { getContainerData } from "@/services/billing/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Card, Col, Divider, Form, Modal, Row } from "antd";
+import { Button, Card, Col, Divider, Form, Modal, Radio, Row } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
+import { getPayerType } from "../_utils/utils";
 import ContainerGrid from "./ContainerInFo";
-import { FilterDongHangProps } from "./indexProp";
+import { FilterProps, FilterRef } from "./indexProp";
 import Cselect from "@/components/basicUI/Cselect";
 import { getDeliveryMethod, getModeTable } from "@/services/selectTableApi";
+import InputShip from "@/components/chooseShip";
 
-// Add ref type
-export interface FilterRef {
-  submitForm: () => void;
-  getFormValues: () => any;
-  validateForm: () => Promise<boolean>;
-  resetForm: () => void;
-  handleCreateNewOrder: () => void;
-}
-
-const Filter = forwardRef<FilterRef, FilterDongHangProps>(
+const Filter = forwardRef<FilterRef, FilterProps>(
   (
-    { setSelectedShipKey, disabled = false, setContainerListData, excludedIds },
+    {
+      setSelectedShipKey,
+      disabled = false,
+      setContainerListData,
+      excludedIds,
+      onAddToExcludedIds,
+    },
     ref
   ) => {
-    const [refreshKey, setRefreshKey] = useState(0);
     const mes = useTranslations("HandleNotion");
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
-
+    const [isExportContainer, setIsExportContainer] = useState(false);
     const [isContainerModalVisible, setIsContainerModalVisible] =
       useState(false);
     const [selectedContainers, setSelectedContainers] = useState<
@@ -44,13 +43,15 @@ const Filter = forwardRef<FilterRef, FilterDongHangProps>(
     const [containerLoading, setContainerLoading] = useState(false);
     const [containerItems, setContainerItems] = useState<ContainerData>();
 
+    const [selectedPayer, setSelectedPayer] = useState<PayerData | null>(null);
+    const [paymentType, setPaymentType] = useState<string>("C");
+    const [selectDeliveryModeOptions, setSelectDeliveryModeOptions] = useState<
+      { label: string; value: string }[]
+    >([]);
     const handleSelectShip = (selectedShip: any) => {
       form.setFieldsValue({ shipKey: selectedShip.shipKey });
       setSelectedShipKey(selectedShip.shipKey);
     };
-    const [selectDeliveryModeOptions, setSelectDeliveryModeOptions] = useState<
-      { label: string; value: string }[]
-    >([]);
 
     const [selectDeliveryMethodOptions, setSelectDeliveryMethodOptions] =
       useState<{ label: string; value: string }[]>([]);
@@ -76,9 +77,28 @@ const Filter = forwardRef<FilterRef, FilterDongHangProps>(
     useEffect(() => {
       fetchFiter();
     }, []);
+    const handleSelectPayer = (payer: PayerData) => {
+      form.setFieldsValue({
+        paymentObject: payer?.cusCD,
+        paymentObjectName: payer?.cusName,
+        paymentType: payer?.paymentType === "Thu sau" ? "C" : "M",
+        address: payer?.address,
+      });
+      console.log("Selected payer:", payer);
+
+      setPaymentType(payer?.paymentType === "Thu sau" ? "C" : "M");
+      setSelectedPayer(payer);
+    };
 
     const handleSearchContainer = () => {
       setIsContainerModalVisible(true);
+    };
+
+    const handleBookingEnter = () => {
+      const bookingNumber = form.getFieldValue("bookingNumber");
+      if (bookingNumber?.trim()) {
+        setIsContainerModalVisible(true);
+      }
     };
 
     const handleContainerModalClose = () => {
@@ -92,11 +112,6 @@ const Filter = forwardRef<FilterRef, FilterDongHangProps>(
       setContainerListData(selectedContainers);
       setIsContainerModalVisible(false);
       setContainerLoading(false); // Reset loading state when closing modal
-    };
-
-    // Hàm này gọi khi tạo lệnh mới, hãy gọi setRefreshKey(prev => prev + 1)
-    const handleCreateNewOrder = () => {
-      setRefreshKey((prev) => prev + 1);
     };
 
     const handleContainerSelection = (containers: ContainerData[]) => {
@@ -114,12 +129,32 @@ const Filter = forwardRef<FilterRef, FilterDongHangProps>(
     };
 
     // Expose form methods through ref
+    const [refreshKey, setRefreshKey] = useState(0);
+    const handleCreateNewOrder = () => {
+      setRefreshKey((prev) => prev + 1);
+    };
     useImperativeHandle(ref, () => ({
       submitForm: () => {
         form.submit();
       },
       getFormValues: () => {
-        return form.getFieldsValue();
+        const formValues = form.getFieldsValue();
+        return {
+          ...formValues,
+          paymentType: paymentType,
+          selectedPayer: selectedPayer,
+          payerType: getPayerType(selectedPayer),
+          taxCode: selectedPayer?.vatCode || "",
+          isExportContainer: isExportContainer,
+        };
+      },
+      resetForm: () => {
+        form.resetFields();
+        form.setFieldsValue({ bookingNumber: "" });
+        setSelectedShipKey("");
+        setIsExportContainer(false);
+        setSelectedContainers([]);
+        setContainerItems(undefined);
       },
       validateForm: async () => {
         try {
@@ -130,14 +165,18 @@ const Filter = forwardRef<FilterRef, FilterDongHangProps>(
           return false;
         }
       },
-      resetForm: () => {
-        form.resetFields();
-        setSelectedShipKey("");
-        setSelectedContainers([]);
-        setContainerItems(undefined);
-      },
       handleCreateNewOrder,
+      getPayerInfo: () => ({
+        payer: selectedPayer,
+        paymentType: paymentType,
+      }),
     }));
+
+    // Add form submit handler
+    const handleFormSubmit = (values: any) => {
+      console.log("Form submitted with values:", values);
+      // Handle form submission logic here
+    };
 
     const handleAddContainer = async () => {
       try {
@@ -151,50 +190,60 @@ const Filter = forwardRef<FilterRef, FilterDongHangProps>(
           type: FilterOperationType.Eq,
           value: cntrNo.trim(),
         });
-        const res = await getContainerDataBooking(searchFilter);
-        const dataMain = res.data.data[0];
-        console.log("dataMain.cntrDetail", dataMain);
-
-        if (!dataMain) {
+        const res = await getContainerData(searchFilter);
+        if (res.data.data.length === 0) {
           showWarning(
             `Số container [${cntrNo.trim()}] không đủ điều kiện làm lệnh!`
           );
           return;
         }
-        if (dataMain && Array.isArray(dataMain.cntrDetail)) {
-          // kiểm tra nếu tất cả các dataMain điều có terHoldCHK = 1 thì return
-          const allChecked =
-            dataMain.cntrDetail.length > 0 &&
-            dataMain.cntrDetail.every((item: any) => item.terHoldCHK === true);
+        if (res.data.data) {
+          //kiểm tra nếu tất cả các res.data.data điều có terHoldCHK = 1 thì return
+          const allChecked = res.data.data.every(
+            (item: any) => item.terHoldCHK === true
+          );
           if (allChecked) {
             showWarning(
               `Số container [${cntrNo.trim()}] đang bị giữ tại Cảng!`
             );
             return;
           }
-          if (dataMain.bookAmount - dataMain.stackingAmount == 0) {
-            showWarning(`Booking này đã hết số lượng đặt chỗ!`);
-            return;
+          // Nếu container chưa thanh lý hải quan (cTLHQ != '1') và không phải container nội địa (IsLocal != 'L'):
+          const notClearedContainers = res.data.data.filter(
+            (item: any) => item.cTLHQ !== "1" && item.isLocal !== "L"
+          );
+          if (notClearedContainers.length > 0) {
+            showWarning(
+              `Số container [${cntrNo.trim()}] chưa thanh lý hải quan!`
+            );
+            //mở modal comfirm
+            Modal.confirm({
+              title: "Xác nhận",
+              content: `Container ${cntrNo.trim()} chưa thanh lý hải quan. Bạn có muốn tiếp tục?`,
+              okText: "Tiếp tục",
+              cancelText: "Hủy",
+              onOk() {
+                setContainerItems(res.data.data?.[0]);
+                form.setFieldsValue({
+                  bookingNumber: res.data.data?.[0].blNo,
+                  cargoOwner: res.data.data?.[0].shipperName,
+                });
+                return Promise.resolve();
+              },
+              onCancel() {
+                form.setFieldsValue({ containerNumber: "" });
+              },
+            });
           }
         }
-        if (
-          dataMain &&
-          Array.isArray(dataMain.cntrDetail) &&
-          dataMain.cntrDetail.length > 0
-        ) {
-          setContainerItems(dataMain.cntrDetail[0]);
-        } else {
-          showWarning(`Không tìm thấy thông tin container phù hợp!`);
-        }
+        setContainerItems(res.data.data?.[0]);
+        form.setFieldsValue({
+          bookingNumber: res.data.data?.[0].blNo,
+          cargoOwner: res.data.data?.[0].shipperName,
+        });
       } catch (error: any) {
-        showWarning(`${error.response?.data?.message || error.message}`);
+        showWarning(error.response?.data?.message || "Lỗi khi tìm container");
         console.error("Error fetching container data:", error);
-      }
-    };
-    const handleBookingEnter = () => {
-      const bookingNumber = form.getFieldValue("bookingNumber");
-      if (bookingNumber?.trim()) {
-        setIsContainerModalVisible(true);
       }
     };
 
@@ -211,8 +260,16 @@ const Filter = forwardRef<FilterRef, FilterDongHangProps>(
           if (prev.some((item) => item.id === containerItems.id)) return prev;
           return [...prev, containerItems];
         });
+        // Thêm ID vào excludedIds để không cho chọn lại trong ContainerInFo
+        if (
+          onAddToExcludedIds &&
+          containerItems.id &&
+          !excludedIds?.includes(containerItems.id)
+        ) {
+          onAddToExcludedIds([containerItems.id]);
+        }
       }
-    }, [containerItems, setContainerListData]);
+    }, [containerItems, setContainerListData, onAddToExcludedIds, excludedIds]);
 
     return (
       <>
@@ -220,10 +277,13 @@ const Filter = forwardRef<FilterRef, FilterDongHangProps>(
           form={form}
           layout="vertical"
           className="order-form"
+          onFinish={handleFormSubmit}
           disabled={disabled}
           initialValues={{
             orderDate: dayjs(),
+            returnDeadline: dayjs(),
             cutoffTime: dayjs().startOf("day"),
+            freeTimeForContainer: dayjs().add(3, "day").startOf("day"),
           }}
         >
           <Card
@@ -245,8 +305,10 @@ const Filter = forwardRef<FilterRef, FilterDongHangProps>(
           >
             {/* Layout */}
             <Row gutter={16} className="order-form-row">
+              {/* Col 1 */}
               <Col span={24}>
-                <Row gutter={16}>
+                {/* Col 2 */}
+                <Row gutter={6}>
                   <Col span={24}>
                     <Form.Item
                       name="shipKey"
@@ -264,29 +326,23 @@ const Filter = forwardRef<FilterRef, FilterDongHangProps>(
                       />
                     </Form.Item>
                   </Col>
-                </Row>
-              </Col>
-              {/* Col 1 */}
-              <Col span={24}>
-                {/* Col 2 */}
-                <Row gutter={6}>
-                  <>
-                    <Col span={12}>
-                      <Form.Item name="bookingNumber">
-                        <CInputLabel
-                          onPressEnter={handleBookingEnter}
-                          label={
-                            <>
-                              {t("bookingNumber")}
-                              <span style={{ color: "red", marginLeft: "4px" }}>
-                                *
-                              </span>
-                            </>
-                          }
-                        />
-                      </Form.Item>
-                    </Col>
-                  </>
+
+                  <Col span={12}>
+                    <Form.Item name="bookingNumber">
+                      <CInputLabel
+                        onPressEnter={handleBookingEnter}
+                        label={
+                          <>
+                            {t("bookingNumber")}
+                            <span style={{ color: "red", marginLeft: "4px" }}>
+                              *
+                            </span>
+                          </>
+                        }
+                      />
+                    </Form.Item>
+                  </Col>
+
                   <Col span={12}>
                     <Form.Item name="containerNumber">
                       <CInputLabel
@@ -380,6 +436,7 @@ const Filter = forwardRef<FilterRef, FilterDongHangProps>(
                   />
                 </Form.Item>
               </Col>
+
               <Col span={24}>
                 <Divider
                   style={{
@@ -434,6 +491,72 @@ const Filter = forwardRef<FilterRef, FilterDongHangProps>(
                     </Form.Item>
                   </Col>
                 </Row>
+              </Col>
+              <Col span={24}>
+                <Divider
+                  style={{
+                    color: "orange",
+                    fontWeight: "bold",
+                    borderColor: "orange",
+                  }}
+                >
+                  Đối tượng thanh toán
+                </Divider>
+              </Col>
+              <Col span={12}>
+                <Form.Item
+                  name="paymentObject"
+                  rules={[
+                    {
+                      required: true,
+                      message: t("paymentObjectRequired"),
+                    },
+                  ]}
+                >
+                  <InputPayer
+                    onSelectPayer={handleSelectPayer}
+                    value={
+                      selectedPayer
+                        ? (selectedPayer as PayerData).cusCD || ""
+                        : ""
+                    }
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="paymentType">
+                  <Radio.Group
+                    options={[
+                      { value: "C", label: "Thu sau" },
+                      { value: "M", label: "Thu ngay" },
+                    ]}
+                    onChange={(e) => {
+                      setPaymentType(e.target.value);
+                    }}
+                    defaultValue="C"
+                    value={paymentType}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                {selectedPayer && (
+                  <div className="info-grid">
+                    {/* <div className="info-item">
+                      <span className="label">{t("taxCode")}:</span>
+                      <span className="value">{selectedPayer?.vatCode}</span>
+                    </div> */}
+
+                    <div className="info-item-full">
+                      <span className="label">{t("customer")}:</span>
+                      <span className="value">{selectedPayer?.cusName}</span>
+                    </div>
+
+                    <div className="info-item-full">
+                      <span className="label">{t("address")}:</span>
+                      <span className="value">{selectedPayer?.address}</span>
+                    </div>
+                  </div>
+                )}
               </Col>
             </Row>
           </Card>
