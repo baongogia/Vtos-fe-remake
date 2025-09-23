@@ -15,11 +15,12 @@ function Detail({
   filter,
   onSubmit,
   activeTabKey,
-  // setFullData,
+  setFDate,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
+  setFDate: (date: string) => void;
   // setFullData: (data: SumCont) => void;  // Sửa lại kiểu dữ liệu
 }) {
   const t = useTranslations("ExportingImportingListVessel");
@@ -74,7 +75,8 @@ function Detail({
       { headerName: t("sealNumber"), field: "seal_no", editable: false },
       { headerName: t("sealNumber1"), field: "seal_no_1", editable: false },
       { headerName: t("sealNumber2"), field: "seal_no_2", editable: false },
-      { headerName: t("yardPosition"), field: "yard_position", editable: false }, 
+      { headerName: t("yardPosition"), field: "yard_position", editable: false },
+      { headerName: t("shipPosition"), field: "ship_position", editable: false },  
       { headerName: t("imYardDate"), field: "date_in", editable: false },
       { headerName: t("exYardDate"), field: "date_out", editable: false },
       { headerName: t("equipment"), field: "c_ma_loai_pt1", editable: false }, // thiếu  
@@ -116,6 +118,7 @@ function Detail({
         const allData = response.data.data;
         setRowData(allData);
         setFullData(response.data.sumCont);
+        setFDate(response.data.data[0].fDate);
         if (allData.length === 0) {
           showWarning(mes("nofind"));
         } else {

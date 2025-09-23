@@ -612,43 +612,43 @@ function TotalStaff({
         </div>
       ) : toggleViewMode === "doc" ? (
         <>
-        <AgGridComponent
-          rowData={totalItem}
-          columnDefs={columnDefs}
-          maxRowsVisible={9.3}
-          columnFlex={0}
-          headerHeight={36}
-          gridRef={gridRef}
-          pinnedBottomRowData={pinnedBottomRowData}
-          getRowStyle={(params: any) => {
-            if (params.node.rowPinned) {
-              return {
-                color: "red",
-                fontWeight: "bold",
-                fontSize: "15px",
-                backgroundImage: "url('/assets/image/bg.png')",
-              }; // Gán lớp CSS cho dòng "TỔNG"
-            }
-            if (params.data.thietbi === "TỔNG") {
-              return {
-                display: "none",
-              };
-            }
-            return "";
-          }}
-          showSearch={true}
-          inputSearchProps={{
-            id: "filter-text-box",
-            placeholder: ("Tìm kiếm..."),
-            onInput: onFilterTextBoxChanged,
-          }}
-        />
+          <AgGridComponent
+            rowData={totalItem}
+            columnDefs={columnDefs}
+            maxRowsVisible={9.3}
+            columnFlex={0}
+            headerHeight={36}
+            gridRef={gridRef}
+            pinnedBottomRowData={pinnedBottomRowData}
+            getRowStyle={(params: any) => {
+              if (params.node.rowPinned) {
+                return {
+                  color: "red",
+                  fontWeight: "bold",
+                  fontSize: "15px",
+                  backgroundImage: "url('/assets/image/bg.png')",
+                }; // Gán lớp CSS cho dòng "TỔNG"
+              }
+              if (params.data.thietbi === "TỔNG") {
+                return {
+                  display: "none",
+                };
+              }
+              return "";
+            }}
+            showSearch={true}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: ("Tìm kiếm..."),
+              onInput: onFilterTextBoxChanged,
+            }}
+          />
 
-        <ContReport
-                    fullData={fullData}
-                    hiddenItems={["20r", "40r", "45r"]}
-                  />
-                </>
+          <ContReport
+            fullData={fullData}
+            hiddenItems={["20r", "40r", "45r"]}
+          />
+        </>
       ) : null}
       {/* ToggleButton */}
       <div className="toggle-button-container">

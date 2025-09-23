@@ -8508,6 +8508,8 @@
     "note": "Ghi chú",
     "transferPort": "Cảng chuyển",
     "deliveryPort": "Cảng giao nhận",
-    "pleaseSelectShip": "Vui lòng chọn tàu!"
+    "pleaseSelectShip": "Vui lòng chọn tàu!",
+    "timeIn": "Ngày bắt đầu làm hàng",
+    "timeOut": "Ngày kết thúc làm hàng"
   }
 }
