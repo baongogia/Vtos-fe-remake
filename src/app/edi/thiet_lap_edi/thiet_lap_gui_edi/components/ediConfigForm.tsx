@@ -26,6 +26,19 @@ function EdiConfigForm() {
       const allData = res.data;
       if (allData) {
         setEdiConfigData(allData);
+        // Helper: build time-only Dayjs from ISO string without timezone shift
+        const toTimeOnly = (isoString?: string) => {
+          if (!isoString || typeof isoString !== "string") return null;
+          const match = isoString.match(/T(\d{2}):(\d{2})(?::(\d{2}))?/);
+          if (!match) return null;
+          const hours = parseInt(match[1], 10);
+          const minutes = parseInt(match[2], 10);
+          return dayjs()
+            .hour(isNaN(hours) ? 0 : hours)
+            .minute(isNaN(minutes) ? 0 : minutes)
+            .second(0)
+            .millisecond(0);
+        };
         // Populate form với dữ liệu từ API
         form.setFieldsValue({
           senderName: allData.senderName || "",
@@ -38,22 +51,26 @@ function EdiConfigForm() {
           useSecureAuth: allData.useSecureAuth || false,
           emailSubject: allData.emailSubject || "",
           emailBody: allData.emailBody || "",
-          intervalHours:
-            allData.intervalHours !== undefined &&
-            allData.intervalMinutes !== undefined
-              ? dayjs()
-                  .hour(allData.intervalHours)
-                  .minute(allData.intervalMinutes)
-              : null,
-          scheduleStartHour:
-            allData.scheduleStartHour !== undefined &&
-            allData.scheduleStartMinutes !== undefined
-              ? dayjs()
-                  .hour(allData.scheduleStartHour)
-                  .minute(allData.scheduleStartMinutes)
-              : allData.scheduleStartHour !== undefined
-              ? dayjs().hour(allData.scheduleStartHour).minute(0)
-              : null,
+          // interval: support both legacy hour/min fields and new time string
+          intervalHours: allData.intervalTime
+            ? toTimeOnly(allData.intervalTime)
+            : allData.intervalHours !== undefined &&
+              allData.intervalMinutes !== undefined
+            ? dayjs()
+                .hour(allData.intervalHours)
+                .minute(allData.intervalMinutes)
+            : null,
+          // schedule start: support both styles
+          scheduleStartHour: allData.scheduleStartTime
+            ? toTimeOnly(allData.scheduleStartTime)
+            : allData.scheduleStartHour !== undefined &&
+              allData.scheduleStartMinutes !== undefined
+            ? dayjs()
+                .hour(allData.scheduleStartHour)
+                .minute(allData.scheduleStartMinutes)
+            : allData.scheduleStartHour !== undefined
+            ? dayjs().hour(allData.scheduleStartHour).minute(0)
+            : null,
           queryCriteriaType: allData.queryCriteriaType || 1,
           gateinTimeoutEnabled: allData.gateinTimeoutEnabled || false,
           gateinTimeoutMinutes: allData.gateinTimeoutMinutes || "",
@@ -81,23 +98,11 @@ function EdiConfigForm() {
       const values = await form.validateFields();
 
       // Convert number fields from string to number
-      const payload = {
+      const payload: any = {
         ...values,
         terminalCode: "VNCMY", // Default value như trong API response
         // Convert string numbers to actual numbers
         smtpPort: values.smtpPort ? parseInt(values.smtpPort, 10) : undefined,
-        intervalHours: values.intervalHours
-          ? dayjs(values.intervalHours).hour()
-          : undefined,
-        intervalMinutes: values.intervalHours
-          ? dayjs(values.intervalHours).minute()
-          : undefined,
-        scheduleStartHour: values.scheduleStartHour
-          ? dayjs(values.scheduleStartHour).hour()
-          : undefined,
-        scheduleStartMinutes: values.scheduleStartHour
-          ? dayjs(values.scheduleStartHour).minute()
-          : undefined,
         gateinTimeoutMinutes: values.gateinTimeoutMinutes
           ? parseInt(values.gateinTimeoutMinutes, 10)
           : undefined,
@@ -105,6 +110,38 @@ function EdiConfigForm() {
           ? parseInt(values.queryCriteriaType, 10)
           : undefined,
       };
+
+      // Preserve original time field format based on existing data
+      const hasStringInterval = Boolean(ediConfigData?.intervalTime);
+      const hasStringStart = Boolean(ediConfigData?.scheduleStartTime);
+
+      if (hasStringInterval) {
+        payload.intervalTime = values.intervalHours
+          ? `1970-01-01T${dayjs(values.intervalHours).format("HH:mm:ss")}.000Z`
+          : undefined;
+      } else {
+        payload.intervalHours = values.intervalHours
+          ? dayjs(values.intervalHours).hour()
+          : undefined;
+        payload.intervalMinutes = values.intervalHours
+          ? dayjs(values.intervalHours).minute()
+          : undefined;
+      }
+
+      if (hasStringStart) {
+        payload.scheduleStartTime = values.scheduleStartHour
+          ? `1970-01-01T${dayjs(values.scheduleStartHour).format(
+              "HH:mm:ss"
+            )}.000Z`
+          : undefined;
+      } else {
+        payload.scheduleStartHour = values.scheduleStartHour
+          ? dayjs(values.scheduleStartHour).hour()
+          : undefined;
+        payload.scheduleStartMinutes = values.scheduleStartHour
+          ? dayjs(values.scheduleStartHour).minute()
+          : undefined;
+      }
 
       if (ediConfigData?.id) {
         // Có id thì update
@@ -298,7 +335,7 @@ function EdiConfigForm() {
             <CTextAreaLabel
               style={{ width: "100%" }}
               label={t("body")}
-              rows={10}
+              rows={3}
             />
           </Form.Item>
         </Col>
