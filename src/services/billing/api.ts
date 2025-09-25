@@ -124,17 +124,22 @@ export const AddCreditLenhHaContRong = (data: ContainerData[]) => {
 };
 
 //Biểu cước chuẩn
+
 export const getBieuCuocChuan = (
   searchFilter: SearchFilter[] = [],
-  fromDate: string,
-  toDate: string,
+  data: Pick<
+    { reference?: string; fromDate: string; toDate: string },
+    "reference" | "fromDate" | "toDate"
+  >,
   params?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/billing/bieu-cuoc-chuan${queryString}&fromDate=${fromDate}&toDate=${toDate}`;
-  if (params !== undefined) {
-    url += `&${params}`;
-  }
+
+  const extraParamsString = Object.entries(data ?? {})
+    .map(([key, value]) => `${key}=${encodeURIComponent(value || "")}`)
+    .join("&");
+
+  const url = `/v1/billing/bieu-cuoc-chuan${queryString}&${extraParamsString}&${params}`;
   return api.get(url);
 };
 

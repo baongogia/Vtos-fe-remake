@@ -150,12 +150,11 @@ export default function MauBieuCuocPage() {
           { key: "limit", type: "=", value: pageSize },
           { key: "offset", type: "=", value: offset },
         ];
-        const res = await getBieuCuocChuan(
-          searchFilter,
-          fromDate,
-          toDate,
-          params
-        );
+        const res = await getBieuCuocChuan(searchFilter, {
+          fromDate: fromDate,
+          toDate: toDate,
+          reference: reference || "",
+        });
         const allData = res.data.data.map((item: any) => ({
           ...item,
           select: false, // Initialize select field for checkbox
