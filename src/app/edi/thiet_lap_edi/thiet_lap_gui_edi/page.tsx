@@ -937,6 +937,7 @@ function EDISubmissionSetup() {
                         >
                           <CInputLabel
                             label={t("password")}
+                            type="password"
                             style={{ width: "100%", maxWidth: "100%" }}
                           />
                         </Form.Item>
