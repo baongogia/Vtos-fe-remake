@@ -930,6 +930,80 @@ function EDISubmissionSetup() {
                   </Col>
 
                   <Col span={12}>
+                    <Row gutter={12}>
+                      <Col xs={24} sm={12} md={6}>
+                        <Form.Item
+                          name="port"
+                          className="custom-form-item"
+                          style={{ marginBottom: 8 }}
+                        >
+                          <CInputLabel
+                            label={t("port")}
+                            style={{ width: "100%", maxWidth: "100%" }}
+                          />
+                        </Form.Item>
+                      </Col>
+                      <Col xs={24} sm={12} md={3}>
+                        <Form.Item
+                          name="isSftp"
+                          valuePropName="checked"
+                          style={{ margin: 0 }}
+                        >
+                          <Checkbox
+                            className="custom-checkbox"
+                            style={{ fontWeight: 600, cursor: "pointer" }}
+                          >
+                            {t("sftp")}
+                          </Checkbox>
+                        </Form.Item>
+                      </Col>
+                      <Col xs={24} sm={12} md={15}>
+                        <Form.Item
+                          name="folder"
+                          className="custom-form-item"
+                          style={{ marginBottom: 8 }}
+                        >
+                          <CInputLabel
+                            label={t("folder")}
+                            style={{ width: "100%", flex: 1 }}
+                          />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                  </Col>
+
+                  <Col span={12}>
+                    <Row gutter={12}>
+                      <Col xs={24} sm={12} md={5}>
+                        <Form.Item
+                          name="isPrivateKey"
+                          valuePropName="checked"
+                          style={{ margin: 0 }}
+                        >
+                          <Checkbox
+                            className="custom-checkbox"
+                            style={{ flexShrink: 0, cursor: "pointer" }}
+                          >
+                            {t("secretKey")}
+                          </Checkbox>
+                        </Form.Item>
+                      </Col>
+                      <Col xs={24} sm={12} md={19}>
+                        <Form.Item
+                          name="passPhrase"
+                          className="custom-form-item"
+                          style={{ marginBottom: 8 }}
+                        >
+                          <CInputLabel
+                            label={t("passPhrase")}
+                            style={{ width: "100%", maxWidth: "100%" }}
+                          />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                  </Col>
+
+                  <Col span={12}>
                     <div
                       style={{
                         display: "flex",
@@ -939,31 +1013,6 @@ function EDISubmissionSetup() {
                         width: "100%",
                       }}
                     >
-                      <Form.Item
-                        name="isPrivateKey"
-                        valuePropName="checked"
-                        style={{ margin: 0 }}
-                      >
-                        <Checkbox
-                          className="custom-checkbox"
-                          style={{ flexShrink: 0, cursor: "pointer" }}
-                        >
-                          {t("secretKey")}
-                        </Checkbox>
-                      </Form.Item>
-
-                      <Form.Item
-                        name="isSftp"
-                        valuePropName="checked"
-                        style={{ margin: 0 }}
-                      >
-                        <Checkbox
-                          className="custom-checkbox"
-                          style={{ fontWeight: 600, cursor: "pointer" }}
-                        >
-                          {t("sftp")}
-                        </Checkbox>
-                      </Form.Item>
                       <Form.Item
                         name="privateKeyDic"
                         className="custom-form-item"
@@ -989,30 +1038,6 @@ function EDISubmissionSetup() {
                     </div>
                   </Col>
 
-                  <Col span={12}>
-                    <Form.Item
-                      name="passPhrase"
-                      className="custom-form-item"
-                      style={{ marginBottom: 8 }}
-                    >
-                      <CInputLabel
-                        label={t("passPhrase")}
-                        style={{ width: "100%", maxWidth: "100%" }}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item
-                      name="folder"
-                      className="custom-form-item"
-                      style={{ marginBottom: 8 }}
-                    >
-                      <CInputLabel
-                        label={t("folder")}
-                        style={{ width: "100%", maxWidth: "100%" }}
-                      />
-                    </Form.Item>
-                  </Col>
                   {/* <Col span={8}> */}
                   <div
                     style={{
