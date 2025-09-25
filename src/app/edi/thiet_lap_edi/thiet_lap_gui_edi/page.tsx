@@ -819,6 +819,7 @@ function EDISubmissionSetup() {
           ftpServer: form.getFieldValue("ftpHost") ?? "",
           ftpUsername: form.getFieldValue("ftpUsername"),
           ftpPassword: form.getFieldValue("ftpPassword"),
+          ftpPort: Number(form.getFieldValue("ftpPort")),
           isSftp: form.getFieldValue("isSftp") ?? false,
           isPrivateKey: form.getFieldValue("isPrivateKey") ?? false,
           privateKeyDic: form.getFieldValue("privateKeyDic") ?? "",
@@ -837,11 +838,10 @@ function EDISubmissionSetup() {
           ediOperatorSchedule: validatedSchedules,
         };
       });
-
       await updateEdiSendConfig(payload);
       showSuccess("Cập nhật thông tin thành công");
-
       setRefreshTrigger((prev) => prev + 1);
+      await handleRowClick(activeRow);
     } catch (error: any) {
       showError(error.response?.data?.message);
     }
@@ -933,7 +933,7 @@ function EDISubmissionSetup() {
                     <Row gutter={12}>
                       <Col xs={24} sm={12} md={6}>
                         <Form.Item
-                          name="port"
+                          name="ftpPort"
                           className="custom-form-item"
                           style={{ marginBottom: 8 }}
                         >
