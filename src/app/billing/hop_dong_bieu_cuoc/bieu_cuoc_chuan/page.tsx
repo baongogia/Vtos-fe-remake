@@ -182,6 +182,7 @@ export default function HopDongPage() {
     }
   };
   const onFinish = (values: FormValues) => {
+    console.log("Form values on finish:", values);
     fetchDataCus(currentPage, pageSize, values, params);
   };
 
@@ -637,8 +638,6 @@ export default function HopDongPage() {
   // !! Step 8
   const onSave = useCallback(async () => {
     const filterData = filterRef.current?.getFormValues();
-    console.log("rowData before save", rowData);
-
     if (filterData) {
       const mappedData = {
         fromDate: filterData.dateRange
@@ -657,7 +656,7 @@ export default function HopDongPage() {
 
       try {
         await createTariffStandard(updatedRowData);
-        fetchDataCus(1, defaultPageSize, form, undefined);
+        fetchDataCus(1, defaultPageSize, filterData, undefined);
         setCurrentPage(1);
         setPageSize(defaultPageSize);
         setParams(undefined);
