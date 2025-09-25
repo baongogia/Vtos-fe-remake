@@ -128,7 +128,7 @@ export const AddCreditLenhHaContRong = (data: ContainerData[]) => {
 export const getBieuCuocChuan = (
   searchFilter: SearchFilter[] = [],
   data: Pick<
-    { reference: string; fromDate: string; toDate: string },
+    { reference?: string; fromDate: string; toDate: string },
     "reference" | "fromDate" | "toDate"
   >,
   params?: string

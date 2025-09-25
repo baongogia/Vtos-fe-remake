@@ -327,7 +327,7 @@ export default function HopDongPage() {
         headerName: t("phuongAn"),
         editable: true,
         typeColumn: "Select",
-        selectOptions: allJobTypeOptions,
+        selectOptions: deliveryMode,
         type: "string",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
