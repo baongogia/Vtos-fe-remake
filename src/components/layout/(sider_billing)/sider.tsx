@@ -169,6 +169,10 @@ export default function SiderBilling() {
       icon: <CiUser />,
       title: t("khach_hang"),
     },
+    hop_dong: {
+      icon: <FaTools />,
+      title: t("hop_dong"),
+    },
   };
   const groupMapping: GroupMapping = {
     danh_muc: {

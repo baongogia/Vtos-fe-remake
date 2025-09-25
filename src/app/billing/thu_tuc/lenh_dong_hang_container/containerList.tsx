@@ -1,15 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { Card } from "antd";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { useTranslations } from "next-intl";
-import { IoAddCircleOutline } from "react-icons/io5";
-import { useRouter } from "next/navigation";
-import { ColDef } from "@ag-grid-community/core";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Card } from "antd";
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type ContainerListProps = {
   rowData: any[];
@@ -197,18 +196,13 @@ export default function ContainerList({
         showActionButtons={true}
         actionButtonsProps={{
           hideAdd: true,
-          // hideSave: true,
+          hideSave: true,
           hideDivider: true,
           rowSelected,
           onDelete: handleDelete,
           onSave: async () => {
             router.push("/billing/thu_tuc/dang_ky_booking");
           },
-          saveButtonContent: (
-            <>
-              <IoAddCircleOutline size={20} /> {t("booking")}
-            </>
-          ),
         }}
       />
     </Card>

@@ -2,34 +2,31 @@
 "use client";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
-import Cselect from "@/components/basicUI/Cselect";
+import InputPayer from "@/components/choosePayer";
 import { showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
-import { getContainerDataBooking } from "@/services/billing/api";
-import { getDeliveryMethod, getModeTable } from "@/services/selectTableApi";
+import { PayerData } from "@/model/billing/payerData";
+import { getContainerData } from "@/services/billing/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Card, Col, Divider, Form, Modal, Row } from "antd";
+import { Button, Card, Col, Divider, Form, Modal, Radio, Row } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
+import { getPayerType } from "../_utils/utils";
 import ContainerGrid from "./ContainerInFo";
-import { FilterProps } from "./indexProp";
-
-// Add ref type
-export interface FilterRef {
-  submitForm: () => void;
-  getFormValues: () => any;
-  validateForm: () => Promise<boolean>;
-  resetForm: () => void;
-  handleCreateNewOrder: () => void;
-}
+import { FilterProps, FilterRef } from "./indexProp";
+import Cselect from "@/components/basicUI/Cselect";
+import { getDeliveryMethod, getModeTable } from "@/services/selectTableApi";
 
 const Filter = forwardRef<FilterRef, FilterProps>(
-  ({ disabled = false, setContainerListData, excludedIds }, ref) => {
-    const [refreshKey, setRefreshKey] = useState(0);
+  (
+    { disabled = false, setContainerListData, excludedIds, onAddToExcludedIds },
+    ref
+  ) => {
     const t = useTranslations("UnloadCont");
     const [form] = Form.useForm();
+    const [isExportContainer, setIsExportContainer] = useState(false);
     const [isContainerModalVisible, setIsContainerModalVisible] =
       useState(false);
     const [selectedContainers, setSelectedContainers] = useState<
@@ -37,6 +34,9 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     >([]);
     const [containerLoading, setContainerLoading] = useState(false);
     const [containerItems, setContainerItems] = useState<ContainerData>();
+
+    const [selectedPayer, setSelectedPayer] = useState<PayerData | null>(null);
+    const [paymentType, setPaymentType] = useState<string>("C");
     const [selectDeliveryModeOptions, setSelectDeliveryModeOptions] = useState<
       { label: string; value: string }[]
     >([]);
@@ -65,8 +65,28 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     useEffect(() => {
       fetchFiter();
     }, []);
+    const handleSelectPayer = (payer: PayerData) => {
+      form.setFieldsValue({
+        paymentObject: payer?.cusCD,
+        paymentObjectName: payer?.cusName,
+        paymentType: payer?.paymentType === "Thu sau" ? "C" : "M",
+        address: payer?.address,
+      });
+      console.log("Selected payer:", payer);
+
+      setPaymentType(payer?.paymentType === "Thu sau" ? "C" : "M");
+      setSelectedPayer(payer);
+    };
+
     const handleSearchContainer = () => {
       setIsContainerModalVisible(true);
+    };
+
+    const handleBillOfLadingEnter = () => {
+      const billOfLading = form.getFieldValue("billOfLading");
+      if (billOfLading?.trim()) {
+        setIsContainerModalVisible(true);
+      }
     };
 
     const handleContainerModalClose = () => {
@@ -80,11 +100,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       setContainerListData(selectedContainers);
       setIsContainerModalVisible(false);
       setContainerLoading(false); // Reset loading state when closing modal
-    };
-
-    // Hàm này gọi khi tạo lệnh mới, hãy gọi setRefreshKey(prev => prev + 1)
-    const handleCreateNewOrder = () => {
-      setRefreshKey((prev) => prev + 1);
     };
 
     const handleContainerSelection = (containers: ContainerData[]) => {
@@ -102,12 +117,31 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     };
 
     // Expose form methods through ref
+    const [refreshKey, setRefreshKey] = useState(0);
+    const handleCreateNewOrder = () => {
+      setRefreshKey((prev) => prev + 1);
+    };
     useImperativeHandle(ref, () => ({
       submitForm: () => {
         form.submit();
       },
       getFormValues: () => {
-        return form.getFieldsValue();
+        const formValues = form.getFieldsValue();
+        return {
+          ...formValues,
+          paymentType: paymentType,
+          selectedPayer: selectedPayer,
+          payerType: getPayerType(selectedPayer),
+          taxCode: selectedPayer?.vatCode || "",
+          isExportContainer: isExportContainer,
+        };
+      },
+      resetForm: () => {
+        form.resetFields();
+        form.setFieldsValue({ billOfLading: "" });
+        setIsExportContainer(false);
+        setSelectedContainers([]);
+        setContainerItems(undefined);
       },
       validateForm: async () => {
         try {
@@ -118,13 +152,18 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           return false;
         }
       },
-      resetForm: () => {
-        form.resetFields();
-        setSelectedContainers([]);
-        setContainerItems(undefined);
-      },
       handleCreateNewOrder,
+      getPayerInfo: () => ({
+        payer: selectedPayer,
+        paymentType: paymentType,
+      }),
     }));
+
+    // Add form submit handler
+    const handleFormSubmit = (values: any) => {
+      console.log("Form submitted with values:", values);
+      // Handle form submission logic here
+    };
 
     const handleAddContainer = async () => {
       try {
@@ -138,50 +177,60 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           type: FilterOperationType.Eq,
           value: cntrNo.trim(),
         });
-        const res = await getContainerDataBooking(searchFilter);
-        const dataMain = res.data.data[0];
-        console.log("dataMain.cntrDetail", dataMain);
-
-        if (!dataMain) {
+        const res = await getContainerData(searchFilter);
+        if (res.data.data.length === 0) {
           showWarning(
             `Số container [${cntrNo.trim()}] không đủ điều kiện làm lệnh!`
           );
           return;
         }
-        if (dataMain && Array.isArray(dataMain.cntrDetail)) {
-          // kiểm tra nếu tất cả các dataMain điều có terHoldCHK = 1 thì return
-          const allChecked =
-            dataMain.cntrDetail.length > 0 &&
-            dataMain.cntrDetail.every((item: any) => item.terHoldCHK === true);
+        if (res.data.data) {
+          //kiểm tra nếu tất cả các res.data.data điều có terHoldCHK = 1 thì return
+          const allChecked = res.data.data.every(
+            (item: any) => item.terHoldCHK === true
+          );
           if (allChecked) {
             showWarning(
               `Số container [${cntrNo.trim()}] đang bị giữ tại Cảng!`
             );
             return;
           }
-          if (dataMain.bookAmount - dataMain.stackingAmount == 0) {
-            showWarning(`Booking này đã hết số lượng đặt chỗ!`);
-            return;
+          // Nếu container chưa thanh lý hải quan (cTLHQ != '1') và không phải container nội địa (IsLocal != 'L'):
+          const notClearedContainers = res.data.data.filter(
+            (item: any) => item.cTLHQ !== "1" && item.isLocal !== "L"
+          );
+          if (notClearedContainers.length > 0) {
+            showWarning(
+              `Số container [${cntrNo.trim()}] chưa thanh lý hải quan!`
+            );
+            //mở modal comfirm
+            Modal.confirm({
+              title: "Xác nhận",
+              content: `Container ${cntrNo.trim()} chưa thanh lý hải quan. Bạn có muốn tiếp tục?`,
+              okText: "Tiếp tục",
+              cancelText: "Hủy",
+              onOk() {
+                setContainerItems(res.data.data?.[0]);
+                form.setFieldsValue({
+                  billOfLading: res.data.data?.[0].blNo,
+                  cargoOwner: res.data.data?.[0].shipperName,
+                });
+                return Promise.resolve();
+              },
+              onCancel() {
+                form.setFieldsValue({ containerNumber: "" });
+              },
+            });
           }
         }
-        if (
-          dataMain &&
-          Array.isArray(dataMain.cntrDetail) &&
-          dataMain.cntrDetail.length > 0
-        ) {
-          setContainerItems(dataMain.cntrDetail[0]);
-        } else {
-          showWarning(`Không tìm thấy thông tin container phù hợp!`);
-        }
+        setContainerItems(res.data.data?.[0]);
+        form.setFieldsValue({
+          billOfLading: res.data.data?.[0].blNo,
+          cargoOwner: res.data.data?.[0].shipperName,
+        });
       } catch (error: any) {
-        showWarning(`${error.response?.data?.message || error.message}`);
+        showWarning(error.response?.data?.message || "Lỗi khi tìm container");
         console.error("Error fetching container data:", error);
-      }
-    };
-    const handleBillOfLadingEnter = () => {
-      const billOfLading = form.getFieldValue("billOfLading");
-      if (billOfLading?.trim()) {
-        setIsContainerModalVisible(true);
       }
     };
 
@@ -198,8 +247,16 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           if (prev.some((item) => item.id === containerItems.id)) return prev;
           return [...prev, containerItems];
         });
+        // Thêm ID vào excludedIds để không cho chọn lại trong ContainerInFo
+        if (
+          onAddToExcludedIds &&
+          containerItems.id &&
+          !excludedIds?.includes(containerItems.id)
+        ) {
+          onAddToExcludedIds([containerItems.id]);
+        }
       }
-    }, [containerItems, setContainerListData]);
+    }, [containerItems, setContainerListData, onAddToExcludedIds, excludedIds]);
 
     return (
       <>
@@ -207,6 +264,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           form={form}
           layout="vertical"
           className="order-form"
+          onFinish={handleFormSubmit}
           disabled={disabled}
           initialValues={{
             orderDate: dayjs(),
@@ -238,37 +296,37 @@ const Filter = forwardRef<FilterRef, FilterProps>(
               <Col span={24}>
                 {/* Col 2 */}
                 <Row gutter={6}>
-                  <>
-                    <Col span={24}>
-                      <Form.Item name="deliveryOrder">
-                        <CInputLabel
-                          label={
-                            <>
-                              {t("deliveryOrder")}
-                              <span style={{ color: "red", marginLeft: "4px" }}>
-                                *
-                              </span>
-                            </>
-                          }
-                        />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item name="billOfLading">
-                        <CInputLabel
-                          onPressEnter={handleBillOfLadingEnter}
-                          label={
-                            <>
-                              {t("blNo")}
-                              <span style={{ color: "red", marginLeft: "4px" }}>
-                                *
-                              </span>
-                            </>
-                          }
-                        />
-                      </Form.Item>
-                    </Col>
-                  </>
+                  <Col span={24}>
+                    <Form.Item name="deliveryOrder">
+                      <CInputLabel
+                        label={
+                          <>
+                            {t("deliveryOrder")}
+                            <span style={{ color: "red", marginLeft: "4px" }}>
+                              *
+                            </span>
+                          </>
+                        }
+                      />
+                    </Form.Item>
+                  </Col>
+
+                  <Col span={12}>
+                    <Form.Item name="billOfLading">
+                      <CInputLabel
+                        label={
+                          <>
+                            {t("blNo")}
+                            <span style={{ color: "red", marginLeft: "4px" }}>
+                              *
+                            </span>
+                          </>
+                        }
+                        onPressEnter={handleBillOfLadingEnter}
+                      />
+                    </Form.Item>
+                  </Col>
+
                   <Col span={12}>
                     <Form.Item name="containerNumber">
                       <CInputLabel
@@ -362,6 +420,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   />
                 </Form.Item>
               </Col>
+
               <Col span={24}>
                 <Divider
                   style={{
@@ -417,6 +476,72 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   </Col>
                 </Row>
               </Col>
+              <Col span={24}>
+                <Divider
+                  style={{
+                    color: "orange",
+                    fontWeight: "bold",
+                    borderColor: "orange",
+                  }}
+                >
+                  Đối tượng thanh toán
+                </Divider>
+              </Col>
+              <Col span={12}>
+                <Form.Item
+                  name="paymentObject"
+                  rules={[
+                    {
+                      required: true,
+                      message: t("paymentObjectRequired"),
+                    },
+                  ]}
+                >
+                  <InputPayer
+                    onSelectPayer={handleSelectPayer}
+                    value={
+                      selectedPayer
+                        ? (selectedPayer as PayerData).cusCD || ""
+                        : ""
+                    }
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="paymentType">
+                  <Radio.Group
+                    options={[
+                      { value: "C", label: "Thu sau" },
+                      { value: "M", label: "Thu ngay" },
+                    ]}
+                    onChange={(e) => {
+                      setPaymentType(e.target.value);
+                    }}
+                    defaultValue="C"
+                    value={paymentType}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                {selectedPayer && (
+                  <div className="info-grid">
+                    {/* <div className="info-item">
+                      <span className="label">{t("taxCode")}:</span>
+                      <span className="value">{selectedPayer?.vatCode}</span>
+                    </div> */}
+
+                    <div className="info-item-full">
+                      <span className="label">{t("customer")}:</span>
+                      <span className="value">{selectedPayer?.cusName}</span>
+                    </div>
+
+                    <div className="info-item-full">
+                      <span className="label">{t("address")}:</span>
+                      <span className="value">{selectedPayer?.address}</span>
+                    </div>
+                  </div>
+                )}
+              </Col>
             </Row>
           </Card>
         </Form>
@@ -426,7 +551,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           open={isContainerModalVisible}
           onCancel={handleContainerModalClose}
           onOk={handleContainerModalOk}
-          width={900}
+          width={1200}
           style={{ top: 20 }}
           footer={[
             <>
