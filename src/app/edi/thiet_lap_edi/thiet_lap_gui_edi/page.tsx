@@ -556,15 +556,30 @@ function EDISubmissionSetup() {
       const response = await getPartnersListById(rowData.id);
       const detailedData = response.data;
 
+      // Clear FTP-related fields first to avoid stale values from previous row
       form.setFieldsValue({
-        ftpHost: detailedData?.ftpServer,
-        ftpUsername: detailedData?.ftpUsername,
-        ftpPassword: detailedData?.ftpPassword,
-        passPhrase: detailedData?.passPhrase,
-        folder: detailedData?.filePath,
-        isSftp: detailedData?.isSftp,
-        isPrivateKey: detailedData?.isPrivateKey,
-        privateKeyDic: detailedData?.privateKeyDic,
+        ftpHost: "",
+        ftpPort: undefined,
+        ftpUsername: "",
+        ftpPassword: "",
+        passPhrase: "",
+        folder: "",
+        isSftp: false,
+        isPrivateKey: false,
+        privateKeyDic: "",
+      });
+
+      // Then apply values from the selected row
+      form.setFieldsValue({
+        ftpHost: detailedData?.ftpServer ?? "",
+        ftpPort: detailedData?.ftpPort ?? "",
+        ftpUsername: detailedData?.ftpUsername ?? "",
+        ftpPassword: detailedData?.ftpPassword ?? "",
+        passPhrase: detailedData?.passPhrase ?? "",
+        folder: detailedData?.filePath ?? "",
+        isSftp: detailedData?.isSftp ?? false,
+        isPrivateKey: detailedData?.isPrivateKey ?? false,
+        privateKeyDic: detailedData?.privateKeyDic ?? "",
       });
 
       // Tập hợp tất cả templateIds từ tất cả schedules
@@ -922,6 +937,7 @@ function EDISubmissionSetup() {
                         >
                           <CInputLabel
                             label={t("password")}
+                            type="password"
                             style={{ width: "100%", maxWidth: "100%" }}
                           />
                         </Form.Item>
