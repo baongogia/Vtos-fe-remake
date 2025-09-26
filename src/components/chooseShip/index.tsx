@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import { showError, showInfo } from "@/hooks/useNotification";
 import { dtoVesselSchedule } from "@/model/om/chon_tau/vesselSchedule";
 import { getModalVessel2 } from "@/services/om/api";
 import { ColDef, RowDoubleClickedEvent } from "@ag-grid-community/core";
@@ -7,6 +8,7 @@ import { AgGridReact } from "@ag-grid-community/react";
 import type { InputProps } from "antd";
 import { Input, Modal, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -16,25 +18,25 @@ import React, {
   useState,
 } from "react";
 import { AiOutlineEnvironment } from "react-icons/ai";
-import { MdChangeCircle } from "react-icons/md";
 import { IoCloseCircle } from "react-icons/io5";
+import { MdChangeCircle } from "react-icons/md";
 import Cbutton from "../basicUI/Cbutton";
 import AgGridComponent from "../basicUI/cTableAG";
 import InputSearch from "../basicUI/InputSearch";
 import "./index.scss";
-import dayjs from "dayjs";
-import { showError, showInfo } from "@/hooks/useNotification";
 
 interface InputShipProps extends InputProps {
   onSelectShip?: (selectedShip: any) => void;
   disabled?: boolean;
   allowClear?: boolean;
+  isBarge?: boolean;
 }
 
 const InputShip: React.FC<InputShipProps> = ({
   onSelectShip,
   disabled,
   allowClear = false,
+  isBarge = false,
 }) => {
   const t = useTranslations("InputShip");
   const gridRef = useRef<AgGridReact>(null);
@@ -81,6 +83,13 @@ const InputShip: React.FC<InputShipProps> = ({
     try {
       setLoading(true);
       const searchFilter: any = [];
+      // if (isBarge) {
+      //   searchFilter.push({
+      //     key: "vesselType",
+      //     type: FilterOperationType.Eq,
+      //     value: "B",
+      //   });
+      // }
       const res = await getModalVessel2(searchFilter, true);
       const res2 = await getModalVessel2(searchFilter, false);
       const allData = res.data.data;
@@ -295,7 +304,7 @@ const InputShip: React.FC<InputShipProps> = ({
           </div>
         ) : (
           <Input
-            placeholder={t("selectShip")}
+            placeholder={isBarge ? "Chòn sà lan" : t("selectShip")}
             value={inputValue}
             className="input-container"
             onClick={showModal}

@@ -91,25 +91,25 @@ const InputBarge: React.FC<InputBargeProps> = ({
     () => [
       {
         headerName: t("bargeCode"),
-        field: "bargeCd",
+        field: "shipCD",
         width: 160,
         editable: false,
       },
       {
         headerName: t("bargeName"),
-        field: "bargeName",
+        field: "shipName",
         flex: 1,
         editable: false,
       },
       {
         headerName: t("bargeYear"),
-        field: "bargeYear",
+        field: "shipYear",
         width: 160,
         editable: false,
       },
       {
         headerName: t("bargeVoy"),
-        field: "bargeVoy",
+        field: "shipVoy",
         width: 160,
         editable: false,
       },
@@ -224,7 +224,7 @@ const InputBarge: React.FC<InputBargeProps> = ({
           maxRowsVisible={10}
           rowSelection="single"
           onRowSelected={handleRowSelected}
-          onRowClicked={handleRowDoubleClicked}
+          onRowDoubleClicked={handleRowDoubleClicked}
           gridOptions={{
             suppressRowClickSelection: true,
             suppressCellFocus: false,

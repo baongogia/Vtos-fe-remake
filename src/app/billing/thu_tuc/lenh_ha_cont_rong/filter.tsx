@@ -59,16 +59,14 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     //   setSelectedPayer(null);
     //   form.resetFields(["paymentObject", "paymentObjectName", "address"]);
     // };
-
     const handleSelectBarge = (barge: any) => {
       form.setFieldsValue({
-        bargeInfo: barge?.name
-          ? `${barge?.name}/${barge?.year}/${barge?.trip}`
+        bargeInfo: barge?.shipName
+          ? `${barge?.shipName}/${barge?.shipYear}/${barge?.shipVoy}`
           : "",
-        bargeCode: barge?.code,
-        bargeName: barge?.name,
-        bargeYear: barge?.year,
-        bargeTrip: barge?.trip,
+        bargeCd: barge?.shipCD,
+        bargeYear: barge?.shipYear,
+        bargeTrip: barge?.shipVoy,
       });
     };
 
@@ -79,8 +77,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         // Reset barge data when uncheck
         form.setFieldsValue({
           bargeInfo: "",
-          bargeCode: "",
-          bargeName: "",
+          bargeCd: "",
           bargeYear: "",
           bargeTrip: "",
         });
@@ -135,6 +132,10 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           className="order-form"
           disabled={disabled}
           initialValues={{
+            bargeCd: "",
+            bargeName: "",
+            bargeYear: "",
+            bargeTrip: "",
             orderDate: dayjs(),
             returnDeadline: dayjs(),
             cutoffTime: dayjs().startOf("day"),
@@ -294,6 +295,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       <InputBarge
                         onSelectBarge={handleSelectBarge}
                         disabled={!showBargeInput || disabled}
+                        // valueMain={}
                       />
                     </Form.Item>
                   </Col>
@@ -365,7 +367,17 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   </div>
                 )}
               </Col>
-              <Col span={12}></Col>
+              <Col span={12}>
+                <Form.Item name="bargeCd" style={{ display: "none" }}>
+                  <input type="hidden" />
+                </Form.Item>
+                <Form.Item name="bargeYear" style={{ display: "none" }}>
+                  <input type="hidden" />
+                </Form.Item>
+                <Form.Item name="bargeTrip" style={{ display: "none" }}>
+                  <input type="hidden" />
+                </Form.Item>
+              </Col>
             </Row>
           </Card>
         </Form>

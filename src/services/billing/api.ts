@@ -142,6 +142,9 @@ export const getBieuCuocChuan = (
   const url = `/v1/billing/bieu-cuoc-chuan${queryString}&${extraParamsString}&${params}`;
   return api.get(url);
 };
+export const deleteBieuCuocChuan = (id: string) => {
+  return api.delete(`/v1/billing/bieu-cuoc-chuan/${id}`);
+};
 
 export const calculatePayment = (data: CalculatePaymentRequest) => {
   return api.post("/v1/billing/tinh-cuoc", data);

@@ -16,7 +16,7 @@ import {
 } from "@/model/enumDropdown";
 import {
   createTariffStandard,
-  deleteHopDong,
+  deleteBieuCuocChuan,
   getBieuCuocChuan,
 } from "@/services/billing/api";
 import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
@@ -743,7 +743,7 @@ export default function HopDongPage() {
       try {
         for (const data of selectedData) {
           if (data.id) {
-            await deleteHopDong(data.id);
+            await deleteBieuCuocChuan(data.id);
           }
 
           // Remove from rowData

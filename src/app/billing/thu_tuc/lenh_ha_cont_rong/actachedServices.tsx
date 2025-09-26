@@ -115,7 +115,7 @@ export default function ActachedServices({
       const paymentType = filterFormValues.paymentType || "M";
       const payerType = filterFormValues.payerType || "CNS";
       const taxCode = filterFormValues.taxCode || "";
-
+      console.log("Filter form values:", filterFormValues);
       const payload = {
         cjModeCD: "TRAR",
         cjModeName: "Trả rỗng",
