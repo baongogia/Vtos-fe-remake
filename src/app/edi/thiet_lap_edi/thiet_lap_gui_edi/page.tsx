@@ -361,6 +361,7 @@ function EDISubmissionSetup() {
   const handleConfirmSendMail = async () => {
     try {
       const values = await sendMailForm.validateFields();
+      console.log("values", values);
       const [from, to] = values.dateRange || [];
       if (!from || !to) {
         showWarning("Vui lòng chọn khoảng thời gian");
@@ -368,11 +369,11 @@ function EDISubmissionSetup() {
       }
 
       const payload = {
-        fromDate: dayjs(from).format("YYYY-MM-DD HH:mm:ss"),
-        toDate: dayjs(to).format("YYYY-MM-DD HH:mm:ss"),
-        partnerId: values.partnerId,
+        fromDate: dayjs(from).toDate().toISOString(),
+        toDate: dayjs(to).toDate().toISOString(),
+        operatorCode: values.partnerId,
         email: values.email,
-        templateIds: values.templates || [],
+        ediTemplateId: values.templates || [],
       };
 
       await sendMailEdi(payload);
@@ -1193,7 +1194,7 @@ function EDISubmissionSetup() {
                       allowClear
                       options={partners.map((p) => ({
                         label: `${p.operatorCode} `.trim(),
-                        value: String(p.id),
+                        value: `${p.operatorCode} `.trim(),
                       }))}
                       showSearch
                       className="blue-input"
