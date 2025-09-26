@@ -118,6 +118,7 @@ function BargeImport() {
               <Col lg={6} xl={6}>
                 <Form.Item name="shipKey" style={{ margin: 0 }}>
                   <InputShip
+                    isBarge={true}
                     onSelectShip={(ship) => {
                       serviceForm.setFieldsValue({ shipKey: ship.shipKey });
                     }}

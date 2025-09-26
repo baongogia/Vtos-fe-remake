@@ -2,7 +2,6 @@
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import Cselect from "@/components/basicUI/Cselect";
-import { showSuccess } from "@/hooks/useNotification";
 import { getDropdownTariffCodes } from "@/services/billing/api";
 import { getMauBieuCuoc } from "@/services/selectTableApi";
 import { Button, Col, Form, Row } from "antd";
@@ -73,7 +72,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
               reference: parts.slice(2).join("-").trim() || "",
               template: value,
             });
-            showSuccess(mes("success.successLoaded"));
+            // showSuccess(mes("success.successLoaded"));
             onReset?.();
           }
         } else {
