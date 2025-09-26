@@ -536,6 +536,7 @@ export default function HopDongPage() {
       transitMode,
       hangNoiNgoaiOptions,
       itemErrorCellStyle,
+      tariffCodeOptions,
     ]
   );
 
@@ -674,7 +675,7 @@ export default function HopDongPage() {
   const handleModalOk = useCallback(
     (count: number) => {
       const form = filterRef.current?.getFormValues();
-      if (!form?.template && (!form?.startDate || !form?.endDate)) {
+      if (!form?.template && !form?.dateRange) {
         showWarning(
           `${t("ngayBatDau")} / ${t("ngayKetThuc")} ${t("required")}`
         );
@@ -805,6 +806,11 @@ export default function HopDongPage() {
               ref={filterRef}
               onFinish={onFinish}
               onValueData={(tariffCodeOptions) => {
+                console.log(
+                  "Setting tariff options in parent:",
+                  tariffCodeOptions
+                );
+
                 setTariffCodeOptions(tariffCodeOptions);
               }}
               onReset={() => {

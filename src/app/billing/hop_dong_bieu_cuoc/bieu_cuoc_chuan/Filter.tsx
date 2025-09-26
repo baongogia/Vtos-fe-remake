@@ -19,7 +19,6 @@ import { FilterProps, FilterRef, FormValues } from "./indexProp";
 
 const Filter = forwardRef<FilterRef, FilterProps>(
   ({ onFinish, onValueData, onReset }, ref) => {
-    const mes = useTranslations("HandleNotion");
     const t = useTranslations("mauBieuCuoc");
     const [form] = Form.useForm<FormValues>();
     const [templateOptions, setTemplateOptions] = useState<
@@ -43,6 +42,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           label: (item.tariffTemplate || "").replace("NA", "").trim() || "",
           value: (item.tariffTemplate || "").replace("NA", "").trim() || "",
         }));
+        console.log("Fetched tariff options:", optionsrTariff);
         onValueData(optionsrTariff);
         setTemplateData(res.data.data || []);
         setTemplateOptions(opptions);
@@ -86,7 +86,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           onReset?.();
         }
       },
-      [templateData, form, mes, onReset]
+      [templateData, form, onReset]
     );
     useImperativeHandle(ref, () => ({
       submitForm: () => {
