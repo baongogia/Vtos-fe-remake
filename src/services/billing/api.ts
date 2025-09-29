@@ -143,7 +143,7 @@ export const getBieuCuocChuan = (
   return api.get(url);
 };
 export const deleteBieuCuocChuan = (id: string) => {
-  return api.delete(`/v1/billing/bieu-cuoc-chuan/${id}`);
+  return api.delete(`/v1/billing/bieu-cuoc/tariff-standard/${id}`);
 };
 
 export const calculatePayment = (data: CalculatePaymentRequest) => {

@@ -221,7 +221,9 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             status: "E",
             sealNo: "",
             isLocal: "L",
-            cmdWeight: "0",
+            cmdWeight: availableContainers[0]?.localSztp.startsWith("2")
+              ? "2.3"
+              : "4",
             cargoTypeCD: "MT",
             note: "",
             cTlhq: "0",
@@ -493,7 +495,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           initialValues={{
             orderDate: dayjs(),
             returnDeadline: dayjs(),
-            cutoffTime: dayjs().startOf("day"),
+            cutoffTime: dayjs().endOf("day"),
             freeTimeForContainer: dayjs().add(3, "day").startOf("day"),
           }}
         >

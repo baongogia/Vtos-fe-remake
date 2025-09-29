@@ -639,7 +639,7 @@ export default function HopDongPage() {
   // !! Step 8
   const onSave = useCallback(async () => {
     const filterData = filterRef.current?.getFormValues();
-    if (filterData) {
+    if (filterData && rowData.length > 0) {
       const mappedData = {
         fromDate: filterData.dateRange
           ? filterData.dateRange[0].toISOString()
@@ -647,7 +647,7 @@ export default function HopDongPage() {
         toDate: filterData.dateRange
           ? filterData.dateRange[1].toISOString()
           : "",
-        reference: filterData.reference || "",
+        note: filterData.reference || "",
       };
       //map vào row
       const updatedRowData = rowData.map((row) => ({
@@ -666,7 +666,17 @@ export default function HopDongPage() {
         filterRef.current?.refetch();
       } catch (error: any) {
         console.log("Error saving data:", error);
-        showWarning(error.response?.data?.message || mes("error.serverInfor"));
+        console.log("statusCode:", error.response?.data?.statusCode);
+
+        if (error.response?.data?.statusCode === 422) {
+          showWarning(
+            "Vui lòng nhập đầy đủ và đúng định dạng các trường có dấu *"
+          );
+        } else {
+          showWarning(
+            error.response?.data?.message || mes("error.serverInfor")
+          );
+        }
       }
     }
   }, [rowData]);
@@ -756,6 +766,7 @@ export default function HopDongPage() {
           }
         }
         setRowData(remainingDisplayRows);
+        filterRef.current?.refetch();
         showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
         showError(

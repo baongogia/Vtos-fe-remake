@@ -117,7 +117,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         {" "}
         <Form form={form} onFinish={onFinish} className="form-container">
           <Row gutter={[12, 16]}>
-            <Col span={8}>
+            <Col span={6}>
               <Form.Item name="template">
                 <Cselect
                   allowClear
@@ -128,7 +128,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                 />
               </Form.Item>
             </Col>
-            <Col span={8}>
+            <Col span={4}>
               <Form.Item
                 name="dateRange"
                 rules={[
@@ -143,7 +143,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                 <CRangePicker
                   placeholder={[t("ngayBatDau"), `${t("ngayKetThuc")} *`]}
                   style={{ width: "100%", height: "36px" }}
-                  format={"DD/MM/YYYY HH:mm:ss"}
+                  format={"DD/MM/YYYY"}
+                  showTime={false}
                   onChange={(dates) => {
                     if (dates && dates[0] && dates[1]) {
                       form.setFieldsValue({
@@ -172,7 +173,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
               </Form.Item>
             </Col>
 
-            <Col span={2} style={{ textAlign: "right" }}>
+            <Col span={8} style={{ textAlign: "right" }}>
               <Form.Item>
                 <Button
                   className="query-btn"
