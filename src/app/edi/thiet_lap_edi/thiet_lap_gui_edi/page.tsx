@@ -833,8 +833,8 @@ function EDISubmissionSetup() {
           unitKey: `${Date.now()}_${Math.random()}`,
           ediOperatorId: Number(id),
           ftpServer: form.getFieldValue("ftpHost") ?? "",
-          ftpUsername: form.getFieldValue("ftpUsername"),
-          ftpPassword: form.getFieldValue("ftpPassword"),
+          ftpUsername: form.getFieldValue("ftpUsername") ?? "",
+          ftpPassword: form.getFieldValue("ftpPassword") ?? "",
           ftpPort: Number(form.getFieldValue("ftpPort")),
           isSftp: form.getFieldValue("isSftp") ?? false,
           isPrivateKey: form.getFieldValue("isPrivateKey") ?? false,
@@ -881,7 +881,7 @@ function EDISubmissionSetup() {
         content1={<></>}
         content2={<EdiConfigForm />}
         content3={
-          <Form form={form} layout="vertical">
+          <Form form={form} layout="vertical" autoComplete="off">
             <div
               style={{
                 display: "flex",
@@ -927,6 +927,7 @@ function EDISubmissionSetup() {
                           <CInputLabel
                             label={t("username")}
                             style={{ width: "100%", maxWidth: "100%" }}
+                            autoComplete="off"
                           />
                         </Form.Item>
                       </Col>
@@ -940,6 +941,7 @@ function EDISubmissionSetup() {
                             label={t("password")}
                             type="password"
                             style={{ width: "100%", maxWidth: "100%" }}
+                            autoComplete="new-password"
                           />
                         </Form.Item>
                       </Col>
