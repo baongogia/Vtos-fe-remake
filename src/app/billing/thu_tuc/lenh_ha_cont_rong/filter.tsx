@@ -138,8 +138,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             bargeTrip: "",
             orderDate: dayjs(),
             returnDeadline: dayjs(),
-            cutoffTime: dayjs().startOf("day"),
-            freeTimeForContainer: dayjs().add(3, "day").startOf("day"),
+            cutoffTime: dayjs().endOf("day"),
+            freeTimeForContainer: dayjs().add(3, "day").endOf("day"),
           }}
         >
           <Card
