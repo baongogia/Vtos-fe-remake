@@ -13,7 +13,7 @@ import {
 import { TariffDiscountModel } from "@/model/billing/TariffDiscount";
 import {
   cntrClassOptionsFull,
-  hangNoiNgoaiOptions,
+  hangNoiNgoaiAllOptions,
 } from "@/model/enumDropdown";
 import { deleteHopDong, getHopDong, saveHopDong } from "@/services/billing/api";
 import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
@@ -54,26 +54,10 @@ export default function HopDongPage() {
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
   const [params, setParams] = useState<string | undefined>(undefined);
-  const [form, setForm] = useState<FormValues>({
-    template: "",
-    dateRange: null,
-    endDate: null,
-    nickName: "",
-    operationCode: "",
-    payer: "",
-    paymentType: "",
-    refRmk: "",
-    lane: "",
-    startDate: null,
-  });
+
   const [tariffCodeOptions, setTariffCodeOptions] = useState<
     { label: string; value: string; description?: string }[]
   >([]);
-  useEffect(() => {
-    const filterData = filterRef.current?.getFormValues();
-    setForm(filterData);
-  }, [filterRef]);
-  // State for form fields
 
   const [isInitialLoad, setIsInitialLoad] = useState<boolean>(true);
   const [isAddingRows, setIsAddingRows] = useState<boolean>(false);
@@ -372,7 +356,7 @@ export default function HopDongPage() {
           headerName: t("noiNgoai"),
           editable: true,
           typeColumn: "Select",
-          selectOptions: hangNoiNgoaiOptions,
+          selectOptions: hangNoiNgoaiAllOptions,
           cellStyle: (params) => {
             const itemId = params.data ? getItemId(params.data) : "";
             return itemErrorCellStyle(itemId, "isLocal", params);
@@ -550,7 +534,7 @@ export default function HopDongPage() {
       deliveryMode,
       methodOptions,
       transitMode,
-      hangNoiNgoaiOptions,
+      hangNoiNgoaiAllOptions,
       itemErrorCellStyle,
     ]
   );
@@ -680,7 +664,7 @@ export default function HopDongPage() {
 
       try {
         await saveHopDong(updatedRowData);
-        fetchDataCus(1, defaultPageSize, form, undefined);
+        fetchDataCus(1, defaultPageSize, filterData, undefined);
         setCurrentPage(1);
         setPageSize(defaultPageSize);
         setParams(undefined);
@@ -689,6 +673,8 @@ export default function HopDongPage() {
         filterRef.current?.refetch();
       } catch (error: any) {
         console.log("Error saving data:", error);
+        console.log("aaaa");
+
         showWarning(error.response?.data?.message || mes("error.serverInfor"));
       }
     }
@@ -863,7 +849,8 @@ export default function HopDongPage() {
               onChangePage={(currentPage, pageSize) => {
                 setCurrentPage(currentPage);
                 setPageSize(pageSize);
-                fetchDataCus(currentPage, pageSize, form, params);
+                const filterData = filterRef.current?.getFormValues();
+                fetchDataCus(currentPage, pageSize, filterData, params);
               }}
               showSearch={true}
               showActionButtons={true}
