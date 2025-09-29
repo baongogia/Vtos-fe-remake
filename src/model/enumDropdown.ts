@@ -7,6 +7,11 @@ export const hangNoiNgoaiOptions = [
   { value: "L", label: "Hàng nội" },
   { value: "F", label: "Hàng ngoại" },
 ];
+export const hangNoiNgoaiAllOptions = [
+  { value: "*", label: "*" },
+  { value: "L", label: "Hàng nội" },
+  { value: "F", label: "Hàng ngoại" },
+];
 
 export const cntrClassOptions = [
   { value: "1", label: "Nhập" },

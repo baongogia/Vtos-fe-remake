@@ -12,7 +12,7 @@ import {
 } from "@/lib/store/slices/validationErrorsSlice";
 import {
   cntrClassOptionsFull,
-  hangNoiNgoaiOptions,
+  hangNoiNgoaiAllOptions,
 } from "@/model/enumDropdown";
 import {
   createTariffStandard,
@@ -366,7 +366,7 @@ export default function HopDongPage() {
         headerName: t("noiNgoai"),
         editable: true,
         typeColumn: "Select",
-        selectOptions: hangNoiNgoaiOptions,
+        selectOptions: hangNoiNgoaiAllOptions,
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "isLocal", params);
@@ -534,7 +534,7 @@ export default function HopDongPage() {
       deliveryMode,
       methodOptions,
       transitMode,
-      hangNoiNgoaiOptions,
+      hangNoiNgoaiAllOptions,
       itemErrorCellStyle,
       tariffCodeOptions,
     ]

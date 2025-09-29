@@ -148,7 +148,7 @@ function Filter() {
       disabled={false}
       initialValues={{
         orderDate: dayjs(),
-        cutoffTime: dayjs().startOf("day"),
+        cutoffTime: dayjs().endOf("day"),
       }}
     >
       <Card
@@ -371,8 +371,9 @@ function Filter() {
               ref={(el) => {
                 tabsRef.current[0] = el;
               }}
-              className={`tab-option ${activeTab === "phieuThu" ? "active" : ""
-                }`}
+              className={`tab-option ${
+                activeTab === "phieuThu" ? "active" : ""
+              }`}
               onClick={() => handleTabClick("phieuThu")}
             >
               {t("phieuThu")}
@@ -390,8 +391,9 @@ function Filter() {
               ref={(el) => {
                 tabsRef.current[2] = el;
               }}
-              className={`tab-option ${activeTab === "hdDienTu" ? "active" : ""
-                }`}
+              className={`tab-option ${
+                activeTab === "hdDienTu" ? "active" : ""
+              }`}
               onClick={() => handleTabClick("hdDienTu")}
             >
               {t("hdDienTu")}
