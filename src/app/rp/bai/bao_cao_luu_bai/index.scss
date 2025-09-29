@@ -1,3 +1,13 @@
-.ant-form-item {
+.yardStorageReport_area {
+  .ant-form-item {
     margin-bottom: 0px;
   }
+
+  .ant-checkbox-group {
+    flex-wrap: nowrap;
+  }
+
+  .ant-checkbox-wrapper {
+    width: 100%;
+  }
+}

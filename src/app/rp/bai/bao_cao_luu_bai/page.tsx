@@ -29,7 +29,8 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
-import { showError } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import dayjs from "dayjs";
 
 interface FormValues {
   fromDate: string;
@@ -55,7 +56,15 @@ function YardStorageReport() {
   const [rowData, setRowData] = useState<any[]>([]);
   const [fullData, setFullData] = useState<any>(null);
   const t = useTranslations("YardStorageReport");
+  const mes = useTranslations("HandleNotion");
+
   const [form] = Form.useForm();
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
 
   const fetchDataCus = async (
     fromDate: string,
@@ -94,13 +103,15 @@ function YardStorageReport() {
         terminal,
         cjModeCode
       );
-      if (res.data && res.data.data) {
-        setRowData(res.data.data);
+      const allData = res.data.data;
+      setRowData(allData);
+      setFullData(res.data.sumCont);
+      if (allData.length === 0) {
+        showWarning(mes("nofind"));
       } else {
-        console.error("🚨 API response is missing data:", res);
+        showSuccess(mes("successs"));
       }
 
-      setFullData(res.data.sumCont);
       console.log("fullData", res.data.sumCont);
     } catch (error: any) {
       showError(error.response.data);
@@ -108,8 +119,8 @@ function YardStorageReport() {
   };
 
   const [actionCheckboxes, setActionCheckboxes] = useState({
-    traLaiCheck: false,
-    contTinhLuuBaiCheck: false,
+    traLaiCheck: true,
+    contTinhLuuBaiCheck: true,
   });
 
   const handleSizeChange = (key: "traLaiCheck" | "contTinhLuuBaiCheck") => {
@@ -130,8 +141,8 @@ function YardStorageReport() {
   };
 
   const onFinish = (values: FormValues) => {
-    const fromDate = form.getFieldValue("fromDate");
-    const toDate = form.getFieldValue("toDate");
+    const fromDate = startDate ? dayjs(startDate).toISOString() : "";
+    const toDate = endDate ? dayjs(endDate).toISOString() : "";
     const traLai = actionCheckboxes.traLaiCheck === true ? "1" : "0";
     const contTinhLuuBai =
       actionCheckboxes.contTinhLuuBaiCheck === true ? "1" : "0";
@@ -258,44 +269,101 @@ function YardStorageReport() {
     return null; // Tránh render trên server
   }
   return (
-    <>
+    <div className="yardStorageReport_area">
       <LayoutContent
-        layoutType={9}
-        option={{
-          hideContent: 3,
-        }}
+        layoutType={5}
+        option={{ sizeAdjust: [3, 7] }}
         content1={
-          <Form form={form} onFinish={onFinish}>
+          <Form
+            form={form}
+            onFinish={onFinish}
+            initialValues={{
+              filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+              // traLai: false,
+              // contTinhLuuBai: true,
+              trangThai: "Stacking"
+            }}
+          >
             {/* Filter */}
-            <Row gutter={12}>
-              <Col className="gutter-row" style={{ width: "20%" }}>
-                <Form.Item name="shipKey">
-                  <InputShip onSelectShip={handleSelectShip} />
-                </Form.Item>
+            <Row gutter={[12, 12]}>
+              <Col className="gutter-row" span={24}>
+                <div
+                  style={{
+                    width: "100%",
+                    border: "1px solid #d9d9d9",
+                    padding: "0px 6px",
+                    borderRadius: "4px",
+                    display: "flex",
+                    gap: "20px",
+                    alignItems: "center",
+                  }}
+                >
+                  {/* <h4>{t("statusInYard")}</h4> */}
+                  <Row gutter={[12, 12]} style={{ display: "flex", justifyContent: "space-around", width: "100%" }}>
+                    <Col span={12}>
+                      <Form.Item name="traLai"
+                        style={{
+                          width: "100%",
+                          display: "flex",
+                          justifyContent: "center",
+                        }}>
+                        <CcheckBox
+                          className="custom-checkbox"
+                          checked={actionCheckboxes.traLaiCheck}
+                          onChange={() => handleSizeChange("traLaiCheck")}
+                        >
+                          {t("return")}
+                        </CcheckBox>
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="contTinhLuuBai"
+                        style={{
+                          width: "100%",
+                          display: "flex",
+                          justifyContent: "center",
+                        }}>
+                        <CcheckBox
+                          className="custom-checkbox"
+                          checked={actionCheckboxes.contTinhLuuBaiCheck}
+                          onChange={() =>
+                            handleSizeChange("contTinhLuuBaiCheck")
+                          }
+                        >
+                          {t("saveYard")}
+                        </CcheckBox>
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </div>
               </Col>
-              <Col className="gutter-row" style={{ width: "20%" }}>
-                <Form.Item style={{ marginBottom: 12 }}>
+
+              <Col className="gutter-row" span={24}>
+                <Form.Item name="filterDateRange">
                   <CRangePicker
                     label={[t("fromDate"), t("toDate")]}
-                    placeholder={["", ""]}
                     className="input-field"
                     onChange={(dates) => {
                       if (dates && dates[0] && dates[1]) {
-                        // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                        const fromDate = dates[0].toISOString();
-                        const toDate = dates[1].toISOString();
-                        // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                        form.setFieldsValue({
-                          fromDate,
-                          toDate,
-                        });
+                        // Lấy giá trị timeIn và timeOut dưới dạng ISO string
+                        setStartDate(dates[0]);
+                        setEndDate(dates[1]);
+                      } else {
+                        setStartDate(null);
+                        setEndDate(null);
                       }
                     }}
                     style={{ width: "100%", height: 36 }}
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" style={{ width: "20%" }}>
+              <Col className="gutter-row" span={24}>
+                <Form.Item name="shipKey">
+                  <InputShip onSelectShip={handleSelectShip} allowClear />
+                </Form.Item>
+              </Col>
+              <Col className="gutter-row" span={24}>
                 <Form.Item style={{ margin: 0 }} name="cjModeCode">
                   <CSolutionMultiSelect
                     label={t("method")}
@@ -321,7 +389,7 @@ function YardStorageReport() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" style={{ width: "20%" }}>
+              <Col className="gutter-row" span={24}>
                 <Form.Item style={{ margin: 0 }} name="isTruckBarge">
                   <Cselect
                     label={t("transport")}
@@ -346,7 +414,7 @@ function YardStorageReport() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" style={{ width: "20%" }}>
+              <Col className="gutter-row" span={24}>
                 <Form.Item style={{ margin: 0 }} name="terminal">
                   <CDeliveryPortSelect
                     label={t("deliveryPod")}
@@ -357,11 +425,7 @@ function YardStorageReport() {
                   />
                 </Form.Item>
               </Col>
-            </Row>
-
-            <Row gutter={[12, 12]}>
-              {/* Select */}
-              <Col className="gutter-row" span={6}>
+              <Col className="gutter-row" span={24}>
                 <Form.Item style={{ margin: 0 }} name="operationCode">
                   <CoperatorSelect
                     isOpr
@@ -373,7 +437,7 @@ function YardStorageReport() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={6}>
+              <Col className="gutter-row" span={24}>
                 <Form.Item style={{ margin: 0 }} name="isoSize">
                   <Cselect
                     label={t("isoSztp")}
@@ -402,7 +466,7 @@ function YardStorageReport() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={6}>
+              <Col className="gutter-row" span={24}>
                 <Form.Item style={{ margin: 0 }} name="transist">
                   <CTransferPortSelect
                     label={t("cangChuyen")}
@@ -413,7 +477,7 @@ function YardStorageReport() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={6}>
+              <Col className="gutter-row" span={24}>
                 <Form.Item style={{ margin: 0 }}>
                   <CcargoTypeSelect
                     label={t("cargoType")}
@@ -425,7 +489,7 @@ function YardStorageReport() {
                 </Form.Item>
               </Col>
               {/* Check box  */}
-              <Col style={{ paddingLeft: 6 }} className="gutter-row" span={6}>
+              <Col style={{ paddingLeft: 6 }} className="gutter-row" span={24}>
                 <div
                   style={{
                     width: "100%",
@@ -437,9 +501,10 @@ function YardStorageReport() {
                     alignItems: "center",
                   }}
                 >
-                  <h4>{t("statusInYard")}</h4>
-                  <Form.Item style={{ margin: 0 }} name="trangThai">
+                  <h4 style={{ width: "20%" }}>{t("statusInYard")}</h4>
+                  <Form.Item style={{ margin: 0, width: "80%" }} name="trangThai">
                     <Checkbox.Group
+                      style={{ width: "100%", display: "flex" }}
                       options={[
                         { label: "Stacking", value: "Stacking" },
                         { label: "Delivery", value: "Delivery" },
@@ -449,53 +514,7 @@ function YardStorageReport() {
                   </Form.Item>
                 </div>
               </Col>
-
-              <Col className="gutter-row" span={6}>
-                <div
-                  style={{
-                    width: "100%",
-                    border: "1px solid #d9d9d9",
-                    padding: "0px 6px",
-                    borderRadius: "4px",
-                    display: "flex",
-                    gap: "20px",
-                    alignItems: "center",
-                  }}
-                >
-                  <h4>{t("statusInYard")}</h4>
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <Col span={12}>
-                      <Form.Item name="traLai" style={{ width: "max-content" }}>
-                        <CcheckBox
-                          className="custom-checkbox"
-                          checked={actionCheckboxes.traLaiCheck}
-                          onChange={() => handleSizeChange("traLaiCheck")}
-                        >
-                          {t("return")}
-                        </CcheckBox>
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                      <Form.Item
-                        name="contTinhLuuBai"
-                        style={{ width: "max-content" }}
-                      >
-                        <CcheckBox
-                          className="custom-checkbox"
-                          checked={actionCheckboxes.contTinhLuuBaiCheck}
-                          onChange={() =>
-                            handleSizeChange("contTinhLuuBaiCheck")
-                          }
-                        >
-                          {t("saveYard")}
-                        </CcheckBox>
-                      </Form.Item>
-                    </Col>
-                  </div>
-                </div>
-              </Col>
-
-              <Col className="gutter-row" span={6}>
+              <Col className="gutter-row" span={24}>
                 <div
                   style={{
                     border: "1px solid #d9d9d9",
@@ -506,8 +525,8 @@ function YardStorageReport() {
                     alignItems: "center",
                   }}
                 >
-                  <h4>{t("isLocal")}</h4>
-                  <Form.Item name="isLocal" style={{ margin: 0 }}>
+                  <h4 style={{ width: "20%" }}>{t("isLocal")}</h4>
+                  <Form.Item name="isLocal" style={{ margin: 0, width: "80%" }}>
                     <Radio.Group
                       style={{
                         display: "flex",
@@ -515,15 +534,15 @@ function YardStorageReport() {
                         width: "100%",
                       }}
                     >
-                      <Radio value={null}>{"*"}</Radio>
-                      <Radio value="L">{t("domestic")}</Radio>
-                      <Radio value="F">{t("foreign")}</Radio>
+                      <Radio value={null} style={{ width: "100%" }}>{"*"}</Radio>
+                      <Radio value="L" style={{ width: "100%" }}>{t("domestic")}</Radio>
+                      <Radio value="F" style={{ width: "100%" }}>{t("foreign")}</Radio>
                     </Radio.Group>
                   </Form.Item>
                 </div>
               </Col>
 
-              <Col className="gutter-row" span={4}>
+              <Col className="gutter-row" span={24}>
                 <div
                   style={{
                     border: "1px solid #d9d9d9",
@@ -534,8 +553,8 @@ function YardStorageReport() {
                     alignItems: "center",
                   }}
                 >
-                  <h4>{t("status")}</h4>
-                  <Form.Item name="fe" style={{ margin: 0 }}>
+                  <h4 style={{ width: "20%" }}>{t("status")}</h4>
+                  <Form.Item name="fe" style={{ margin: 0, width: "80%" }}>
                     <Radio.Group
                       style={{
                         display: "flex",
@@ -543,21 +562,21 @@ function YardStorageReport() {
                         width: "100%",
                       }}
                     >
-                      <Radio value={null}>{"*"}</Radio>
-                      <Radio value="F">F</Radio>
-                      <Radio value="E">E</Radio>
+                      <Radio value={null} style={{ width: "100%" }}>{"*"}</Radio>
+                      <Radio value="F" style={{ width: "100%" }}>F</Radio>
+                      <Radio value="E" style={{ width: "100%" }}>E</Radio>
                     </Radio.Group>
                   </Form.Item>
                 </div>
               </Col>
-              <Col className="gutter-row" span={2}>
-                <Form.Item style={{ margin: 0 }}>
+              <Col className="gutter-row" span={24}>
+                <Form.Item style={{ margin: 0, textAlign: "center" }}>
                   <Button
                     className="btn-query"
                     htmlType="submit"
                     type="default"
                     style={{
-                      width: "100%",
+                      // width: "100%",
                       height: "34px",
                       border: "1px solid #EFB008",
                       borderRadius: "4px",
@@ -597,7 +616,7 @@ function YardStorageReport() {
           </div>
         }
       />
-    </>
+    </div>
   );
 }
 
