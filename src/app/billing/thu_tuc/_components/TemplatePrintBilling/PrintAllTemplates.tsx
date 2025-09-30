@@ -29,7 +29,7 @@ const PrintAllTemplates = React.forwardRef<
       issueDate: dayjs(f.issueDate).format("DD/MM/YYYY HH:mm"),
       expiryDate: f.expDate ? dayjs(f.expDate).format("DD/MM/YYYY HH:mm") : "",
       deliverTo: f.cusName || f.shipperName || "",
-      billBookingNo: f.bookingNo || "",
+      billBookingNo: f.bookingNo ? f.bookingNo : f.blBkNo || "",
       validTo: dayjs(f.expDate).format("DD/MM/YYYY HH:mm"),
       vesselName: f.shipName || "",
       voyageNo: f.imExVoy || "",
@@ -65,7 +65,7 @@ const PrintAllTemplates = React.forwardRef<
 
     return {
       soLenhGiaoNhan: f.orderNo || f.pinCode || "",
-      soBillBooking: f.bookingNo || "",
+      soBillBooking: f.bookingNo ? f.bookingNo : f.blBkNo || "",
       phuongAn: f.dMethodCd || "",
       kieuThanhToan: paymentLabel,
       hangKhaiThac: f.oprCode || "",

@@ -450,10 +450,8 @@ function OrderIssuance() {
 
   return (
     <LayoutContent
-      layoutType={10}
-      option={{
-        hideContent: 4,
-      }}
+    layoutType={5}
+    option={{ sizeAdjust: [3, 7] }}
       content1={
         <Form form={form1} onFinish={onFinish}>
           <Row gutter={[12, 12]}>
@@ -604,36 +602,6 @@ function OrderIssuance() {
                 </Col>
               </Row>
             </Col>
-            {/* Submit  */}
-            <Col style={{ display: "flex", alignItems: "center" }} span={2}>
-              <Button
-                className="btn-query"
-                htmlType="submit"
-                style={{
-                  padding: "17px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  textAlign: "center",
-                  color: "#EFB008",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                  width: "100%",
-                }}
-              >
-                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-              </Button>
-            </Col>
-          </Row>
-        </Form>
-      }
-      content2={
-        <Form form={form2} onFinish={onFinish}>
-          <Row
-            style={{ display: "flex", justifyContent: "center" }}
-            gutter={[12, 12]}
-          >
             <Col span={24}>
               <Form.Item name="cargoType" style={{ margin: 0 }}>
                 <Cselect className="full" label={t("cargoType")} />
@@ -731,47 +699,41 @@ function OrderIssuance() {
                 </Row>
               </Form.Item>
             </Card>
+            {/* Submit  */}
+            <Col style={{ display: "flex", alignItems: "center" }} span={2}>
+              <Button
+                className="btn-query"
+                htmlType="submit"
+                style={{
+                  padding: "17px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  textAlign: "center",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                  width: "100%",
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Col>
+          </Row>
+        </Form>
+      }
+      content2={
+        <Form form={form2} onFinish={onFinish}>
+          <Row
+            style={{ display: "flex", justifyContent: "center" }}
+            gutter={[12, 12]}
+          >
+            
           </Row>
         </Form>
       }
       content3={<Tabs defaultActiveKey="1" items={items}></Tabs>}
-      content4={
-        <Row gutter={[12, 12]}>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 F: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 F: 0</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 F: 0</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalContainers")}: 4</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 E: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 E: 1</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 E: 1</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalTEU")}: 4</p>
-          </Col>
-          <Col
-            style={{
-              display: "flex",
-              justifyContent: "center",
-            }}
-            span={24}
-          >
-            <p style={{ fontWeight: 600 }}>{t("totalWeight")}: 4</p>
-          </Col>
-        </Row>
-      }
     />
   );
 }

@@ -4,7 +4,12 @@
 import "@/app/globals.css";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
@@ -39,6 +44,11 @@ import { dtoBieuCuoc } from "@/model/billing/BieuCuoc";
 import Filter from "./Filter";
 import "./index.scss";
 import { FilterRef, FormValues } from "./indexProp";
+import { ImportExcel } from "@/utils/client/importExport/importUtils";
+import { Button } from "antd";
+import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
+import { MesError } from "@/model/error";
+import { normalizeDataTypes } from "./utils";
 
 export default function HopDongPage() {
   const filterRef = useRef<FilterRef>(null);
@@ -57,21 +67,9 @@ export default function HopDongPage() {
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
   const [params, setParams] = useState<string | undefined>(undefined);
-  const [form, setForm] = useState<FormValues>({
-    template: "",
-    dateRange: null,
-    endDate: null,
-    startDate: null,
-    reference: "",
-  });
   const [tariffCodeOptions, setTariffCodeOptions] = useState<
     { label: string; value: string; description?: string }[]
   >([]);
-  useEffect(() => {
-    const filterData = filterRef.current?.getFormValues();
-    setForm(filterData);
-  }, [filterRef]);
-  // State for form fields
 
   const [isInitialLoad, setIsInitialLoad] = useState<boolean>(true);
   const [isAddingRows, setIsAddingRows] = useState<boolean>(false);
@@ -329,7 +327,6 @@ export default function HopDongPage() {
         editable: true,
         typeColumn: "Select",
         selectOptions: deliveryMode,
-        type: "string",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "cntrJobType", params);
@@ -393,6 +390,7 @@ export default function HopDongPage() {
         field: "f20",
         headerName: t("tien20Full"),
         editable: true,
+        type: "number",
         typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -409,6 +407,7 @@ export default function HopDongPage() {
         field: "f40",
         headerName: t("tien40Full"),
         editable: true,
+        type: "number",
         typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -425,6 +424,7 @@ export default function HopDongPage() {
         field: "f45",
         headerName: t("tien45Full"),
         editable: true,
+        type: "number",
         typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -441,6 +441,7 @@ export default function HopDongPage() {
         field: "e20",
         headerName: t("tien20Empty"),
         editable: true,
+        type: "number",
         typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -457,6 +458,7 @@ export default function HopDongPage() {
         field: "e40",
         headerName: t("tien40Empty"),
         editable: true,
+        type: "number",
         typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -473,6 +475,7 @@ export default function HopDongPage() {
         field: "e45",
         headerName: t("tien45Empty"),
         editable: true,
+        type: "number",
         typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -489,6 +492,7 @@ export default function HopDongPage() {
         field: "nonContainer",
         headerName: t("tienNonCont"),
         editable: true,
+        type: "number",
         typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -505,6 +509,7 @@ export default function HopDongPage() {
         field: "includeVat",
         headerName: t("baoGomThue"),
         editable: true,
+        type: "boolean",
         cellStyle: { display: "flex", justifyContent: "center" },
         cellEditor: "agCheckboxCellEditor",
         cellRenderer: "agCheckboxCellRenderer",
@@ -513,6 +518,7 @@ export default function HopDongPage() {
         field: "vat",
         headerName: t("vat"),
         editable: true,
+        type: "number",
         typeColumn: "Number",
         cellStyle: (params) => {
           const itemId = params.data ? getItemId(params.data) : "";
@@ -802,6 +808,145 @@ export default function HopDongPage() {
     },
     []
   );
+  const foreignKeyMappings = [
+    { field: "tariffCode", options: tariffCodeOptions },
+    { field: "cargoType", options: cargoOptions },
+    { field: "jobCode", options: allJobTypeOptions },
+    { field: "dMethodCD", options: methodOptions },
+    { field: "transitCode", options: transitMode },
+    { field: "isLocal", options: hangNoiNgoaiAllOptions },
+    { field: "cntrJobType", options: deliveryMode },
+    { field: "cntrClassCD", options: cntrClassOptionsFull },
+    {
+      field: "currencyCode",
+      options: [
+        { label: "VND", value: "VND" },
+        { label: "USD", value: "USD" },
+      ],
+    },
+  ];
+  const handleGenerateTemplate = () => {
+    generateExcelTemplate(
+      columnDefs,
+      "bieu-cuc-chuan-template",
+      foreignKeyMappings
+    );
+  };
+
+  const handleImportData = async (data: Partial<dtoBieuCuoc>[]) => {
+    const dataMes: MesError[] = [];
+    setLoading(true);
+    const batchSize = 100;
+    const filterData = filterRef.current?.getFormValues();
+
+    try {
+      const dataImport = data.map((item) => ({
+        ...normalizeDataTypes(item),
+        fromDate: filterData.dateRange
+          ? filterData.dateRange[0].toISOString()
+          : "",
+        toDate: filterData.dateRange
+          ? filterData.dateRange[1].toISOString()
+          : "",
+        note: filterData.reference || "",
+        unitKey: item.unitKey || `${Date.now()}_${Math.random()}`,
+      }));
+
+      // Chia dữ liệu thành các batch
+      const batches = [];
+      for (let i = 0; i < dataImport.length; i += batchSize) {
+        batches.push(dataImport.slice(i, i + batchSize));
+      }
+      showInfo(`Đang trong quá trình lưu dữ liệu, vui lòng đợi ....`);
+      // Xử lý tất cả batch song song
+      batches.map(async (batch, batchIndex) => {
+        try {
+          // Nếu không có lỗi validation, call API để thêm dữ liệu
+          const filteredBatch = batch.map((item) => {
+            const filteredRow = Object.fromEntries(
+              Object.entries(item).filter(([, value]) => value !== null)
+            );
+            return filteredRow as unknown as dtoBieuCuoc;
+          });
+          await createTariffStandard(filteredBatch);
+        } catch (batchError: any) {
+          console.error(`Lỗi khi xử lý batch ${batchIndex + 1}:`, batchError);
+          // Tạo lỗi cho tất cả records trong batch này
+          const batchErrors = batch.map((item, index) => ({
+            unitKey: item.unitKey || `batch_${batchIndex}_${index}`,
+            field: "cntrNo",
+            mes:
+              batchError.response?.data?.message ||
+              batchError.message ||
+              "Lỗi không xác định",
+          }));
+
+          return {
+            batchIndex,
+            success: false,
+            errors: batchErrors,
+            processedCount: batch.length,
+          };
+        }
+      });
+
+      const successCount = data.length - dataMes.length;
+      if (successCount > 0) {
+        fetchDataCus(1, defaultPageSize, filterData, undefined);
+        setCurrentPage(1);
+        setPageSize(defaultPageSize);
+        setParams(undefined);
+        store.dispatch(clearAllItemErrors());
+        filterRef.current?.refetch();
+      }
+
+      if (dataMes.length > 0) {
+        showWarning(`Có ${dataMes.length} records gặp lỗi khi import`);
+      }
+    } catch (error: any) {
+      console.error("Lỗi tổng quát khi import:", error);
+      showError(
+        error.response?.data?.message ||
+          error.message ||
+          "Lỗi không xác định khi import dữ liệu"
+      );
+    } finally {
+      setLoading(false);
+    }
+    return dataMes;
+  };
+  const importExcelComponent = (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "8px",
+        minWidth: "120px",
+      }}
+    >
+      <ImportExcel<dtoBieuCuoc>
+        columns={columnDefs}
+        onImport={handleImportData}
+        buttonText="Nhập Excel"
+        // uniqueFields={["cntrNo"]}
+        foreignKeyMappings={foreignKeyMappings}
+        enableCodeLabelParsing={false}
+        onBeforeOpen={() => {
+          const form = filterRef.current?.getFormValues();
+          if (!form?.template && !form?.dateRange) {
+            showWarning(
+              `${t("ngayBatDau")} / ${t("ngayKetThuc")} ${t("required")}`
+            );
+            return false;
+          }
+          return true;
+        }}
+      />
+      <Button onClick={handleGenerateTemplate} style={{ width: "100%" }}>
+        Tải mẫu Excel
+      </Button>
+    </div>
+  );
 
   if (!isClient) {
     return null; // Tránh render trên server
@@ -850,8 +995,12 @@ export default function HopDongPage() {
               onChangePage={(currentPage, pageSize) => {
                 setCurrentPage(currentPage);
                 setPageSize(pageSize);
-                fetchDataCus(currentPage, pageSize, form, params);
+                const filterData = filterRef.current?.getFormValues();
+                fetchDataCus(currentPage, pageSize, filterData, params);
               }}
+              showExportExcel={true}
+              exportFileName="Mẫu-Biểu-Cước-Chuẩn.xlsx"
+              importComponent={importExcelComponent}
               showSearch={true}
               showActionButtons={true}
               actionButtonsProps={{
