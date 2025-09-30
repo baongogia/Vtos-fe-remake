@@ -67,7 +67,7 @@ const InputCont: React.FC<InputContProps> = ({
       if (oprCd)
         searchFilter.push({
           key: "oprCD",
-          type: FilterOperationType.Contains,
+          type: FilterOperationType.Eq,
           value: oprCd,
         });
       if (localSztp)

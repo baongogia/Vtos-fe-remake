@@ -114,6 +114,17 @@ export const excelUtils = {
       col.width = headers[i].length < 15 ? 15 : headers[i].length + 5;
     });
 
+    // Add Excel filter functionality
+    const totalRows = data.length + 1; // +1 for header row
+    const totalCols = headers.length;
+    if (totalRows > 1) {
+      // Only add filter if there's data
+      worksheet.autoFilter = {
+        from: { row: 1, column: 1 },
+        to: { row: totalRows, column: totalCols },
+      };
+    }
+
     // Write the file
     workbook.xlsx.writeBuffer().then((buffer) => {
       const blob = new Blob([buffer], {

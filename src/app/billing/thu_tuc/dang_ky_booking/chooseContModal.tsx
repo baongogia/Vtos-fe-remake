@@ -78,7 +78,7 @@ const ModalContPicker: React.FC<ModalContProps> = ({
         if (oprCd)
           searchFilter.push({
             key: "oprCD",
-            type: FilterOperationType.Contains,
+            type: FilterOperationType.Eq,
             value: oprCd,
           });
         if (localSztp)

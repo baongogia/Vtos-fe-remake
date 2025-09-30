@@ -118,6 +118,7 @@ export default function ActachedServices({
       const payload = {
         cjModeCD: "LAYN",
         cjModeName: "Lấy nguyên",
+        dMethodCD: hasBargeInfo ? "BAI-SALAN" : "BAI-XE",
         issueDate: dayjs().toISOString(),
         expDate: filterFormValues.cutoffTime.toISOString() || "",
         oprExpDate: filterFormValues.freeTimeForContainer.toISOString() || "",

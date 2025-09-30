@@ -498,7 +498,6 @@ const MeasureUnit: React.FC = () => {
     rowData,
     duplicateUnitCodes,
     currentPage,
-    fetchDataCus,
     pageSize,
     params,
   ]);

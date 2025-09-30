@@ -207,9 +207,16 @@ export const deleteHopDong = (id: Pick<TariffDiscountModel, "id">) => {
 };
 
 // Mã biểu cước
-export const getTariffCodes = (searchFilter: SearchFilter[] = []) => {
+export const getTariffCodes = (
+  searchFilter: SearchFilter[] = [],
+  params?: string
+) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/billing/bieu-cuoc/tariff-code${queryString}`);
+  let url = `/v1/billing/bieu-cuoc/tariff-code${queryString}`;
+  if (params !== undefined) {
+    url += `&${params}`;
+  }
+  return api.get(url);
 };
 
 export const getDropdownTariffCodes = (searchFilter: SearchFilter[] = []) => {

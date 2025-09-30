@@ -43,6 +43,7 @@ import {
   getUnitCodes,
 } from "@/services/billing/api";
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
+import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 
 const MaBieuCuocPage: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -63,9 +64,8 @@ const MaBieuCuocPage: React.FC = () => {
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
-  const [duplicateTariffCode, setDuplicateTariffCode] = useState<string[]>([]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]);
-
+  const [params, setParams] = useState<any | undefined>(undefined);
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
@@ -86,26 +86,23 @@ const MaBieuCuocPage: React.FC = () => {
   const fetchDataCus = async (
     currentPage: number,
     pageSize: number,
-    param?: string
+    params?: string
   ) => {
     setLoading(true);
     try {
-      const res = await getTariffCodes();
-      let filteredData = res.data.data || [];
-
-      if (param) {
-        const searchTerm = param.toLowerCase();
-        filteredData = filteredData.filter(
-          (item: dtoTariffCode) =>
-            item.tariffCode.toLowerCase().includes(searchTerm) ||
-            item.tariffName.toLowerCase().includes(searchTerm) ||
-            item.unitCode.toLowerCase().includes(searchTerm) ||
-            item.revenueAcc.toLowerCase().includes(searchTerm) ||
-            item.maDvAcc.toLowerCase().includes(searchTerm)
-        );
+      let offset = currentPage - 1;
+      if (offset <= 0) {
+        offset = 0;
+      } else {
+        offset = (currentPage - 1) * pageSize;
       }
-
-      setTotal(filteredData.length);
+      const searchFilter: any = [
+        { key: "limit", type: "=", value: pageSize },
+        { key: "offset", type: "=", value: offset },
+      ];
+      const res = await getTariffCodes(searchFilter, params);
+      const filteredData = res.data.data || [];
+      setTotal(res.data.count || 0);
       setRowData(filteredData);
     } catch (error: any) {
       console.error("Error fetching data:", error);
@@ -114,6 +111,9 @@ const MaBieuCuocPage: React.FC = () => {
       setLoading(false);
     }
   };
+  useEffect(() => {
+    fetchDataCus(currentPage, pageSize);
+  }, []);
 
   // Fetch data from API
   const fetchAllOptions = useCallback(async () => {
@@ -129,10 +129,6 @@ const MaBieuCuocPage: React.FC = () => {
       console.error("Error fetching data:", error);
     }
   }, []);
-
-  useEffect(() => {
-    fetchDataCus(currentPage, pageSize);
-  }, [currentPage, pageSize]);
 
   useEffect(() => {
     fetchAllOptions();
@@ -206,9 +202,6 @@ const MaBieuCuocPage: React.FC = () => {
         headerName: t("maBieuCuoc"),
         editable: true,
         cellStyle: (params) => {
-          if (duplicateTariffCode.includes(params.value)) {
-            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
-          }
           const itemId = params.data ? getItemId(params.data) : "";
           return itemErrorCellStyle(itemId, "tariffCode", params);
         },
@@ -283,7 +276,7 @@ const MaBieuCuocPage: React.FC = () => {
         },
       },
     ],
-    [t, itemErrorCellStyle, unitCodeOptions, duplicateTariffCode]
+    [t, itemErrorCellStyle, unitCodeOptions]
   );
 
   useEffect(() => {
@@ -314,7 +307,7 @@ const MaBieuCuocPage: React.FC = () => {
     if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.redrawRows(); // Redraw grid rows to apply styling changes
     }
-  }, [duplicateTariffCode, rowData, editedRows, changedValues]);
+  }, [rowData, editedRows, changedValues]);
 
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
@@ -373,16 +366,6 @@ const MaBieuCuocPage: React.FC = () => {
         const updatedRows = prev.filter((row) => getItemId(row) !== itemId);
         updatedRows.push({ ...event.data, [fieldName]: newValue });
 
-        const allTariffCodes = rowData
-          .map((row) => row.tariffCode)
-          .filter((id) => id && id.trim() !== "");
-        const duplicates = allTariffCodes.filter(
-          (id, index) => allTariffCodes.indexOf(id) !== index
-        );
-
-        // Update duplicateTariffCode with only duplicate IDs
-        setDuplicateTariffCode(Array.from(new Set(duplicates)));
-
         if (gridRef.current && gridRef.current.api) {
           gridRef.current.api.refreshCells({
             force: true,
@@ -392,7 +375,7 @@ const MaBieuCuocPage: React.FC = () => {
         return updatedRows;
       });
     },
-    [mes, rowData]
+    [mes]
   );
 
   // Paste handler
@@ -452,11 +435,6 @@ const MaBieuCuocPage: React.FC = () => {
 
   const onSave = useCallback(async () => {
     if (editedRows.length > 0) {
-      if (duplicateTariffCode.length > 0) {
-        showError(mes("error.duplicateIDs"));
-        return;
-      }
-
       const newRows = editedRows.filter(
         (row) => !row.id && row.unitKey !== undefined
       );
@@ -558,7 +536,6 @@ const MaBieuCuocPage: React.FC = () => {
 
         setEditedRows([]);
         setChangedValues([]);
-        setDuplicateTariffCode([]);
         store.dispatch(clearAllItemErrors());
         fetchDataCus(currentPage, pageSize);
       } catch (error: any) {
@@ -573,9 +550,10 @@ const MaBieuCuocPage: React.FC = () => {
     editedRows,
     mes,
     changedValues,
+    currentPage,
+    pageSize,
     validateRowData,
     rowData,
-    duplicateTariffCode,
   ]);
 
   const handleModalOk = useCallback(
@@ -641,6 +619,29 @@ const MaBieuCuocPage: React.FC = () => {
       showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
+  const handleQuicksearch = useCallback(
+    (
+      searchText: string | "",
+      selectedFilterColumns: any[],
+      filterValues: string | "",
+      paginationSize: number
+    ) => {
+      if (!searchText && !filterValues) {
+        setParams(undefined);
+        fetchDataCus(currentPage, paginationSize, undefined);
+        return;
+      }
+      const params = buildQuicksearchParams(
+        searchText,
+        selectedFilterColumns,
+        filterValues,
+        columnDefs
+      );
+      setParams(params);
+      fetchDataCus(currentPage, paginationSize, params);
+    },
+    []
+  );
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -662,6 +663,7 @@ const MaBieuCuocPage: React.FC = () => {
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
+              onQuicksearch={handleQuicksearch}
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               onFillChanges={fillChangesHandler}
@@ -675,6 +677,7 @@ const MaBieuCuocPage: React.FC = () => {
               onChangePage={(currentPage, pageSize) => {
                 setCurrentPage(currentPage);
                 setPageSize(pageSize);
+                fetchDataCus(currentPage, pageSize, params);
               }}
               inputSearchProps={{
                 id: "filter-text-box",
