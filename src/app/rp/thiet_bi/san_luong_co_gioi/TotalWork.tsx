@@ -95,6 +95,7 @@ function TotalWork({
           return undefined;
         }
       },
+      editable: false
     }, //Công Việc
     {
       headerName: t("goods"), //Hàng
@@ -105,6 +106,7 @@ function TotalWork({
           cellStyle: {
             textAlign: "right", // Căn lề trái cho số
           },
+          editable: false
         },
         {
           headerName: "20HC",
@@ -112,6 +114,7 @@ function TotalWork({
           cellStyle: {
             textAlign: "right", // Căn lề trái cho số
           },
+          editable: false
         },
         {
           headerName: "40",
@@ -119,6 +122,7 @@ function TotalWork({
           cellStyle: {
             textAlign: "right", // Căn lề trái cho số
           },
+          editable: false
         },
         {
           headerName: "40HC",
@@ -126,6 +130,7 @@ function TotalWork({
           cellStyle: {
             textAlign: "right", // Căn lề trái cho số
           },
+          editable: false
         },
         {
           headerName: "45",
@@ -133,6 +138,7 @@ function TotalWork({
           cellStyle: {
             textAlign: "right", // Căn lề trái cho số
           },
+          editable: false
         },
       ],
     },
@@ -145,6 +151,7 @@ function TotalWork({
           cellStyle: {
             textAlign: "right", // Căn lề trái cho số
           },
+          editable: false
         },
         {
           headerName: "20HC",
@@ -152,6 +159,7 @@ function TotalWork({
           cellStyle: {
             textAlign: "right", // Căn lề trái cho số
           },
+          editable: false
         },
         {
           headerName: "40",
@@ -159,6 +167,7 @@ function TotalWork({
           cellStyle: {
             textAlign: "right", // Căn lề trái cho số
           },
+          editable: false
         },
         {
           headerName: "40HC",
@@ -166,6 +175,7 @@ function TotalWork({
           cellStyle: {
             textAlign: "right", // Căn lề trái cho số
           },
+          editable: false
         },
         {
           headerName: "45",
@@ -173,28 +183,29 @@ function TotalWork({
           cellStyle: {
             textAlign: "right", // Căn lề trái cho số
           },
+          editable: false
         },
       ],
     },
     {
       headerName: t("totalgoods"), //TỔng hàng
       children: [
-        { headerName: t("totalUnits"), field: "boxf" },
-        { headerName: t("totalTEUS"), field: "teusf" },
+        { headerName: t("totalUnits"), field: "boxf", editable: false },
+        { headerName: t("totalTEUS"), field: "teusf", editable: false },
       ],
     },
     {
       headerName: t("totaltegument"), //TỔng vỏ
       children: [
-        { headerName: t("totalUnits"), field: "boxe" },
-        { headerName: t("totalTEUS"), field: "teuse" },
+        { headerName: t("totalUnits"), field: "boxe", editable: false },
+        { headerName: t("totalTEUS"), field: "teuse", editable: false },
       ],
     },
     {
       headerName: t("total"),
       children: [
-        { headerName: t("totalUnits"), field: "boxfe" },
-        { headerName: t("totalTEUS"), field: "teusfe" },
+        { headerName: t("totalUnits"), field: "boxfe", editable: false },
+        { headerName: t("totalTEUS"), field: "teusfe", editable: false },
       ],
     },
   ];
