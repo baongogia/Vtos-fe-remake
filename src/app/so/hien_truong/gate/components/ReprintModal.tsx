@@ -34,7 +34,7 @@ const ReprintModal: React.FC = () => {
   const [eirDataPrint, setEirDataPrint] = useState<any | null>(null);
   const [isPrint, setIsPrint] = useState(false);
 
-    interface RowData {
+  interface RowData {
     eirNo?: string;
     pinCd?: string;
     cntrNo?: string;
@@ -67,9 +67,19 @@ const ReprintModal: React.FC = () => {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { headerName: t("orderNumber"), field: "eirNo", minWidth: 100, editable: false },
+      {
+        headerName: t("orderNumber"),
+        field: "eirNo",
+        minWidth: 100,
+        editable: false,
+      },
       { headerName: t("pinNumber"), field: "pinCd", editable: false },
-      { headerName: t("queryInfo.containerNumber"), field: "cntrNo", width: 160, editable: false },
+      {
+        headerName: t("queryInfo.containerNumber"),
+        field: "cntrNo",
+        width: 160,
+        editable: false,
+      },
       { headerName: t("carrier"), field: "oprCd", editable: false },
       { headerName: t("isoSize"), field: "isoSztp", editable: false },
       { headerName: t("cntrClass"), field: "cntrClass", editable: false },
@@ -96,8 +106,16 @@ const ReprintModal: React.FC = () => {
   const fetchPrintData = useCallback(async () => {
     try {
       const searchFilter: any = [];
-      searchFilter.push({ key: "eirNo", type: FilterOperationType.Contains, value: form.getFieldValue("eirNo") });
-      searchFilter.push({ key: "cntrNo", type: FilterOperationType.Contains, value: form.getFieldValue("cntrNo") });
+      searchFilter.push({
+        key: "eirNo",
+        type: FilterOperationType.Contains,
+        value: form.getFieldValue("eirNo"),
+      });
+      searchFilter.push({
+        key: "cntrNo",
+        type: FilterOperationType.Contains,
+        value: form.getFieldValue("cntrNo"),
+      });
       const fromDate = form.getFieldValue("fromDate").toISOString();
       const toDate = form.getFieldValue("toDate").toISOString();
       const res = await getReprintData(searchFilter, fromDate, toDate);
@@ -135,11 +153,14 @@ const ReprintModal: React.FC = () => {
     const selectedRow = selectedRows[0];
     const resp = await rePrintGateout(selectedRow.cntrNo);
     const printData = resp.data.data[0];
+    console.log("printData", printData);
+
     const locationData = {
       cntrNo: printData.cntrNo || "",
       truckNo: printData.truckNo || "",
       trailersNumber: printData.trailersNumber || "",
       romoocNumber: printData.romoocNumber || "",
+      bKbL: printData.bookingNo ? printData.bookingNo : printData.blNo || "",
       cBlock: printData.cBlock || "",
       cBay: printData.cBay || "",
       cRow: printData.cRow || "",
@@ -171,12 +192,15 @@ const ReprintModal: React.FC = () => {
     const selectedRow = selectedRows[0];
     const resp = await rePrintGateout(selectedRow.cntrNo);
     const apiData = resp?.data?.data[0];
+    console.log("apiData", apiData);
+
     const eirData = {
       eirNo: apiData.eirNo || "",
       issueDate: apiData.issueDate,
       expDate: apiData.expDate,
       invoiceNo: apiData.invoiceNo || "",
       bookingNo: apiData.bookingNo || "",
+      bKbL: apiData.bookingNo ? apiData.bookingNo : apiData.blNo || "",
       fpod: apiData.fpod || "",
       transist: apiData.transist || "",
       shipCD: apiData.shipCd || "",
@@ -211,6 +235,8 @@ const ReprintModal: React.FC = () => {
       signaturePersonName: userProfile?.fullName || "",
       transit: apiData.transit || "",
     };
+    console.log("eirData", eirData);
+
     setEirDataPrint(eirData);
     setIsPrint(true);
     setTimeout(() => printEirFn(), 0);
@@ -239,7 +265,9 @@ const ReprintModal: React.FC = () => {
             transition: "all 0.3s ease",
           }}
         >
-          <BsPrinter style={{ width: 14, height: 14, color: open ? "white" : "#f57c00" }} />
+          <BsPrinter
+            style={{ width: 14, height: 14, color: open ? "white" : "#f57c00" }}
+          />
           {t("reprint")}
         </Button>
       </Tooltip>
@@ -266,12 +294,22 @@ const ReprintModal: React.FC = () => {
           <Row gutter={[12, 12]}>
             <Col xs={24} sm={12} md={6} lg={4}>
               <Form.Item name="fromDate">
-                <CdatePicker label={t("fromDate")} format="DD/MM/YYYY HH:mm:ss" showTime style={{ width: "100%", height: 36 }} />
+                <CdatePicker
+                  label={t("fromDate")}
+                  format="DD/MM/YYYY HH:mm:ss"
+                  showTime
+                  style={{ width: "100%", height: 36 }}
+                />
               </Form.Item>
             </Col>
             <Col xs={24} sm={12} md={6} lg={4}>
               <Form.Item name="toDate">
-                <CdatePicker label={t("toDate")} format="DD/MM/YYYY HH:mm:ss" showTime style={{ width: "100%", height: 36 }} />
+                <CdatePicker
+                  label={t("toDate")}
+                  format="DD/MM/YYYY HH:mm:ss"
+                  showTime
+                  style={{ width: "100%", height: 36 }}
+                />
               </Form.Item>
             </Col>
             <Col xs={24} sm={12} md={6} lg={4}>
@@ -285,7 +323,28 @@ const ReprintModal: React.FC = () => {
               </Form.Item>
             </Col>
             <Col xs={24} sm={12} md={6} lg={4}>
-              <Button className="btn-query" onClick={() => form.submit()} style={{ padding: 17, border: "1px solid #EFB008", borderRadius: 4, fontWeight: "bold", backgroundColor: "white", textAlign: "center", color: "#EFB008", whiteSpace: "nowrap", flexShrink: 0, width: "100%", fontSize: "1rem", height: 40, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+              <Button
+                className="btn-query"
+                onClick={() => form.submit()}
+                style={{
+                  padding: 17,
+                  border: "1px solid #EFB008",
+                  borderRadius: 4,
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  textAlign: "center",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                  width: "100%",
+                  fontSize: "1rem",
+                  height: 40,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 8,
+                }}
+              >
                 <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
               </Button>
             </Col>
@@ -311,10 +370,29 @@ const ReprintModal: React.FC = () => {
           </Col>
         </Row>
         <div className="gate-print-buttons">
-          <Button style={{ padding: "10px 20px", height: 36, fontWeight: "bold", color: "#fff" }} type="primary" onClick={handlePrintLocation}>
+          <Button
+            style={{
+              padding: "10px 20px",
+              height: 36,
+              fontWeight: "bold",
+              color: "#fff",
+            }}
+            type="primary"
+            onClick={handlePrintLocation}
+          >
             Phiếu vị trí
           </Button>
-          <Button style={{ padding: "10px 20px", height: 36, fontWeight: "bold", color: "#fff" }} type="primary" onClick={handlePrintCommand} disabled={!selectedRows?.[0]?.timeOut}>
+          <Button
+            style={{
+              padding: "10px 20px",
+              height: 36,
+              fontWeight: "bold",
+              color: "#fff",
+            }}
+            type="primary"
+            onClick={handlePrintCommand}
+            disabled={!selectedRows?.[0]?.timeOut}
+          >
             Phiếu EIR
           </Button>
         </div>
@@ -322,7 +400,10 @@ const ReprintModal: React.FC = () => {
 
       <div style={{ display: "none" }}>
         {eirDataPrint && (
-          <PrintAllTemplates ref={eirPrintRef} eirData={isPrint ? eirDataPrint : null} />
+          <PrintAllTemplates
+            ref={eirPrintRef}
+            eirData={isPrint ? eirDataPrint : null}
+          />
         )}
       </div>
     </>
@@ -330,5 +411,3 @@ const ReprintModal: React.FC = () => {
 };
 
 export default ReprintModal;
-
-

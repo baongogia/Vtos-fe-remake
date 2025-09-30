@@ -56,12 +56,12 @@ const PrintAllTemplates = React.forwardRef<
     eirNo,
     issueDate,
     invoiceNo,
-    expDate,
+    // expDate,
     fpod,
     transist,
     shipperName,
     expPluginDate,
-    bookingNo,
+    bKbL,
     shipCD,
     imVoy,
     exVoy,
@@ -191,7 +191,7 @@ const PrintAllTemplates = React.forwardRef<
                 <em>Location:</em>
               </div>
             </div>
-            <div className="field-group">
+            {/* <div className="field-group">
               <div className="field-line">
                 <span className="label">Lưu bãi đến ngày:</span>{" "}
                 <span className="value">
@@ -202,7 +202,7 @@ const PrintAllTemplates = React.forwardRef<
                   </span>
                 </span>
               </div>
-            </div>
+            </div> */}
           </div>
 
           {/* Row 4 - Three fields, left middle right */}
@@ -210,7 +210,7 @@ const PrintAllTemplates = React.forwardRef<
             <div className="field-group">
               <div className="field-line">
                 <span className="label">Bill/Booking Ref:</span>{" "}
-                <span className="value">{bookingNo}</span>
+                <span className="value">{bKbL}</span>
               </div>
             </div>
             <div className="field-group">

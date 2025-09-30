@@ -62,9 +62,10 @@ type ContainerInOutInfo = {
 interface EirData {
   eirNo: string;
   issueDate: string;
+  bKbL: string;
   expDate: string;
   invoiceNo: string;
-  bookingNo: string;
+  bookingNo?: string;
   fpod: string;
   transist: string;
   shipCD: string;
@@ -809,12 +810,16 @@ export default function Page() {
         clearGateForm();
       } else if (selectedGate.includes("OUT")) {
         await saveGateOut(currentDetail.id, data);
+        console.log("currentDetail", currentDetail);
+
         const newEirData: EirData = {
           eirNo: currentDetail.eirNo || "",
           issueDate: currentDetail.issueDate || new Date().toISOString(),
           expDate: currentDetail.expDate || "",
           invoiceNo: currentDetail.invoiceNo || "",
-          bookingNo: currentDetail.bookingNo || "",
+          bKbL: currentDetail.bookingNo
+            ? currentDetail.bookingNo
+            : currentDetail.blNo || "",
           fpod: currentDetail.fpod || "",
           transist: currentDetail.transist || "",
           shipCD: currentDetail.shipCd || "",
