@@ -119,6 +119,8 @@ export default function ActachedServices({
         cjModeCD: "LAYN",
         cjModeName: "Lấy nguyên",
         dMethodCD: hasBargeInfo ? "BAI-SALAN" : "BAI-XE",
+        blNo: filterFormValues.billOfLading || "",
+        bookingNo: filterFormValues.bookingNumber || "",
         issueDate: dayjs().toISOString(),
         expDate: filterFormValues.cutoffTime.toISOString() || "",
         oprExpDate: filterFormValues.freeTimeForContainer.toISOString() || "",
