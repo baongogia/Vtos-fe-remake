@@ -343,6 +343,20 @@ export const generateExcelTemplate = async (
               cell.alignment = { horizontal: "right", vertical: "middle" };
               break;
 
+            case "boolean":
+              // Add boolean validation (TRUE/FALSE dropdown)
+              cell.dataValidation = {
+                type: "list",
+                formulae: ['"TRUE,FALSE"'],
+                allowBlank: true,
+                showErrorMessage: true,
+                errorTitle: "Lỗi định dạng",
+                error: `${col.title} phải là TRUE hoặc FALSE.`,
+              };
+              // Center-align booleans
+              cell.alignment = { horizontal: "center", vertical: "middle" };
+              break;
+
             case "string":
               // Center-align text
               cell.alignment = { horizontal: "left", vertical: "middle" };
@@ -356,6 +370,8 @@ export const generateExcelTemplate = async (
         const noteText =
           col.type === "number"
             ? `${col.title} [kiểu: số]`
+            : col.type === "boolean"
+            ? `${col.title} [kiểu: boolean]`
             : col.type === "string"
             ? `${col.title} [kiểu: chuỗi]`
             : `${col.title} [kiểu: ${col.type}]`;

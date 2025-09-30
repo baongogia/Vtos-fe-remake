@@ -5,7 +5,7 @@ import {
   FileExcelOutlined,
   UploadOutlined,
 } from "@ant-design/icons";
-import { Button, Modal, Tooltip, Upload } from "antd";
+import { Button, Modal, Tooltip, Upload, Checkbox } from "antd";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { UploadFile } from "antd/es/upload/interface";
@@ -61,6 +61,8 @@ export interface ImportExcelProps<T> {
   ) => Promise<{ size: string; type: string; uid: string; fileName: string }>;
   mes?: { field: string; mes: string; unitKey: string }[]; // <-- Add this line
   onImportResult?: (result: any) => void; // <-- Thêm dòng này
+  enableCodeLabelParsing?: boolean; // Option to enable/disable "code - label" parsing
+  onBeforeOpen?: () => boolean; // Callback to check before opening modal
 }
 
 /**
@@ -83,6 +85,8 @@ export function ImportExcel<T extends object>({
   uniqueFields = [],
   validationRules = [],
   dateColumns = [],
+  enableCodeLabelParsing = true, // Default to true for backward compatibility
+  onBeforeOpen,
 }: // onImportResult, // <-- Thêm dòng này
 ImportExcelProps<T>) {
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
@@ -95,6 +99,9 @@ ImportExcelProps<T>) {
   const hasErrors = previewData.some((row) => row.hasErrors);
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("ImportExcel");
+
+  console.log("foreignKeyMappings", foreignKeyMappings);
+
   // Handle exporting errors to Excel
   const handleExportErrors = async () => {
     try {
@@ -225,8 +232,7 @@ ImportExcelProps<T>) {
           row: rowIndex + 2,
           field: rule.field,
           message:
-            rule.message ||
-            t("invalidFormat", { value, field: rule.field }),
+            rule.message || t("invalidFormat", { value, field: rule.field }),
           value,
           type: "format",
         });
@@ -579,8 +585,8 @@ ImportExcelProps<T>) {
                 if (fieldValue && typeof fieldValue === "string") {
                   let matched = false;
 
-                  // Extract code from "code - label" format
-                  if (fieldValue.includes(" - ")) {
+                  // Extract code from "code - label" format (only if enabled)
+                  if (enableCodeLabelParsing && fieldValue.includes(" - ")) {
                     const code = fieldValue.split(" - ")[0].trim();
                     const validOption = mapping.options.find(
                       (opt) => opt.value === code
@@ -675,7 +681,10 @@ ImportExcelProps<T>) {
                   errors.push({
                     row: rowIndex + 2,
                     field: fieldName,
-                    message: t("invalidForeignKey", { value: fieldValue, field: fieldName }),
+                    message: t("invalidForeignKey", {
+                      value: fieldValue,
+                      field: fieldName,
+                    }),
                     value: fieldValue,
                     type: "foreignKey",
                   });
@@ -872,22 +881,35 @@ ImportExcelProps<T>) {
         <h4 style={{ marginBottom: 5 }}>{t("errorSummary")}:</h4>
         <ul style={{ margin: 0, paddingLeft: 20 }}>
           {errorCountByType.required > 0 && (
-            <li>{t("missingRequiredData")}: {errorCountByType.required} {t("errors")}</li>
+            <li>
+              {t("missingRequiredData")}: {errorCountByType.required}{" "}
+              {t("errors")}
+            </li>
           )}
           {errorCountByType.duplicate > 0 && (
-            <li>{t("duplicateData")}: {errorCountByType.duplicate} {t("errors")}</li>
+            <li>
+              {t("duplicateData")}: {errorCountByType.duplicate} {t("errors")}
+            </li>
           )}
           {errorCountByType.format > 0 && (
-            <li>{t("invalidFormat")}: {errorCountByType.format} {t("errors")}</li>
+            <li>
+              {t("invalidFormat")}: {errorCountByType.format} {t("errors")}
+            </li>
           )}
           {errorCountByType.foreignKey > 0 && (
-            <li>{t("invalidData")}: {errorCountByType.foreignKey} {t("errors")}</li>
+            <li>
+              {t("invalidData")}: {errorCountByType.foreignKey} {t("errors")}
+            </li>
           )}
           {errorCountByType.custom > 0 && (
-            <li>{t("otherErrors")}: {errorCountByType.custom} {t("errors")}</li>
+            <li>
+              {t("otherErrors")}: {errorCountByType.custom} {t("errors")}
+            </li>
           )}
           {errorCountByType.other > 0 && (
-            <li>{t("unknownErrors")}: {errorCountByType.other} {t("errors")}</li>
+            <li>
+              {t("unknownErrors")}: {errorCountByType.other} {t("errors")}
+            </li>
           )}
         </ul>
       </div>
@@ -899,10 +921,37 @@ ImportExcelProps<T>) {
     (params: any) => {
       const { value, data } = params;
       const fieldName = params.colDef.field;
+      const type = params.colDef.type; // Get the column type
       const errors: ImportError[] =
         data?.errors ?? data?._original?.errors ?? [];
 
-      // Nếu là foreign key, lấy label từ foreignKeyMappings
+      const fieldErrors = errors.filter(
+        (err: ImportError) => err.field === fieldName
+      );
+
+      // For boolean type, render checkbox
+      if (type === "boolean") {
+        const checkbox = <Checkbox checked={!!value} disabled />;
+        if (fieldErrors.length > 0) {
+          return (
+            <Tooltip
+              title={
+                <ul style={{ margin: 0, padding: "0 0 0 16px" }}>
+                  {fieldErrors.map((err: ImportError, idx: number) => (
+                    <li key={idx}>{err.message}</li>
+                  ))}
+                </ul>
+              }
+            >
+              <div style={{ color: "red" }}>{checkbox}</div>
+            </Tooltip>
+          );
+        } else {
+          return checkbox;
+        }
+      }
+
+      // For other types, render as text
       let displayValue = value;
       const fkMapping = foreignKeyMappings.find((fk) => fk.field === fieldName);
       if (fkMapping) {
@@ -911,14 +960,6 @@ ImportExcelProps<T>) {
           displayValue = option.label;
         }
       }
-
-      if (!errors || errors.length === 0) {
-        return displayValue;
-      }
-
-      const fieldErrors = errors.filter(
-        (err: ImportError) => err.field === fieldName
-      );
 
       if (fieldErrors.length === 0) {
         return displayValue;
@@ -1035,7 +1076,12 @@ ImportExcelProps<T>) {
     <>
       <Button
         icon={<FileExcelOutlined />}
-        onClick={() => setIsModalVisible(true)}
+        onClick={() => {
+          if (onBeforeOpen && !onBeforeOpen()) {
+            return; // Do not open modal if onBeforeOpen returns false
+          }
+          setIsModalVisible(true);
+        }}
       >
         {buttonText}
       </Button>
@@ -1071,9 +1117,9 @@ ImportExcelProps<T>) {
               previewData.every((row) => row.hasErrors)
             }
           >
-            {t("importRows", { 
+            {t("importRows", {
               valid: previewData.filter((row) => !row.hasErrors).length,
-              total: previewData.length 
+              total: previewData.length,
             })}
           </Button>,
         ]}
@@ -1104,8 +1150,8 @@ ImportExcelProps<T>) {
             >
               <ExclamationCircleOutlined style={{ marginRight: 8 }} />
               <span>
-                {t("foundErrors", { 
-                  count: previewData.filter((row) => row.hasErrors).length 
+                {t("foundErrors", {
+                  count: previewData.filter((row) => row.hasErrors).length,
                 })}
               </span>
             </div>

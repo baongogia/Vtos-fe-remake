@@ -2468,7 +2468,43 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     // Get the current visible data from the grid
     const dataToExport = isFiltered ? filteredData : rowData;
 
-    // Create a properly formatted column structure that preserves display names and other important attributes
+    // Format data to display labels instead of values for select columns and handle boolean columns
+    const formattedData = dataToExport.map((row) => {
+      const formattedRow = { ...row };
+
+      // Process select columns to show labels instead of values
+      columnDefs.forEach((col) => {
+        const fieldName = col.field;
+        const fieldValue = formattedRow[fieldName!];
+
+        if (
+          fieldValue !== undefined &&
+          fieldValue !== null &&
+          fieldValue !== "" &&
+          (col as any).selectOptions
+        ) {
+          const selectOptions = (col as any).selectOptions;
+          const option = selectOptions.find(
+            (opt: any) => opt.value === fieldValue
+          );
+          if (option && option.label !== undefined && option.label !== null) {
+            formattedRow[fieldName!] = option.label;
+          }
+        }
+
+        // Process boolean columns to show "True"/"False" instead of true/false
+        if (
+          (col as any)?.type === "boolean" &&
+          formattedRow[fieldName!] !== undefined
+        ) {
+          formattedRow[fieldName!] = formattedRow[fieldName!]
+            ? "True"
+            : "False";
+        }
+      });
+
+      return formattedRow;
+    });
     const columnsForExport = columnDefs.map((col) => ({
       field: col.field,
       headerName: col.headerName || col.field || "",
@@ -2479,7 +2515,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     // Use the excelUtils to export the data
     excelUtils.exportToExcelSimple({
       columns: columnsForExport,
-      data: dataToExport,
+      data: formattedData,
       fileName: `${exportFileName}_${
         new Date().toISOString().split("T")[0]
       }.xlsx`,

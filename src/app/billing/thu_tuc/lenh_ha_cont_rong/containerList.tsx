@@ -680,6 +680,7 @@ const ContainerList = forwardRef<ContainerListRef, ContainerListProps>(
               cargoTypeCD: "",
               cmdWeight: 0,
               isLocal: "",
+              status: "E",
             });
           }
           setRowData((prev) => [...newRows, ...prev]);
