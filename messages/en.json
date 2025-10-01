@@ -4948,7 +4948,12 @@
   },
   "EDISubmissionSetup": {
     "template": "Template",
+    "chooseTemplate": "Choose template",
     "partner": "Partner",
+    "chooseOPR": "Choose OPR",
+    "invalidEmail": "Invalid email",
+    "fromDate": "From Date",
+    "toDate": "To Date",
     "search": "Search",
     "autoPlayOn": "Auto send EDI on",
     "autoPlayOff": "Auto send EDI off",

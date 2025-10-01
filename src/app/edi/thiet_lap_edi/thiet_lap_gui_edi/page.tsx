@@ -247,6 +247,7 @@ function EDISubmissionSetup() {
   const [sendMailForm] = Form.useForm();
   const [partners, setPartners] = useState<any[]>([]);
   const [modalTemplates, setModalTemplates] = useState<any[]>([]);
+  const [isPartnerSelected, setIsPartnerSelected] = useState(false);
   const [lastSelectedPartnerId, setLastSelectedPartnerId] = useState<
     string | null
   >(null);
@@ -255,21 +256,19 @@ function EDISubmissionSetup() {
     setSendMailVisible(true);
     sendMailForm.setFieldsValue({
       dateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
-      templates: selectedTemplateIds,
+      templates: [],
     });
     try {
       const res = await getPartnersList();
       const partnersData = res.data?.data || res.data || [];
       setPartners(partnersData);
 
-      // Prefer last selected partner, fallback to currently active row
-      const defaultPartnerId =
-        lastSelectedPartnerId ?? (activeRow ? String(activeRow.id) : null);
+      const defaultPartnerId = lastSelectedPartnerId;
 
       if (defaultPartnerId) {
-        // Prefill partner and email
+        // Prefill partner and email only from last selected
         const partner = partnersData.find(
-          (p: any) => String(p.id) === String(defaultPartnerId)
+          (p: any) => String(p.operatorCode) === String(defaultPartnerId)
         );
         const emailValue =
           partner?.email || partner?.ccEmail || partner?.mail || "";
@@ -277,9 +276,10 @@ function EDISubmissionSetup() {
           partnerId: defaultPartnerId,
           email: emailValue,
         });
+        setIsPartnerSelected(Boolean(partner));
 
         try {
-          const resp = await getPartnersListById(defaultPartnerId);
+          const resp = await getPartnersListById(partner?.id ?? "");
           const detailedData = resp.data;
           const types: string[] = (detailedData?.ediOperatorSchedule || [])
             .map((s: any) => s?.messageType)
@@ -301,13 +301,14 @@ function EDISubmissionSetup() {
             );
             sendMailForm.setFieldsValue({ templates: nextSelected });
           } else {
-            setModalTemplates(allTemplates);
+            setModalTemplates([]);
           }
         } catch {
-          setModalTemplates(allTemplates);
+          setModalTemplates([]);
         }
       } else {
-        setModalTemplates(allTemplates);
+        setIsPartnerSelected(false);
+        setModalTemplates([]);
       }
     } catch (error: any) {
       showError(error.response?.data?.message || error.message);
@@ -321,15 +322,22 @@ function EDISubmissionSetup() {
 
   const handlePartnerChange = async (partnerId: string) => {
     setLastSelectedPartnerId(partnerId);
-    const partner = partners.find((p) => String(p.id) === String(partnerId));
-    if (partner) {
-      const emailValue =
-        partner.email || partner.ccEmail || partner?.mail || "";
-      sendMailForm.setFieldsValue({ email: emailValue });
+    setIsPartnerSelected(Boolean(partnerId));
+    const partner = partners.find(
+      (p) => String(p.operatorCode) === String(partnerId)
+    );
+
+    if (!partnerId || !partner) {
+      setModalTemplates([]);
+      sendMailForm.setFieldsValue({ email: "", templates: [] });
+      return;
     }
 
+    const emailValue = partner.email || partner.ccEmail || partner?.mail || "";
+    sendMailForm.setFieldsValue({ email: emailValue });
+
     try {
-      const resp = await getPartnersListById(partnerId);
+      const resp = await getPartnersListById(partner?.id ?? "");
       const detailedData = resp.data;
       const types: string[] = (detailedData?.ediOperatorSchedule || [])
         .map((s: any) => s?.messageType)
@@ -351,10 +359,10 @@ function EDISubmissionSetup() {
         );
         sendMailForm.setFieldsValue({ templates: nextSelected });
       } else {
-        setModalTemplates(allTemplates);
+        setModalTemplates([]);
       }
     } catch {
-      setModalTemplates(allTemplates);
+      setModalTemplates([]);
     }
   };
 
@@ -1160,7 +1168,6 @@ function EDISubmissionSetup() {
         title={t("sendMail")}
         footer={null}
         width={720}
-        // className="envelope-modal"
       >
         <div className="">
           <div className="">
@@ -1178,7 +1185,7 @@ function EDISubmissionSetup() {
                       style={{ width: "100%" }}
                       showTime={{ format: "HH:mm" }}
                       format="YYYY-MM-DD HH:mm"
-                      label={["From date", "To date"]}
+                      label={[t("fromDate"), t("toDate")]}
                       className="blue-picker"
                     />
                   </Form.Item>
@@ -1186,11 +1193,11 @@ function EDISubmissionSetup() {
                 <Col span={12}>
                   <Form.Item
                     name="partnerId"
-                    rules={[{ required: true, message: "Chọn OPR" }]}
+                    rules={[{ required: true, message: `${t("chooseOPR")}` }]}
                     style={{ marginBottom: 12 }}
                   >
                     <Cselect
-                      label="Chọn OPR"
+                      label={t("chooseOPR")}
                       suffixIcon={<FaChevronDown color="#1890ff" />}
                       onChange={handlePartnerChange}
                       allowClear
@@ -1206,22 +1213,26 @@ function EDISubmissionSetup() {
                 <Col span={24}>
                   <Form.Item
                     name="templates"
-                    rules={[{ required: true, message: "Chọn template" }]}
+                    rules={[
+                      { required: true, message: `${t("chooseTemplate")}` },
+                    ]}
                     style={{ marginBottom: 12 }}
                   >
                     <Cselect
                       mode="multiple"
                       label={t("template")}
                       suffixIcon={<FaChevronDown color="#1890ff" />}
+                      maxTagCount="responsive"
                       options={(modalTemplates.length > 0
                         ? modalTemplates
-                        : allTemplates
+                        : []
                       ).map((tpl: any) => ({
                         label: `${tpl.templateName} (${tpl.messageType})`,
                         value: tpl.id,
                       }))}
                       showSearch
-                      className="blue-input"
+                      className="templates-select"
+                      disabled={!isPartnerSelected}
                     />
                   </Form.Item>
                 </Col>
@@ -1232,7 +1243,7 @@ function EDISubmissionSetup() {
                       {
                         required: true,
                         type: "email",
-                        message: "Email không hợp lệ",
+                        message: `${t("invalidEmail")}`,
                       },
                     ]}
                   >

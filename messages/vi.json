@@ -4744,6 +4744,11 @@
   "EDISubmissionSetup": {
     "template": "Mẫu",
     "partner": "Hãng khai thác",
+    "chooseTemplate": "Chọn mẫu",
+    "chooseOPR": "Hãng khai thác",
+    "invalidEmail": "Email không hợp lệ",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
     "timeSetup": "Thiết lập thời gian",
     "resendInterval": "Khoảng thời gian gửi lại",
     "startTime": "Thời gian bắt đầu",
@@ -5958,7 +5963,7 @@
     "endDate": "Ngày kết thúc",
     "pleaseSelectDate": "Vui lòng chọn ngày lệnh",
     "solution": "Phương án",
-    "payNow":"Thu ngay",
+    "payNow": "Thu ngay",
     "payAfter": "Thu sau"
   },
   "GateInOut": {
