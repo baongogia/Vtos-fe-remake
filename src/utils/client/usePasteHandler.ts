@@ -9,6 +9,7 @@ import { getItemId } from "@/utils/client/validationHelpers";
  * @param {React.RefObject} gridRef - Tham chiếu tới bảng AgGrid
  * @param {Function} onValuesChanged - Hàm callback để nhận danh sách thay đổi
  * @param {Function} onFillChanges - Hàm callback để xử lý fill operation từ cTableAG
+ * @param {boolean} disablePaste - Flag để tạm thời vô hiệu hóa paste handler
  */
 const usePasteHandler = (
   getRowData: () => any[],
@@ -17,9 +18,17 @@ const usePasteHandler = (
   onValuesChanged: (
     changes: { id: string; data: Record<string, any> }[]
   ) => void,
-  onFillChanges?: (changes: { id: string; data: Record<string, any> }[]) => void
+  onFillChanges?: (
+    changes: { id: string; data: Record<string, any> }[]
+  ) => void,
+  disablePaste: boolean = false
 ) => {
   const handlePasteData = useCallback(() => {
+    // Kiểm tra nếu paste bị vô hiệu hóa
+    if (disablePaste) {
+      return;
+    }
+
     if (gridRef.current?.api.getEditingCells()?.length > 0) {
       return;
     }
@@ -243,7 +252,7 @@ const usePasteHandler = (
         onValuesChanged(changes);
       }
     });
-  }, [getRowData, setRowData, gridRef, onValuesChanged]);
+  }, [getRowData, setRowData, gridRef, onValuesChanged, disablePaste]);
 
   // Hàm xử lý fill operation (được gọi từ AgGridComponent)
   const handleFillChanges = useCallback(

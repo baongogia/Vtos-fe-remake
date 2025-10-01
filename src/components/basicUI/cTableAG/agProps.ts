@@ -69,6 +69,7 @@ export interface AgGridComponentProps {
   onFillChanges?: (
     changes: { id: string; data: Record<string, any> }[]
   ) => void; // Prop để xử lý fill operation
+  disablePaste?: boolean; // Prop để tạm thời vô hiệu hóa paste handler
   // Infinite scroll props
   enableInfiniteScroll?: boolean; // Bật tính năng infinite scroll
   onLoadMore?: (currentPage: number, pageSize: number) => void; // Callback khi cần load thêm dữ liệu
