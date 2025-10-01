@@ -377,6 +377,7 @@ function EDISubmissionSetup() {
       }
 
       const payload = {
+        // Use native toISOString which already converts local datetime to UTC
         fromDate: dayjs(from).toDate().toISOString(),
         toDate: dayjs(to).toDate().toISOString(),
         operatorCode: values.partnerId,
