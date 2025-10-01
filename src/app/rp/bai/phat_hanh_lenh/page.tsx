@@ -17,7 +17,7 @@ import {
   Button,
 } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
@@ -75,7 +75,20 @@ function OrderIssuance() {
     "Lấy nguyên",
   ];
 
+  // map label -> backend code
+  const cjModeCodeMap: Record<string, string> = {
+    "Nhập tàu": "shipImport",
+    "Xuất tàu": "shipExport",
+    "Hạ bãi": "yardDrop",
+    "Trả rỗng": "returnEmpty",
+    "Cấp rỗng": "provideEmpty",
+    "Lấy nguyên": "pickupFull",
+  };
 
+  // reverse map code -> label (useful if form has codes initially)
+  const codeToLabelMap: Record<string, string> = Object.fromEntries(
+    Object.entries(cjModeCodeMap).map(([label, code]) => [code, label])
+  );
 
   const modeOptions = allOptions.map((opt, i) => ({
     label: t(allName[i]),
@@ -86,17 +99,38 @@ function OrderIssuance() {
   const [allSelected, setAllSelected] = useState<boolean>(false);
   const [checkedList, setCheckedList] = useState<string[]>([]);
 
-  // const allCodes = allOptions.map((label) => cjModeCodeMap[label]);
+  const allCodes = allOptions.map((label) => cjModeCodeMap[label]);
+
+  // initialize checkedList from form initial value if necessary (form may hold codes)
+  useEffect(() => {
+    const initialCodes = form.getFieldValue("cjModeCode") || [];
+    if (Array.isArray(initialCodes) && initialCodes.length > 0) {
+      // convert codes -> labels
+      const labels = initialCodes
+        .map((code: string) => codeToLabelMap[code])
+        .filter(Boolean);
+      setCheckedList(labels);
+      setAllSelected(labels.length === allOptions.length);
+    } else {
+      // default: nothing selected
+      setCheckedList([]);
+      setAllSelected(false);
+      // ensure form field is consistent (store codes in form)
+      form.setFieldsValue({ cjModeCode: [] });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // when user toggles explicit ALL checkbox
   const handleAllChange = () => {
     const next = !allSelected;
     setAllSelected(next);
-  
+
     if (next) {
+      // set all labels in the checkbox group
       setCheckedList(allOptions.slice());
-      // set trực tiếp vào form: form quản lý field cjModeCode
-      form.setFieldsValue({ cjModeCode: allOptions.slice() });
+      // set trực tiếp vào form: form quản lý field cjModeCode (use backend codes)
+      form.setFieldsValue({ cjModeCode: allCodes });
     } else {
       setCheckedList([]);
       form.setFieldsValue({ cjModeCode: [] });
@@ -106,9 +140,11 @@ function OrderIssuance() {
   // when user changes group selection
   const handleGroupChange = (list: string[]) => {
     setCheckedList(list);
-    // auto toggle ALL nếu muốn:
+    // auto toggle ALL nếu tất cả được chọn:
     setAllSelected(list.length === allOptions.length);
-    // Không gọi form.setFieldsValue ở đây để tránh xung đột với Form.
+    // cập nhật form với backend codes tương ứng
+    const codes = list.map((label) => cjModeCodeMap[label]).filter(Boolean);
+    form.setFieldsValue({ cjModeCode: codes });
   };
 
   // Handle select status
@@ -176,24 +212,26 @@ function OrderIssuance() {
   // On submit
   const onFinish = (values: any) => {
     const { ...filteredValues } = values;
-  
+
     const fromDate = startDate ? dayjs(startDate).toISOString() : "";
     const toDate = endDate ? dayjs(endDate).toISOString() : "";
-  
-  
+
+    // ensure we pass backend codes for cjModeCode
+    const cjModeCodeValues = checkedList.map((label) => cjModeCodeMap[label]);
+
     setFilter({
       ...filteredValues,
-      cjModeCode: checkedList,
+      cjModeCode: cjModeCodeValues,
       fromDate,
       toDate,
     });
     setSubmitCount((prev) => prev + 1);
-  
-    console.log("Payload:", { ...filteredValues, cjModeCode: checkedList, fromDate, toDate });
+
+    console.log("Payload:", { ...filteredValues, cjModeCode: cjModeCodeValues, fromDate, toDate });
   };
-  
 
   return (
+    <div className="orderIssuance-area">
     <LayoutContent
       layoutType={5}
       option={{ sizeAdjust: [3, 7] }}
@@ -430,25 +468,44 @@ function OrderIssuance() {
             </Col>
 
             {/* Check box */}
-            <Card style={{ width: "100%", borderWidth: 2, maxHeight: 200, overflowY: "auto", border: "1px solid #d9d9d9", borderRadius: "8px", margin: "0px 6px" }}>
-  <Form.Item name="cjModeCode" style={{ margin: 0 }} initialValue={[]}>
-    <Row gutter={[12, 12]}>
-      <Col span={12}><h4>{t("solution")}</h4></Col>
-      <Col span={12} style={{ textAlign: "right" }}>
-        <Checkbox className="custom-checkbox" checked={allSelected} onChange={handleAllChange}>ALL</Checkbox>
-      </Col>
+            <Card
+              style={{
+                width: "100%",
+                borderWidth: 2,
+                maxHeight: 200,
+                overflowY: "auto",
+                border: "1px solid #d9d9d9",
+                borderRadius: "8px",
+                margin: "0px 6px",
+              }}
+            >
+              <Form.Item name="cjModeCode" style={{ margin: 0 }}>
+                <Row gutter={12}>
+                  {/* <div> */}
+                  <Col span={12}>
+                    <h4>{t("solution")}</h4>
+                  </Col>
+                  <Col span={12} style={{ textAlign: "left" }}>
+                    <Checkbox className="custom-checkbox" checked={allSelected} onChange={handleAllChange}>
+                      {t("all")}
+                    </Checkbox>
+                  </Col>
+                  {/* </div> */}
 
-      <Col span={24} style={{ paddingTop: 8 }}>
-        {/* Form quản lý giá trị cjModeCode */}
-        <Checkbox.Group
-        className="custom-checkbox"
-          options={modeOptions}
-          onChange={(vals) => handleGroupChange(vals as string[])}
-        />
-      </Col>
-    </Row>
-  </Form.Item>
-</Card>
+                  <Col span={24} style={{ paddingTop: 8 }}>
+                    {/* Controlled Checkbox.Group: value comes from checkedList */}
+                    <Checkbox.Group
+                    style={{width: "100%"}}
+                      className="custom-checkbox checkbox-group"
+                      options={modeOptions}
+                      value={checkedList}
+                      onChange={(vals) => handleGroupChange(vals as string[])}
+                    />
+                  </Col>
+                </Row>
+              </Form.Item>
+            </Card>
+
             {/* Submit  */}
             <Col style={{ display: "flex", textAlign: "center", justifyContent: "center" }} span={24}>
               <Button
@@ -477,6 +534,7 @@ function OrderIssuance() {
           setActiveTabKey(key);
         }}></Tabs>}
     />
+    </div>
   );
 }
 
