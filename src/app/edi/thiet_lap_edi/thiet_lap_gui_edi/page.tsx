@@ -44,6 +44,7 @@ import dayjs from "dayjs";
 import { FaChevronDown } from "react-icons/fa";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { TbCancel } from "react-icons/tb";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import Cselect from "@/components/basicUI/Cselect";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import TemplateList from "./components/templateList";
@@ -251,6 +252,7 @@ function EDISubmissionSetup() {
   const [lastSelectedPartnerId, setLastSelectedPartnerId] = useState<
     string | null
   >(null);
+  const [isSendingMail, setIsSendingMail] = useState(false);
 
   const openSendMailModal = async () => {
     setSendMailVisible(true);
@@ -368,11 +370,14 @@ function EDISubmissionSetup() {
 
   const handleConfirmSendMail = async () => {
     try {
+      if (isSendingMail) return;
+      setIsSendingMail(true);
       const values = await sendMailForm.validateFields();
       console.log("values", values);
       const [from, to] = values.dateRange || [];
       if (!from || !to) {
         showWarning("Vui lòng chọn khoảng thời gian");
+        setIsSendingMail(false);
         return;
       }
 
@@ -391,6 +396,8 @@ function EDISubmissionSetup() {
     } catch (error: any) {
       if (error?.errorFields) return;
       showError(error.response?.data?.message || error.message);
+    } finally {
+      setIsSendingMail(false);
     }
   };
 
@@ -1280,8 +1287,15 @@ function EDISubmissionSetup() {
                       color: "#005B8E",
                       hoverColor: "#ffffff",
                     }}
-                    icon={<BsSendFill size={18} />}
+                    icon={
+                      isSendingMail ? (
+                        <AiOutlineLoading3Quarters className="spin" size={18} />
+                      ) : (
+                        <BsSendFill size={18} />
+                      )
+                    }
                     onClick={handleConfirmSendMail}
+                    disabled={isSendingMail}
                   >
                     {t("sendMail")}
                   </Cbutton>
