@@ -304,7 +304,7 @@ const InputShip: React.FC<InputShipProps> = ({
           </div>
         ) : (
           <Input
-            placeholder={isBarge ? "Chòn sà lan" : t("selectShip")}
+            placeholder={isBarge ? t("selectBarge") : t("selectShip")}
             value={inputValue}
             className="input-container"
             onClick={showModal}

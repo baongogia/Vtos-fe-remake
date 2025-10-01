@@ -20,26 +20,42 @@ function EdiConfigForm() {
   const [form] = Form.useForm();
   const [ediConfigData, setEdiConfigData] = useState<any>(null);
 
+  // Convert a Dayjs time (interpreted in local timezone) to an ISO time part in UTC
+  // Example: 08:00 local (VN GMT+7) -> 01:00:00, then we will append trailing Z
+  const toUtcTimePart = (
+    timeValue: dayjs.Dayjs | string | Date | null | undefined
+  ) => {
+    if (!timeValue) return null;
+    const d = dayjs(timeValue);
+    if (!d.isValid()) return null;
+    const utcShifted = d.subtract(d.utcOffset(), "minute");
+    return utcShifted.format("HH:mm:ss");
+  };
+
   const fetchEdiConfig = useCallback(async () => {
     try {
       const res = await getEdiConfig();
       const allData = res.data;
       if (allData) {
         setEdiConfigData(allData);
-        // Helper: build time-only Dayjs from ISO string without timezone shift
         const toTimeOnly = (isoString?: string) => {
           if (!isoString || typeof isoString !== "string") return null;
-          const match = isoString.match(/T(\d{2}):(\d{2})(?::(\d{2}))?/);
-          if (!match) return null;
-          const hours = parseInt(match[1], 10);
-          const minutes = parseInt(match[2], 10);
+          const m = isoString.match(/T(\d{2}):(\d{2})(?::(\d{2}))?/);
+          if (!m) return null;
+          const utcHours = parseInt(m[1], 10);
+          const utcMinutes = parseInt(m[2], 10);
+          if (Number.isNaN(utcHours) || Number.isNaN(utcMinutes)) return null;
+          const offsetMinutes = dayjs().utcOffset();
+          const total = utcHours * 60 + utcMinutes + offsetMinutes;
+          const wrapped = ((total % 1440) + 1440) % 1440;
+          const localHours = Math.floor(wrapped / 60);
+          const localMinutes = wrapped % 60;
           return dayjs()
-            .hour(isNaN(hours) ? 0 : hours)
-            .minute(isNaN(minutes) ? 0 : minutes)
+            .hour(localHours)
+            .minute(localMinutes)
             .second(0)
             .millisecond(0);
         };
-        // Populate form với dữ liệu từ API
         form.setFieldsValue({
           senderName: allData.senderName || "",
           senderEmail: allData.senderEmail || "",
@@ -116,8 +132,9 @@ function EdiConfigForm() {
       const hasStringStart = Boolean(ediConfigData?.scheduleStartTime);
 
       if (hasStringInterval) {
-        payload.intervalTime = values.intervalHours
-          ? `1970-01-01T${dayjs(values.intervalHours).format("HH:mm:ss")}.000Z`
+        const utcPart = toUtcTimePart(values.intervalHours);
+        payload.intervalTime = utcPart
+          ? `1970-01-01T${utcPart}.000Z`
           : undefined;
       } else {
         payload.intervalHours = values.intervalHours
@@ -129,10 +146,9 @@ function EdiConfigForm() {
       }
 
       if (hasStringStart) {
-        payload.scheduleStartTime = values.scheduleStartHour
-          ? `1970-01-01T${dayjs(values.scheduleStartHour).format(
-              "HH:mm:ss"
-            )}.000Z`
+        const utcPart = toUtcTimePart(values.scheduleStartHour);
+        payload.scheduleStartTime = utcPart
+          ? `1970-01-01T${utcPart}.000Z`
           : undefined;
       } else {
         payload.scheduleStartHour = values.scheduleStartHour
@@ -184,6 +200,7 @@ function EdiConfigForm() {
   const handleResetForm = () => {
     form.resetFields();
   };
+
   return (
     <Form
       form={form}

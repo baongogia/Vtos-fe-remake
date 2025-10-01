@@ -396,7 +396,7 @@ export const containerOrderDetails = (
   terminal?: string,
   createdBy?: string,
   eirNo?: string,
-  cjModeCode?: Array<string>
+  cjModeCode?:  string[]
 ) => {
   let url = `/v1/report/lenh-giao-nhan-container/detail?`;
   if (hoanTat) {
@@ -441,8 +441,8 @@ export const containerOrderDetails = (
   if (eirNo) {
     url += `&eirNo=${eirNo}`;
   }
-  if (cjModeCode) {
-    url += `&cjModeCode=${cjModeCode}`;
+  if (cjModeCode !== undefined && cjModeCode.length > 0) {
+    url += (url ? "&" : "") + cjModeCode.map((id) => `cjModeCode=${id}`).join("&");
   }
   return api.get(url);
 };

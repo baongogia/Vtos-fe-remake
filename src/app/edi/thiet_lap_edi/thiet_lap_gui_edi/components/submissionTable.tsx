@@ -38,6 +38,7 @@ const SubmissionTable: React.FC<SubmissionTableProps> = ({
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
+  const [disablePaste, setDisablePaste] = useState(false);
 
   const fetchDataCus = async () => {
     try {
@@ -198,6 +199,14 @@ const SubmissionTable: React.FC<SubmissionTableProps> = ({
     setIsClient(true);
   }, []);
 
+  useEffect(() => {
+    if (activeRow) {
+      setDisablePaste(true);
+    } else {
+      setDisablePaste(false);
+    }
+  }, [activeRow]);
+
   if (!isClient) {
     return null;
   }
@@ -221,6 +230,7 @@ const SubmissionTable: React.FC<SubmissionTableProps> = ({
       onRowClicked={handleRowClick}
       onRowDoubleClicked={handleRowDoubleClick}
       getRowStyle={getRowStyle}
+      disablePaste={disablePaste}
     />
   );
 };

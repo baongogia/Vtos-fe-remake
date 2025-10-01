@@ -1363,7 +1363,8 @@
     "tabArriving": "Ships Arriving",
     "tabDeparting": "Ships Departing",
     "chooseShipFirst": "You need choose a ship to continue",
-    "shipKey": "ShipKey"
+    "shipKey": "ShipKey",
+    "selectBarge": "Select Barge"
   },
   "ReportElectricalOutput": {
     "addRows": "Add Rows",
@@ -4947,7 +4948,12 @@
   },
   "EDISubmissionSetup": {
     "template": "Template",
+    "chooseTemplate": "Choose template",
     "partner": "Partner",
+    "chooseOPR": "Choose OPR",
+    "invalidEmail": "Invalid email",
+    "fromDate": "From Date",
+    "toDate": "To Date",
     "search": "Search",
     "autoPlayOn": "Auto send EDI on",
     "autoPlayOff": "Auto send EDI off",

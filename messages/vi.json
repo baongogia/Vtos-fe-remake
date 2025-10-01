@@ -1367,7 +1367,8 @@
     "tabArriving": "Tàu đến cảng",
     "tabDeparting": "Tàu rời cảng",
     "chooseShipFirst": "Bạn cần phải chọn tàu để tiếp tục",
-    "shipKey": "ShipKey"
+    "shipKey": "ShipKey",
+    "selectBarge": "Chọn sà lan"
   },
   "ReportElectricalOutput": {
     "enterRowsCount": "Số dòng bạn muốn thêm",
@@ -4743,6 +4744,11 @@
   "EDISubmissionSetup": {
     "template": "Mẫu",
     "partner": "Hãng khai thác",
+    "chooseTemplate": "Chọn mẫu",
+    "chooseOPR": "Hãng khai thác",
+    "invalidEmail": "Email không hợp lệ",
+    "fromDate": "Từ ngày",
+    "toDate": "Đến ngày",
     "timeSetup": "Thiết lập thời gian",
     "resendInterval": "Khoảng thời gian gửi lại",
     "startTime": "Thời gian bắt đầu",
@@ -5955,7 +5961,10 @@
     "statistics": "Thống kê",
     "startDate": "Ngày bắt đầu",
     "endDate": "Ngày kết thúc",
-    "pleaseSelectDate": "Vui lòng chọn ngày lệnh"
+    "pleaseSelectDate": "Vui lòng chọn ngày lệnh",
+    "solution": "Phương án",
+    "payNow": "Thu ngay",
+    "payAfter": "Thu sau"
   },
   "GateInOut": {
     "enterGate": "Vào cổng",

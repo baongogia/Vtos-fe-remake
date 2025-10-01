@@ -91,6 +91,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   onQuicksearch,
   total,
   onFillChanges,
+  disablePaste = false,
   // Infinite scroll props
   enableInfiniteScroll = false,
   onLoadMore,
@@ -219,7 +220,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     },
     gridRef,
     () => {}, // onValuesChanged sẽ được xử lý bởi onFillChanges prop
-    onFillChanges // Kết nối với onFillChanges prop
+    onFillChanges, // Kết nối với onFillChanges prop
+    disablePaste // Truyền prop disablePaste
   );
 
   const getColumnOrder = useCallback(() => {
