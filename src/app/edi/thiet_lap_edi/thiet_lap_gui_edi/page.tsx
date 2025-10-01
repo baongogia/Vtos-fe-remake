@@ -390,8 +390,20 @@ function EDISubmissionSetup() {
         ediTemplateId: values.templates || [],
       };
 
-      await sendMailEdi(payload);
-      showSuccess(t("sendMail"));
+      const res = await sendMailEdi(payload);
+      const result = res?.data ?? res ?? {};
+      const isSendEmail = Boolean(result.isSendEmail);
+      const isSendFTP = Boolean(result.isSendFTP);
+
+      if (isSendEmail && isSendFTP) {
+        showSuccess(t("sendBothSuccess"));
+      } else {
+        const messages: string[] = [];
+        if (!isSendEmail) messages.push(t("sendEmailFailed"));
+        if (!isSendFTP) messages.push(t("sendFTPFailed"));
+        showError(messages.join(". "));
+      }
+
       setSendMailVisible(false);
     } catch (error: any) {
       if (error?.errorFields) return;
