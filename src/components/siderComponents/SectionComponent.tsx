@@ -92,24 +92,22 @@ const SiderComponents2: React.FC<SectionProps> = ({
         );
 
         return (
-          <>
-            <Link
-              href={category.link}
-              style={{ color: "white" }}
-              className="item-card__link"
+          <Link
+            key={index}
+            href={category.link}
+            style={{ color: "white" }}
+            className="item-card__link"
+          >
+            <div
+              className={`item-card ${isActive ? "active" : ""}`}
+              onClick={() => {
+                openMenu(); // Đóng menu
+                handleClick(index, category); // Xử lý click
+              }}
             >
-              <div
-                key={index}
-                className={`item-card ${isActive ? "active" : ""}`}
-                onClick={() => {
-                  openMenu(); // Đóng menu
-                  handleClick(index, category); // Xử lý click
-                }}
-              >
-                {content}
-              </div>
-            </Link>
-          </>
+              {content}
+            </div>
+          </Link>
         );
       })}
     </div>
