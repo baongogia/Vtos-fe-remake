@@ -268,7 +268,7 @@ function OrderIssuance() {
                 <Col style={{ width: "100%" }}>
                   <Form.Item name="filterDateRange" style={{ margin: 0 }}>
                     <CRangePicker
-                      placeholder={[t("startDate"), t("endDate")]}
+                      label={[t("startDate"), t("endDate")]}
                       className="input-field"
                       onChange={(dates) => {
                         if (dates && dates[0] && dates[1]) {

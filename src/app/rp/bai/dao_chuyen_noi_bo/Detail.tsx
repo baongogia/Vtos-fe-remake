@@ -2,7 +2,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import ContReport from "@/components/report/ContReport";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { SumCont } from "@/model/rp/dtoSumCont";
 import { getDaoChuyenNoiBo } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -22,49 +24,36 @@ export interface Detail {
   reverseDate: Date;
 }
 
-export interface SumCont {
-  sum20f: number;
-  sum20e: number;
-  sum40f: number;
-  sum40e: number;
-  sum45f: number;
-  sum45e: number;
-  totalContainers: number;
-  totalTeu: number;
-  totalWeight: number;
-}
-
 function Detail({
   filter,
   onSubmit,
   activeTabKey,
-  setFullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
-  setFullData: (data: SumCont) => void;  // Sửa lại kiểu dữ liệu
 }) {
   const t = useTranslations("Detail");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<Detail[]>([]);
+  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "containerNo", headerName: t("cntrNo"), editable: true },
-      { field: "operationCode", headerName: t("oprCD"), editable: true },
-      { field: "isoSizeType", headerName: t("isoSize"), editable: true },
-      { field: "status", headerName: t("status"), editable: true },
-      { field: "containerClass", headerName: t("cntrClass"), editable: true },
-      { field: "cYardJob", headerName: t("fromPos"), editable: true },
-      { field: "oldYardPos", headerName: t("toPos"), editable: true },
-      { field: "yardPosistion", headerName: t("yardCrane"), editable: true },
+      { field: "containerNo", headerName: t("cntrNo"), editable: false },
+      { field: "operationCode", headerName: t("oprCD"), editable: false },
+      { field: "isoSizeType", headerName: t("isoSize"), editable: false },
+      { field: "status", headerName: t("status"), editable: false },
+      { field: "containerClass", headerName: t("cntrClass"), editable: false },
+      { field: "cYardJob", headerName: t("fromPos"), editable: false },
+      { field: "oldYardPos", headerName: t("toPos"), editable: false },
+      { field: "yardPosistion", headerName: t("yardCrane"), editable: false },
       {
         field: "fdate",
         headerName: t("reverseDate"),
-        editable: true,
+        editable: false,
       },
     ],
     [t]
@@ -94,10 +83,15 @@ function Detail({
           showSuccess(mes("successs"));
         }
       } catch (error: any) {
-        showError(error.response.data.message);
+        const msg =
+          error?.response?.data?.message ??
+          error?.response?.data ??
+          error?.message ??
+          JSON.stringify(error);
+        showError(msg);
       }
     }
-  }, [filter, mes]);
+  }, [filter, mes, t]);
 
   useEffect(() => {
     if (onSubmit > 0 && activeTabKey === "1") {
@@ -126,19 +120,25 @@ function Detail({
     return null; // Tránh render trên server
   }
   return (
-    <AgGridComponent
-      rowData={rowData}
-      columnDefs={columnDefs}
-      gridRef={gridRef}
-      maxRowsVisible={12}
-      columnFlex={1}
-      showSearch={true}
-      inputSearchProps={{
-        id: "filter-text-box",
-        placeholder: t("search"),
-        onInput: onFilterTextBoxChanged,
-      }}
-    />
+    <>
+      <AgGridComponent
+        rowData={rowData}
+        columnDefs={columnDefs}
+        gridRef={gridRef}
+        maxRowsVisible={15}
+        columnFlex={0}
+        showSearch={true}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
+      />
+      <ContReport
+        fullData={fullData}
+        hiddenItems={["20r", "40r", "45r"]}
+      />
+    </>
   );
 }
 

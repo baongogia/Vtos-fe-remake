@@ -13,6 +13,7 @@ import { useState } from "react";
 import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CRangePicker from "@/components/basicUI/CrangePicker";
+import dayjs from "dayjs";
 
 function InternalYardRelocation() {
   const t = useTranslations("InternalYardRelocation");
@@ -21,7 +22,12 @@ function InternalYardRelocation() {
   const [filter, setFilter] = useState<any>({});
   const [submitCount, setSubmitCount] = useState(0);
   const [activeTabKey, setActiveTabKey] = useState("1");
-  const [fullData, setFullData] = useState<any>({});
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
 
   const items: TabsProps["items"] = [
     {
@@ -32,7 +38,6 @@ function InternalYardRelocation() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
-          setFullData={setFullData}
         />
       ),
     },
@@ -44,14 +49,13 @@ function InternalYardRelocation() {
           filter={filter}
           onSubmit={submitCount}
           activeTabKey={activeTabKey}
-          setFullData={setFullData}
         />
       ),
     },
   ];
   const onFinish = (values: any) => {
-    const fromDate = form.getFieldValue("fromDate");
-    const toDate = form.getFieldValue("toDate");
+    const fromDate = startDate ? dayjs(startDate).toISOString() : "";
+    const toDate = endDate ? dayjs(endDate).toISOString() : "";
 
     setFilter({
       fromDate,
@@ -65,41 +69,44 @@ function InternalYardRelocation() {
   };
   return (
     <LayoutContent
-      layoutType={9}
+      layoutType={5}
+      option={{ sizeAdjust: [3, 7] }}
       content1={
         <>
-          <Form form={form} onFinish={onFinish}>
+          <Form
+            form={form}
+            onFinish={onFinish}
+            initialValues={{
+              filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+            }}
+          >
             <Row
               style={{
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
               }}
-              gutter={12}
+              gutter={[12, 12]}
             >
-              <Col className="gutter-row" style={{ width: "20%" }}>
-                <Form.Item name="dateRange" style={{ margin: 0 }}>
+              <Col className="gutter-row" span={24}>
+                <Form.Item name="filterDateRange" style={{ margin: 0 }}>
                   <CRangePicker
                     label={[t("fromDate"), t("toDate")]}
-                    placeholder={["", ""]}
                     className="input-field"
                     onChange={(dates) => {
                       if (dates && dates[0] && dates[1]) {
-                        // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                        const fromDate = dates[0].toISOString();
-                        const toDate = dates[1].toISOString();
-                        // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                        form.setFieldsValue({
-                          fromDate,
-                          toDate,
-                        });
+                        setStartDate(dates[0]);
+                        setEndDate(dates[1]);
+                      } else {
+                        setStartDate(null);
+                        setEndDate(null);
                       }
                     }}
-                    style={{ width: "100%", height: 36 }}
+                    style={{ width: "100%", height: "36px" }}
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" style={{ width: "18%" }}>
+              <Col className="gutter-row" span={24}>
                 <Form.Item style={{ margin: 0 }} name="operationCode">
                   <CoperatorSelect
                     isOpr
@@ -111,7 +118,7 @@ function InternalYardRelocation() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" style={{ width: "18%" }}>
+              <Col className="gutter-row" span={24}>
                 <Form.Item style={{ margin: 0 }} name="isoSizeType">
                   <Cselect
                     label={d("isoSztp")}
@@ -128,7 +135,7 @@ function InternalYardRelocation() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" style={{ width: "18%" }}>
+              <Col className="gutter-row" span={24}>
                 <Form.Item style={{ margin: 0 }} name="status">
                   <CFESelect
                     style={{ width: "100%", height: 36 }}
@@ -136,7 +143,7 @@ function InternalYardRelocation() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" style={{ width: "18%" }}>
+              <Col className="gutter-row" span={24}>
                 <Form.Item style={{ margin: 0 }} name="equPre">
                   <CEquipmentSelect
                     label={d("upVehicle")}
@@ -148,7 +155,11 @@ function InternalYardRelocation() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" style={{ width: "8%" }}>
+              <Col
+                className="gutter-row"
+                span={24}
+                style={{ display: "flex", textAlign: "center", justifyContent: "center" }}
+              >
                 <Button
                   className="btn-query"
                   type="default"
@@ -157,7 +168,6 @@ function InternalYardRelocation() {
                     padding: "18px",
                     border: "1px solid #EFB008",
                     borderRadius: "4px",
-                    width: "100%",
                     fontWeight: "bold",
                     backgroundColor: "white",
                     color: "#EFB008",
@@ -181,176 +191,6 @@ function InternalYardRelocation() {
             // setSubmitCount(0);
           }}
         />
-      }
-      content3={
-        <>
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-            className=""
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                gap: "16px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <div style={{ display: "flex", gap: "12px" }}>
-                  <span>
-                    <b>20F:</b>
-                  </span>
-                  <span>
-                    <b>
-                      <Form.Item name="sum20f" noStyle>
-                        <span>{fullData?.sum20f ?? 1}</span>
-                      </Form.Item>
-                    </b>
-                  </span>
-                </div>
-                <div style={{ display: "flex", gap: "12px" }}>
-                  <span>
-                    <b>20E:</b>
-                  </span>
-                  <span>
-                    <b>
-                      <Form.Item name="sum20e" noStyle>
-                        <span>{fullData?.sum20e ?? 1}</span>
-                      </Form.Item>
-                    </b>
-                  </span>
-                </div>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <div style={{ display: "flex", gap: "12px" }}>
-                  <span>
-                    <b>40F:</b>
-                  </span>
-                  <span>
-                    <b>
-                      <Form.Item name="sum40f" noStyle>
-                        <span>{fullData?.sum40f ?? 1}</span>
-                      </Form.Item>
-                    </b>
-                  </span>
-                </div>
-                <div style={{ display: "flex", gap: "12px" }}>
-                  <span>
-                    <b>40E:</b>
-                  </span>
-                  <span>
-                    <b>
-                      <Form.Item name="sum40e" noStyle>
-                        <span>{fullData?.sum40e ?? 1}</span>
-                      </Form.Item>
-                    </b>
-                  </span>
-                </div>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <div style={{ display: "flex", gap: "12px" }}>
-                  <span>
-                    <b>45F:</b>
-                  </span>
-                  <span>
-                    <b>
-                      <Form.Item name="sum45f" noStyle>
-                        <span>{fullData?.sum45f ?? 1}</span>
-                      </Form.Item>
-                    </b>
-                  </span>
-                </div>
-                <div style={{ display: "flex", gap: "12px" }}>
-                  <span>
-                    <b>45E:</b>
-                  </span>
-                  <span>
-                    <b>
-                      <Form.Item name="sum45e" noStyle>
-                        <span>{fullData?.sum45e ?? 1}</span>
-                      </Form.Item>
-                    </b>
-                  </span>
-                </div>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "16px",
-                }}
-              >
-                <div style={{ display: "flex", gap: "12px" }}>
-                  <span>
-                    <b>{d("totalcont")}:</b>
-                  </span>
-                  <span>
-                    <b>
-                      <Form.Item name="totalContainers" noStyle>
-                        <span>{fullData?.totalContainers ?? 1}</span>
-                      </Form.Item>
-                    </b>
-                  </span>
-                </div>
-                <div style={{ display: "flex", gap: "12px" }}>
-                  <span>
-                    <b>{d("totalteu")}:</b>
-                  </span>
-                  <span>
-                    <b>
-                      <Form.Item name="totalTeu" noStyle>
-                        <span>{fullData?.totalTeu ?? 1}</span>
-                      </Form.Item>
-                    </b>
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                gap: "2px",
-              }}
-              className=""
-            >
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span>
-                  <b>{d("totalweight")}:</b>
-                </span>
-                <span>
-                  <b>
-                    <Form.Item name="totalWeight" noStyle>
-                      <span>{fullData?.totalWeight ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-          </div>
-        </>
       }
     />
   );
