@@ -21,9 +21,11 @@ import {
 } from "recharts";
 import { getDaoChuyenNoiBoTotal } from "@/services/rp/api";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import ContReport from "@/components/report/ContReport";
+import { SumCont } from "@/model/rp/dtoSumCont";
 export interface General {
   id?: string;
-  equipment: string;
+  equNo: string;
   daoChuyen20F: number;
   daoChuyen40F: number;
   daoChuyen20E: number;
@@ -31,41 +33,28 @@ export interface General {
   total: number;
 }
 
-interface SumCont {
-  sum20f: number;
-  sum20e: number;
-  sum40f: number;
-  sum40e: number;
-  sum45f: number;
-  sum45e: number;
-  totalContainers: number;
-  totalTeu: number;
-  totalWeight: number;
-}
-
 function General({
   filter,
   onSubmit,
   activeTabKey,
-  setFullData,
 }: {
   filter: any;
   onSubmit: number;
   activeTabKey: string;
-  setFullData: (data: SumCont) => void;  // Sửa lại kiểu dữ liệu
 }) {
   const t = useTranslations("General");
   const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-  const [toggleViewMode, setToggleViewMode] = useState("chart");
+  const [toggleViewMode, setToggleViewMode] = useState("doc");
+  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
+  const [rowData, setRowData] = useState<General[]>([]);
+
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "equipment", headerName: t("equipment"), editable: false },
+      { field: "equNo", headerName: t("equipment"), editable: false },
       {
-        field: "equipment",
         headerName: t("switchOperation"),
-        editable: false,
         children: [
           { field: "daoChuyen20F", headerName: "20'F", editable: false },
           { field: "daoChuyen40F", headerName: "40'F", editable: false },
@@ -77,89 +66,6 @@ function General({
     ],
     [t]
   );
-  const [rowData, setRowData] = useState<General[]>([
-    {
-      id: "1",
-      equipment: "KM01",
-      daoChuyen20F: 10,
-      daoChuyen40F: 5,
-      daoChuyen20E: 8,
-      daoChuyen40E: 2,
-      total: 25,
-    },
-    {
-      id: "2",
-      equipment: "KM02",
-      daoChuyen20F: 7,
-      daoChuyen40F: 3,
-      daoChuyen20E: 6,
-      daoChuyen40E: 1,
-      total: 17,
-    },
-    {
-      id: "3",
-      equipment: "KM03",
-      daoChuyen20F: 12,
-      daoChuyen40F: 4,
-      daoChuyen20E: 10,
-      daoChuyen40E: 3,
-      total: 29,
-    },
-    {
-      id: "4",
-      equipment: "KM04",
-      daoChuyen20F: 5,
-      daoChuyen40F: 2,
-      daoChuyen20E: 4,
-      daoChuyen40E: 1,
-      total: 12,
-    },
-    {
-      id: "5",
-      equipment: "KM05",
-      daoChuyen20F: 8,
-      daoChuyen40F: 6,
-      daoChuyen20E: 7,
-      daoChuyen40E: 2,
-      total: 23,
-    },
-    {
-      id: "6",
-      equipment: "KM06",
-      daoChuyen20F: 15,
-      daoChuyen40F: 7,
-      daoChuyen20E: 12,
-      daoChuyen40E: 4,
-      total: 38,
-    },
-    {
-      id: "7",
-      equipment: "KM07",
-      daoChuyen20F: 6,
-      daoChuyen40F: 3,
-      daoChuyen20E: 5,
-      daoChuyen40E: 2,
-      total: 16,
-    },
-    {
-      id: "8",
-      equipment: "KM08",
-      daoChuyen20F: 9,
-      daoChuyen40F: 4,
-      daoChuyen20E: 8,
-      daoChuyen40E: 3,
-      total: 24,
-    },
-    {
-      id: "9",
-      equipment: "KM09",
-      daoChuyen20F: 11,
-      daoChuyen40F: 5,
-      daoChuyen20E: 9,
-      daoChuyen40E: 3,
-      total: 28,
-    },
-  ]);
 
   const fetchData = useCallback(async () => {
     if (!filter.fromDate || !filter.toDate) {
@@ -188,7 +94,7 @@ function General({
         showError(error.response.data.message);
       }
     }
-  }, [filter, mes]);
+  }, [filter, mes, t]);
 
   useEffect(() => {
     if (onSubmit > 0 && activeTabKey === "2") {
@@ -196,19 +102,10 @@ function General({
     }
   }, [onSubmit, fetchData, activeTabKey]);
 
-  const totalRow = rowData.reduce(
-    (acc, curr) => {
-      acc.daoChuyen20F += curr.daoChuyen20F || 0;
-      acc.daoChuyen40F += curr.daoChuyen40F || 0;
-      acc.daoChuyen20E += curr.daoChuyen20E || 0;
-      acc.daoChuyen40E += curr.daoChuyen40E || 0;
-      acc.total += curr.total || 0;
-      return acc;
-    },
-    { id: "11", equipment: "TOTAL", daoChuyen20F: 0, daoChuyen40F: 0, daoChuyen20E: 0, daoChuyen40E: 0, total: 0 }
-  );
+  const totalItem = rowData.filter((item) => item.equNo !== "Total");
+  const pinnedBottomRowData = useMemo(() => rowData.filter((row) => row.equNo === "Total"), [rowData]);
 
-  const rowDataWithTotal = [...rowData, totalRow];
+  const rowDataWithTotal = [...totalItem];
 
   useEffect(() => {
     if (gridRef.current) {
@@ -269,30 +166,36 @@ function General({
           </ResponsiveContainer>
         </div>
       ) : toggleViewMode === "doc" ? (
-        // Table
-        <AgGridComponent
-          rowData={rowData}
-          columnDefs={columnDefs}
-          gridRef={gridRef}
-          maxRowsVisible={12}
-          columnFlex={1}
-          pinnedBottomRowData={[
-            {
-              equipment: "TOTAL",
-              daoChuyen20F: rowData.reduce((acc, row) => acc + row.daoChuyen20F, 0),
-              daoChuyen40F: rowData.reduce((acc, row) => acc + row.daoChuyen40F, 0),
-              daoChuyen20E: rowData.reduce((acc, row) => acc + row.daoChuyen20E, 0),
-              daoChuyen40E: rowData.reduce((acc, row) => acc + row.daoChuyen40E, 0),
-              total: rowData.reduce((acc, row) => acc + row.total, 0),
-            },
-          ]}
-          showSearch={true}
-          inputSearchProps={{
-            id: "filter-text-box",
-            placeholder: t("search"),
-            onInput: onFilterTextBoxChanged,
-          }}
-        />
+        <>
+          <AgGridComponent
+            rowData={totalItem}
+            columnDefs={columnDefs}
+            gridRef={gridRef}
+            maxRowsVisible={12}
+            columnFlex={1}
+            // pinnedBottomRowData={[
+            //   {
+            //     equipment: "TOTAL",
+            //     daoChuyen20F: rowData.reduce((acc, row) => acc + row.daoChuyen20F, 0),
+            //     daoChuyen40F: rowData.reduce((acc, row) => acc + row.daoChuyen40F, 0),
+            //     daoChuyen20E: rowData.reduce((acc, row) => acc + row.daoChuyen20E, 0),
+            //     daoChuyen40E: rowData.reduce((acc, row) => acc + row.daoChuyen40E, 0),
+            //     total: rowData.reduce((acc, row) => acc + row.total, 0),
+            //   },
+            // ]}
+            pinnedBottomRowData={pinnedBottomRowData}
+            showSearch={true}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: t("search"),
+              onInput: onFilterTextBoxChanged,
+            }}
+          />
+          <ContReport
+            fullData={fullData}
+            hiddenItems={["20r", "40r", "45r"]}
+          />
+        </>
       ) : null}
 
       <div className="toggle-button-container">

@@ -508,7 +508,8 @@ function HandlingReconciliation() {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       <LayoutContent
-        layoutType={4}
+        layoutType={5}
+        option={{ sizeAdjust: [3, 7] }}
         content1={
           <>
             <div
@@ -722,34 +723,35 @@ function HandlingReconciliation() {
                   </Row>
                 </div>
               </Form>
-              {/* Table */}
-              <AgGridComponent
-                rowData={rowData}
-                columnDefs={columnDefs}
-                onCellValueChanged={onCellValueChanged}
-                onSelectionChanged={onSelectionChanged}
-                gridRef={gridRef}
-                maxRowsVisible={8.5}
-                showSearch={true}
-                inputSearchProps={{
-                  id: "filter-text-box",
-                  placeholder: t("search"),
-                  onInput: onFilterTextBoxChanged,
-                }}
-                showActionButtons={true}
-                actionButtonsProps={{
-                  onDelete: deleteRow,
-                  onSave: onSave,
-                  rowSelected,
-                  showAddRowsModal: true,
-                  modalInitialCount: 1,
-                  // buttonProps: buttonProps,
-                  // onModalOk: handleModalOk,
-                }}
-              />
             </div>
           </>
         }
+        content2={
+          <AgGridComponent
+          rowData={rowData}
+          columnDefs={columnDefs}
+          onCellValueChanged={onCellValueChanged}
+          onSelectionChanged={onSelectionChanged}
+          gridRef={gridRef}
+          maxRowsVisible={8.5}
+          showSearch={true}
+          inputSearchProps={{
+            id: "filter-text-box",
+            placeholder: t("search"),
+            onInput: onFilterTextBoxChanged,
+          }}
+          showActionButtons={true}
+          actionButtonsProps={{
+            onDelete: deleteRow,
+            onSave: onSave,
+            rowSelected,
+            showAddRowsModal: true,
+            modalInitialCount: 1,
+            // buttonProps: buttonProps,
+            // onModalOk: handleModalOk,
+          }}
+        />
+                }
       // content2={<TotalComponent />}
       />
     </div>
