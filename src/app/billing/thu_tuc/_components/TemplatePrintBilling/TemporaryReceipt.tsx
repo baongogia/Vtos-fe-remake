@@ -163,9 +163,11 @@ const TemporaryReceipt = React.forwardRef<
               <td>{item.trfDesc}</td>
               <td>{item.invUnit || ""}</td>
               <td>{item.qty || ""}</td>
-              <td>{item.unitRate}</td>
-              <td>{item.vat}</td>
-              <td>{item.tAmount}</td>
+              <td>
+                {(parseFloat(item.unitRate) || 0).toLocaleString("en-US")}
+              </td>
+              <td>{(parseFloat(item.vat) || 0).toLocaleString("en-US")}</td>
+              <td>{(parseFloat(item.tAmount) || 0).toLocaleString("en-US")}</td>
               <td>{item.remark || ""}</td>
             </tr>
           ))}
@@ -181,7 +183,7 @@ const TemporaryReceipt = React.forwardRef<
                   (total, item) => total + (parseFloat(item.tAmount) || 0),
                   0
                 )
-                .toLocaleString("vi-VN")}
+                .toLocaleString("en-US")}
             </td>
             <td></td>
           </tr>
@@ -197,7 +199,8 @@ const TemporaryReceipt = React.forwardRef<
           <br />
           <em>Total amount in words:</em>{" "}
         </div>
-
+      </div>
+      <div className="oder-footer-right">
         <div className="footer-right">
           <div className="date-location">
             Tp.Hồ Chí Minh, ngày {new Date().getDate()} tháng{" "}
