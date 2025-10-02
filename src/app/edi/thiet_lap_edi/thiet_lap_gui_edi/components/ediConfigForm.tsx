@@ -115,49 +115,42 @@ function EdiConfigForm() {
 
       // Convert number fields from string to number
       const payload: any = {
-        ...values,
-        terminalCode: "VNCMY", // Default value như trong API response
-        // Convert string numbers to actual numbers
+        senderName: values.senderName,
+        senderEmail: values.senderEmail,
+        smtpServer: values.smtpServer,
         smtpPort: values.smtpPort ? parseInt(values.smtpPort, 10) : undefined,
-        gateinTimeoutMinutes: values.gateinTimeoutMinutes
-          ? parseInt(values.gateinTimeoutMinutes, 10)
-          : undefined,
+        enableSsl: values.enableSsl,
+        authUsername: values.authUsername,
+        authPassword: values.authPassword,
+        useSecureAuth: values.useSecureAuth,
+        emailSubject: values.emailSubject,
+        emailBody: values.emailBody,
         queryCriteriaType: values.queryCriteriaType
           ? parseInt(values.queryCriteriaType, 10)
           : undefined,
+        gateinTimeoutEnabled: values.gateinTimeoutEnabled,
+        gateinTimeoutMinutes: values.gateinTimeoutMinutes
+          ? parseInt(values.gateinTimeoutMinutes, 10)
+          : undefined,
+        ftpHost: values.ftpHost,
+        ftpUsername: values.ftpUsername,
+        ftpPassword: values.ftpPassword,
+        secretKey: values.secretKey,
+        passPhrase: values.passPhrase,
+        folder: values.folder,
+        terminalCode: "VNCMY",
       };
 
-      // Preserve original time field format based on existing data
-      const hasStringInterval = Boolean(ediConfigData?.intervalTime);
-      const hasStringStart = Boolean(ediConfigData?.scheduleStartTime);
+      // Only send intervalTime and scheduleStartTime, remove intervalHours and scheduleStartHour
+      const utcIntervalPart = toUtcTimePart(values.intervalHours);
+      payload.intervalTime = utcIntervalPart
+        ? `1970-01-01T${utcIntervalPart}.000Z`
+        : undefined;
 
-      if (hasStringInterval) {
-        const utcPart = toUtcTimePart(values.intervalHours);
-        payload.intervalTime = utcPart
-          ? `1970-01-01T${utcPart}.000Z`
-          : undefined;
-      } else {
-        payload.intervalHours = values.intervalHours
-          ? dayjs(values.intervalHours).hour()
-          : undefined;
-        payload.intervalMinutes = values.intervalHours
-          ? dayjs(values.intervalHours).minute()
-          : undefined;
-      }
-
-      if (hasStringStart) {
-        const utcPart = toUtcTimePart(values.scheduleStartHour);
-        payload.scheduleStartTime = utcPart
-          ? `1970-01-01T${utcPart}.000Z`
-          : undefined;
-      } else {
-        payload.scheduleStartHour = values.scheduleStartHour
-          ? dayjs(values.scheduleStartHour).hour()
-          : undefined;
-        payload.scheduleStartMinutes = values.scheduleStartHour
-          ? dayjs(values.scheduleStartHour).minute()
-          : undefined;
-      }
+      const utcStartPart = toUtcTimePart(values.scheduleStartHour);
+      payload.scheduleStartTime = utcStartPart
+        ? `1970-01-01T${utcStartPart}.000Z`
+        : undefined;
 
       if (ediConfigData?.id) {
         // Có id thì update
