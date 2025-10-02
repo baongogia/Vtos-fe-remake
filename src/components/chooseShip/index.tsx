@@ -30,6 +30,8 @@ interface InputShipProps extends InputProps {
   disabled?: boolean;
   allowClear?: boolean;
   isBarge?: boolean;
+  onStarClick?: () => void;
+  laneValue?: string;
 }
 
 const InputShip: React.FC<InputShipProps> = ({
@@ -37,6 +39,8 @@ const InputShip: React.FC<InputShipProps> = ({
   disabled,
   allowClear = false,
   isBarge = false,
+  onStarClick,
+  laneValue,
 }) => {
   const t = useTranslations("InputShip");
   const gridRef = useRef<AgGridReact>(null);
@@ -90,8 +94,8 @@ const InputShip: React.FC<InputShipProps> = ({
       //     value: "B",
       //   });
       // }
-      const res = await getModalVessel2(searchFilter, true);
-      const res2 = await getModalVessel2(searchFilter, false);
+      const res = await getModalVessel2(searchFilter, true, isBarge);
+      const res2 = await getModalVessel2(searchFilter, false, isBarge);
       const allData = res.data.data;
       const allData2 = res2.data.data;
       setRowData(allData);
@@ -101,11 +105,37 @@ const InputShip: React.FC<InputShipProps> = ({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isBarge]);
 
   useEffect(() => {
     fetchDataCus();
   }, [fetchDataCus]);
+
+  useEffect(() => {
+    if (laneValue === "*") {
+      setInputValue("*");
+      setSelectedShipData(null);
+    } else if (laneValue) {
+      // find the ship
+      const ship = [...rowData, ...rowDataTab2].find(
+        (s) => s.laneCD === laneValue
+      );
+      if (ship) {
+        setSelectedShipData(ship);
+        setInputValue(
+          `${ship.shipCD} - ${ship.vessel?.shipName || ""}/${ship.imVoy}/${
+            ship.exVoy
+          }`
+        );
+      } else {
+        setInputValue("");
+        setSelectedShipData(null);
+      }
+    } else {
+      setInputValue("");
+      setSelectedShipData(null);
+    }
+  }, [laneValue, rowData, rowDataTab2]);
 
   useEffect(() => {
     return () => {
@@ -265,75 +295,92 @@ const InputShip: React.FC<InputShipProps> = ({
 
   return (
     <div className="modalChooseShip">
-      <div className="ship-input-wrapper">
-        {selectedShipData ? (
-          <div className="ship-info-input" onClick={showModal}>
-            <div className="ship-info-content">
-              <div className="ship-main-info">
-                <AiOutlineEnvironment className="ship-icon" />
-                <span className="ship-primary">
-                  {selectedShipData.shipCD} -{" "}
-                  {selectedShipData.vessel?.shipName}
-                </span>
-              </div>
-              <div className="ship-details">
-                <span className="detail-text">
-                  {selectedShipData.shipYear} • {selectedShipData.shipVoy} •{" "}
-                  {selectedShipData.imVoy}/{selectedShipData.exVoy}
-                </span>
-                {selectedShipData.berthDate && (
-                  <span className="detail-text">
-                    • {formatDateTime(selectedShipData.berthDate)}
+      <div style={{ display: "flex", alignItems: "center" }}>
+        <div className="ship-input-wrapper" style={{ flex: 1 }}>
+          {selectedShipData ? (
+            <div className="ship-info-input" onClick={showModal}>
+              <div className="ship-info-content">
+                <div className="ship-main-info">
+                  <AiOutlineEnvironment className="ship-icon" />
+                  <span className="ship-primary">
+                    {selectedShipData.shipCD} -{" "}
+                    {selectedShipData.vessel?.shipName}
                   </span>
-                )}
+                </div>
+                <div className="ship-details">
+                  <span className="detail-text">
+                    {selectedShipData.shipYear} • {selectedShipData.shipVoy} •{" "}
+                    {selectedShipData.imVoy}/{selectedShipData.exVoy}
+                  </span>
+                  {selectedShipData.berthDate && (
+                    <span className="detail-text">
+                      • {formatDateTime(selectedShipData.berthDate)}
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              {allowClear && (
-                <IoCloseCircle
-                  className="clear-icon"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleClear();
-                  }}
-                  style={{ color: "#ff4d4f", cursor: "pointer" }}
-                />
-              )}
-              <MdChangeCircle className="change-icon" />
-            </div>
-          </div>
-        ) : (
-          <Input
-            placeholder={isBarge ? t("selectBarge") : t("selectShip")}
-            value={inputValue}
-            className="input-container"
-            onClick={showModal}
-            onChange={handleInputChange}
-            prefix={<AiOutlineEnvironment style={{ color: "#efb008" }} />}
-            suffix={
               <div
                 style={{ display: "flex", alignItems: "center", gap: "8px" }}
               >
-                {allowClear && inputValue && (
+                {allowClear && (
                   <IoCloseCircle
-                    size={16}
-                    style={{ color: "#ff4d4f", cursor: "pointer" }}
+                    className="clear-icon"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleClear();
                     }}
+                    style={{ color: "#ff4d4f", cursor: "pointer" }}
                   />
                 )}
-                <MdChangeCircle
-                  size={20}
-                  style={{ color: "#efb008" }}
-                  onClick={showModal}
-                />
+                <MdChangeCircle className="change-icon" />
               </div>
-            }
-            disabled={disabled}
-            allowClear={false} // Disable default allowClear to use custom implementation
-          />
+            </div>
+          ) : (
+            <Input
+              placeholder={isBarge ? t("selectBarge") : t("selectShip")}
+              value={inputValue}
+              className="input-container"
+              onClick={showModal}
+              onChange={handleInputChange}
+              prefix={<AiOutlineEnvironment style={{ color: "#efb008" }} />}
+              suffix={
+                <div
+                  style={{ display: "flex", alignItems: "center", gap: "8px" }}
+                >
+                  {allowClear && inputValue && (
+                    <IoCloseCircle
+                      size={16}
+                      style={{ color: "#ff4d4f", cursor: "pointer" }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleClear();
+                      }}
+                    />
+                  )}
+                  <MdChangeCircle
+                    size={20}
+                    style={{ color: "#efb008" }}
+                    onClick={showModal}
+                  />
+                </div>
+              }
+              disabled={disabled}
+              allowClear={false} // Disable default allowClear to use custom implementation
+            />
+          )}
+        </div>
+        {onStarClick && (
+          <div
+            style={{
+              marginLeft: "8px",
+              cursor: "pointer",
+              color: "#1890ff",
+              fontWeight: "bold",
+            }}
+            onClick={onStarClick}
+          >
+            [*]
+          </div>
         )}
       </div>
       <Modal

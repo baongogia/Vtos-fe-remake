@@ -457,12 +457,16 @@ export const getModalVessel = (searchFilter: SearchFilter[] = []) => {
 export const getModalVessel2 = (
   searchFilter: SearchFilter[] = [],
   isBeforeArrive: boolean,
+  isBarge?: boolean,
   shipYear?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/om/list-vessel-selected${queryString}`;
   if (isBeforeArrive !== undefined) {
     url += `&isBeforeArrive=${isBeforeArrive}`;
+  }
+  if (isBarge) {
+    url += `&isVessel=${false}`;
   }
   if (shipYear !== undefined) {
     url += `&shipYear=${JSON.stringify(shipYear)}`;
