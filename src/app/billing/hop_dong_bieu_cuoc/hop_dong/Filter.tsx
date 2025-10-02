@@ -31,6 +31,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     const mes = useTranslations("HandleNotion");
     const t = useTranslations("mauBieuCuoc");
     const [form] = Form.useForm<FormValues>();
+    const laneValue = Form.useWatch("lane", form);
     const [templateOptions, setTemplateOptions] = useState<
       { label: string; value: string }[]
     >([]);
@@ -59,8 +60,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         const options = res.data
           .filter((item) => Boolean(Object.keys(item ?? {}).length))
           .map((item) => ({
-            label: (item.templateCode || "").replace("NA", "").trim() || "",
-            value: (item.templateCode || "").replace("NA", "").trim() || "",
+            label: item.templateCode,
+            value: item.templateCode,
           }));
         setOperationOptions(operationOptions);
         onValueData(optionsrTariff);
@@ -79,9 +80,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       (value: string) => {
         if (value) {
           // console.log("Selecting template:", value);
-          const template = templateData.find(
-            (t) => (t.templateCode || "").replace("NA", "").trim() === value
-          );
+          const template = templateData.find((t) => t.templateCode === value);
           // console.log("Found template:", template);
 
           if (template) {
@@ -301,7 +300,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                 <InputShip
                   style={{ width: "100%", height: 36 }}
                   onSelectShip={handleSelectShip}
-                  laneValue={form.getFieldValue("lane")}
+                  laneValue={laneValue}
                   onStarClick={() => {
                     const current = form.getFieldValue("lane");
                     form.setFieldsValue({
