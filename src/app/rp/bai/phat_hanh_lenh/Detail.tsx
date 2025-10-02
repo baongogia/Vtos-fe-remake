@@ -132,7 +132,7 @@ function Detail({
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefsDetails}
-        maxRowsVisible={12}
+        maxRowsVisible={15}
         columnFlex={0}
         gridRef={React.createRef()}
         showSearch={true}
