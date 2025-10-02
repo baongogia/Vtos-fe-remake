@@ -4746,6 +4746,7 @@
     "partner": "Hãng khai thác",
     "chooseTemplate": "Chọn mẫu",
     "chooseOPR": "Hãng khai thác",
+    "autoSendEDIOff": "Tắt gửi EDI tự động",
     "invalidEmail": "Email không hợp lệ",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
