@@ -48,6 +48,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
           label: `${item.cusCD}:${item.cusName}`,
           value: item.cusCD,
         }));
+        operationOptions.unshift({ label: "*", value: "*" });
         const optionsrTariff = (resTariff?.data?.data || []).map(
           (item: any) => ({
             label: item.label,
@@ -77,8 +78,12 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     const handleTemplateChange = useCallback(
       (value: string) => {
         if (value) {
-          console.log("Selecting template:", value);
-          const template = templateData.find((t) => t.templateCode === value);
+          // console.log("Selecting template:", value);
+          const template = templateData.find(
+            (t) => (t.templateCode || "").replace("NA", "").trim() === value
+          );
+          // console.log("Found template:", template);
+
           if (template) {
             const parsedStartDate = dayjs(template.applyDate);
             const parsedEndDate = dayjs(template.expireDate);
@@ -264,6 +269,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   label={t("hinhThucThanhToanLabel")}
                   style={{ width: "100%", height: "36px" }}
                   options={[
+                    { label: "*", value: "*" },
                     {
                       label: "Thu sau",
                       value: "C",
@@ -295,6 +301,13 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                 <InputShip
                   style={{ width: "100%", height: 36 }}
                   onSelectShip={handleSelectShip}
+                  laneValue={form.getFieldValue("lane")}
+                  onStarClick={() => {
+                    const current = form.getFieldValue("lane");
+                    form.setFieldsValue({
+                      lane: current === "*" ? undefined : "*",
+                    });
+                  }}
                 />
               </Form.Item>
             </Col>
