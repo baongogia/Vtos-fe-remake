@@ -760,7 +760,6 @@
     overflow: hidden;
   }
 
-  // Form controls should never exceed container width and auto-resize
   input,
   textarea,
   select,
@@ -774,9 +773,6 @@
     box-sizing: border-box !important;
   }
 
-  // Make templates multi-select wrap tags and grow without overflowing
-
-  // Media elements scale with container
   img,
   video,
   canvas,
@@ -786,7 +782,6 @@
     display: block;
   }
 
-  // Text truncation utility for long labels/content
   .truncate {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1102,5 +1097,18 @@
     border-color: #8d9499;
     color: #0f51a2;
     font-weight: 600;
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
