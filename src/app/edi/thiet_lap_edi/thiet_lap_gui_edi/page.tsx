@@ -33,7 +33,7 @@ import {
 import Title from "antd/es/typography/Title";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FaPlay, FaRegStopCircle } from "react-icons/fa";
+import { FaPlay, FaStop } from "react-icons/fa";
 import { FaEllipsis } from "react-icons/fa6";
 import "./custom.scss";
 import EdiConfigForm from "./components/ediConfigForm";
@@ -1145,7 +1145,7 @@ function EDISubmissionSetup() {
                         >
                           <div className="play-button" onClick={handleEdiAuto}>
                             {autoPlay ? (
-                              <FaRegStopCircle size={20} />
+                              <FaStop size={18} />
                             ) : (
                               <FaPlay size={18} />
                             )}
