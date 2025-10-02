@@ -3,27 +3,33 @@
 import "./style.scss";
 import React, { useCallback, useRef, useState } from "react";
 import LayoutContent from "@/components/layoutContent";
-import { Button, Col, DatePicker, Divider, Form, Row } from "antd";
+import { Button, Card, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import Cselect from "@/components/basicUI/Cselect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { DatePickerProps } from "antd/lib";
-import { RangePickerProps } from "antd/es/date-picker";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { getContainerService } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
-import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { showError, showSuccess } from "@/hooks/useNotification";
 import ContReport from "@/components/report/ContReport";
+import CRangePicker from "@/components/basicUI/CrangePicker";
+import dayjs from "dayjs";
+import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
+import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 function ContainerServices() {
   const gridRef = useRef<AgGridReact>(null);
   const [form] = Form.useForm();
   const t = useTranslations("ContainerServices");
-  const onOk = (
-    value: DatePickerProps["value"] | RangePickerProps["value"]
-  ) => {
-    console.log("onOk: ", value);
-  };
+  const [rowData, setRowData] = useState<any[]>([]);
+  const [fullData, setFullData] = useState<any>({ sumCont: {} });
+const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
 
   const [sizeCheckboxes, setSizeCheckboxes] = useState({
     all: false,
@@ -130,273 +136,6 @@ function ContainerServices() {
     { headerName: t("sealNumber2"), field: "soNiemChi2" },
   ];
 
-  const rowData = [
-    {
-      container: "TDTU6704433",
-      hangKhaiThac: "DHL1",
-      kichCo: "40RF",
-      kichCoISO: "45R0",
-      huong: "IMPORT",
-      trongLuong: 4.6,
-      loaiHang: "EMPTY REEFER",
-      hangHoa: "",
-      chuHang: "0100100373",
-      soLenh: "2310160003",
-      phuongAn: "CUỐC PTI",
-      ngayHoanTat: "16/10/2023 3:06:31 CH",
-      modifiedBy: "CHIENNV",
-      soVanDon: "",
-      soBooking: "",
-      hangNoiNgoai: "HÀNG NGOẠI",
-      soHoaDon: "DR/2023/000089",
-      httt: "THU NGAY",
-      viTriBai: "",
-      soNiemChi: "213217048",
-      soNiemChi1: "",
-      soNiemChi2: "",
-    },
-    {
-      container: "HMMU2103245",
-      hangKhaiThac: "HMM",
-      kichCo: "20DC",
-      kichCoISO: "22G0",
-      huong: "IMPORT",
-      trongLuong: 29.25,
-      loaiHang: "GENERAL",
-      hangHoa: "SOSA",
-      chuHang: "0105006947",
-      soLenh: "2310040007",
-      phuongAn: "KIỂM HÓA",
-      ngayHoanTat: "04/10/2023 10:40:29 SA",
-      modifiedBy: "ANHNV",
-      soVanDon: "HDMUNKGA513464",
-      soBooking: "",
-      hangNoiNgoai: "HÀNG NGOẠI",
-      soHoaDon: "K23THA31",
-      httt: "THU NGAY",
-      viTriBai: "",
-      soNiemChi: "70263",
-      soNiemChi1: "T-0004720",
-      soNiemChi2: "",
-    },
-    {
-      container: "YMLU5327155",
-      hangKhaiThac: "OBS",
-      kichCo: "40RF",
-      kichCoISO: "45R0",
-      huong: "STORAGE EMP",
-      trongLuong: 5.0,
-      loaiHang: "EMPTY REEFER",
-      hangHoa: "",
-      chuHang: "0105006947",
-      soLenh: "2310160004",
-      phuongAn: "CUỐC PTI",
-      ngayHoanTat: "16/10/2023 12:39:06 SA",
-      modifiedBy: "CHIENNV",
-      soVanDon: "",
-      soBooking: "",
-      hangNoiNgoai: "HÀNG NỘI",
-      soHoaDon: "DR/2023/000090",
-      httt: "THU NGAY",
-      viTriBai: "",
-      soNiemChi: "",
-      soNiemChi1: "",
-      soNiemChi2: "",
-    },
-    {
-      container: "TCNU7579060",
-      hangKhaiThac: "YML",
-      kichCo: "40HC",
-      kichCoISO: "45G0",
-      huong: "IMPORT",
-      trongLuong: 15.0,
-      loaiHang: "GENERAL",
-      hangHoa: "TFC",
-      chuHang: "0200508975-003",
-      soLenh: "2310130001",
-      phuongAn: "KIỂM HÓA",
-      ngayHoanTat: "13/10/2023 8:23:21 SA",
-      modifiedBy: "ANHNV",
-      soVanDon: "YMLUZ580049775",
-      soBooking: "",
-      hangNoiNgoai: "HÀNG NGOẠI",
-      soHoaDon: "K23THA43",
-      httt: "THU NGAY",
-      viTriBai: "",
-      soNiemChi: "70263",
-      soNiemChi1: "",
-      soNiemChi2: "",
-    },
-    {
-      container: "YMLU5327155",
-      hangKhaiThac: "OBS",
-      kichCo: "40RF",
-      kichCoISO: "45R0",
-      huong: "STORAGE EMP",
-      trongLuong: 5.0,
-      loaiHang: "EMPTY REEFER",
-      hangHoa: "",
-      chuHang: "0105006947",
-      soLenh: "2310160004",
-      phuongAn: "CUỐC PTI",
-      ngayHoanTat: "16/10/2023 12:39:06 SA",
-      modifiedBy: "CHIENNV",
-      soVanDon: "",
-      soBooking: "",
-      hangNoiNgoai: "HÀNG NỘI",
-      soHoaDon: "DR/2023/000090",
-      httt: "THU NGAY",
-      viTriBai: "",
-      soNiemChi: "",
-      soNiemChi1: "",
-      soNiemChi2: "",
-    },
-    {
-      container: "TCNU7579060",
-      hangKhaiThac: "YML",
-      kichCo: "40HC",
-      kichCoISO: "45G0",
-      huong: "IMPORT",
-      trongLuong: 15.0,
-      loaiHang: "GENERAL",
-      hangHoa: "TFC",
-      chuHang: "0200508975-003",
-      soLenh: "2310130001",
-      phuongAn: "KIỂM HÓA",
-      ngayHoanTat: "13/10/2023 8:23:21 SA",
-      modifiedBy: "ANHNV",
-      soVanDon: "YMLUZ580049775",
-      soBooking: "",
-      hangNoiNgoai: "HÀNG NGOẠI",
-      soHoaDon: "K23THA43",
-      httt: "THU NGAY",
-      viTriBai: "",
-      soNiemChi: "70263",
-      soNiemChi1: "",
-      soNiemChi2: "",
-    },
-    {
-      container: "YMLU5327155",
-      hangKhaiThac: "OBS",
-      kichCo: "40RF",
-      kichCoISO: "45R0",
-      huong: "STORAGE EMP",
-      trongLuong: 5.0,
-      loaiHang: "EMPTY REEFER",
-      hangHoa: "",
-      chuHang: "0105006947",
-      soLenh: "2310160004",
-      phuongAn: "CUỐC PTI",
-      ngayHoanTat: "16/10/2023 12:39:06 SA",
-      modifiedBy: "CHIENNV",
-      soVanDon: "",
-      soBooking: "",
-      hangNoiNgoai: "HÀNG NỘI",
-      soHoaDon: "DR/2023/000090",
-      httt: "THU NGAY",
-      viTriBai: "",
-      soNiemChi: "",
-      soNiemChi1: "",
-      soNiemChi2: "",
-    },
-    {
-      container: "TCNU7579060",
-      hangKhaiThac: "YML",
-      kichCo: "40HC",
-      kichCoISO: "45G0",
-      huong: "IMPORT",
-      trongLuong: 15.0,
-      loaiHang: "GENERAL",
-      hangHoa: "TFC",
-      chuHang: "0200508975-003",
-      soLenh: "2310130001",
-      phuongAn: "KIỂM HÓA",
-      ngayHoanTat: "13/10/2023 8:23:21 SA",
-      modifiedBy: "ANHNV",
-      soVanDon: "YMLUZ580049775",
-      soBooking: "",
-      hangNoiNgoai: "HÀNG NGOẠI",
-      soHoaDon: "K23THA43",
-      httt: "THU NGAY",
-      viTriBai: "",
-      soNiemChi: "70263",
-      soNiemChi1: "",
-      soNiemChi2: "",
-    },
-    {
-      container: "YMLU5327155",
-      hangKhaiThac: "OBS",
-      kichCo: "40RF",
-      kichCoISO: "45R0",
-      huong: "STORAGE EMP",
-      trongLuong: 5.0,
-      loaiHang: "EMPTY REEFER",
-      hangHoa: "",
-      chuHang: "0105006947",
-      soLenh: "2310160004",
-      phuongAn: "CUỐC PTI",
-      ngayHoanTat: "16/10/2023 12:39:06 SA",
-      modifiedBy: "CHIENNV",
-      soVanDon: "",
-      soBooking: "",
-      hangNoiNgoai: "HÀNG NỘI",
-      soHoaDon: "DR/2023/000090",
-      httt: "THU NGAY",
-      viTriBai: "",
-      soNiemChi: "",
-      soNiemChi1: "",
-      soNiemChi2: "",
-    },
-
-    {
-      container: "TCNU7579060",
-      hangKhaiThac: "YML",
-      kichCo: "40HC",
-      kichCoISO: "45G0",
-      huong: "IMPORT",
-      trongLuong: 15.0,
-      loaiHang: "GENERAL",
-      hangHoa: "TFC",
-      chuHang: "0200508975-003",
-      soLenh: "2310130001",
-      phuongAn: "KIỂM HÓA",
-      ngayHoanTat: "13/10/2023 8:23:21 SA",
-      modifiedBy: "ANHNV",
-      soVanDon: "YMLUZ580049775",
-      soBooking: "",
-      hangNoiNgoai: "HÀNG NGOẠI",
-      soHoaDon: "K23THA43",
-      httt: "THU NGAY",
-      viTriBai: "",
-      soNiemChi: "70263",
-      soNiemChi1: "",
-      soNiemChi2: "",
-    },
-    {
-      container: "TCNU7579060",
-      hangKhaiThac: "YML",
-      kichCo: "40HC",
-      kichCoISO: "45G0",
-      huong: "IMPORT",
-      trongLuong: 15.0,
-      loaiHang: "GENERAL",
-      hangHoa: "TFC",
-      chuHang: "0200508975-003",
-      soLenh: "2310130001",
-      phuongAn: "KIỂM HÓA",
-      ngayHoanTat: "13/10/2023 8:23:21 SA",
-      modifiedBy: "ANHNV",
-      soVanDon: "YMLUZ580049775",
-      soBooking: "",
-      hangNoiNgoai: "HÀNG NGOẠI",
-      soHoaDon: "K23THA43",
-      httt: "THU NGAY",
-      viTriBai: "",
-      soNiemChi: "70263",
-      soNiemChi1: "",
-      soNiemChi2: "",
-    },
-  ];
   const fetchData = async (
     fromDate: string,
     toDate: string,
@@ -419,20 +158,22 @@ function ContainerServices() {
         paymentType
       );
       const data = res.data.data;
-      console.log("Data: ", data);
+      setRowData(data);
+      setFullData(res.data.sumCont);
+
       showSuccess(t("fetchSuccess"));
     } catch (error: any) {
       showError(error.message);
     }
   };
   const onFinish = (values: any) => {
-    if (!values.dateRange) {
-      showWarning(t("pleaseSelectDate"));
-      return;
-    } else {
-      // Date
-      const startDate = values.dateRange[0].toISOString();
-      const endDate = values.dateRange[1].toISOString();
+    // if (!values.dateRange) {
+    //   showWarning(t("pleaseSelectDate"));
+    //   return;
+    // } else {
+    //   // Date
+       const fromDate = startDate ? dayjs(startDate).toISOString() : "";
+          const toDate = endDate ? dayjs(endDate).toISOString() : "";
       // Size
       const selectedSizes = Object.keys(sizeCheckboxes).filter(
         (key) => sizeCheckboxes[key as keyof SizeCheckboxes]
@@ -446,8 +187,8 @@ function ContainerServices() {
       }
 
       fetchData(
-        startDate,
-        endDate,
+        fromDate,
+        toDate,
         values.operationCode,
         selectedSizes,
         values.isLocal,
@@ -455,7 +196,7 @@ function ContainerServices() {
         values.containerClass,
         selectedPaymentTypes.join(",")
       );
-    }
+    // }
   };
 
   const onFilterTextBoxChanged = useCallback(() => {
@@ -467,78 +208,77 @@ function ContainerServices() {
 
   return (
     <LayoutContent
-      layoutType={9}
-      option={{
-        hideContent: 3,
-      }}
+      layoutType={5}
+      option={{ sizeAdjust: [3, 7] }}
       content1={
-        <Form form={form} onFinish={onFinish}>
-          <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
-            <Col span={4}>
-              <Form.Item name="dateRange" style={{ margin: 0 }}>
-                <DatePicker.RangePicker
-                  placeholder={[t("startDate"), t("endDate")]}
-                  showTime={{ format: "HH:mm" }}
-                  format="YYYY-MM-DD HH:mm"
-                  onChange={(dateString) => {
-                    console.log("Formatted Selected Time: ", dateString);
+        <Form
+          form={form}
+          onFinish={onFinish}
+          initialValues={{
+            filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+          }}
+        >
+          <Row style={{ display: "flex", alignItems: "center" }} gutter={[12, 12]}>
+            <Col span={24}>
+              <Form.Item name="filterDateRange" style={{ margin: 0 }}>
+                <CRangePicker
+                  placeholder={[t("timeIn"), t("timeOut")]}
+                  className="input-field"
+                  onChange={(dates) => {
+                    if (dates && dates[0] && dates[1]) {
+                      // Lấy giá trị timeIn và timeOut dưới dạng ISO string
+                      setStartDate(dates[0]);
+                      setEndDate(dates[1]);
+                    } else {
+                      setStartDate(null);
+                      setEndDate(null);
+                    }
                   }}
-                  onOk={onOk}
                   style={{ width: "100%", height: "36px" }}
                 />
               </Form.Item>
             </Col>
-
-            <Col className="gutter-row" span={0.5}>
-              <Divider
-                type="vertical"
-                style={{
-                  height: 100,
-                  margin: 0,
-                }}
-              />
+            <Col span={12}>
+              <Form.Item name="operationCode" style={{ margin: 0 }}>
+                <CoperatorSelect className="full" label={t("operator")} isOpr></CoperatorSelect>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="isLocal" style={{ margin: 0 }}>
+                <CLFSelect
+                  className="full"
+                  label={t("domestic/foreign")}
+                ></CLFSelect>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="cjModeCode" style={{ margin: 0 }}>
+                <CSolutionSelect className="full" label={t("option")}></CSolutionSelect>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="containerClass" style={{ margin: 0 }}>
+                <CntrClassSelect className="full" label={t("direction")}></CntrClassSelect>
+              </Form.Item>
             </Col>
 
-            <Col span={7}>
-              <Row gutter={[12, 12]}>
-                <Col span={12}>
-                  <Form.Item name="operationCode" style={{ margin: 0 }}>
-                    <Cselect className="full" label={t("operator")}></Cselect>
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item name="isLocal" style={{ margin: 0 }}>
-                    <Cselect
-                      className="full"
-                      label={t("domestic/foreign")}
-                    ></Cselect>
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item name="cjModeCode" style={{ margin: 0 }}>
-                    <Cselect className="full" label={t("option")}></Cselect>
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item name="containerClass" style={{ margin: 0 }}>
-                    <Cselect className="full" label={t("direction")}></Cselect>
-                  </Form.Item>
-                </Col>
-              </Row>
-            </Col>
-
-            <Col className="gutter-row" span={0.5}>
-              <Divider
-                type="vertical"
-                style={{
-                  height: 100,
-                  margin: 0,
-                }}
-              />
-            </Col>
-
-            <Col style={{ alignSelf: "flex-start" }} span={2}>
+<Card
+              style={{
+                width: "100%",
+                borderWidth: 2,
+                overflowY: "auto",
+                border: "1px solid #d9d9d9",
+                borderRadius: "8px",
+                margin: "0px 6px",
+                padding: "12px",
+              }}
+            >
+              <Form.Item name="cjModeCode" style={{ margin: 0 }}>
+                <Row gutter={12}>
+            <Col span={12}>
               <p style={{ fontWeight: 600, marginBottom: 8 }}>{t("size")}</p>
+              </Col>
+                                <Col span={12} style={{ textAlign: "left" }}>
               <CcheckBox
                 className="custom-checkbox"
                 checked={sizeCheckboxes.all}
@@ -548,7 +288,7 @@ function ContainerServices() {
               </CcheckBox>
             </Col>
 
-            <Col style={{ transform: "translateX(-30px)" }} span={5}>
+            <Col span={24}>
               <Row gutter={[12, 4]}>
                 <Col span={8}>
                   <CcheckBox
@@ -606,22 +346,12 @@ function ContainerServices() {
                 </Col>
               </Row>
             </Col>
+            </Row>
+                          </Form.Item>
+                        </Card>
 
-            <Col
-              style={{ transform: "translateX(-30px)" }}
-              className="gutter-row"
-              span={0.5}
-            >
-              <Divider
-                type="vertical"
-                style={{
-                  height: 100,
-                  margin: 0,
-                }}
-              />
-            </Col>
 
-            <Col style={{ alignSelf: "flex-start" }} span={5}>
+            <Col style={{ alignSelf: "flex-start" }} span={24}>
               <Row gutter={[12, 4]}>
                 <Col style={{ marginBottom: 8 }} span={24}>
                   <p style={{ fontWeight: 600 }}>HTTT</p>
@@ -656,7 +386,7 @@ function ContainerServices() {
               </Row>
             </Col>
             <Col
-              style={{ display: "flex", justifyContent: "flex-end" }}
+              style={{ display: "flex", justifyContent: "center" }}
               span={24}
             >
               <Button
@@ -672,7 +402,6 @@ function ContainerServices() {
                   color: "#EFB008",
                   whiteSpace: "nowrap",
                   flexShrink: 0,
-                  width: "8%",
                 }}
               >
                 <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
@@ -686,7 +415,7 @@ function ContainerServices() {
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
-            maxRowsVisible={12}
+            maxRowsVisible={15}
             columnFlex={0}
             gridRef={React.createRef()}
             showSearch={true}
@@ -697,45 +426,10 @@ function ContainerServices() {
             }}
           />
           <ContReport
-            fullData={{
-              totalContainers: 100,
-              totalTeu: 100,
-              totalWeight: 100,
-            }}
+            fullData={fullData}
             hiddenItems={["20r", "40r", "45r"]}
           />
         </div>
-      }
-      content3={
-        <Row gutter={[12, 12]}>
-          <Col span={11}>
-            <p style={{ fontWeight: 600 }}>20 F: 1</p>
-          </Col>
-          <Col span={11}>
-            <p style={{ fontWeight: 600 }}>20 E: 0</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalContainers")}: 4</p>
-          </Col>
-          <Col span={11}>
-            <p style={{ fontWeight: 600 }}>20 F: 1</p>
-          </Col>
-          <Col span={11}>
-            <p style={{ fontWeight: 600 }}>20 F: 1</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalTEU")}: 4</p>
-          </Col>
-          <Col span={11}>
-            <p style={{ fontWeight: 600 }}>20 F: 1</p>
-          </Col>
-          <Col span={11}>
-            <p style={{ fontWeight: 600 }}>20 F: 1</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalWeight")}: 4</p>
-          </Col>
-        </Row>
       }
     />
   );
