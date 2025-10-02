@@ -33,7 +33,7 @@ import {
 import Title from "antd/es/typography/Title";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FaPause, FaPlay } from "react-icons/fa";
+import { FaPlay, FaStop } from "react-icons/fa";
 import { FaEllipsis } from "react-icons/fa6";
 import "./custom.scss";
 import EdiConfigForm from "./components/ediConfigForm";
@@ -1138,10 +1138,14 @@ function EDISubmissionSetup() {
                   <div className="play-button-container">
                     <Row gutter={12} wrap align="middle">
                       <Col xs={24} sm={4} md={2}>
-                        <Tooltip title={t("autoSendEDI")}>
+                        <Tooltip
+                          title={
+                            autoPlay ? t("autoSendEDIOff") : t("autoSendEDI")
+                          }
+                        >
                           <div className="play-button" onClick={handleEdiAuto}>
                             {autoPlay ? (
-                              <FaPause size={18} />
+                              <FaStop size={18} />
                             ) : (
                               <FaPlay size={18} />
                             )}
