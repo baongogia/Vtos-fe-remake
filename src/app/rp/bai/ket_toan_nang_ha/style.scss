@@ -1,0 +1,40 @@
+.handlingReconciliation_area {
+  .ant-form-item {
+    margin-bottom: 0px !important;
+  }
+
+  .cont-report {
+    position: absolute;
+    top: 0px;
+    right: 178px;
+  }
+
+  .handlingReconciliation_area-ct2 {
+    position: relative;
+    height: 100%
+  }
+}
+
+@media screen and (max-width: 1567px) {
+  .handlingReconciliation_area-ct2 {
+    padding-top: 50px;
+
+    .cont-report {
+      position: absolute;
+      top: 0px;
+      right: 0px;
+    }
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .handlingReconciliation_area-ct2 {
+    padding-top: 134px;
+
+    .cont-report {
+      position: absolute;
+      top: 0px;
+      right: 0px;
+    }
+  }
+}

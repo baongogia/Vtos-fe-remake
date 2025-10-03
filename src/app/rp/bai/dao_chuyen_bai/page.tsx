@@ -3,7 +3,7 @@
 import LayoutContent from "@/components/layoutContent";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import "./style.scss";
-import { Button, Col, Divider, Form, Radio, Row } from "antd";
+import { Button, Card, Col, Divider, Form, Radio, Row } from "antd";
 import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -82,8 +82,6 @@ function YardTransferOperations() {
     }
   };
 
-
-
   const onFinish = (values: FormValues) => {
     const fromDate = startDate ? dayjs(startDate).toISOString() : "";
     const toDate = endDate ? dayjs(endDate).toISOString() : "";
@@ -100,19 +98,19 @@ function YardTransferOperations() {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { headerName: t("container"), field: "containerNo" },
-      { headerName: t("operator"), field: "operationCode" },
-      { headerName: t("ISO size"), field: "isoSizeType" },
-      { headerName: t("fullEmpty"), field: "status" },
-      { headerName: t("direction"), field: "containerClass" },
-      { headerName: t("jobType"), field: "cYardJob" },
-      { headerName: t("fromPosition"), field: "oldYardPos" },
-      { headerName: t("toPosition"), field: "yardPosistion" },
-      { headerName: t("shipYearTrip"), field: "shipValue" },
-      { headerName: t("yardCrane"), field: "equPre" },
-      { headerName: t("tractor"), field: "ctractor" },
-      { headerName: t("completionDate"), field: "fdate" },
-      { headerName: t("note"), field: "note" },
+      { headerName: t("container"), field: "containerNo", editable: false },
+      { headerName: t("operator"), field: "operationCode", editable: false },
+      { headerName: t("ISO size"), field: "isoSizeType", editable: false },
+      { headerName: t("fullEmpty"), field: "status", editable: false },
+      { headerName: t("direction"), field: "containerClass", editable: false },
+      { headerName: t("jobType"), field: "cYardJob", editable: false },
+      { headerName: t("fromPosition"), field: "oldYardPos", editable: false },
+      { headerName: t("toPosition"), field: "yardPosistion", editable: false },
+      { headerName: t("shipYearTrip"), field: "shipValue", editable: false },
+      { headerName: t("yardCrane"), field: "equPre", editable: false },
+      { headerName: t("tractor"), field: "ctractor", editable: false },
+      { headerName: t("completionDate"), field: "fdate", editable: false },
+      { headerName: t("note"), field: "note", editable: false },
     ],
     [t]
   );
@@ -126,7 +124,8 @@ function YardTransferOperations() {
   return (
     <div className="yardTransferOperations-area">
       <LayoutContent
-        layoutType={3}
+        layoutType={5}
+        option={{ sizeAdjust: [3, 7] }}
         content1={
           <Form
             form={form}
@@ -136,8 +135,8 @@ function YardTransferOperations() {
               yardJob: "CUNGBAY",
             }}
           >
-            <Row style={{ display: "flex", alignItems: "center" }} gutter={12}>
-              <Col style={{ width: "100%" }}>
+            <Row gutter={[12, 12]}>
+              <Col span={24}>
                 <Form.Item name="filterDateRange">
                   <CRangePicker
                     label={[t("fromday"), t("toDate")]}
@@ -157,7 +156,7 @@ function YardTransferOperations() {
                 </Form.Item>
               </Col>
 
-              <Col style={{ width: "100%" }}>
+              <Col span={24}>
                 <Form.Item name="operationCode">
                   <CoperatorSelect
                     style={{ width: "100%", height: 36 }}
@@ -166,7 +165,7 @@ function YardTransferOperations() {
                   />
                 </Form.Item>
               </Col>
-              <Col style={{ width: "100%" }}>
+              <Col span={24}>
                 <Form.Item style={{ margin: 0 }} name="isoSizeType">
                   <Cselect
                     label={t("size")}
@@ -183,7 +182,7 @@ function YardTransferOperations() {
                   />
                 </Form.Item>
               </Col>
-              <Col style={{ width: "100%" }}>
+              <Col span={24}>
                 <Form.Item name="fullEmpty">
                   <CFESelect
                     style={{ width: "100%", height: 36 }}
@@ -192,30 +191,33 @@ function YardTransferOperations() {
                 </Form.Item>
               </Col>
 
-              <Col className="gutter-row" span={0.5}>
-                <Divider
-                  type="vertical"
-                  style={{
-                    height: 36,
-                    margin: 0,
-                  }}
-                />
-              </Col>
-
-              <Col style={{ width: "max-content", display: "flex", flexDirection: "column" }} >
+              <Card
+                style={{
+                  width: "100%",
+                  borderWidth: 2,
+                  maxHeight: 200,
+                  overflowY: "auto",
+                  border: "1px solid #d9d9d9",
+                  borderRadius: "8px",
+                  margin: "0px 6px",
+                  display: "flex",
+                  gap: "12px"
+                  // flexDirection: "column"
+                }}
+              >
                 <div style={{ width: "max-content" }}>
                   <p style={{ fontWeight: 600 }}>
                     {t("transferType")}
                   </p>
                 </div>
-                <Form.Item name="yardJob" style={{ margin: 0, width: "max-content" }}>
+                <Form.Item name="yardJob" style={{ margin: 0, width: "100%" }}>
                   <Radio.Group style={{ display: "flex", gap: 10 }} >
                     <Radio value={"CUNGBAY"}>{t("sameBAY")}</Radio>
                     <Radio value={"KHACBAY"}>{t("differentBAY")}</Radio>
                   </Radio.Group>
                 </Form.Item>
-              </Col>
-              <Col>
+              </Card>
+              <Col span={24} style={{ textAlign: "center" }}>
                 <Button
                   className="btn-query"
                   htmlType="submit"
