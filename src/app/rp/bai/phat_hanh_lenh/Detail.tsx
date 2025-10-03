@@ -71,7 +71,7 @@ function Detail({
               showError(msg);
       }
     }
-  }, [filter, mes]);
+  }, [filter, mes, t]);
 
   const columnDefsDetails = [
     { headerName: t("containerNumber"), field: "containerNo", editable: false },

@@ -1549,7 +1549,7 @@ export const getContainerService = (
   fromDate: string,
   toDate: string,
   operationCode?: string,
-  isoSizeType?: Array<string>,
+  isoSizeType?: string[],
   isLocal?: string,
   cjModeCode?: string,
   containerClass?: string,
@@ -1565,8 +1565,8 @@ export const getContainerService = (
   if (operationCode) {
     url += `&operationCode=${operationCode}`;
   }
-  if (isoSizeType) {
-    url += `&isoSizeType=${isoSizeType}`;
+  if (isoSizeType !== undefined && isoSizeType.length > 0) {
+    url += (url ? "&" : "") + isoSizeType.map((id) => `isoSizeType=${id}`).join("&");
   }
   if (cjModeCode) {
     url += `&cjModeCode=${cjModeCode}`;

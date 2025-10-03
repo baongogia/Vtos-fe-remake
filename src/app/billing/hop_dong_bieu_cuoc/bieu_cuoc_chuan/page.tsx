@@ -112,6 +112,13 @@ export default function HopDongPage() {
           allJobType: true,
         }
       );
+      // Ensure a default wildcard option is present for deliveryMode
+      setDeliveryModeOptions((prev) => {
+        // Avoid duplicating if already present
+        const hasWildcard = prev?.some((o) => o?.value === "*");
+        if (hasWildcard) return prev;
+        return [{ label: "*", value: "*" }, ...(prev || [])];
+      });
     } catch (error) {
       console.error("Error fetching data:", error);
     }

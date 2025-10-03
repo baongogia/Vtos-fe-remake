@@ -162,7 +162,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
         {" "}
         <Form form={form} onFinish={onFinish} className="form-container">
           <Row gutter={[12, 16]}>
-            <Col span={6}>
+            <Col span={12}>
               <Form.Item name="template">
                 <Cselect
                   allowClear
@@ -180,28 +180,6 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                 <CInputLabel
                   label={t("tenHopDongLabel")}
                   style={{ width: "100%", height: 36 }}
-                />
-              </Form.Item>
-            </Col>
-
-            {/* Hãng khai thác */}
-            <Col span={6}>
-              <Form.Item
-                name="operationCode"
-                rules={[
-                  { required: true, message: "Hãng khai thác là bắt buộc" },
-                ]}
-              >
-                <Cselect
-                  allowClear
-                  label={
-                    <>
-                      {t("hangKhaiThacLabel")}
-                      <span style={{ color: "red", marginLeft: "4px" }}>*</span>
-                    </>
-                  }
-                  style={{ width: "100%", height: "36px" }}
-                  options={operationOptions}
                 />
               </Form.Item>
             </Col>
@@ -224,7 +202,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                 />
               </Form.Item>
             </Col>
-            <Col span={6}>
+            <Col span={4}>
               <Form.Item
                 name="dateRange"
                 rules={[
@@ -260,8 +238,30 @@ const Filter = forwardRef<FilterRef, FilterProps>(
               </Form.Item>
             </Col>
 
+            {/* Hãng khai thác */}
+            <Col span={4}>
+              <Form.Item
+                name="operationCode"
+                rules={[
+                  { required: true, message: "Hãng khai thác là bắt buộc" },
+                ]}
+              >
+                <Cselect
+                  allowClear
+                  label={
+                    <>
+                      {t("hangKhaiThacLabel")}
+                      <span style={{ color: "red", marginLeft: "4px" }}>*</span>
+                    </>
+                  }
+                  style={{ width: "100%", height: "36px" }}
+                  options={operationOptions}
+                />
+              </Form.Item>
+            </Col>
+
             {/* Hình thức thanh toán */}
-            <Col span={6}>
+            <Col span={4}>
               <Form.Item name="paymentType">
                 <Cselect
                   allowClear

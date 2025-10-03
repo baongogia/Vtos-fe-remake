@@ -525,8 +525,8 @@ function YardStorageReport() {
                     alignItems: "center",
                   }}
                 >
-                  <h4 style={{ width: "20%" }}>{t("isLocal")}</h4>
-                  <Form.Item name="isLocal" style={{ margin: 0, width: "80%" }}>
+                  <h4 style={{ width: "100%" }}>{t("isLocal")}</h4>
+                  <Form.Item name="isLocal" style={{ margin: 0, width: "100%" }}>
                     <Radio.Group
                       style={{
                         display: "flex",
@@ -553,8 +553,8 @@ function YardStorageReport() {
                     alignItems: "center",
                   }}
                 >
-                  <h4 style={{ width: "20%" }}>{t("status")}</h4>
-                  <Form.Item name="fe" style={{ margin: 0, width: "80%" }}>
+                  <h4 style={{ width: "100%" }}>{t("status")}</h4>
+                  <Form.Item name="fe" style={{ margin: 0, width: "100%" }}>
                     <Radio.Group
                       style={{
                         display: "flex",
