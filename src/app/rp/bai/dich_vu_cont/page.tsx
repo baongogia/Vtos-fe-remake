@@ -208,7 +208,7 @@ function ContainerServices() {
   }, []);
 
   return (
-    <div className="containerServices-area">
+    <div className="containerServices_area">
       <LayoutContent
         layoutType={5}
         option={{ sizeAdjust: [3, 7] }}
@@ -426,7 +426,7 @@ function ContainerServices() {
           </Form>
         }
         content2={
-          <div style={{ position: "relative", height: "100%" }}>
+          <div className="containerServices_area-ct2" style={{  }}>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
