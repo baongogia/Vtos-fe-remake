@@ -666,6 +666,9 @@ function EDISubmissionSetup() {
         privateKeyDic: "",
       });
 
+      // Clear selected files
+      setSelectedFiles({});
+
       // Then apply values from the selected row
       form.setFieldsValue({
         ftpHost: detailedData?.ftpServer ?? "",
@@ -1167,17 +1170,23 @@ function EDISubmissionSetup() {
                         width: "100%",
                       }}
                     >
-                      <Input
-                        placeholder="Chọn file private key"
-                        value={selectedFiles.secretKey?.name || ""}
-                        style={{
-                          flex: 1,
-                          minWidth: 0,
-                          maxWidth: "calc(100% - 120px)",
-                          border: "1px solid #d9d9d9",
-                        }}
-                        disabled
-                      />
+                      <Form.Item
+                        name="privateKeyDic"
+                        className="custom-form-item"
+                        style={{ margin: 0, flex: 1 }}
+                      >
+                        <Input
+                          placeholder="Chọn file private key"
+                          value={selectedFiles.secretKey?.name || ""}
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            maxWidth: "calc(100% - 120px)",
+                            border: "1px solid #d9d9d9",
+                          }}
+                          disabled
+                        />
+                      </Form.Item>
                       <Button
                         type="primary"
                         icon={<FaEllipsis />}
