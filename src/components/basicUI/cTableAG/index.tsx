@@ -2878,7 +2878,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
                 position: "absolute",
                 top: `${fillHandlePosition.top}px`,
                 left: `${fillHandlePosition.left}px`,
-                zIndex: 1001,
                 cursor: "crosshair",
                 transform: "translate3d(0, 0, 0)",
                 willChange: "transform",

@@ -79,9 +79,19 @@ export const updatePartnersList = (data: dtoPartnersList[]) => {
   });
 };
 
-export const updateEdiSendConfig = (data: dtoEdiSendConfig[]) => {
-  return api.put(`/v1/edi/thiet-lap-gui-edi/thiet-lap-gui-edi`, {
-    payload: data,
+export const updateEdiSendConfig = (
+  data: dtoEdiSendConfig[],
+  privateKeyFile?: File
+) => {
+  const formData = new FormData();
+  formData.append("payload", JSON.stringify(data));
+  if (privateKeyFile) {
+    formData.append("privateKeyFile", privateKeyFile);
+  }
+  return api.put(`/v1/edi/thiet-lap-gui-edi/thiet-lap-gui-edi`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
   });
 };
 
