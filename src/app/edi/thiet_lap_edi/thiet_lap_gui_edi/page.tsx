@@ -971,7 +971,20 @@ function EDISubmissionSetup() {
       await updateEdiSendConfig(payload, selectedFiles.secretKey);
       showSuccess("Cập nhật thông tin thành công");
       setRefreshTrigger((prev) => prev + 1);
-      await handleRowClick(activeRow);
+      // Cập nhật lại dữ liệu gốc sau khi lưu thành công để không hiện modal xác nhận
+      const newOriginalData = {
+        ftpHost: form.getFieldValue("ftpHost") ?? "",
+        ftpPort: form.getFieldValue("ftpPort") ?? "",
+        ftpUsername: form.getFieldValue("ftpUsername") ?? "",
+        ftpPassword: form.getFieldValue("ftpPassword") ?? "",
+        passPhrase: form.getFieldValue("passPhrase") ?? "",
+        folder: form.getFieldValue("folder") ?? "",
+        isSftp: form.getFieldValue("isSftp") ?? false,
+        isPrivateKey: form.getFieldValue("isPrivateKey") ?? false,
+        privateKeyDic: form.getFieldValue("privateKeyDic") ?? "",
+        templateIds: [...selectedTemplateIds],
+      };
+      setOriginalFormData(newOriginalData);
     } catch (error: any) {
       showError(error.response?.data?.message);
     }
@@ -1481,7 +1494,6 @@ function EDISubmissionSetup() {
               margin: 0,
               fontSize: "15px",
               lineHeight: "1.6",
-              color: "#333",
               textAlign: "center",
             }}
           >
