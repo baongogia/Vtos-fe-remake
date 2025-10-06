@@ -1481,7 +1481,6 @@ function EDISubmissionSetup() {
               margin: 0,
               fontSize: "15px",
               lineHeight: "1.6",
-              color: "#333",
               textAlign: "center",
             }}
           >
