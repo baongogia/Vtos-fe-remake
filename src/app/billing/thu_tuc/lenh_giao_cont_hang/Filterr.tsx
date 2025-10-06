@@ -669,6 +669,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                         ? (selectedPayer as PayerData).cusCD || ""
                         : ""
                     }
+                    disabled={disabled}
                   />
                 </Form.Item>
               </Col>

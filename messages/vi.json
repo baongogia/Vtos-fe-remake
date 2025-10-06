@@ -8041,7 +8041,6 @@
     "doiTuongThanhToanLabel": "Đối tượng thanh toán",
     "hinhThucThanhToanLabel": "Hình thức thanh toán",
     "hanhTrinhTauLabel": "Hành trình tàu",
-
     "loaiBieuCuoc": "Loại biểu cước",
     "search": "Tìm kiếm",
     "maBieuCuoc": "Mã biểu cước",
@@ -8165,7 +8164,11 @@
     "all": "Tất cả",
     "type": "Loại Booking",
     "mount": "Số lượng đăng ký",
-    "congCu": "Công cụ"
+    "congCu": "Công cụ",
+    "createBooking": "Tạo Booking",
+    "containerType": "Chọn loại booking",
+    "no-assign": "Không chỉ định",
+    "bookingItems": "Thông tin hãng khai thác"
   },
   "MeasureUnit": {
     "unitCode": "Mã",
@@ -8223,7 +8226,8 @@
     "choose": "Chọn",
     "cancel": "Hủy",
     "selectedCount": "Đã chọn {count} container",
-    "maxSelectReached": "Chỉ được chọn tối đa {count} container."
+    "maxSelectReached": "Chỉ được chọn tối đa {count} container.",
+    "noRowSelected": "Chưa chọn container nào"
   },
   "EDOManagement": {
     "ngayBatDau": "Ngày bắt đầu nhận EDO",

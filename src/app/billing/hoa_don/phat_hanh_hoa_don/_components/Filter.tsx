@@ -46,22 +46,22 @@ function Filter({ setFilter, setFilterAction }: FilterRef) {
   };
 
   const handleSelectPayer = (payer: PayerData) => {
-      form.setFieldsValue({
-        paymentObject: payer?.cusCD,
-        paymentObjectName: payer?.cusName,
-        address: payer?.address,
-      });
-      // setPaymentType(payer?.paymentType === "Thu sau" ? "C" : "M");
-      setSelectedPayer(payer);
-      // setShowFeeGrid(true);
-  
-      // if (onPayerSelected) {
-      //   onPayerSelected(payer);
-      //   onPaymentTypeChanged?.(payer?.paymentType === "Thu sau" ? "C" : "M");
-      // }
-  
-      showSuccess(t("paymentObjectSelected"));
-    };
+    form.setFieldsValue({
+      paymentObject: payer?.cusCD,
+      paymentObjectName: payer?.cusName,
+      address: payer?.address,
+    });
+    // setPaymentType(payer?.paymentType === "Thu sau" ? "C" : "M");
+    setSelectedPayer(payer);
+    // setShowFeeGrid(true);
+
+    // if (onPayerSelected) {
+    //   onPayerSelected(payer);
+    //   onPaymentTypeChanged?.(payer?.paymentType === "Thu sau" ? "C" : "M");
+    // }
+
+    showSuccess(t("paymentObjectSelected"));
+  };
 
   // useEffect(() => {
   //   if (!form) return;
@@ -138,7 +138,9 @@ function Filter({ setFilter, setFilterAction }: FilterRef) {
                         placeholder={["", ""]}
                         style={{ width: "100%", height: "36px" }}
                         format={"DD/MM/YYYY HH:mm:ss"}
-                        value={startDate && endDate ? [startDate, endDate] : null}
+                        value={
+                          startDate && endDate ? [startDate, endDate] : null
+                        }
                         onChange={(dates) => {
                           if (dates && dates[0] && dates[1]) {
                             setStartDate(dates[0]);
@@ -221,11 +223,13 @@ function Filter({ setFilter, setFilterAction }: FilterRef) {
                   <Col span={24}>
                     <Form.Item name="paymentObject">
                       <InputPayer
-                                      onSelectPayer={handleSelectPayer}
-                                      value={
-                                        selectedPayer ? (selectedPayer as PayerData).cusCD || "" : ""
-                                      }
-                                    />
+                        onSelectPayer={handleSelectPayer}
+                        value={
+                          selectedPayer
+                            ? (selectedPayer as PayerData).cusCD || ""
+                            : ""
+                        }
+                      />
                     </Form.Item>
                   </Col>
                 </>

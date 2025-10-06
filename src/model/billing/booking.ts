@@ -28,6 +28,7 @@ export interface CreateAssignBooking {
   pol?: string;
   pod?: string;
   fpod?: string;
+  owner?: string;
   cargoType?: string;
 }
 
