@@ -1196,7 +1196,7 @@ export default function BookingRegistration() {
           type="default"
           onClick={handleOpenAssignBookingModal}
         >
-          <BiPlus size={20} /> Tạo Booking
+          <BiPlus size={20} /> {t("createBooking")}
         </Cbutton>
       </div>
     ),
@@ -1300,7 +1300,7 @@ export default function BookingRegistration() {
             )}
 
             <Modal
-              title="Tạo Booking"
+              title={t("createBooking")}
               open={isAssignBookingModalOpen}
               onCancel={handleCloseAssignBookingModal}
               footer={null}

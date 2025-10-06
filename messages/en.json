@@ -4949,6 +4949,7 @@
   "EDISubmissionSetup": {
     "template": "Template",
     "autoSendEDIOff": "Auto send EDI off",
+    "confirmChange": "Are you sure you want to save these changes before switching to another row?",
     "chooseTemplate": "Choose template",
     "partner": "Partner",
     "chooseOPR": "Choose OPR",
@@ -6204,7 +6205,7 @@
     "cntrNo": "Container Number",
     "commandNo": "Command Number",
     "oprCD": "Operator Code",
-    "status": "Status",
+    "status": "F/E",
     "localSztp": "Local Size",
     "isoSztp": "ISO Size",
     "cargoType": "Cargo Type",
@@ -6234,7 +6235,23 @@
     "pleaseSelectDateRange": "Please select date range",
     "fetchSuccess": "Data fetched successfully!",
     "startDate": "Start date",
-    "endDate": "End date"
+    "endDate": "End date",
+    "all": "All",
+    "SHP": "SHP: Shipping Line / Operator",
+    "SHA": "SHA: Agent",
+    "CNS": "CNS: Shipper",
+    "FWD": "FWD: Forwarder",
+    "TRK": "TRK: Trucking Company",
+    "DIF": "DIF: Others",
+    "liftGateOut": "Lift for gate-out",
+    "dropGateIn": "Drop from gate-in",
+    "barge": "Barge",
+    "truck": "Truck",
+    "haBai": "Yard Drop",
+    "capRong": "Empty Release",
+    "traRong": "Empty Return",
+    "layNguyen": "Full Pickup",
+    "handlingSettlement": "Settlement Confirmation"
   },
   "YardStorageReport": {
     "cntrNo": "Container Number",
@@ -8119,7 +8136,6 @@
     "doiTuongThanhToanLabel": "Payer",
     "hinhThucThanhToanLabel": "Payment Method",
     "hanhTrinhTauLabel": "Ship Voyage",
-
     "loaiBieuCuoc": "Tariff Type",
     "search": "Search",
     "maBieuCuoc": "Tariff Code",
@@ -8200,7 +8216,7 @@
     "status": "Status",
     "bookingNo": "Booking No",
     "oprCd": "Operator",
-    "localSztp": "Local Size Type",
+    "localSztp": "Local Size",
     "isoSztp": "ISO Size Type",
     "quantityRegis": "Registered Quantity",
     "quantityIssued": "Issued Quantity",
@@ -8243,7 +8259,13 @@
     "all": "All",
     "type": "Type Booking",
     "mount": "Quantily",
-    "congCu": "Tool"
+    "congCu": "Tool",
+    "oprCD": "OPR CODE",
+    "fpod": "Fpod",
+    "createBooking": "Create Booking",
+    "containerType": "Container Type",
+    "no-assign": "No Assign",
+    "bookingItems": "Info Opr"
   },
   "MeasureUnit": {
     "unitCode": "Code",
@@ -8615,5 +8637,17 @@
     "transferPort": "Transshipment Port",
     "deliveryPort": "Delivery Port",
     "pleaseSelectShip": "Please select a vessel!"
+  },
+  "InputCont": {
+    "contAmount": "Cont Amount",
+    "cntrNo": "Container No",
+    "viTriBai": "Posion Yard",
+    "sealNo": "Seal No",
+    "cmStatus": "CmStatus",
+    "note": "Note",
+    "noRowSelected": "No Row Selected",
+    "contList": "Cont List",
+    "choose": "Choose",
+    "cancel": "Cancel"
   }
 }

@@ -421,6 +421,7 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
             expDate: expDate,
             bookingNo: String(values.bookingNo ?? ""),
             bookAmount: item.bookAmount,
+            shipName: values.owner ?? "",
             oprCode: item.oprCode || selectedOpr,
             isoSztp: item.isoSztp,
             localSztp: item.localSztp,
@@ -431,8 +432,6 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
           };
 
           if (selectedShip) {
-            if (selectedShip.vessel?.shipName)
-              payload.shipName = selectedShip.vessel.shipName;
             if (selectedShip.shipCD) payload.shipCode = selectedShip.shipCD;
             if (selectedShip.shipYear) payload.shipYear = selectedShip.shipYear;
             if (selectedShip.shipVoy) payload.shipVoy = selectedShip.shipVoy;
@@ -637,13 +636,13 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
                 level={5}
                 style={{ margin: 0, color: "#0078d7" }}
               >
-                Chọn loại booking
+                {t("containerType")}
               </Typography.Title>
               <Form.Item name="containerType" initialValue="assign">
                 <Segmented
                   options={[
-                    { label: "Chỉ định", value: "assign" },
-                    { label: "Không chỉ định", value: "no-assign" },
+                    { label: t("assign"), value: "assign" },
+                    { label: t("no-assign"), value: "no-assign" },
                   ]}
                   onChange={(value) => {
                     setIsAssignCntr(value === "assign");
@@ -687,7 +686,7 @@ export default function AssignBooking({ onSuccess }: AssignBookingProps) {
                   level={5}
                   style={{ margin: 0, color: "#0078d7" }}
                 >
-                  Thông tin hãng khai thác
+                  {t("bookingItems")}
                 </Typography.Title>
                 <Button
                   type="primary"

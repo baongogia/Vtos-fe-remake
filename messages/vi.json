@@ -4747,6 +4747,7 @@
     "chooseTemplate": "Chọn mẫu",
     "chooseOPR": "Hãng khai thác",
     "autoSendEDIOff": "Tắt gửi EDI tự động",
+    "confirmChange": "Bạn có thay đổi chưa được lưu. Bạn có muốn lưu các thay đổi này trước khi chuyển sang dòng khác không?",
     "invalidEmail": "Email không hợp lệ",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
@@ -5722,12 +5723,12 @@
     "bookingNo": "Số đặt chỗ",
     "cntrNo": "Số container",
     "commandNo": "Số lệnh",
-    "oprCD": "Mã nhà khai thác",
-    "status": "Trạng thái",
+    "oprCD": "Hãng khai thác",
+    "status": "F/E",
     "localSztp": "Kích thước địa phương",
     "isoSztp": "Kích cỡ ISO",
     "cargoType": "Loại hàng",
-    "isLocal": "Hàng nội địa",
+    "isLocal": "Nội/Ngoại",
     "gateOutVehicle": "Phương tiện ra cổng",
     "gateInVehicle": "Phương tiện vào cổng",
     "method": "Phương thức",
@@ -5753,7 +5754,24 @@
     "pleaseSelectDateRange": "Vui lòng chọn khoảng thời gian",
     "fetchSuccess": "Dữ liệu đã được lấy thành công!",
     "startDate": "Ngày bắt đầu",
-    "endDate": "Ngày kết thúc"
+    "endDate": "Ngày kết thúc",
+    "all": "Tất cả",
+    "SHP": "SHP: Hãng tàu/Hãng khai thác",
+    "SHA": "SHA: Đại lý",
+    "CNS": "CNS: Chủ hàng",
+    "FWD": "FWD: Công ty giao nhận",
+    "TRK": "TRK: Công ty vận tải",
+    "DIF": "DIF: Khác",
+    "solution": "Phương án",
+    "liftGateOut": "Nâng để ra cổng",
+    "dropGateIn": "Hạ từ cổng vào",
+    "barge": "Sà lan",
+    "truck": "Xe đầu kéo",
+    "haBai": "Hạ bãi",
+    "capRong": "Cấp rỗng",
+    "traRong": "Trả rỗng",
+    "layNguyen": "Lấy nguyên",
+    "handlingSettlement": "Xác nhận kết toán"
   },
   "YardStorageReport": {
     "cntrNo": "Số container",
@@ -8023,7 +8041,6 @@
     "doiTuongThanhToanLabel": "Đối tượng thanh toán",
     "hinhThucThanhToanLabel": "Hình thức thanh toán",
     "hanhTrinhTauLabel": "Hành trình tàu",
-
     "loaiBieuCuoc": "Loại biểu cước",
     "search": "Tìm kiếm",
     "maBieuCuoc": "Mã biểu cước",
@@ -8147,7 +8164,11 @@
     "all": "Tất cả",
     "type": "Loại Booking",
     "mount": "Số lượng đăng ký",
-    "congCu": "Công cụ"
+    "congCu": "Công cụ",
+    "createBooking": "Tạo Booking",
+    "containerType": "Chọn loại booking",
+    "no-assign": "Không chỉ định",
+    "bookingItems": "Thông tin hãng khai thác"
   },
   "MeasureUnit": {
     "unitCode": "Mã",
@@ -8205,7 +8226,8 @@
     "choose": "Chọn",
     "cancel": "Hủy",
     "selectedCount": "Đã chọn {count} container",
-    "maxSelectReached": "Chỉ được chọn tối đa {count} container."
+    "maxSelectReached": "Chỉ được chọn tối đa {count} container.",
+    "noRowSelected": "Chưa chọn container nào"
   },
   "EDOManagement": {
     "ngayBatDau": "Ngày bắt đầu nhận EDO",

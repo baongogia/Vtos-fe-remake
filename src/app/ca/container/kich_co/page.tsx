@@ -32,7 +32,12 @@ import {
 } from "@/utils/client/validationHelpers";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 // Define the new MapSize interface
 
@@ -52,8 +57,9 @@ function MapSize() {
   // Use the imported helper functions for item-specific validation
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-  // Search function  
-  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+  // Search function
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
   useEffect(() => {
     setRowData((prevRowData) =>
@@ -121,15 +127,17 @@ function MapSize() {
         field: keyof dtoCntrSztpMap;
         label: string;
       }> = [
-          { field: "localSztp", label: t("size") },
-          { field: "isoSztp", label: t("isoSize") },
-          { field: "szCD", label: t("SZ_CD") },
-          { field: "heighCD", label: t("heigh_CD") },
-          { field: "cntrType", label: t("cntrType_CD") },
-        ];
+        { field: "localSztp", label: t("size") },
+        { field: "isoSztp", label: t("isoSize") },
+        { field: "szCD", label: t("SZ_CD") },
+        { field: "heighCD", label: t("heigh_CD") },
+        { field: "cntrType", label: t("cntrType_CD") },
+      ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+        if (
+          !validateField(label, data[field], true, field, "string", itemId, mes)
+        ) {
           isValid = false;
         }
       });
@@ -138,18 +146,18 @@ function MapSize() {
         prevRowData.map((row) =>
           getItemId(row) === itemId
             ? {
-              ...row,
-              isError: !isValid,
-              isSaved: isValid,
-              errorMessages: errorMessages.join("\n"),
-            }
+                ...row,
+                isError: !isValid,
+                isSaved: isValid,
+                errorMessages: errorMessages.join("\n"),
+              }
             : row
         )
       );
 
       return isValid;
     },
-    [t]
+    [mes, t]
   );
   useEffect(() => {
     if (gridRef.current) {
@@ -169,7 +177,7 @@ function MapSize() {
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
-      rowData.forEach(row => {
+      rowData.forEach((row) => {
         validateRowData(row);
       });
     }
@@ -182,7 +190,15 @@ function MapSize() {
       const id = event.data.id; // Lấy id của dòng
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field; // Tên trường
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;
@@ -231,7 +247,7 @@ function MapSize() {
         return updatedRows;
       });
     },
-    [rowData]
+    [mes, rowData]
   );
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -507,9 +523,7 @@ function MapSize() {
               await addCntrSztpMap(row);
             })
           );
-          showSuccess(
-            mes("success.rowsAdded", { count: newRows.length })
-          );
+          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
         }
 
         // Xử lý cập nhật các hàng đã có

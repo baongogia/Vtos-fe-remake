@@ -38,6 +38,7 @@ const InputPayer: React.FC<InputPayerProps> = ({
   onSelectPayer,
   onClear,
   value,
+  disabled = false,
   showAsIcon = false,
   label = "Mã số thuế",
   showActionButtons = true,
@@ -395,10 +396,11 @@ const InputPayer: React.FC<InputPayerProps> = ({
         <Button
           style={{
             background: "#1890ff",
-            cursor: "pointer",
+            cursor: disabled ? "not-allowed" : "pointer",
             color: "white",
           }}
-          onClick={() => setIsModalOpen(true)}
+          onClick={disabled ? undefined : () => setIsModalOpen(true)}
+          disabled={disabled}
         >
           Thay đổi
         </Button>
@@ -416,15 +418,19 @@ const InputPayer: React.FC<InputPayerProps> = ({
           value={value}
           // allowClear
           onClear={onClear}
-          onClick={() => setIsModalOpen(true)}
+          onClick={disabled ? undefined : () => setIsModalOpen(true)}
+          disabled={disabled}
           suffix={
             <IoSearchOutline
               size={20}
               style={{
-                color: "#EFB008",
-                cursor: "pointer",
+                color: disabled ? "#bfbfbf" : "#EFB008",
+                cursor: disabled ? "not-allowed" : "pointer",
               }}
-              onClick={() => setIsModalOpen(true)}
+              onClick={disabled ? undefined : () => setIsModalOpen(true)}
+              aria-disabled={disabled}
+              tabIndex={disabled ? -1 : 0}
+              role="button"
             />
           }
         />

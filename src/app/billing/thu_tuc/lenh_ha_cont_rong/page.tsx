@@ -132,20 +132,12 @@ export default function Page() {
     if (currentStep === 0) {
       try {
         const errors: string[] = [];
-        console.log(
-          "filterRef.current?.getFormValues()",
-          filterRef.current?.getFormValues()
-        );
+
         // 1. Kiểm tra filter form validation
         const isFilterValid = await filterRef.current?.validateForm();
         if (!isFilterValid) {
           errors.push("nhập đầy đủ thông tin!!!");
         }
-
-        console.log(
-          "filterRef.current?.getFormValues()",
-          filterRef.current?.getFormValues()
-        );
 
         // 2. Kiểm tra filter form values
         const filterFormValues = filterRef.current?.getFormValues();

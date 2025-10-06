@@ -34,7 +34,7 @@ import Title from "antd/es/typography/Title";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FaPlay, FaStop } from "react-icons/fa";
-import { FaEllipsis } from "react-icons/fa6";
+import { FaEllipsis, FaRegCircleCheck } from "react-icons/fa6";
 import "./custom.scss";
 import EdiConfigForm from "./components/ediConfigForm";
 import SubmissionTable from "./components/submissionTable";
@@ -49,13 +49,6 @@ import Cselect from "@/components/basicUI/Cselect";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import TemplateList from "./components/templateList";
 
-type FileLike = {
-  name: string;
-  size: number;
-  type: string;
-  lastModified: number;
-} | null;
-
 interface FileInfo {
   name: string;
   size: number;
@@ -66,10 +59,11 @@ interface FileInfo {
 
 function EDISubmissionSetup() {
   const t = useTranslations("EDISubmissionSetup");
-  const [, setSelectedFiles] = useState<Record<string, FileLike>>({});
+  const [selectedFiles, setSelectedFiles] = useState<Record<string, File>>({});
   const [previewModalVisible, setPreviewModalVisible] = useState(false);
   const [currentFileInfo, setCurrentFileInfo] = useState<FileInfo | null>(null);
   const [pendingFileField, setPendingFileField] = useState<string>("");
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [form] = Form.useForm();
 
   // Handle file picker
@@ -96,6 +90,9 @@ function EDISubmissionSetup() {
   const onFileChange = (fieldKey: string, file: File) => {
     const msgKey = `file-read-${fieldKey}`;
     message.loading({ content: "Đang đọc tệp...", key: msgKey, duration: 0 });
+
+    // Lưu file gốc
+    setPendingFile(file);
 
     // Tạo fileInfo cơ bản trước
     const basicFileInfo: FileInfo = {
@@ -183,21 +180,17 @@ function EDISubmissionSetup() {
   };
 
   const handleConfirmFile = () => {
-    if (currentFileInfo && pendingFileField) {
+    if (pendingFile && pendingFileField) {
       setSelectedFiles((prev) => ({
         ...prev,
-        [pendingFileField]: {
-          name: currentFileInfo.name,
-          size: currentFileInfo.size,
-          type: currentFileInfo.type,
-          lastModified: currentFileInfo.lastModified.getTime(),
-        },
+        [pendingFileField]: pendingFile,
       }));
       message.success("Đã chọn tệp thành công");
     }
     setPreviewModalVisible(false);
     setCurrentFileInfo(null);
     setPendingFileField("");
+    setPendingFile(null);
   };
 
   const handleCancelPreview = () => {
@@ -213,6 +206,10 @@ function EDISubmissionSetup() {
   const [selectedRows, setSelectedRows] = useState<any[]>([]);
   const [activeRow, setActiveRow] = useState<any>(null); // Dòng đang được active để sửa
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
+  const [pendingRowData, setPendingRowData] = useState<any>(null); // Dữ liệu dòng đang chờ chuyển
+  const [confirmModalVisible, setConfirmModalVisible] =
+    useState<boolean>(false); // Modal xác nhận
+  const [originalFormData, setOriginalFormData] = useState<any>(null); // Dữ liệu gốc của form
 
   const [selectedTemplateIds, setSelectedTemplateIds] = useState<Array<string>>(
     []
@@ -440,6 +437,59 @@ function EDISubmissionSetup() {
     fetchEdiConfig();
   }, [fetchTemplate, fetchEdiConfig]);
 
+  // Hàm chuẩn hóa giá trị để so sánh
+  const normalizeValue = (value: any) => {
+    if (value === null || value === undefined) return "";
+    if (typeof value === "boolean") return value ? "true" : "false";
+    if (typeof value === "number") return String(value);
+    return String(value);
+  };
+
+  // Hàm kiểm tra thay đổi dữ liệu
+  const checkForChanges = useCallback(() => {
+    if (!activeRow || !originalFormData) return false;
+
+    const formValues = form.getFieldsValue();
+
+    // Kiểm tra các trường FTP
+    const ftpFields = [
+      "ftpHost",
+      "ftpPort",
+      "ftpUsername",
+      "ftpPassword",
+      "passPhrase",
+      "folder",
+      "isSftp",
+      "isPrivateKey",
+      "privateKeyDic",
+    ];
+
+    for (const field of ftpFields) {
+      const currentValue = formValues[field];
+      const originalValue = originalFormData[field];
+
+      // Chuẩn hóa giá trị để so sánh
+      const normalizedCurrent = normalizeValue(currentValue);
+      const normalizedOriginal = normalizeValue(originalValue);
+
+      if (normalizedCurrent !== normalizedOriginal) {
+        return true;
+      }
+    }
+
+    // Kiểm tra thay đổi template
+    const currentTemplateIds = selectedTemplateIds.sort();
+    const originalTemplateIds = (originalFormData.templateIds || []).sort();
+
+    if (
+      JSON.stringify(currentTemplateIds) !== JSON.stringify(originalTemplateIds)
+    ) {
+      return true;
+    }
+
+    return false;
+  }, [activeRow, selectedTemplateIds, form, originalFormData]);
+
   const handleTemplateSelect = (templateId: string) => {
     setSelectedTemplateIds((prevIds) => {
       const nextIds = prevIds.includes(templateId)
@@ -580,6 +630,24 @@ function EDISubmissionSetup() {
 
   // Handle logic
   const handleRowClick = async (rowData: any) => {
+    // Nếu click vào cùng một dòng thì không làm gì
+    if (activeRow && activeRow.id === rowData.id) {
+      return;
+    }
+
+    // Kiểm tra nếu có thay đổi chưa lưu
+    if (activeRow && checkForChanges()) {
+      setPendingRowData(rowData);
+      setConfirmModalVisible(true);
+      return;
+    }
+
+    // Nếu không có thay đổi, chuyển dòng bình thường
+    await switchToRowDirectly(rowData);
+  };
+
+  // Hàm chuyển dòng trực tiếp (không kiểm tra thay đổi)
+  const switchToRowDirectly = async (rowData: any) => {
     try {
       setActiveRow(rowData);
       const response = await getPartnersListById(rowData.id);
@@ -597,6 +665,9 @@ function EDISubmissionSetup() {
         isPrivateKey: false,
         privateKeyDic: "",
       });
+
+      // Clear selected files
+      setSelectedFiles({});
 
       // Then apply values from the selected row
       form.setFieldsValue({
@@ -654,6 +725,21 @@ function EDISubmissionSetup() {
 
       setSelectedTemplateIds(allTemplateIds);
       setSelectedTemplates(allTemplateNames);
+
+      // Lưu dữ liệu gốc của form để so sánh sau này
+      const originalData = {
+        ftpHost: detailedData?.ftpServer ?? "",
+        ftpPort: detailedData?.ftpPort ?? "",
+        ftpUsername: detailedData?.ftpUsername ?? "",
+        ftpPassword: detailedData?.ftpPassword ?? "",
+        passPhrase: detailedData?.passPhrase ?? "",
+        folder: detailedData?.filePath ?? "",
+        isSftp: detailedData?.isSftp ?? false,
+        isPrivateKey: detailedData?.isPrivateKey ?? false,
+        privateKeyDic: detailedData?.privateKeyDic ?? "",
+        templateIds: allTemplateIds,
+      };
+      setOriginalFormData(originalData);
     } catch (error: any) {
       showError(error.response?.data?.message);
     }
@@ -882,7 +968,7 @@ function EDISubmissionSetup() {
           ediOperatorSchedule: validatedSchedules,
         };
       });
-      await updateEdiSendConfig(payload);
+      await updateEdiSendConfig(payload, selectedFiles.secretKey);
       showSuccess("Cập nhật thông tin thành công");
       setRefreshTrigger((prev) => prev + 1);
       await handleRowClick(activeRow);
@@ -896,6 +982,30 @@ function EDISubmissionSetup() {
     setActiveRow(null);
     setSelectedTemplateIds([]);
     setSelectedTemplates([]);
+  };
+
+  // Hàm xử lý khi người dùng chọn lưu thay đổi
+  const handleConfirmSave = async () => {
+    try {
+      setConfirmModalVisible(false);
+      await handleSave();
+      if (pendingRowData) {
+        await switchToRowDirectly(pendingRowData);
+        setPendingRowData(null);
+      }
+    } catch {
+      // Nếu lưu thất bại, hiện lại modal
+      setConfirmModalVisible(true);
+    }
+  };
+
+  // Hàm xử lý khi người dùng chọn không lưu thay đổi
+  const handleConfirmDiscard = () => {
+    setConfirmModalVisible(false);
+    if (pendingRowData) {
+      switchToRowDirectly(pendingRowData);
+      setPendingRowData(null);
+    }
   };
 
   return (
@@ -1066,7 +1176,8 @@ function EDISubmissionSetup() {
                         style={{ margin: 0, flex: 1 }}
                       >
                         <Input
-                          placeholder=""
+                          placeholder="Chọn file private key"
+                          value={selectedFiles.secretKey?.name || ""}
                           style={{
                             flex: 1,
                             minWidth: 0,
@@ -1319,6 +1430,110 @@ function EDISubmissionSetup() {
               </Row>
             </Form>
           </div>
+        </div>
+      </Modal>
+      {/* Modal xác nhận thay đổi chưa lưu */}
+      <Modal
+        open={confirmModalVisible}
+        onCancel={handleConfirmDiscard}
+        centered
+        title={
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+            }}
+          >
+            <div
+              style={{
+                width: "20px",
+                height: "20px",
+                borderRadius: "50%",
+                backgroundColor: "#faad14",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "white",
+                fontSize: "12px",
+                fontWeight: "bold",
+              }}
+            >
+              !
+            </div>
+            <span style={{ fontSize: "16px", fontWeight: "600" }}>
+              Xác nhận thay đổi
+            </span>
+          </div>
+        }
+        footer={null}
+        width={420}
+      >
+        <div
+          style={{
+            padding: "20px 0 16px 0",
+            borderBottom: "1px solid #f0f0f0",
+            marginBottom: "20px",
+          }}
+        >
+          <p
+            style={{
+              margin: 0,
+              fontSize: "15px",
+              lineHeight: "1.6",
+              color: "#333",
+              textAlign: "center",
+            }}
+          >
+            {t("confirmChange")}
+          </p>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "end",
+            gap: "12px",
+            paddingTop: "8px",
+          }}
+        >
+          <Cbutton
+            icon={<TbCancel size={18} />}
+            style={{
+              display: "flex",
+              textTransform: "uppercase",
+              justifyContent: "center",
+              alignItems: "center",
+              padding: "0 24px",
+            }}
+            origin={{
+              color: "#961e15",
+              border: "1px solid #961e15",
+              bgcolor: "#ffffff",
+              hoverBgColor: "#961e15",
+            }}
+            onClick={handleConfirmDiscard}
+          >
+            {t("cancel")}
+          </Cbutton>
+          <Cbutton
+            icon={<FaRegCircleCheck size={18} />}
+            style={{
+              display: "flex",
+              textTransform: "uppercase",
+              justifyContent: "center",
+              alignItems: "center",
+              padding: "0 24px",
+            }}
+            origin={{
+              color: "#106754",
+              border: "1px solid #106754",
+              bgcolor: "#ffffff",
+              hoverBgColor: "#106754",
+            }}
+            onClick={handleConfirmSave}
+          >
+            {t("save")}
+          </Cbutton>
         </div>
       </Modal>
     </div>
