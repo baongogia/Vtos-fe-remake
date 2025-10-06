@@ -1,31 +1,31 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import LayoutContent from "@/components/layoutContent";
-import React, { useCallback, useMemo, useRef, useState } from "react";
-import "./style.scss";
-import { Button, Card, Col, Divider, Form, Radio, Row } from "antd";
-import { useTranslations } from "next-intl";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CRangePicker from "@/components/basicUI/CrangePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { ColDef } from "@ag-grid-community/core";
-import CRangePicker from "@/components/basicUI/CrangePicker";
-import { getYardTransferOperations } from "@/services/rp/api";
-import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { AgGridReact } from "@ag-grid-community/react";
-import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import LayoutContent from "@/components/layoutContent";
 import ContReport from "@/components/report/ContReport";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { SumCont } from "@/model/rp/dtoSumCont";
+import { getYardTransferOperations } from "@/services/rp/api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import { Button, Card, Col, Form, Radio, Row } from "antd";
 import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
+import React, { useCallback, useMemo, useRef, useState } from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import "./style.scss";
 
 interface FormValues {
-  fromDate: string,
-  toDate: string,
-  operationCode?: string,
-  isoSizeType?: string,
-  fullEmpty?: string,
-  yardJob?: string,
+  fromDate: string;
+  toDate: string;
+  operationCode?: string;
+  isoSizeType?: string;
+  fullEmpty?: string;
+  yardJob?: string;
 }
 
 function YardTransferOperations() {
@@ -48,7 +48,7 @@ function YardTransferOperations() {
     operationCode?: string,
     isoSizeType?: string,
     fullEmpty?: string,
-    yardJob?: string,
+    yardJob?: string
   ) => {
     try {
       const searchFilter: any = [];
@@ -59,7 +59,7 @@ function YardTransferOperations() {
         operationCode,
         isoSizeType,
         fullEmpty,
-        yardJob,
+        yardJob
       );
       const allData = res.data.data;
 
@@ -92,7 +92,7 @@ function YardTransferOperations() {
       values.operationCode,
       values.isoSizeType,
       values.fullEmpty,
-      values.yardJob,
+      values.yardJob
     );
   };
 
@@ -201,17 +201,15 @@ function YardTransferOperations() {
                   borderRadius: "8px",
                   margin: "0px 6px",
                   display: "flex",
-                  gap: "12px"
+                  gap: "12px",
                   // flexDirection: "column"
                 }}
               >
                 <div style={{ width: "max-content" }}>
-                  <p style={{ fontWeight: 600 }}>
-                    {t("transferType")}
-                  </p>
+                  <p style={{ fontWeight: 600 }}>{t("transferType")}</p>
                 </div>
                 <Form.Item name="yardJob" style={{ margin: 0, width: "100%" }}>
-                  <Radio.Group style={{ display: "flex", gap: 10 }} >
+                  <Radio.Group style={{ display: "flex", gap: 10 }}>
                     <Radio value={"CUNGBAY"}>{t("sameBAY")}</Radio>
                     <Radio value={"KHACBAY"}>{t("differentBAY")}</Radio>
                   </Radio.Group>
@@ -250,7 +248,7 @@ function YardTransferOperations() {
               showSearch={true}
               inputSearchProps={{
                 id: "filter-text-box",
-                placeholder: ("Tìm kiếm..."),
+                placeholder: "Tìm kiếm...",
                 onInput: onFilterTextBoxChanged,
               }}
             />
