@@ -1,4 +1,4 @@
-.yardTransferOperations-area {
+.yardTransferOperations_area {
 
   .full {
     width: 100%;
@@ -87,4 +87,39 @@
     right: 0px;
   }
 
+  .ant-card .ant-card-body {
+    padding: 12px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .yardTransferOperations_area-2 {
+    position: relative;
+    height: 100%
+  }
+}
+
+@media screen and (max-width: 1323px) {
+  .yardTransferOperations_area-2 {
+    padding-top: 50px;
+
+    .cont-report {
+      position: absolute;
+      top: 0px;
+      right: 0px;
+    }
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .yardTransferOperations_area-2 {
+    padding-top: 134px;
+
+    .cont-report {
+      position: absolute;
+      top: 0px;
+      right: 0px;
+    }
+  }
 }

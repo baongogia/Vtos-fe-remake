@@ -1,4 +1,5 @@
 html.dark {
+
   .content1,
   .content2,
   .content3,
@@ -22,6 +23,7 @@ html.dark {
 
 // Mobile breakpoint (up to 768px)
 @media (max-width: 768px) {
+
   // Layout type 1 - single content
   .content1 {
     padding: 8px !important;
@@ -79,6 +81,7 @@ html.dark {
       flex: none !important;
       width: 100% !important;
     }
+
   }
 
   // Layout type 6 - stack vertically on mobile
@@ -239,6 +242,7 @@ html.dark {
 
 // Small mobile breakpoint (up to 480px)
 @media (max-width: 480px) {
+
   // Further reduce padding for very small screens
   .content1,
   .content2,
@@ -246,6 +250,7 @@ html.dark {
   .content4 {
     padding: 6px !important;
     border-radius: 4px !important;
+    height: max-content;
   }
 
   // Reduce gaps
@@ -278,6 +283,7 @@ html.dark {
 
 // Landscape orientation adjustments for mobile
 @media (max-width: 768px) and (orientation: landscape) {
+
   // Optimize for landscape mode - keep some horizontal layouts
   section[style*="display: flex"] {
     flex-direction: row !important;
@@ -335,7 +341,9 @@ html.dark {
 }
 
 // High DPI displays
-@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+@media (-webkit-min-device-pixel-ratio: 2),
+(min-resolution: 192dpi) {
+
   .content1,
   .content2,
   .content3,
@@ -355,6 +363,7 @@ html.dark {
 
 // Touch-friendly improvements for mobile
 @media (max-width: 768px) {
+
   // Ensure minimum touch target size
   button,
   input,
@@ -370,15 +379,21 @@ html.dark {
   .content4 {
     -webkit-overflow-scrolling: touch;
   }
+
+  .layout5 {
+    .content1 {
+      height: max-content !important;
+    }
+  }
 }
 
 .layoutType3 {
-  .close-open-modal__content > div[style*="flexDirection: column"] {
+  .close-open-modal__content>div[style*="flexDirection: column"] {
     gap: 0 !important;
   }
 
   .close-open-modal {
-    .content1 + .content2 {
+    .content1+.content2 {
       margin-top: 12px;
     }
 
@@ -393,7 +408,7 @@ html.dark {
       transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
-    .content1.hide + .content2 {
+    .content1.hide+.content2 {
       margin-top: 0 !important;
     }
   }
@@ -401,6 +416,7 @@ html.dark {
 
 // Layout 113 specific styles to prevent overflow
 .layoutType113 {
+
   // Content1 - top panel
   .content1 {
     overflow: hidden !important;
@@ -414,7 +430,7 @@ html.dark {
   }
 
   // Main content area with flex layout
-  > section:nth-child(2) {
+  >section:nth-child(2) {
     overflow: hidden !important;
     min-height: 0 !important;
     flex: 1 !important;
@@ -486,12 +502,12 @@ html.dark {
   }
 
   // Responsive behavior when content is hidden
-  .content2.hideContent ~ .content3 {
+  .content2.hideContent~.content3 {
     flex: 1 !important;
     width: 100% !important;
   }
 
-  .content3.hideContent ~ .content2 {
+  .content3.hideContent~.content2 {
     flex: 1 !important;
     width: 100% !important;
   }
