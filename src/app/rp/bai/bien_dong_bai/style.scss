@@ -1,3 +1,4 @@
+.yardFluctuationReport_area {
 .full {
   width: 100%;
   height: 36px;
@@ -73,4 +74,10 @@
 
 .custom-radio .ant-radio-disabled .ant-radio-inner::after {
   background-color: #d9d9d9;
+}
+
+ .ant-form-item {
+    margin-bottom: 0px;
+  }
+  
 }

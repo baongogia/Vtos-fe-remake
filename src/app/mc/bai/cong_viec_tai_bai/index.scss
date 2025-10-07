@@ -2,6 +2,23 @@
   .ant-form-item {
     margin-bottom: 0px !important;
   }
+
+  .filter-area {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .filter-field {
+    width: 40%;
+    height: 36px;
+  }
+
+  .btns-area {
+    display: flex;
+    gap: 12px;
+    width: auto;
+  }
 }
 
 .che-icon {
@@ -26,5 +43,26 @@
 
   100% {
     opacity: 0.6;
+  }
+}
+
+@media (max-width: 1024px) {
+  .yardJob-area {
+     .filter-area {
+    display: flex;
+    width: 100%;
+          flex-direction: column;
+  }
+
+    .filter-field {
+      width: 100%;
+      height: 36px;
+    }
+
+    .btns-area {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
   }
 }

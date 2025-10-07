@@ -3,7 +3,7 @@
 import LayoutContent from "@/components/layoutContent";
 import React, { useCallback, useRef, useState } from "react";
 import "./style.scss";
-import { Button, Col, DatePicker, Form, Row } from "antd";
+import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
 import Cselect from "@/components/basicUI/Cselect";
 import CcheckBox from "@/components/basicUI/CcheckBox";
@@ -13,6 +13,10 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { getBienDongBai } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import CRangePicker from "@/components/basicUI/CrangePicker";
+import dayjs from "dayjs";
+import { SumCont } from "@/model/rp/dtoSumCont";
+import ContReport from "@/components/report/ContReport";
 
 interface SizeCheckboxes {
   all: boolean;
@@ -28,7 +32,15 @@ function YardFluctuationReport() {
   const [form] = Form.useForm();
   const t = useTranslations("YardFluctuationReport");
   const gridRef = useRef<AgGridReact>(null);
-  // Handle size checkboxes
+    const [rowData, setRowData] = useState<any[]>([]);
+    const mes = useTranslations("HandleNotion");
+const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
   const [sizeCheckboxes, setSizeCheckboxes] = useState({
     all: false,
     "20": false,
@@ -66,8 +78,7 @@ function YardFluctuationReport() {
 
     setSelectedSizes(updatedSizes);
   };
-  // Ag-Grid
-  const rowData = [{}];
+
   const columnDefs = [
     { headerName: t("container"), field: "container" },
     { headerName: t("size"), field: "kichCo" },
@@ -143,22 +154,26 @@ function YardFluctuationReport() {
         filters.dMethodOutCode,
         filters.isoSizeType
       );
-      const allData = res.data.data;
-      if (allData.length === 0) {
-        showWarning(t("noDataFound"));
-        return;
-      } else {
-        showSuccess(t("fetchSuccess"));
-      }
+       const allData = res.data.data;
+      
+            if (allData.length > 0) {
+              setRowData(allData);
+              showSuccess(mes("successs"));
+            } else {
+              setRowData([]);
+              showWarning(mes("nofind"));
+            }
+      
+            setFullData(res.data.sumCont);
     } catch (error: any) {
       showError(error.response.message);
     }
   };
   // Handle filter form submission
   const onFinish = (values: any) => {
-    const { dateRange, ...filteredValues } = values;
-    const fromDate = dateRange ? dateRange[0].toISOString() : null;
-    const toDate = dateRange ? dateRange[1].toISOString() : null;
+    const { ...filteredValues } = values;
+    const fromDate = startDate ? dayjs(startDate).toISOString() : "";
+        const toDate = endDate ? dayjs(endDate).toISOString() : "";
 
     const requestData = {
       ...filteredValues,
@@ -182,31 +197,47 @@ function YardFluctuationReport() {
   }, []);
 
   return (
+    <div className="yardFluctuationReport_area">
     <LayoutContent
-      layoutType={10}
+      layoutType={5}
+        option={{ sizeAdjust: [3, 7] }}
       content1={
-        <Form form={form} onFinish={onFinish}>
+        <Form 
+        form={form} 
+        onFinish={onFinish}
+        initialValues={{
+                      filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+                    }}
+        >
           <Row
             style={{ display: "flex", alignItems: "center" }}
             gutter={[12, 12]}
           >
-            <Col span={8}>
+             <Col span={24}>
+              <Form.Item name="filterDateRange">
+                  <CRangePicker
+                    label={[t("fromday"), t("toDate")]}
+                    className="input-field"
+                    onChange={(dates) => {
+                      if (dates && dates[0] && dates[1]) {
+                        // Lấy giá trị timeIn và timeOut dưới dạng ISO string
+                        setStartDate(dates[0]);
+                        setEndDate(dates[1]);
+                      } else {
+                        setStartDate(null);
+                        setEndDate(null);
+                      }
+                    }}
+                    style={{ width: "100%", height: 36 }}
+                  />
+                </Form.Item>
+            </Col>
+            <Col span={24}>
               <Form.Item name="shipKey" style={{ margin: 0 }}>
                 <InputShip onSelectShip={handleSelectShip} />
               </Form.Item>
             </Col>
-
-            <Col span={7}>
-              <Form.Item name="dateRange" style={{ margin: 0 }}>
-                <DatePicker.RangePicker
-                  showTime={{ format: "HH:mm" }}
-                  format="YYYY-MM-DD HH:mm"
-                  style={{ width: "100%", height: "36px" }}
-                />
-              </Form.Item>
-            </Col>
-
-            <Col style={{ alignSelf: "flex-start" }} span={2}>
+            <Col style={{ alignSelf: "flex-start" }} span={24}>
               <Col span={24}>
                 <p style={{ fontWeight: 600 }}>{t("size")}</p>
               </Col>
@@ -221,7 +252,7 @@ function YardFluctuationReport() {
               </Col>
             </Col>
 
-            <Col span={5}>
+            <Col span={24}>
               <Row gutter={[12, 4]}>
                 <Col span={8}>
                   <CcheckBox
@@ -279,32 +310,6 @@ function YardFluctuationReport() {
                 </Col>
               </Row>
             </Col>
-            <Col span={2}>
-              <Button
-                className="btn-query"
-                htmlType="submit"
-                style={{
-                  padding: "17px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  textAlign: "center",
-                  color: "#EFB008",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                  width: "100%",
-                }}
-              >
-                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-              </Button>
-            </Col>
-          </Row>
-        </Form>
-      }
-      content2={
-        <Form form={form} onFinish={onFinish}>
-          <Row gutter={[12, 12]}>
             <Col span={24}>
               <Form.Item name="operationCode" style={{ margin: 0 }}>
                 <Cselect className="full" label={t("operator")} />
@@ -374,12 +379,30 @@ function YardFluctuationReport() {
                 <Cselect className="full" label={t("exitMethod")} />
               </Form.Item>
             </Col>
+            <Col span={24} style={{ textAlign: "center" }}>
+              <Button
+                className="btn-query"
+                htmlType="submit"
+                style={{
+                  padding: "17px",
+                  border: "1px solid #EFB008",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  backgroundColor: "white",
+                  textAlign: "center",
+                  color: "#EFB008",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+              </Button>
+            </Col>
           </Row>
         </Form>
       }
-      content3={
+      content2={
         <>
-          {" "}
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
@@ -393,46 +416,14 @@ function YardFluctuationReport() {
                 onInput: onFilterTextBoxChanged,
               }}
           />
+          <ContReport
+                        fullData={fullData}
+                        hiddenItems={["20r", "40r", "45r"]}
+                      />
         </>
       }
-      content4={
-        <Row gutter={[12, 12]}>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 F: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 F: 0</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 F: 0</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalContainers")}: 4</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 E: 1</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 E: 1</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 E: 1</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>{t("totalTEU")}: 4</p>
-          </Col>
-          <Col
-            style={{
-              display: "flex",
-              justifyContent: "center",
-            }}
-            span={24}
-          >
-            <p style={{ fontWeight: 600 }}>{t("totalWeight")}: 4</p>
-          </Col>
-        </Row>
-      }
     />
+    </div>
   );
 }
 

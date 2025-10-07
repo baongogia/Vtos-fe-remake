@@ -37,6 +37,7 @@ import "./index.scss";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import DraggableBayMap from "./components/DraggableBayMap";
 import { getBayMap } from "@/services/so/api";
+import dayjs from "dayjs";
 
 const YardJob: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
@@ -55,66 +56,80 @@ const YardJob: React.FC = () => {
   const [bayData, setBayData] = useState<any>({});
   const [containerData, setContainerData] = useState<any[]>([]);
   const [showBayMap, setShowBayMap] = useState(false);
+  const [areaChanged, setAreaChanged] = useState(false);
+  const [selectedCntrNo, setSelectedCntrNo] = useState("");
+  const [selectedYardJob, setSelectedYardJob] = useState("");
+  const cntrNo = Form.useWatch("cntrNo", filterTableForm);
+  const cYardJob = Form.useWatch("cYardJob", filterTableForm);
 
-  const fetchData = useCallback(async () => {
-    try {
-      const cntrNo = filterTableForm.getFieldValue("cntrNo");
-      const cYardJob = filterTableForm.getFieldValue("cYardJob");
+  const originalLocationRef = useRef<{
+    cBlock?: string | null;
+    cBay?: string | null;
+    cRow?: string | null;
+    cTier?: string | null;
+  } | null>(null);
 
-      const searchFilter: any = [];
-      if (cntrNo)
-        searchFilter.push({
-          key: "cntrNo",
-          type: FilterOperationType.IContains,
-          value: cntrNo,
-        });
-      if (cYardJob)
-        searchFilter.push({
-          key: "cYardJob",
-          type: FilterOperationType.IContains,
-          value: cYardJob,
-        });
-      const res = await getYardJob(searchFilter);
-      const allData = res.data?.data; // Retrieve all data
 
-      const filteredData = allData.filter(
-        (item: any) =>
-          (!cntrNo || (item.cntrNo || "").includes(cntrNo)) &&
-          (!cYardJob || (item.cYardJob || "").includes(cYardJob))
-      );
-      setRowData(filteredData);
-    } catch (error: any) {
-      showError(error.response.data);
-    }
-  }, [filterTableForm]);
+  const fetchData = useCallback(
+    async (
+      cntrNo: string,
+      cYardJob: string,
+    ) => {
+      try {
+        const searchFilter: any = [];
+        if (cntrNo)
+          searchFilter.push({
+            key: "cntrNo",
+            type: FilterOperationType.IContains,
+            value: cntrNo,
+          });
+        if (cYardJob)
+          searchFilter.push({
+            key: "cYardJob",
+            type: FilterOperationType.IContains,
+            value: cYardJob,
+          });
+        const res = await getYardJob(searchFilter);
+        const allData = res.data?.data; // Retrieve all data
+
+        const filteredData = allData.filter(
+          (item: any) =>
+            (!cntrNo || (item.cntrNo || "").includes(cntrNo)) &&
+            (!cYardJob || (item.cYardJob || "").includes(cYardJob))
+        );
+        setRowData(filteredData);
+      } catch (error: any) {
+        showError(error.response.data);
+      }
+    }, []);
 
   useEffect(() => {
-    fetchData();
-  }, [filterTableForm]);
+    setSelectedCntrNo(cntrNo);
+    setSelectedYardJob(cYardJob);
+    fetchData(cntrNo, cYardJob);
+  }, [cntrNo, cYardJob]);
 
   const handleCheckboxChange = (e: any) => {
     setApplyToAll(e.target.checked);
   };
 
   const handleYardEdit = useCallback(() => {
-    setIsYardEditModalVisible(true);
-  }, []);
+    const selectedRows = gridRef.current?.api.getSelectedRows();
+    if (selectedRows && selectedRows.length > 0) {
+
+      setIsYardEditModalVisible(true);
+    } else {
+      showWarning(mes("warning.noRowsSelect"));
+    }
+  }, [mes]);
 
   // Khi bấm sơ đồ bãi, lấy hàng đầu tiên nếu chưa chọn hàng nào
   const handleShowBayMap = useCallback(async () => {
-    let cBlock = "";
-    let cBay = "";
     const selectedRows = gridRef.current?.api.getSelectedRows();
-    if (!selectedRows || !selectedRows[0]?.cBlock || !selectedRows[0]?.cBay)
-      return;
     if (selectedRows && selectedRows.length > 0) {
-      cBlock = selectedRows[0]?.cBlock || "";
-      cBay = selectedRows[0]?.cBay || "";
-    } else if (rowData.length > 0) {
-      cBlock = rowData[0]?.cBlock || "";
-      cBay = rowData[0]?.cBay || "";
-    }
-    if (cBlock) {
+
+      const cBlock = "";
+      const cBay = "";
       try {
         // BayMap
         const bayMapFilter = [
@@ -150,9 +165,11 @@ const YardJob: React.FC = () => {
       } catch (error: any) {
         showError(error.response.data);
       }
+      setShowBayMap(true);
+    } else {
+      showWarning(mes("warning.noRowsSelect"));
     }
-    setShowBayMap(true);
-  }, [rowData]);
+  }, [mes]);
   const { row = "", tier = "" } = bayData || {};
   const { cBay = "" } = rowData[0] || {};
 
@@ -161,8 +178,12 @@ const YardJob: React.FC = () => {
   }, []);
 
   const handleLocationFieldChange = useCallback(() => {
+    // nếu user chỉnh location thì xóa cArea (vì ưu tiên location) và bỏ backup
     filterModalForm.setFieldsValue({ cArea: undefined });
+    originalLocationRef.current = null;
+    setAreaChanged(false);
   }, [filterModalForm]);
+
 
   const handleBlockChange = useCallback(
     (value: string) => {
@@ -177,15 +198,55 @@ const YardJob: React.FC = () => {
     [handleLocationFieldChange, filterModalForm]
   );
 
-  const handleAreaChange = useCallback(() => {
-    filterModalForm.setFieldsValue({
-      cBlock: undefined,
-      cBay: undefined,
-      cRow: undefined,
-      cTier: undefined,
-    });
-    setBlockSelect("");
-  }, [filterModalForm]);
+  const handleAreaChange = useCallback(
+    (value?: string) => {
+      const currentBlock = filterModalForm.getFieldValue("cBlock");
+      const currentBay = filterModalForm.getFieldValue("cBay");
+      const currentRow = filterModalForm.getFieldValue("cRow");
+      const currentTier = filterModalForm.getFieldValue("cTier");
+
+      if (value) {
+        // user nhập giá trị cho cArea
+        // backup nếu chưa có
+        if (!originalLocationRef.current) {
+          originalLocationRef.current = {
+            cBlock: currentBlock ?? null,
+            cBay: currentBay ?? null,
+            cRow: currentRow ?? null,
+            cTier: currentTier ?? null,
+          };
+        }
+
+        // chỉ clear nếu trước đó có ít nhất một giá trị ở 4 field
+        if (currentBlock || currentBay || currentRow || currentTier) {
+          filterModalForm.setFieldsValue({
+            cBlock: undefined,
+            cBay: undefined,
+            cRow: undefined,
+            cTier: undefined,
+          });
+          setBlockSelect("");
+          setAreaChanged(true);
+        }
+      } else {
+        // user xóa giá trị cArea trước khi save -> restore nếu ta đã clear trước đó
+        if (areaChanged && originalLocationRef.current) {
+          filterModalForm.setFieldsValue({
+            cBlock: originalLocationRef.current.cBlock ?? undefined,
+            cBay: originalLocationRef.current.cBay ?? undefined,
+            cRow: originalLocationRef.current.cRow ?? undefined,
+            cTier: originalLocationRef.current.cTier ?? undefined,
+          });
+          setBlockSelect(originalLocationRef.current.cBlock ?? "");
+        }
+        // clear backup & flag
+        originalLocationRef.current = null;
+        setAreaChanged(false);
+      }
+    },
+    [filterModalForm, areaChanged]
+  );
+
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -210,6 +271,8 @@ const YardJob: React.FC = () => {
         setSelectedSztp(sztp);
         setBlockSelect(rowData.cBlock || "");
         setYardJobID(rowData.id);
+
+        // set form values
         filterModalForm.setFieldsValue({
           cBlock: rowData.cBlock,
           cBay: rowData.cBay,
@@ -219,18 +282,31 @@ const YardJob: React.FC = () => {
           ctractor: rowData.ctractor,
           equPre: rowData.equPre,
         });
+
+        // backup giá trị location ban đầu để restore khi cần
+        originalLocationRef.current = {
+          cBlock: rowData.cBlock ?? null,
+          cBay: rowData.cBay ?? null,
+          cRow: rowData.cRow ?? null,
+          cTier: rowData.cTier ?? null,
+        };
+        setAreaChanged(false); // reset flag
+      } else {
+        // nếu ko có hàng selected thì xóa backup
+        originalLocationRef.current = null;
+        setAreaChanged(false);
       }
     }
   }, [isYardEditModalVisible, filterModalForm]);
+
 
   const onRowSelect = async () => {
     const selectedRows = gridRef.current?.api.getSelectedRows();
 
     if (!selectedRows || selectedRows.length === 0) {
-      showWarning(mes("warning.noRowsSelect"));
+      // showWarning(mes("warning.noRowsSelect"));
       return;
     }
-
     const rowData = selectedRows[0];
     setYardJobID(rowData.id);
   };
@@ -248,16 +324,16 @@ const YardJob: React.FC = () => {
       { field: "cArea", headerName: t("area"), editable: false },
       { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "cFE", headerName: t("feStatus"), editable: false },
-      {
-        field: "cmdWeight",
-        headerName: t("cargoWeight"),
-        editable: false,
-      },
+      { field: "cmdWeight", headerName: t("cargoWeight"), editable: false, },
       { field: "cPOD", headerName: t("pod"), editable: false },
       {
         field: "createdAt",
         headerName: t("creationDate"),
         editable: false,
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
       },
       { field: "equDriver", headerName: t("driverName"), editable: false },
       { field: "cOldBlock", headerName: t("fromBlock"), editable: false },
@@ -270,26 +346,10 @@ const YardJob: React.FC = () => {
       { field: "cntrClass", headerName: t("direction"), editable: false },
       { field: "cPOL", headerName: t("pol"), editable: false },
       { field: "cFPOD", headerName: t("fpod"), editable: false },
-      {
-        field: "sealNo",
-        headerName: t("sealNumber"),
-        editable: false,
-      },
-      {
-        field: "sealNo1",
-        headerName: t("sealNumber1"),
-        editable: false,
-      },
-      {
-        field: "sealNo2",
-        headerName: t("sealNumber2"),
-        editable: false,
-      },
-      {
-        field: "remark",
-        headerName: t("containerStatus"),
-        editable: false,
-      },
+      { field: "sealNo", headerName: t("sealNumber"), editable: false, },
+      { field: "sealNo1", headerName: t("sealNumber1"), editable: false, },
+      { field: "sealNo2", headerName: t("sealNumber2"), editable: false, },
+      { field: "remark", headerName: t("containerStatus"), editable: false, },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -308,18 +368,26 @@ const YardJob: React.FC = () => {
         return;
       }
       if (yardJobID) {
-        await updateYardJob(yardJobID, {
+        // nếu user chọn cArea thì payload phải có cBlock/cBay/cRow/cTier = null
+        const payload = {
           ...formData,
-          cBlock: formData.cBlock,
-          cBay: formData.cBay,
-          cRow: formData.cRow,
-          cTier: formData.cTier,
-          cArea: formData.cArea,
+          cBlock: formData.cArea ? null : formData.cBlock ?? null,
+          cBay: formData.cArea ? null : formData.cBay ?? null,
+          cRow: formData.cArea ? null : formData.cRow ?? null,
+          cTier: formData.cArea ? null : formData.cTier ?? null,
+          cArea: formData.cArea ?? null,
           ctractor: formData.ctractor,
           equPre: formData.equPre,
-        });
+        };
+
+        await updateYardJob(yardJobID, payload);
 
         await showSuccess(mes("success.updateInfor"));
+        // sau khi lưu thì xóa backup và flag
+        originalLocationRef.current = null;
+        setAreaChanged(false);
+        setIsYardEditModalVisible(false);
+        fetchData(selectedCntrNo, selectedYardJob);
       } else {
         showError(mes("error.undefineUpdateID"));
       }
@@ -329,6 +397,7 @@ const YardJob: React.FC = () => {
       );
     }
   };
+
 
   useEffect(() => {
     if (gridRef.current) {
@@ -340,24 +409,13 @@ const YardJob: React.FC = () => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
-      // const selectedData = selectedNodes.map((node) => node.data);
       const remainingRows = [...rowData];
 
       try {
-        // for (const data of selectedData) {
         if (yardJobID) {
-          // Xóa thông qua API nếu có id
           await deteleYardJob(yardJobID);
-          fetchData();
+          fetchData(selectedCntrNo, selectedYardJob);
         }
-        // // Dù có id hay không, cũng xóa dòng khỏi rowData
-        // const index = remainingRows.findIndex(
-        //   (row) => row.cd === data.cd
-        // );
-        // if (index !== -1) {
-        //   remainingRows.splice(index, 1);
-        // }
-        // }
         setRowData(remainingRows);
         showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
@@ -368,7 +426,7 @@ const YardJob: React.FC = () => {
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes, yardJobID]);
+  }, [rowData, mes, yardJobID, selectedCntrNo, selectedYardJob]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -376,8 +434,22 @@ const YardJob: React.FC = () => {
 
   // Xử lý khi nhấn Cancel trên Modal
   const handleModalCancel = useCallback(() => {
+    // nếu đã clear location do nhập cArea và chưa save -> restore form để không mất dữ liệu gốc
+    if (areaChanged && originalLocationRef.current) {
+      filterModalForm.setFieldsValue({
+        cBlock: originalLocationRef.current.cBlock ?? undefined,
+        cBay: originalLocationRef.current.cBay ?? undefined,
+        cRow: originalLocationRef.current.cRow ?? undefined,
+        cTier: originalLocationRef.current.cTier ?? undefined,
+        cArea: undefined,
+      });
+      setBlockSelect(originalLocationRef.current.cBlock ?? "");
+    }
+    originalLocationRef.current = null;
+    setAreaChanged(false);
     setIsYardEditModalVisible(false);
-  }, []);
+  }, [areaChanged, filterModalForm]);
+
 
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
@@ -568,11 +640,11 @@ const YardJob: React.FC = () => {
             >
               <Col span={4}>
                 <Cbutton
-                  style={{ width: "100%" }}
                   origin={{
-                    bgcolor: "#B9E7F8",
+                    bgcolor: "#128DBA",
                     color: "white",
-                    hoverBgColor: "#128DBA",
+                    hoverBgColor: "#B9E7F8",
+                    width: "100%",
                   }}
                   onClick={handleSave}
                 >
@@ -585,8 +657,8 @@ const YardJob: React.FC = () => {
                     bgcolor: "#D83232",
                     color: "white",
                     hoverBgColor: "#D83232",
+                    width: "100%",
                   }}
-                  style={{ width: "100%" }}
                   onClick={handleModalCancel}
                 >
                   {t("cancel")}
@@ -603,22 +675,22 @@ const YardJob: React.FC = () => {
           <div className="yardJob-area">
             <Form
               form={filterTableForm}
-              onValuesChange={() => fetchData()}
-              style={{
-                display: "flex",
-                width: "100%",
-                justifyContent: "space-between",
-              }}
+              // style={{
+              //   display: "flex",
+              //   width: "100%",
+              //   justifyContent: "space-between",
+              // }}
               name="validateOnly"
               layout="vertical"
             >
+              <div className="filter-area">
               <div style={{ display: "flex", width: "50%", gap: "12px" }}>
-                <Col className="gutter-row" style={{ width: "40%" }}>
+                <Col className="gutter-row filter-field">
                   <Form.Item name="cntrNo">
-                    <CInputLabel label={`${t("contnumber")}`} />
+                    <CInputLabel label={`${t("contnumber")}`} style={{ height: "36px" }}/>
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" style={{ width: "40%" }}>
+                <Col className="gutter-row filter-field">
                   <Form.Item name="cYardJob">
                     <CjobTypeSelect
                       label={`${t("jobType")}`}
@@ -627,7 +699,7 @@ const YardJob: React.FC = () => {
                   </Form.Item>
                 </Col>
               </div>
-              <div style={{ display: "flex", gap: "12px", width: "auto" }}>
+              <div className="btns-area">
                 <Col className="gutter-row">
                   <Button
                     className="btn-add"
@@ -705,6 +777,7 @@ const YardJob: React.FC = () => {
                     {t("success")}
                   </Button>
                 </Col>
+              </div>
               </div>
             </Form>
           </div>

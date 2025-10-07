@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { SearchFilter } from "../search";
 import api from "@/config/axios";
@@ -70,19 +71,11 @@ export const GetImportSaLan = (
   searchFilter = [],
   fromDate: string,
   toDate: string,
+  shipkey: string,
   delivered: boolean
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/mc/nhap-sa-lan${queryString}`;
-  if (fromDate !== undefined) {
-    url += `&fromDate=${fromDate}`;
-  }
-  if (toDate !== undefined) {
-    url += `&toDate=${toDate}`;
-  }
-  if (delivered !== undefined) {
-    url += `&delivered=${delivered}`;
-  }
+  const url = `/v1/mc/nhap-sa-lan${queryString}&fromDate=${fromDate}&toDate=${toDate}&shipkey=${shipkey}&delivered=${delivered}`;
   return api.get(url);
 };
 
@@ -90,23 +83,18 @@ export const deteleAllocation = (id: string) => {
   return api.delete(`/v1/mc/nhap-sa-lan/${id}`);
 };
 
-export const updateAllocation = (id: string) => {
-  return api.put(`/v1/mc/nhap-sa-lan/${id}`);
+export const updateAllocations = (body: any) => {
+  return api.put(`/v1/mc/nhap-sa-lan`, body);
 };
 
 export const GetJobRotation = (
   searchFilter = [],
   fromDate: string,
-  toDate: string
+  toDate: string,
+  shipKey: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/mc/job-list${queryString}`;
-  if (fromDate !== undefined) {
-    url += `&fromDate=${fromDate}`;
-  }
-  if (toDate !== undefined) {
-    url += `&toDate=${toDate}`;
-  }
+  const url = `/v1/mc/job-list${queryString}&fromDate=${fromDate}&toDate=${toDate}&shipKey=${shipKey}`;
   return api.get(url);
 };
 

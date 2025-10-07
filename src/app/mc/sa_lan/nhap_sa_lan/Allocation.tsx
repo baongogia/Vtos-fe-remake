@@ -14,47 +14,40 @@ import { useTranslations } from "next-intl";
 import {
   deteleAllocation,
   GetImportSaLan,
-  updateAllocation,
+  updateAllocations,
 } from "@/services/mc/api";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
-interface AllocationProps {
-  formData: {
-    dateRange: [string | null, string | null];
-    selectedShip: any;
-    isBeforeExit: boolean;
-  };
-}
-
-const Allocation: React.FC<AllocationProps> = ({ formData }) => {
+function Allocation({
+  filter,
+  onSubmit,
+  activeTabKey,
+}: {
+  filter: any;
+  onSubmit: number;
+  activeTabKey: string;
+}) {
   const t = useTranslations("Allocation");
   const gridRef = useRef<AgGridReact>(null);
   const mes = useTranslations("HandleNotion");
   const isActionRef = useRef("");
-  const selectedShipKey = formData.selectedShip;
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState([]);
-  const prevFormDataRef = useRef<AllocationProps["formData"] | null>(null);
 
   // Get data from API
   const fetchDataCus = useCallback(async () => {
-    if (!selectedShipKey) {
-        showWarning(mes("warning.selectShipFirst"));
+    if (!filter.shipKey) {
+      showWarning(mes("warning.selectShipFirst"));
       return;
     }
     try {
       const searchFilter: any = [];
-      if (selectedShipKey?.shipKey)
-        searchFilter.push({
-          key: "shipKey",
-          type: "ilike",
-          value: selectedShipKey?.shipKey,
-        });
       const res = await GetImportSaLan(
         searchFilter,
-        formData.dateRange[0] ?? "",
-        formData.dateRange[1] ?? "",
-        formData.isBeforeExit
+        filter.timeIn,
+        filter.timeOut,
+        filter.shipKey,
+        filter.isBeforeExit
       );
       const allData = res.data.data;
       setRowData(allData);
@@ -69,19 +62,13 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
     } catch (error: any) {
       showError(error.response.data);
     }
-  }, [selectedShipKey, mes, formData]);
+  }, [filter, mes]);
 
   useEffect(() => {
-    if (!formData) return;
-    if (
-      prevFormDataRef.current &&
-      JSON.stringify(prevFormDataRef.current) === JSON.stringify(formData)
-    ) {
-      return;
+    if (onSubmit > 0 && activeTabKey === "1") {
+      fetchDataCus();
     }
-    prevFormDataRef.current = formData;
-    fetchDataCus();
-  }, [formData]);
+  }, [onSubmit, fetchDataCus, activeTabKey]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -91,63 +78,63 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
         editable: true,
         checkboxSelection: true,
       },
-      { field: "bargeCallSeq", headerName: t("ctnSEQ"), editable: true },
-      { field: "eirNo", headerName: t("orderNum"), editable: true },
-      { field: "vesselSchedule.shipCD", headerName: t("ship"), editable: true },
+      { field: "bargeCallSeq", headerName: t("ctnSEQ"), editable: false },
+      { field: "eirNo", headerName: t("orderNum"), editable: false },
+      { field: "vesselSchedule.shipCD", headerName: t("ship"), editable: false },
       {
         field: "vesselSchedule.shipYear",
         headerName: t("shipYear"),
-        editable: true,
+        editable: false,
       },
       {
         field: "vesselSchedule.shipVoy",
         headerName: t("shipVoyage"),
-        editable: true,
+        editable: false,
       },
-      { field: "bargeCD", headerName: t("salanCode"), editable: true },
-      { field: "bargeYear", headerName: t("salanYear"), editable: true },
-      { field: "imVoy", headerName: t("salanVoyage"), editable: true },
-      { field: "cntrNo", headerName: t("ctnNum"), editable: true, cellEditorParams: { maxLength: 11 } },
-      { field: "cntrClass", headerName: t("direction"), editable: true },
-      { field: "oprCD", headerName: t("opr"), editable: true },
-      { field: "localSztp", headerName: t("internalCode"), editable: true },
-      { field: "isoSztp", headerName: t("isoCode"), editable: true },
-      { field: "status", headerName: t("status"), editable: true },
-      { field: "imVoy", headerName: t("imVoy"), editable: true },
-      { field: "exVoy", headerName: t("outVoy"), editable: true },
-      { field: "berthDate", headerName: t("arrivalDate"), editable: true },
-      { field: "cmdWeight", headerName: t("cargoWeight"), editable: true },
+      { field: "bargeCD", headerName: t("salanCode"), editable: false },
+      { field: "bargeYear", headerName: t("salanYear"), editable: false },
+      { field: "imVoy", headerName: t("salanVoyage"), editable: false },
+      { field: "cntrNo", headerName: t("ctnNum"), editable: false, cellEditorParams: { maxLength: 11 } },
+      { field: "cntrClass", headerName: t("direction"), editable: false },
+      { field: "oprCD", headerName: t("opr"), editable: false },
+      { field: "localSztp", headerName: t("internalCode"), editable: false },
+      { field: "isoSztp", headerName: t("isoCode"), editable: false },
+      { field: "status", headerName: t("status"), editable: false },
+      { field: "imVoy", headerName: t("imVoy"), editable: false },
+      { field: "exVoy", headerName: t("outVoy"), editable: false },
+      { field: "berthDate", headerName: t("arrivalDate"), editable: false },
+      { field: "cmdWeight", headerName: t("cargoWeight"), editable: false },
       {
         field: "bookingNo",
         headerName: t("bookingNumber"),
-        editable: true,
+        editable: false,
       },
-      { field: "portCD", headerName: t("loadingPort"), editable: true },
-      { field: "fpol", headerName: "POL", editable: true },
-      { field: "pod", headerName: "POD", editable: true },
-      { field: "cargoType", headerName: t("cargoType"), editable: true },
-      { field: "shipperName", headerName: t("cargoOwner"), editable: true },
-      { field: "temperature", headerName: t("temperature"), editable: true },
-      { field: "vent", headerName: t("ventilation"), editable: true },
+      { field: "portCD", headerName: t("loadingPort"), editable: false },
+      { field: "fpol", headerName: "POL", editable: false },
+      { field: "pod", headerName: "POD", editable: false },
+      { field: "cargoType", headerName: t("cargoType"), editable: false },
+      { field: "shipperName", headerName: t("cargoOwner"), editable: false },
+      { field: "temperature", headerName: t("temperature"), editable: false },
+      { field: "vent", headerName: t("ventilation"), editable: false },
       {
         field: "ventUnit",
         headerName: t("ventilationUnit"),
-        editable: true,
+        editable: false,
       },
-      { field: "cjModeCD", headerName: t("solution"), editable: true },
+      { field: "cjModeCD", headerName: t("solution"), editable: false },
       {
         field: "dMethodCD",
         headerName: t("deliveryMethod"),
-        editable: true,
+        editable: false,
       },
-      { field: "class", headerName: t("class"), editable: true },
-      { field: "unNo", headerName: t("unno"), editable: true },
-      { field: "oogTop", headerName: t("oogTop"), editable: true },
-      { field: "oogLeft", headerName: t("oogLeft"), editable: true },
-      { field: "oogRight", headerName: t("oogRight"), editable: true },
-      { field: "oogBack", headerName: t("oogBack"), editable: true },
-      { field: "oogFront", headerName: t("oogFront"), editable: true },
-      { field: "note", headerName: t("orderNote"), editable: true },
+      { field: "class", headerName: t("class"), editable: false },
+      { field: "unNo", headerName: t("unno"), editable: false },
+      { field: "oogTop", headerName: t("oogTop"), editable: false },
+      { field: "oogLeft", headerName: t("oogLeft"), editable: false },
+      { field: "oogRight", headerName: t("oogRight"), editable: false },
+      { field: "oogBack", headerName: t("oogBack"), editable: false },
+      { field: "oogFront", headerName: t("oogFront"), editable: false },
+      { field: "note", headerName: t("orderNote"), editable: false },
     ],
     [t]
   );
@@ -202,23 +189,29 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
   }, [rowData, mes]);
 
   const handleSave = useCallback(async () => {
-    if (formData.isBeforeExit) {
-      mes("error.updateInfor");
+    if (filter.isBeforeExit) {
+      showWarning(mes("error.updateInfor"));
       return;
     }
+
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = [...rowData];
+
+      // build payload array theo format bạn cung cấp
+      const payloadArray = selectedData.map((data: any) => ({
+        ...data,
+      }));
+
       try {
-        for (const data of selectedData) {
-          if (data.id) {
-            await updateAllocation(data.id);
-          }
-        }
+        // gọi batch update với body { payload: [...] }
+        await updateAllocations({ payload: payloadArray });
+
         isActionRef.current = "action";
-        setRowData(remainingRows);
+
+        // tuỳ bạn: cập nhật rowData local (hiện mình chỉ giữ nguyên, bạn có thể refetch)
+        // setRowData(prev => prev.map(r => ...)) hoặc gọi fetchDataCus() để fetch lại
         showSuccess(mes("success.updateInfor"));
       } catch (error: any) {
         showError(
@@ -226,9 +219,11 @@ const Allocation: React.FC<AllocationProps> = ({ formData }) => {
         );
       }
     } else {
+      console.log();
+      
       showWarning(mes("warning.noRowsSelect"));
     }
-  }, [rowData, mes]);
+  }, [filter, mes]);
 
   if (!isClient) {
     return null;

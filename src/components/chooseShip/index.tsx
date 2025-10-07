@@ -384,7 +384,7 @@ const InputShip: React.FC<InputShipProps> = ({
         )}
       </div>
       <Modal
-        title={t("selectShip")}
+        title={!isBarge? t("selectShip") : t("selectBarge") }
         open={isModalOpen}
         width={1000}
         onOk={handleOk}

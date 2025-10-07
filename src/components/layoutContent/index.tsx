@@ -205,6 +205,7 @@ function LayoutContent({
             borderRadius: "10px",
             gap: "12px",
           }}
+          className="layout5"
         >
           <div
             className="content1"
