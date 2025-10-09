@@ -201,18 +201,18 @@ function YardTransferOperations() {
                     gap: "20px",
                     alignItems: "center",
                   }}
-              >
-                <div style={{ width: "max-content", marginRight: "12px" }}>
-                  <p style={{ fontWeight: 600, width: "max-content" }}>
-                    {t("transferType")}
-                  </p>
-                </div>
-                <Form.Item name="yardJob" style={{ margin: 0, width: "100%" }}>
-                  <Radio.Group style={{ display: "flex", width: "100%", justifyContent: "space-around" }} >
-                    <Radio value={"CUNGBAY"}>{t("sameBAY")}</Radio>
-                    <Radio value={"KHACBAY"}>{t("differentBAY")}</Radio>
-                  </Radio.Group>
-                </Form.Item>
+                >
+                  <div style={{ width: "max-content", marginRight: "12px" }}>
+                    <p style={{ fontWeight: 600, width: "max-content" }}>
+                      {t("transferType")}
+                    </p>
+                  </div>
+                  <Form.Item name="yardJob" style={{ margin: 0, width: "100%" }}>
+                    <Radio.Group style={{ display: "flex", width: "100%", justifyContent: "space-around" }} >
+                      <Radio value={"CUNGBAY"}>{t("sameBAY")}</Radio>
+                      <Radio value={"KHACBAY"}>{t("differentBAY")}</Radio>
+                    </Radio.Group>
+                  </Form.Item>
                 </div>
               </Col>
               <Col span={24} style={{ textAlign: "center" }}>

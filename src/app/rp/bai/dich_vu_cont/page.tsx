@@ -168,11 +168,6 @@ function ContainerServices() {
     }
   };
   const onFinish = (values: any) => {
-    // if (!values.dateRange) {
-    //   showWarning(t("pleaseSelectDate"));
-    //   return;
-    // } else {
-    //   // Date
     const fromDate = startDate ? dayjs(startDate).toISOString() : "";
     const toDate = endDate ? dayjs(endDate).toISOString() : "";
     // Size
@@ -289,60 +284,60 @@ function ContainerServices() {
                       </CcheckBox>
                     </Col>
                     <Col span={6}>
-                          <CcheckBox
-                            className="custom-checkbox"
-                            checked={sizeCheckboxes["20"]}
-                            onChange={() => handleSizeChange("20")}
-                          >
-                            {"20'"}
-                          </CcheckBox>
-                        </Col>
-                        <Col span={6}>
-                          <CcheckBox
-                            className="custom-checkbox"
-                            checked={sizeCheckboxes["20HC"]}
-                            onChange={() => handleSizeChange("20HC")}
-                          >
-                            {"20'HC"}
-                          </CcheckBox>
-                        </Col>
-                        
-                        <Col span={6}>
-                          <CcheckBox
-                            className="custom-checkbox"
-                            checked={sizeCheckboxes["40"]}
-                            onChange={() => handleSizeChange("40")}
-                          >
-                            {"40'"}
-                          </CcheckBox>
-                        </Col>
-                        <Col span={6}>
-                          <CcheckBox
-                            className="custom-checkbox"
-                            checked={sizeCheckboxes["40HC"]}
-                            onChange={() => handleSizeChange("40HC")}
-                          >
-                            {"40'HC"}
-                          </CcheckBox>
-                        </Col>
-                        <Col span={6}>
-                          <CcheckBox
-                            className="custom-checkbox"
-                            checked={sizeCheckboxes["45"]}
-                            onChange={() => handleSizeChange("45")}
-                          >
-                            {"45'"}
-                          </CcheckBox>
-                        </Col>
-                        <Col span={6}>
-                          <CcheckBox
-                            className="custom-checkbox"
-                            checked={sizeCheckboxes["48"]}
-                            onChange={() => handleSizeChange("48")}
-                          >
-                            {"48'"}
-                          </CcheckBox>
-                        </Col>
+                      <CcheckBox
+                        className="custom-checkbox"
+                        checked={sizeCheckboxes["20"]}
+                        onChange={() => handleSizeChange("20")}
+                      >
+                        {"20'"}
+                      </CcheckBox>
+                    </Col>
+                    <Col span={6}>
+                      <CcheckBox
+                        className="custom-checkbox"
+                        checked={sizeCheckboxes["20HC"]}
+                        onChange={() => handleSizeChange("20HC")}
+                      >
+                        {"20'HC"}
+                      </CcheckBox>
+                    </Col>
+
+                    <Col span={6}>
+                      <CcheckBox
+                        className="custom-checkbox"
+                        checked={sizeCheckboxes["40"]}
+                        onChange={() => handleSizeChange("40")}
+                      >
+                        {"40'"}
+                      </CcheckBox>
+                    </Col>
+                    <Col span={6}>
+                      <CcheckBox
+                        className="custom-checkbox"
+                        checked={sizeCheckboxes["40HC"]}
+                        onChange={() => handleSizeChange("40HC")}
+                      >
+                        {"40'HC"}
+                      </CcheckBox>
+                    </Col>
+                    <Col span={6}>
+                      <CcheckBox
+                        className="custom-checkbox"
+                        checked={sizeCheckboxes["45"]}
+                        onChange={() => handleSizeChange("45")}
+                      >
+                        {"45'"}
+                      </CcheckBox>
+                    </Col>
+                    <Col span={6}>
+                      <CcheckBox
+                        className="custom-checkbox"
+                        checked={sizeCheckboxes["48"]}
+                        onChange={() => handleSizeChange("48")}
+                      >
+                        {"48'"}
+                      </CcheckBox>
+                    </Col>
 
                     {/* <Col span={24}>
                       <Row gutter={[12, 12]}>
@@ -426,7 +421,7 @@ function ContainerServices() {
           </Form>
         }
         content2={
-          <div className="containerServices_area-ct2" style={{  }}>
+          <div className="containerServices_area-ct2" style={{}}>
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}

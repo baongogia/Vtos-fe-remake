@@ -17,6 +17,7 @@ import {
   updateAllocations,
 } from "@/services/mc/api";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import dayjs from "dayjs";
 
 function Allocation({
   filter,
@@ -72,25 +73,12 @@ function Allocation({
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      {
-        field: "",
-        headerName: t("choose"),
-        editable: true,
-        checkboxSelection: true,
-      },
+      { field: "", headerName: t("choose"), editable: false, checkboxSelection: true, },
       { field: "bargeCallSeq", headerName: t("ctnSEQ"), editable: false },
       { field: "eirNo", headerName: t("orderNum"), editable: false },
       { field: "vesselSchedule.shipCD", headerName: t("ship"), editable: false },
-      {
-        field: "vesselSchedule.shipYear",
-        headerName: t("shipYear"),
-        editable: false,
-      },
-      {
-        field: "vesselSchedule.shipVoy",
-        headerName: t("shipVoyage"),
-        editable: false,
-      },
+      { field: "vesselSchedule.shipYear", headerName: t("shipYear"), editable: false, },
+      { field: "vesselSchedule.shipVoy", headerName: t("shipVoyage"), editable: false, },
       { field: "bargeCD", headerName: t("salanCode"), editable: false },
       { field: "bargeYear", headerName: t("salanYear"), editable: false },
       { field: "imVoy", headerName: t("salanVoyage"), editable: false },
@@ -102,13 +90,17 @@ function Allocation({
       { field: "status", headerName: t("status"), editable: false },
       { field: "imVoy", headerName: t("imVoy"), editable: false },
       { field: "exVoy", headerName: t("outVoy"), editable: false },
-      { field: "berthDate", headerName: t("arrivalDate"), editable: false },
-      { field: "cmdWeight", headerName: t("cargoWeight"), editable: false },
       {
-        field: "bookingNo",
-        headerName: t("bookingNumber"),
+        field: "berthDate",
+        headerName: t("arrivalDate"),
         editable: false,
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
       },
+      { field: "cmdWeight", headerName: t("cargoWeight"), editable: false },
+      { field: "bookingNo", headerName: t("bookingNumber"), editable: false, },
       { field: "portCD", headerName: t("loadingPort"), editable: false },
       { field: "fpol", headerName: "POL", editable: false },
       { field: "pod", headerName: "POD", editable: false },
@@ -116,17 +108,9 @@ function Allocation({
       { field: "shipperName", headerName: t("cargoOwner"), editable: false },
       { field: "temperature", headerName: t("temperature"), editable: false },
       { field: "vent", headerName: t("ventilation"), editable: false },
-      {
-        field: "ventUnit",
-        headerName: t("ventilationUnit"),
-        editable: false,
-      },
+      { field: "ventUnit", headerName: t("ventilationUnit"), editable: false, },
       { field: "cjModeCD", headerName: t("solution"), editable: false },
-      {
-        field: "dMethodCD",
-        headerName: t("deliveryMethod"),
-        editable: false,
-      },
+      { field: "dMethodCD", headerName: t("deliveryMethod"), editable: false, },
       { field: "class", headerName: t("class"), editable: false },
       { field: "unNo", headerName: t("unno"), editable: false },
       { field: "oogTop", headerName: t("oogTop"), editable: false },
@@ -178,6 +162,7 @@ function Allocation({
         isActionRef.current = "action";
         setRowData(remainingRows);
         showSuccess(mes("success.rowsDeleted"));
+        fetchDataCus();
       } catch (error: any) {
         showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
@@ -186,7 +171,7 @@ function Allocation({
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes]);
+  }, [rowData, mes, fetchDataCus]);
 
   const handleSave = useCallback(async () => {
     if (filter.isBeforeExit) {
@@ -209,10 +194,8 @@ function Allocation({
         await updateAllocations({ payload: payloadArray });
 
         isActionRef.current = "action";
-
-        // tuỳ bạn: cập nhật rowData local (hiện mình chỉ giữ nguyên, bạn có thể refetch)
-        // setRowData(prev => prev.map(r => ...)) hoặc gọi fetchDataCus() để fetch lại
         showSuccess(mes("success.updateInfor"));
+        fetchDataCus();
       } catch (error: any) {
         showError(
           mes("error.updateInfor", { error: error.response?.data?.message })
@@ -220,10 +203,10 @@ function Allocation({
       }
     } else {
       console.log();
-      
+
       showWarning(mes("warning.noRowsSelect"));
     }
-  }, [filter, mes]);
+  }, [filter, mes, fetchDataCus]);
 
   if (!isClient) {
     return null;
