@@ -20,7 +20,7 @@ export const getBienDongBai = (
   dMethodCode?: string,
   cjModeOutCode?: string,
   dMethodOutCode?: string,
-  isoSizeType?: Array<string>
+  isoSizeType?: string[]
 ) => {
   let url = `/v1/report/bien-dong-bai?`;
   if (fromDate) {
@@ -68,8 +68,8 @@ export const getBienDongBai = (
   if (dMethodOutCode) {
     url += `&dMethodOutCode=${dMethodOutCode}`;
   }
-  if (isoSizeType) {
-    url += `&isoSizeType=${isoSizeType.join(",")}`;
+  if (isoSizeType !== undefined && isoSizeType.length > 0) {
+    url += (url ? "&" : "") + isoSizeType.map((id) => `isoSizeType=${id}`).join("&");
   }
   return api.get(url);
 };
@@ -77,14 +77,6 @@ export const getBienDongBai = (
 // Thống kê tồn bãi
 export const getYardInventoryStatisticsTotal = (
   searchFilter: SearchFilter[] = [],
-  // blockArea: string,
-  // operationCd: string,
-  // contClass: string,
-  // shipK: string,
-  // carType: string,
-  // contCond: string,
-  // pod: string,
-  // portCd: string,
   dateTime: Date,
   storageDay?: number,
   shipKey?: string,
@@ -156,14 +148,6 @@ export const getYardInventoryStatisticsTotal = (
   if (fpod !== undefined) {
     url += `&fpod=${fpod}`;
   }
-  // url += `&blockArea=${blockArea}`;
-  // url += `&operationCd=${operationCd}`;
-  // url += `&contClass=${contClass}`;
-  // url += `&shipK=${shipK}`;
-  // url += `&carType=${carType}`;
-  // url += `&contCond=${contCond}`;
-  // url += `&pod=${pod}`;
-  // url += `&portCd=${portCd}`;
   return api.get(url);
 };
 
@@ -239,25 +223,6 @@ export const getYardInventoryStatisticsDetail = (
   if (isLocal !== undefined) {
     url += `&isLocal=${isLocal}`;
   }
-  // if (contCondition !== undefined && contCondition.length > 0) {
-  //   url +=
-  //     (url ? "&" : "") +
-  //     contCondition.map((id) => `contCondition=${id}`).join("&");
-  // }
-  // if (contCondition !== undefined && contCondition !== null) {
-  //   if (Array.isArray(contCondition)) {
-  //     contCondition.forEach((j) => push("contCondition", j));
-  //   } else if (typeof contCondition === "string") {
-  //     // nếu là chuỗi phân tách bởi dấu phẩy thì tách ra, ngược lại coi là 1 giá trị
-  //     contCondition
-  //       .split(",")
-  //       .map((s) => s.trim())
-  //       .filter(Boolean)
-  //       .forEach((j) => push("contCondition", j));
-  //   } else {
-  //     push("contCondition", contCondition);
-  //   }
-  // }
   if (contCondition !== undefined && contCondition.length > 0) {
     url +=
       (url ? "&" : "") + contCondition.map((id) => `contCondition=${id}`).join("&");
