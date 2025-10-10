@@ -27,7 +27,7 @@ function BargeImport() {
   const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
     dayjs().endOf("day")
   );
-  const [tempValues, setTempValues] = useState({ isBeforeExit: true, });
+  const [tempValues, setTempValues] = useState({ isBeforeExit: false, });
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -131,7 +131,7 @@ function BargeImport() {
               </Col>
 
               <Col className="radio-field">
-                <h3
+                <h4
                   style={{
                     fontWeight: 600,
                     textWrap: "nowrap",
@@ -141,17 +141,17 @@ function BargeImport() {
                   }}
                 >
                   {t("activity")}
-                </h3>
+                </h4>
                 <div className="radio-group">
                   <CRadio
                     checked={tempValues.isBeforeExit}
-                    onChange={() => handleSelectChange(true)}
+                    onChange={() => handleSelectChange(false)}
                   >
                     {t("beforeExit")}
                   </CRadio>
                   <CRadio
                     checked={!tempValues.isBeforeExit}
-                    onChange={() => handleSelectChange(false)}
+                    onChange={() => handleSelectChange(true)}
                   >
                     {t("afterExit")}
                   </CRadio>

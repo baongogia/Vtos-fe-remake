@@ -145,6 +145,7 @@ function Allocation({
         checkboxSelection: true,
         filter: false,
         width: 100,
+        align: "center"
       },
       { field: "", headerName: t("ctnSEQ"), editable: false },
       { field: "eirNo", headerName: t("orderNum"), editable: false },

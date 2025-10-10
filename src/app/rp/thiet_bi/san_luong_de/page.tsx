@@ -12,7 +12,9 @@ import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import ContReport from "@/components/report/ContReport";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { SumCont } from "@/model/rp/dtoSumCont";
 import { getSanLuongDe } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -56,6 +58,7 @@ function ChassisProductivity() {
   const [form] = Form.useForm();
   const [rowData, setRowData] = useState<Chassis[]>([]);
   const [selectedRadioDate, setSelectedRadioDate] = useState("month");
+  const [fullData, setFullData] = useState<SumCont>({});
   const [sizeCheckboxes, setSizeCheckboxes] = useState({
     all: false,
     "20": false,
@@ -124,6 +127,8 @@ function ChassisProductivity() {
         shipKey
       );
       setRowData(res.data);
+      setFullData(res.data.sumCont);
+
       if (res.data[0].shipName === null) {
         showWarning(mes("nofind"));
       } else {
@@ -512,9 +517,10 @@ function ChassisProductivity() {
         }
         content2={
           <>
-            {/* Search */}
-            <div style={{ display: "flex", marginBottom: "12px" }}>
-            </div>
+            <ContReport
+              fullData={fullData}
+              hiddenItems={["20r", "40r", "45r"]}
+            />
             {/* Table */}
             <AgGridComponent
               rowData={rowData}
