@@ -24,9 +24,10 @@ export const cntrClassOptions = [
 export const cntrClassOptionsFull = [
   { value: "*", label: "*" },
   { value: "1", label: "Import" },
-  { value: "2", label: "Import Storage" },
+  { value: "2", label: "Storage" },
   { value: "3", label: "Export" },
-  { value: "4", label: "Export Storage" },
+  { value: "4", label: "Import Storage" },
+  { value: "5", label: "Export Storage" },
 ];
 
 export const cntrJobTypeOptions = [

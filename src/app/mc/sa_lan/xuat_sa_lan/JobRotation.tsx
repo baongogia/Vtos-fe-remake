@@ -1,18 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { useTranslations } from "next-intl";
-import { deteleExportJobRotation, GetExportJob } from "@/services/mc/api";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { cntrClassOptionsFull } from "@/model/enumDropdown";
+import { BargeExportServices } from "@/services/mc/bargeExport.api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface JobRotation {
   ship: string;
@@ -23,49 +19,52 @@ interface JobRotation {
   operator: string;
   sizeISO: number;
   fullEmpty: string;
+  loadingPort: string;
   workType: string;
   completionDate: Date;
 }
-interface JobRotationProps {
-  formData: {
-    dateRange: [string | null, string | null];
-    selectedShip: any;
-    isBeforeExit: boolean;
-  };
-}
 
-const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
+function JobRotation({
+  filter,
+  onSubmit,
+  activeTabKey,
+}: {
+  filter: any;
+  onSubmit: number;
+  activeTabKey: string;
+}) {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("JobRotation");
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<JobRotation[]>([]);
   const gridRef = useRef<AgGridReact>(null);
-  const selectedShipKey = formData.selectedShip;
   const isActionRef = useRef("");
-  const mes = useTranslations("HandleNotion");
-  const prevFormDataRef = useRef<JobRotationProps["formData"] | null>(null);
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
+
   const fetchDataCus = useCallback(async () => {
-    if (!selectedShipKey) {
-        showWarning(mes("warning.selectShipFirst"));
+    if (!filter.shipKey) {
+      showWarning(mes("warning.selectShipFirst"));
       return;
     }
     try {
       const searchFilter: any = [];
-      if (selectedShipKey?.shipKey)
-        searchFilter.push({
-          key: "shipKey",
-          type: "ilike",
-          value: selectedShipKey?.shipKey,
-        });
-      const res = await GetExportJob(
+
+      const res = await BargeExportServices.getBargeExportWithJobRotation(
         searchFilter,
-        formData.dateRange[0] ?? "",
-        formData.dateRange[1] ?? ""
+        filter.timeIn,
+        filter.timeOut,
+        filter.shipKey
       );
       const allData = res.data.data;
       setRowData(allData);
@@ -80,35 +79,44 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
     } catch (error: any) {
       showError(error.response.data);
     }
-  }, [selectedShipKey, mes, formData]);
+  }, [filter, mes]);
 
   useEffect(() => {
-    if (!formData) return;
-    if (
-      prevFormDataRef.current &&
-      JSON.stringify(prevFormDataRef.current) === JSON.stringify(formData)
-    ) {
-      return;
+    if (onSubmit > 1 && activeTabKey === "2") {
+      fetchDataCus();
     }
-    prevFormDataRef.current = formData;
-    fetchDataCus();
-  }, [formData]);
+  }, [onSubmit, fetchDataCus, activeTabKey]);
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "shipCD", headerName: t("ship"), editable: true },
-      { field: "shipYear", headerName: t("year"), editable: true },
-      { field: "shipVoy", headerName: t("voyage"), editable: true },
-      { field: "cntrNo", headerName: t("ctnNum"), editable: true, cellEditorParams: { maxLength: 11 } },
-      { field: "cntrClass", headerName: t("direction"), editable: true },
-      { field: "oprCD", headerName: t("operator"), editable: true },
-      { field: "isoSztp", headerName: t("sizeISO"), editable: true },
-      { field: "status", headerName: t("fullEmpty"), editable: true },
-      { field: "jobTypeRF", headerName: t("workType"), editable: true },
+      { field: "shipCD", headerName: t("ship"), editable: false },
+      { field: "shipYear", headerName: t("year"), editable: false },
+      { field: "shipVoy", headerName: t("voyage"), editable: false },
+      {
+        field: "cntrNo",
+        headerName: t("ctnNum"),
+        editable: false,
+        cellEditorParams: { maxLength: 11 },
+      },
+      {
+        field: "cntrClass",
+        headerName: t("direction"),
+        editable: false,
+        typeColumn: "Select",
+        selectOptions: cntrClassOptionsFull,
+      },
+      { field: "oprCD", headerName: t("operator"), editable: false },
+      { field: "isoSztp", headerName: t("sizeISO"), editable: false },
+      { field: "status", headerName: t("fullEmpty"), editable: false },
+      { field: "jobTypeRF", headerName: t("workType"), editable: false },
       {
         field: "fdate",
         headerName: t("completionDate"),
-        editable: true,
+        editable: false,
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
       },
     ],
     [t]
@@ -124,7 +132,7 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
         for (const data of selectedData) {
           if (data.id) {
             // Xóa thông qua API nếu có id
-            await deteleExportJobRotation(data.id);
+            await BargeExportServices.deleteBargeExport(data.id);
           }
         }
         isActionRef.current = "action";
@@ -139,14 +147,6 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
       showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
-
-  //tìm kiếm all col
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
 
   useEffect(() => {
     if (gridRef.current) {
@@ -166,12 +166,12 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
     <div style={{ width: "100%", height: "100%" }}>
       <AgGridComponent
         rowData={rowData}
-        columnDefs={columnDefs}
         onSelectionChanged={onSelectionChanged}
+        columnDefs={columnDefs}
         gridRef={gridRef}
         maxRowsVisible={10}
         showExportExcel={true}
-        exportFileName="Mẫu-lược-khai-hàng-hóa.xlsx"
+        exportFileName="Mẫu-Quay-Job-Nhập-sà-lan.xlsx"
         showSearch={true}
         inputSearchProps={{
           id: "filter-text-box",
@@ -183,6 +183,7 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
           onDelete: handleDelete,
           hideAdd: true,
           hideSave: true,
+          hideDivider: true,
           rowSelected,
           showAddRowsModal: true,
           modalInitialCount: 1,
@@ -190,6 +191,6 @@ const JobRotation: React.FC<JobRotationProps> = ({ formData }) => {
       />
     </div>
   );
-};
+}
 
 export default JobRotation;

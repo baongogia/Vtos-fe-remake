@@ -1,18 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { AgGridReact } from "@ag-grid-community/react";
-import { ColDef } from "@ag-grid-community/core";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { useTranslations } from "next-intl";
-import { deteleJobRotation, GetJobRotation } from "@/services/mc/api";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { cntrClassOptionsFull } from "@/model/enumDropdown";
+import { deteleJobRotation, GetJobRotation } from "@/services/mc/api";
+import { ColDef } from "@ag-grid-community/core";
+import { AgGridReact } from "@ag-grid-community/react";
+import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface JobRotation {
   ship: string;
@@ -37,12 +33,12 @@ function JobRotation({
   onSubmit: number;
   activeTabKey: string;
 }) {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("JobRotation");
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState<JobRotation[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const isActionRef = useRef("");
-  const mes = useTranslations("HandleNotion");
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
       "quickFilterText",
@@ -68,7 +64,7 @@ function JobRotation({
         searchFilter,
         filter.timeIn,
         filter.timeOut,
-        filter.shipKey,
+        filter.shipKey
       );
       const allData = res.data.data;
       setRowData(allData);
@@ -91,14 +87,24 @@ function JobRotation({
     }
   }, [onSubmit, fetchDataCus, activeTabKey]);
 
-
   const columnDefs: ColDef[] = useMemo(
     () => [
       { field: "shipCD", headerName: t("ship"), editable: false },
       { field: "shipYear", headerName: t("year"), editable: false },
       { field: "shipVoy", headerName: t("voyage"), editable: false },
-      { field: "cntrNo", headerName: t("ctnNum"), editable: false, cellEditorParams: { maxLength: 11 } },
-      { field: "cntrClass", headerName: t("direction"), editable: false },
+      {
+        field: "cntrNo",
+        headerName: t("ctnNum"),
+        editable: false,
+        cellEditorParams: { maxLength: 11 },
+      },
+      {
+        field: "cntrClass",
+        headerName: t("direction"),
+        editable: false,
+        typeColumn: "Select",
+        selectOptions: cntrClassOptionsFull,
+      },
       { field: "oprCD", headerName: t("operator"), editable: false },
       { field: "isoSztp", headerName: t("sizeISO"), editable: false },
       { field: "status", headerName: t("fullEmpty"), editable: false },
@@ -107,6 +113,10 @@ function JobRotation({
         field: "fdate",
         headerName: t("completionDate"),
         editable: false,
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
       },
     ],
     [t]
@@ -181,6 +191,6 @@ function JobRotation({
       />
     </div>
   );
-};
+}
 
 export default JobRotation;

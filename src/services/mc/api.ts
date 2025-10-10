@@ -84,7 +84,8 @@ export const deteleAllocation = (id: string) => {
 };
 
 export const updateAllocations = (body: any) => {
-  return api.put(`/v1/mc/nhap-sa-lan`, body);
+  const payload = { payload: body };
+  return api.put(`/v1/mc/nhap-sa-lan`, payload);
 };
 
 export const GetJobRotation = (

@@ -3395,7 +3395,9 @@
     "activity": "Activity",
     "beforeExit": "Before Exit",
     "afterExit": "After Exit",
-    "query": "Query"
+    "query": "Query",
+    "fromOrderDate": "From Order Date",
+    "toOrderDate": "To Order Date"
   },
   "BargeExport": {
     "allocation": "Allocation",
