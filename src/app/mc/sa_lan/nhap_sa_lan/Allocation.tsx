@@ -34,6 +34,7 @@ function Allocation({
   const isActionRef = useRef("");
   const [isClient, setIsClient] = useState(false);
   const [rowData, setRowData] = useState([]);
+  const [errorMap, setErrorMap] = useState<Record<number, string>>({}); // id -> message
 
   // Get data from API
   const fetchDataCus = useCallback(async () => {
@@ -52,6 +53,7 @@ function Allocation({
       );
       const allData = res.data.data;
       setRowData(allData);
+      setErrorMap({});
 
       if (isActionRef.current !== "action") {
         if (allData.length <= 0) {
@@ -184,26 +186,41 @@ function Allocation({
     if (selectedNodes && selectedNodes.length > 0) {
       const selectedData = selectedNodes.map((node) => node.data);
 
-      // build payload array theo format bạn cung cấp
       const payloadArray = selectedData.map((data: any) => ({
-        ...data,
+        id: Number(data.id),
       }));
 
       try {
-        // gọi batch update với body { payload: [...] }
-        await updateAllocations({ payload: payloadArray });
+        const res = await updateAllocations({ payload: payloadArray });
 
-        isActionRef.current = "action";
-        showSuccess(mes("success.updateInfor"));
-        fetchDataCus();
+        // Giả sử API trả về mảng lỗi như bạn đưa, ở res.data (hoặc res.data.data tuỳ impl)
+        const respArray = res?.data ?? res; // điều chỉnh tuỳ implement
+        if (Array.isArray(respArray) && respArray.length > 0) {
+          const map: Record<number, string> = {};
+          respArray.forEach((it: any) => {
+            // đảm bảo id là number
+            const idNum = Number(it.id);
+            if (!Number.isNaN(idNum)) map[idNum] = it.message;
+          });
+          setErrorMap(map);
+
+          // thông báo tổng quan (tuỳ bạn muốn show success hay warning)
+          showWarning(
+            `${respArray.length} bản ghi có vấn đề. Vui lòng kiểm tra ô STT màu đỏ.`
+          );
+        } else {
+          // nếu không có lỗi trả về thì clear highlights
+          setErrorMap({});
+          isActionRef.current = "action";
+          showSuccess(mes("success.updateInfor"));
+          fetchDataCus();
+        }
       } catch (error: any) {
         showError(
           mes("error.updateInfor", { error: error.response?.data?.message })
         );
       }
     } else {
-      console.log();
-
       showWarning(mes("warning.noRowsSelect"));
     }
   }, [filter, mes, fetchDataCus]);

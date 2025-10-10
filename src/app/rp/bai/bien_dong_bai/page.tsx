@@ -278,22 +278,13 @@ function YardFluctuationReport() {
                 <div
                   style={{
                     border: "1px solid #d9d9d9",
-                    // padding: "0px 6px",
                     borderRadius: "4px",
-                    // display: "flex",
-                    // gap: "20px",
-                    // alignItems: "center",
                   }}
                 >
                   <Form.Item name="isoSizeType" style={{ margin: 0 }}>
                     <Row gutter={[12, 12]}
                       style={{
-                        // border: "1px solid #d9d9d9",
                         padding: "6px 12px",
-                        // borderRadius: "4px",
-                        // display: "flex",
-                        // gap: "20px",
-                        // alignItems: "center",
                       }}>
                       <Col span={6}>
                         <p style={{ fontWeight: 600 }}>

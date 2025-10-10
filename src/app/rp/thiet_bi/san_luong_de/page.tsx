@@ -1,6 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import DeliveryMethodSelect from "@/components/basicUI/CapiSelect/DeliveryMethod";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
+import CRangePicker from "@/components/basicUI/CrangePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
@@ -31,22 +38,43 @@ interface Chassis {
   total: string;
 }
 
+interface SizeCheckboxes {
+  all: boolean;
+  "20": boolean;
+  "20HC": boolean;
+  "45": boolean;
+  "40": boolean;
+  "40HC": boolean;
+  "48": boolean;
+}
+
 function ChassisProductivity() {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-  // const [selectedRadio, setSelectedRadio] = useState("dateRange");
   const t = useTranslations("ChassisProductivity");
   const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
-  // const handleRadioChange = (value: string) => {
-  //   setSelectedRadio(value);
-  // };
   const [rowData, setRowData] = useState<Chassis[]>([]);
   const [selectedRadioDate, setSelectedRadioDate] = useState("month");
-
+  const [sizeCheckboxes, setSizeCheckboxes] = useState({
+    all: false,
+    "20": false,
+    "20HC": false,
+    "45": false,
+    "40": false,
+    "40HC": false,
+    "48": false,
+  });
+  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const handleRadioChangeDate = (value: any) => {
     setSelectedRadioDate(value);
   };
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -107,8 +135,8 @@ function ChassisProductivity() {
   };
 
   const onFinish = (values: any) => {
-    const fromDate = dayjs(values.fromDate).toISOString();
-    const toDate = dayjs(values.toDate).toISOString();
+    const fromDate = startDate ? dayjs(startDate).toISOString() : "";
+    const toDate = endDate ? dayjs(endDate).toISOString() : "";
     fetchData(
       fromDate,
       toDate,
@@ -121,6 +149,34 @@ function ChassisProductivity() {
       values.dMethodCode,
       form.getFieldValue("shipKey")
     );
+  };
+
+  const handleSizeChange = (key: keyof SizeCheckboxes) => {
+    let updatedSizes = [...selectedSizes];
+
+    if (key === "all") {
+      const allSizes = ["20", "20HC", "45", "40", "40HC", "48"];
+      updatedSizes = sizeCheckboxes.all ? [] : allSizes;
+      setSizeCheckboxes((prev) => ({
+        ...prev,
+        all: !prev.all,
+        ...Object.fromEntries(allSizes.map((size) => [size, !prev.all])),
+      }));
+    } else {
+      if (updatedSizes.includes(key)) {
+        updatedSizes = updatedSizes.filter((size) => size !== key);
+      } else {
+        updatedSizes.push(key);
+      }
+
+      setSizeCheckboxes((prev) => ({
+        ...prev,
+        [key]: !prev[key],
+        all: updatedSizes.length === 6,
+      }));
+    }
+
+    setSelectedSizes(updatedSizes);
   };
 
   useEffect(() => {
@@ -162,8 +218,7 @@ function ChassisProductivity() {
                 form={form}
                 onFinish={onFinish}
                 initialValues={{
-                  fromDate: dayjs().startOf("day"),
-                  toDate: dayjs().endOf("day"),
+                  filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
                   year: dayjs().utc(),
                 }}
               >
@@ -201,7 +256,7 @@ function ChassisProductivity() {
                               checked={selectedRadioDate === "day"}
                               onChange={() => handleRadioChangeDate("day")}
                             />
-                            <label>{t("day")}</label>
+                            <label>{t("date")}</label>
                           </Col>
                         </Row>
 
@@ -245,53 +300,27 @@ function ChassisProductivity() {
                           )}
                           {selectedRadioDate === "day" && (
                             <>
-                              <Col span={12}>
-                                <Form.Item name="fromDate" style={{ margin: 0 }}>
-                                  <CdatePicker
-                                    placeholder={t("fromDate")}
-                                    label={t("fromDate")}
-                                    showTime
-                                    style={{ width: "100%", height: "36px" }}
-                                    format="YYYY-MM-DD HH:mm:ss"
+                              <Col span={24}>
+                                <Form.Item name="filterDateRange" style={{ margin: 0 }}>
+                                  <CRangePicker
+                                    placeholder={[t("timeIn"), t("timeOut")]}
+                                    className="input-field"
                                     onChange={(dates) => {
-                                      if (dates) {
-                                        // const fromDate = dates.toISOString();
-                                        const fromDate = dayjs(
-                                          dates.toISOString()
-                                        ).format("YYYY-MM-DD HH:mm:ss");
-                                        // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                                        form.setFieldsValue({
-                                          fromDate,
-                                        });
+                                      if (dates && dates[0] && dates[1]) {
+                                        // Lấy giá trị timeIn và timeOut dưới dạng ISO string
+                                        setStartDate(dates[0]);
+                                        setEndDate(dates[1]);
+                                      } else {
+                                        setStartDate(null);
+                                        setEndDate(null);
                                       }
                                     }}
+                                    style={{ width: "100%", height: "36px" }}
                                   />
                                 </Form.Item>
                               </Col>
 
-                              <Col span={12}>
-                                <Form.Item name="toDate" style={{ margin: 0 }}>
-                                  <CdatePicker
-                                    placeholder={t("toDate")}
-                                    showTime
-                                    label={t("toDate")}
-                                    defaultValue={dayjs()}
-                                    style={{ width: "100%", height: "36px" }}
-                                    format="YYYY-MM-DD HH:mm:ss"
-                                    onChange={(dates) => {
-                                      if (dates) {
-                                        const toDate = dayjs(
-                                          dates.toISOString()
-                                        ).format("YYYY-MM-DD HH:mm:ss");
-                                        // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                                        form.setFieldsValue({
-                                          toDate,
-                                        });
-                                      }
-                                    }}
-                                  />
-                                </Form.Item>
-                              </Col>
+
                             </>
                           )}
                         </Row>
@@ -301,20 +330,94 @@ function ChassisProductivity() {
                   <Col span={24}>
                     <InputShip onSelectShip={handleSelectShip} />
                   </Col>
-                  <Col className="gutter-row" span={24}>
-                    <Form.Item name="isoSizeType" style={{ margin: 0 }}>
-                      <Cselect
-                        label={t("isoSztp")}
-                        style={{
-                          width: "100%",
-                          height: "36px",
-                        }}
-                      />
-                    </Form.Item>
+                  <Col className="gutter-row filter-field" span={24}>
+                    <div
+                      style={{
+                        border: "1px solid #d9d9d9",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      <Form.Item name="isoSizeType" style={{ margin: 0 }}>
+                        <Row gutter={[12, 12]}
+                          style={{
+                            padding: "6px 12px",
+                          }}>
+                          <Col span={6}>
+                            <p style={{ fontWeight: 600 }}>
+                              {t("isoSztp")}
+                            </p>
+                          </Col>
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes.all}
+                              onChange={() => handleSizeChange("all")}
+                            >
+                              {t("all")}
+                            </CcheckBox>
+                          </Col>
+
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes["20"]}
+                              onChange={() => handleSizeChange("20")}
+                            >
+                              {"20'"}
+                            </CcheckBox>
+                          </Col>
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes["20HC"]}
+                              onChange={() => handleSizeChange("20HC")}
+                            >
+                              {"20'HC"}
+                            </CcheckBox>
+                          </Col>
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes["45"]}
+                              onChange={() => handleSizeChange("45")}
+                            >
+                              {"45'"}
+                            </CcheckBox>
+                          </Col>
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes["40"]}
+                              onChange={() => handleSizeChange("40")}
+                            >
+                              {"40'"}
+                            </CcheckBox>
+                          </Col>
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes["40HC"]}
+                              onChange={() => handleSizeChange("40HC")}
+                            >
+                              {"40'HC"}
+                            </CcheckBox>
+                          </Col>
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes["48"]}
+                              onChange={() => handleSizeChange("48")}
+                            >
+                              {"48'"}
+                            </CcheckBox>
+                          </Col>
+                        </Row>
+                      </Form.Item>
+                    </div>
                   </Col>
                   <Col className="gutter-row" span={24}>
                     <Form.Item name="cargoType" style={{ margin: 0 }}>
-                      <Cselect
+                      <CcargoTypeSelect
                         label={t("cargoType")}
                         style={{
                           width: "100%",
@@ -342,64 +445,39 @@ function ChassisProductivity() {
                   </Col>
                   <Col className="gutter-row" span={24}>
                     <Form.Item name="fe" style={{ margin: 0 }}>
-                      <Cselect
+                      <CFESelect
                         label={t("status")}
                         style={{
                           width: "100%",
                           height: "36px",
                         }}
-                        options={[
-                          { label: "F", value: "F" },
-                          {
-                            label: "E",
-                            value: "E",
-                          },
-                        ]}
                       />
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row col-space" span={24}>
                     <Form.Item name="containerClass" style={{ margin: 0 }}>
-                      <Cselect
+                      <CntrClassSelect
                         mode="multiple"
                         style={{ width: "100%", height: "36px" }}
                         label={t("direction")}
-                        options={[
-                          { value: "All", label: t("all") },
-                          { value: "HC", label: t("hc") },
-                          { value: "VC", label: t("vc") },
-                          { value: "DT", label: t("dt") },
-                          {
-                            value: "SI",
-                            label: t("si"),
-                          },
-                          { value: "PI", label: t("pi") },
-                          {
-                            value: "CI",
-                            label: t("ci"),
-                          },
-                          {
-                            value: "BI",
-                            label: t("bi"),
-                          },
-                        ]}
                       />
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row col-space" span={24}>
                     <Form.Item name="operationCode" style={{ margin: 0 }}>
-                      <Cselect
+                      <CoperatorSelect
                         label={t("oprCD")}
                         style={{
                           width: "100%",
                           height: "36px",
                         }}
+                        isOpr
                       />
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row col-space" span={24}>
                     <Form.Item name="dMethodCode" style={{ margin: 0 }}>
-                      <Cselect
+                      <DeliveryMethodSelect
                         label={t("deliveryMethod")}
                         style={{
                           width: "100%",
@@ -408,7 +486,7 @@ function ChassisProductivity() {
                       />
                     </Form.Item>
                   </Col>
-                  <Col className="gutter-row col-space" span={24} style={{textAlign: "center"}}>
+                  <Col className="gutter-row col-space" span={24} style={{ textAlign: "center" }}>
                     <Button
                       className="btn-query"
                       type="default"
