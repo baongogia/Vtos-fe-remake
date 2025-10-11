@@ -3344,13 +3344,13 @@
   "BargeImport": {
     "allocation": "Phân phối",
     "jobRotation": "Quay Job",
-    "fromDate": "Từ ngày",
-    "toDate": "Đến ngày",
+    "fromOrderDate": "Từ ngày lệnh",
+    "toOrderDate": "Đến ngày lệnh",
     "orderDate": "Ngày lệnh",
     "activity": "Hoạt động",
     "beforeExit": "Đã giao",
     "afterExit": "Chưa giao",
-    "query": "Truy Vấn"
+    "query": "Truy vấn"
   },
   "Allocation": {
     "search": "Tìm kiếm...",
@@ -3365,7 +3365,7 @@
     "salanVoyage": "Chuyến",
     "ctnNum": "Số container",
     "direction": "Hướng",
-    "opr": "OPR",
+    "opr": "Hãng khai thác",
     "internalCode": "Mã nội bộ",
     "isoCode": "Mã ISO",
     "status": "Trạng thái",
@@ -5838,8 +5838,9 @@
     "quantity": "Sản lượng",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
-    "selectMonth": "Chọn tháng",
-    "selectYear": "Chọn năm",
+    "month": "Tháng",
+    "selectYear": "Năm",
+        "selectMonth": "Tháng",
     "month1": "Tháng 1",
     "month2": "Tháng 2",
     "month3": "Tháng 3",

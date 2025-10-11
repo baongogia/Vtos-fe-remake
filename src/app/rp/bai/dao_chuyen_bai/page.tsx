@@ -12,7 +12,7 @@ import { SumCont } from "@/model/rp/dtoSumCont";
 import { getYardTransferOperations } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Card, Col, Form, Radio, Row } from "antd";
+import { Button, Col, Form, Radio, Row } from "antd";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useMemo, useRef, useState } from "react";
@@ -122,7 +122,7 @@ function YardTransferOperations() {
   }, []);
 
   return (
-    <div className="yardTransferOperations-area">
+    <div className="yardTransferOperations_area">
       <LayoutContent
         layoutType={5}
         option={{ sizeAdjust: [3, 7] }}
@@ -191,30 +191,30 @@ function YardTransferOperations() {
                 </Form.Item>
               </Col>
 
-              <Card
-                style={{
-                  width: "100%",
-                  borderWidth: 2,
-                  maxHeight: 200,
-                  overflowY: "auto",
-                  border: "1px solid #d9d9d9",
-                  borderRadius: "8px",
-                  margin: "0px 6px",
-                  display: "flex",
-                  gap: "12px",
-                  // flexDirection: "column"
-                }}
-              >
-                <div style={{ width: "max-content" }}>
-                  <p style={{ fontWeight: 600 }}>{t("transferType")}</p>
+              <Col className="gutter-row" span={24}>
+                <div
+                  style={{
+                    border: "1px solid #d9d9d9",
+                    padding: "0px 6px",
+                    borderRadius: "4px",
+                    display: "flex",
+                    gap: "20px",
+                    alignItems: "center",
+                  }}
+                >
+                  <div style={{ width: "max-content", marginRight: "12px" }}>
+                    <p style={{ fontWeight: 600, width: "max-content" }}>
+                      {t("transferType")}
+                    </p>
+                  </div>
+                  <Form.Item name="yardJob" style={{ margin: 0, width: "100%" }}>
+                    <Radio.Group style={{ display: "flex", width: "100%", justifyContent: "space-around" }} >
+                      <Radio value={"CUNGBAY"}>{t("sameBAY")}</Radio>
+                      <Radio value={"KHACBAY"}>{t("differentBAY")}</Radio>
+                    </Radio.Group>
+                  </Form.Item>
                 </div>
-                <Form.Item name="yardJob" style={{ margin: 0, width: "100%" }}>
-                  <Radio.Group style={{ display: "flex", gap: 10 }}>
-                    <Radio value={"CUNGBAY"}>{t("sameBAY")}</Radio>
-                    <Radio value={"KHACBAY"}>{t("differentBAY")}</Radio>
-                  </Radio.Group>
-                </Form.Item>
-              </Card>
+              </Col>
               <Col span={24} style={{ textAlign: "center" }}>
                 <Button
                   className="btn-query"
@@ -238,7 +238,7 @@ function YardTransferOperations() {
           </Form>
         }
         content2={
-          <>
+          <div className="yardTransferOperations_area-2">
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -256,7 +256,7 @@ function YardTransferOperations() {
               fullData={fullData}
               hiddenItems={["20r", "40r", "45r"]}
             />
-          </>
+          </div>
         }
       />
     </div>

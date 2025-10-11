@@ -1,11 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
+import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
+import DeliveryMethodSelect from "@/components/basicUI/CapiSelect/DeliveryMethod";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
+import CRangePicker from "@/components/basicUI/CrangePicker";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import ContReport from "@/components/report/ContReport";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { SumCont } from "@/model/rp/dtoSumCont";
 import { getSanLuongDe } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -31,17 +40,44 @@ interface Chassis {
   total: string;
 }
 
+interface SizeCheckboxes {
+  all: boolean;
+  "20": boolean;
+  "20HC": boolean;
+  "45": boolean;
+  "40": boolean;
+  "40HC": boolean;
+  "48": boolean;
+}
+
 function ChassisProductivity() {
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
-  const [selectedRadio, setSelectedRadio] = useState("dateRange");
   const t = useTranslations("ChassisProductivity");
   const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
-  const handleRadioChange = (value: string) => {
-    setSelectedRadio(value);
-  };
   const [rowData, setRowData] = useState<Chassis[]>([]);
+  const [selectedRadioDate, setSelectedRadioDate] = useState("month");
+  const [fullData, setFullData] = useState<SumCont>({});
+  const [sizeCheckboxes, setSizeCheckboxes] = useState({
+    all: false,
+    "20": false,
+    "20HC": false,
+    "45": false,
+    "40": false,
+    "40HC": false,
+    "48": false,
+  });
+  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+  const handleRadioChangeDate = (value: any) => {
+    setSelectedRadioDate(value);
+  };
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -91,6 +127,8 @@ function ChassisProductivity() {
         shipKey
       );
       setRowData(res.data);
+      setFullData(res.data.sumCont);
+
       if (res.data[0].shipName === null) {
         showWarning(mes("nofind"));
       } else {
@@ -102,8 +140,8 @@ function ChassisProductivity() {
   };
 
   const onFinish = (values: any) => {
-    const fromDate = dayjs(values.fromDate).toISOString();
-    const toDate = dayjs(values.toDate).toISOString();
+    const fromDate = startDate ? dayjs(startDate).toISOString() : "";
+    const toDate = endDate ? dayjs(endDate).toISOString() : "";
     fetchData(
       fromDate,
       toDate,
@@ -118,6 +156,34 @@ function ChassisProductivity() {
     );
   };
 
+  const handleSizeChange = (key: keyof SizeCheckboxes) => {
+    let updatedSizes = [...selectedSizes];
+
+    if (key === "all") {
+      const allSizes = ["20", "20HC", "45", "40", "40HC", "48"];
+      updatedSizes = sizeCheckboxes.all ? [] : allSizes;
+      setSizeCheckboxes((prev) => ({
+        ...prev,
+        all: !prev.all,
+        ...Object.fromEntries(allSizes.map((size) => [size, !prev.all])),
+      }));
+    } else {
+      if (updatedSizes.includes(key)) {
+        updatedSizes = updatedSizes.filter((size) => size !== key);
+      } else {
+        updatedSizes.push(key);
+      }
+
+      setSizeCheckboxes((prev) => ({
+        ...prev,
+        [key]: !prev[key],
+        all: updatedSizes.length === 6,
+      }));
+    }
+
+    setSelectedSizes(updatedSizes);
+  };
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -126,7 +192,7 @@ function ChassisProductivity() {
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
-  }, []); 
+  }, []);
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -140,16 +206,16 @@ function ChassisProductivity() {
   }
 
   return (
-    <div style={{ width: "100%", height: "100%" }}>
+    <div className="chassisProductivity_area">
       <LayoutContent
-        layoutType={3}
+        layoutType={5}
+        option={{ sizeAdjust: [3, 7] }}
         content1={
           <>
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
-                marginTop: "-12px",
               }}
             >
               {/* Select */}
@@ -157,293 +223,304 @@ function ChassisProductivity() {
                 form={form}
                 onFinish={onFinish}
                 initialValues={{
-                  fromDate: dayjs().startOf("day"),
-                  toDate: dayjs().endOf("day"),
+                  filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
                   year: dayjs().utc(),
                 }}
               >
-                <Row
-                  style={{
-                    marginTop: "12px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    height: "57px",
-                  }}
-                >
-                  <Col
-                    style={{ transform: "translateX(20px)", width: "27.7%" }}
-                  >
-                    <InputShip onSelectShip={handleSelectShip} />
-                  </Col>
-                </Row>
-                <div className="container" style={{ maxWidth: "1950px" }}>
-                  <div className="container__section1">
-                    <Row gutter={12} className="container__rows">
-                      <Col className="gutter-row" span={1}>
-                        <div className="container__radio">
-                          <Radio
-                            checked={selectedRadio === "dateRange"}
-                            onChange={() => handleRadioChange("dateRange")}
-                          />
-                        </div>
-                      </Col>
-                      <Col className="gutter-row" span={11}>
-                        <Form.Item
-                          style={{ margin: 0 }}
-                          name="fromDate"
-                          rules={[
-                            ({ getFieldValue }) => ({
-                              validator(_, value) {
-                                const endDate = getFieldValue("toDate");
-                                if (
-                                  !value ||
-                                  !dayjs(value).isValid() ||
-                                  dayjs(value).isBefore(endDate)
-                                ) {
-                                  return Promise.resolve();
-                                }
-                                return Promise.reject(
-                                  new Error(
-                                    "Ngày vào không thể lớn hơn ngày ra"
-                                  )
-                                );
-                              },
-                            }),
-                          ]}
-                        >
-                          <CdatePicker
-                            placeholder="Date"
-                            label={t("fromDate")}
-                            showTime
-                            style={{ width: "100%", height: "36px" }}
-                            disabled={selectedRadio !== "dateRange"}
-                            format="YYYY-MM-DD HH:mm:ss"
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col className="gutter-row" span={11}>
-                        <Form.Item
-                          style={{ margin: 0 }}
-                          name="toDate"
-                          rules={[
-                            ({ getFieldValue }) => ({
-                              validator(_, value) {
-                                const startDate = getFieldValue("fromDate");
-                                if (
-                                  !value ||
-                                  !dayjs(value).isValid() ||
-                                  dayjs(value).isAfter(startDate)
-                                ) {
-                                  return Promise.resolve();
-                                }
-                                return Promise.reject(
-                                  new Error("Ngày ra không thể bé hơn ngày vào")
-                                );
-                              },
-                            }),
-                          ]}
-                        >
-                          <CdatePicker
-                            placeholder="Date"
-                            showTime
-                            label={t("toDate")}
-                            defaultValue={dayjs()}
-                            style={{ width: "100%", height: "36px" }}
-                            disabled={selectedRadio !== "dateRange"}
-                            format="YYYY-MM-DD HH:mm:ss"
-                          />
-                        </Form.Item>
-                      </Col>
-                    </Row>
-
+                <Row gutter={[12, 12]}>
+                  <Col span={24}>
                     <Row gutter={12}>
-                      <Col className="gutter-row" span={1}>
-                        <div className="container__radio">
-                          <Radio
-                            checked={selectedRadio === "monthYear"}
-                            onChange={() => handleRadioChange("monthYear")}
-                          />
-                        </div>
-                      </Col>
-                      <Col className="gutter-row" span={11}>
-                        <Form.Item name="month" style={{ margin: 0 }}>
-                          <Cselect
-                            label={t("selectMonth")}
-                            style={{ width: "100%", height: "36px" }}
-                            showSearch
-                            disabled={selectedRadio !== "monthYear"}
-                            options={[
-                              { value: 1, label: t("month1") },
-                              { value: 2, label: t("month2") },
-                              { value: 3, label: t("month3") },
-                              { value: 4, label: t("month4") },
-                              { value: 5, label: t("month5") },
-                              { value: 6, label: t("month6") },
-                              { value: 7, label: t("month7") },
-                              { value: 8, label: t("month8") },
-                              { value: 9, label: t("month9") },
-                              { value: 10, label: t("month10") },
-                              { value: 11, label: t("month11") },
-                              { value: 12, label: t("month12") },
-                            ]}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col className="gutter-row" span={11}>
-                        <Form.Item name="year" style={{ margin: 0 }}>
-                          <CdatePicker
-                            placeholder="Năm"
-                            label={t("selectYear")}
-                            picker="year"
-                            disabled={selectedRadio !== "monthYear"}
-                            style={{ width: "100%", height: "36px" }}
-                          />
-                        </Form.Item>
-                      </Col>
-                    </Row>
-                  </div>
-
-                  <div className="container__section2">
-                    <Row gutter={12} className="rows">
-                      <Col className="gutter-row" span={6}>
-                        <Form.Item name="isoSizeType" style={{ margin: 0 }}>
-                          <Cselect
-                            label={t("isoSztp")}
-                            style={{
-                              width: "100%",
-                              height: "36px",
-                            }}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col className="gutter-row" span={6}>
-                        <Form.Item name="cargoType" style={{ margin: 0 }}>
-                          <Cselect
-                            label={t("cargoType")}
-                            style={{
-                              width: "100%",
-                              height: "36px",
-                            }}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col className="gutter-row" span={6}>
-                        <Form.Item name="jobType" style={{ margin: 0 }}>
-                          <Cselect
-                            label={t("jobType")}
-                            style={{
-                              width: "100%",
-                              height: "36px",
-                            }}
-                            options={[
-                              { label: "SD", value: "SD" },
-                              { label: "DS", value: "DS" },
-                              { label: "SL", value: "SL" },
-                              { label: "LD", value: "LD" },
-                            ]}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col className="gutter-row" span={6}>
-                        <Form.Item name="fe" style={{ margin: 0 }}>
-                          <Cselect
-                            label={t("status")}
-                            style={{
-                              width: "100%",
-                              height: "36px",
-                            }}
-                            options={[
-                              { label: "F", value: "F" },
-                              {
-                                label: "E",
-                                value: "E",
-                              },
-                            ]}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col className="gutter-row col-space" span={6}>
-                        <Form.Item name="containerClass" style={{ margin: 0 }}>
-                          <Cselect
-                            mode="multiple"
-                            style={{ width: "100%", height: "36px" }}
-                            label={t("direction")}
-                            options={[
-                              { value: "All", label: t("all") },
-                              { value: "HC", label: t("hc") },
-                              { value: "VC", label: t("vc") },
-                              { value: "DT", label: t("dt") },
-                              {
-                                value: "SI",
-                                label: t("si"),
-                              },
-                              { value: "PI", label: t("pi") },
-                              {
-                                value: "CI",
-                                label: t("ci"),
-                              },
-                              {
-                                value: "BI",
-                                label: t("bi"),
-                              },
-                            ]}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col className="gutter-row col-space" span={6}>
-                        <Form.Item name="operationCode" style={{ margin: 0 }}>
-                          <Cselect
-                            label={t("oprCD")}
-                            style={{
-                              width: "100%",
-                              height: "36px",
-                            }}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col className="gutter-row col-space" span={6}>
-                        <Form.Item name="dMethodCode" style={{ margin: 0 }}>
-                          <Cselect
-                            label={t("deliveryMethod")}
-                            style={{
-                              width: "100%",
-                              height: "36px",
-                            }}
-                          />
-                        </Form.Item>
-                      </Col>
-                      <Col className="gutter-row col-space" span={6}>
-                        <Button
-                          className="btn-query"
-                          type="default"
-                          htmlType="submit"
+                      <Col
+                        span={24}
+                        style={{
+                          display: "flex",
+                          justifyContent: "center",
+                          flexDirection: "column",
+                        }}
+                      >
+                        <Row
+                          gutter={12}
+                          className="container__rows"
                           style={{
-                            padding: "18px",
-                            border: "1px solid #EFB008",
-                            borderRadius: "4px",
-                            fontWeight: "bold",
-                            width: "100%",
-                            backgroundColor: "white",
-                            color: "#EFB008",
-                            whiteSpace: "nowrap",
-                            flexShrink: 0,
+                            height: "36px",
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
                           }}
                         >
-                          <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                        </Button>
+                          <Col className="gutter-row" span={12}>
+                            <Radio
+                              checked={selectedRadioDate === "month"}
+                              onChange={() => handleRadioChangeDate("month")}
+                            />
+                            <label>{t("month")}</label>
+                          </Col>
+
+                          <Col className="gutter-row" span={12}>
+                            <Radio
+                              checked={selectedRadioDate === "day"}
+                              onChange={() => handleRadioChangeDate("day")}
+                            />
+                            <label>{t("date")}</label>
+                          </Col>
+                        </Row>
+
+                        <Row gutter={12}>
+                          {selectedRadioDate === "month" && (
+                            <>
+                              <Col className="gutter-row" span={12}>
+                                <Form.Item name="month" style={{ margin: 0 }}>
+                                  <Cselect
+                                    label={t("selectMonth")}
+                                    style={{ width: "100%", height: "36px" }}
+                                    showSearch
+                                    options={[
+                                      { value: 1, label: t("month1") },
+                                      { value: 2, label: t("month2") },
+                                      { value: 3, label: t("month3") },
+                                      { value: 4, label: t("month4") },
+                                      { value: 5, label: t("month5") },
+                                      { value: 6, label: t("month6") },
+                                      { value: 7, label: t("month7") },
+                                      { value: 8, label: t("month8") },
+                                      { value: 9, label: t("month9") },
+                                      { value: 10, label: t("month10") },
+                                      { value: 11, label: t("month11") },
+                                      { value: 12, label: t("month12") },
+                                    ]}
+                                  />
+                                </Form.Item>
+                              </Col>
+                              <Col className="gutter-row" span={12}>
+                                <Form.Item name="year" style={{ margin: 0 }}>
+                                  <CdatePicker
+                                    placeholder="Năm"
+                                    label={t("selectYear")}
+                                    picker="year"
+                                    style={{ width: "100%", height: "36px" }}
+                                  />
+                                </Form.Item>
+                              </Col>
+                            </>
+                          )}
+                          {selectedRadioDate === "day" && (
+                            <>
+                              <Col span={24}>
+                                <Form.Item name="filterDateRange" style={{ margin: 0 }}>
+                                  <CRangePicker
+                                    placeholder={[t("timeIn"), t("timeOut")]}
+                                    className="input-field"
+                                    onChange={(dates) => {
+                                      if (dates && dates[0] && dates[1]) {
+                                        // Lấy giá trị timeIn và timeOut dưới dạng ISO string
+                                        setStartDate(dates[0]);
+                                        setEndDate(dates[1]);
+                                      } else {
+                                        setStartDate(null);
+                                        setEndDate(null);
+                                      }
+                                    }}
+                                    style={{ width: "100%", height: "36px" }}
+                                  />
+                                </Form.Item>
+                              </Col>
+
+
+                            </>
+                          )}
+                        </Row>
                       </Col>
                     </Row>
-                  </div>
-                </div>
+                  </Col>
+                  <Col span={24}>
+                    <InputShip onSelectShip={handleSelectShip} />
+                  </Col>
+                  <Col className="gutter-row filter-field" span={24}>
+                    <div
+                      style={{
+                        border: "1px solid #d9d9d9",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      <Form.Item name="isoSizeType" style={{ margin: 0 }}>
+                        <Row gutter={[12, 12]}
+                          style={{
+                            padding: "6px 12px",
+                          }}>
+                          <Col span={6}>
+                            <p style={{ fontWeight: 600 }}>
+                              {t("isoSztp")}
+                            </p>
+                          </Col>
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes.all}
+                              onChange={() => handleSizeChange("all")}
+                            >
+                              {t("all")}
+                            </CcheckBox>
+                          </Col>
+
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes["20"]}
+                              onChange={() => handleSizeChange("20")}
+                            >
+                              {"20'"}
+                            </CcheckBox>
+                          </Col>
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes["20HC"]}
+                              onChange={() => handleSizeChange("20HC")}
+                            >
+                              {"20'HC"}
+                            </CcheckBox>
+                          </Col>
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes["45"]}
+                              onChange={() => handleSizeChange("45")}
+                            >
+                              {"45'"}
+                            </CcheckBox>
+                          </Col>
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes["40"]}
+                              onChange={() => handleSizeChange("40")}
+                            >
+                              {"40'"}
+                            </CcheckBox>
+                          </Col>
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes["40HC"]}
+                              onChange={() => handleSizeChange("40HC")}
+                            >
+                              {"40'HC"}
+                            </CcheckBox>
+                          </Col>
+                          <Col span={6}>
+                            <CcheckBox
+                              className="custom-checkbox"
+                              checked={sizeCheckboxes["48"]}
+                              onChange={() => handleSizeChange("48")}
+                            >
+                              {"48'"}
+                            </CcheckBox>
+                          </Col>
+                        </Row>
+                      </Form.Item>
+                    </div>
+                  </Col>
+                  <Col className="gutter-row" span={24}>
+                    <Form.Item name="cargoType" style={{ margin: 0 }}>
+                      <CcargoTypeSelect
+                        label={t("cargoType")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={24}>
+                    <Form.Item name="jobType" style={{ margin: 0 }}>
+                      <Cselect
+                        label={t("jobType")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                        options={[
+                          { label: "SD", value: "SD" },
+                          { label: "DS", value: "DS" },
+                          { label: "SL", value: "SL" },
+                          { label: "LD", value: "LD" },
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row" span={24}>
+                    <Form.Item name="fe" style={{ margin: 0 }}>
+                      <CFESelect
+                        label={t("status")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row col-space" span={24}>
+                    <Form.Item name="containerClass" style={{ margin: 0 }}>
+                      <CntrClassSelect
+                        mode="multiple"
+                        style={{ width: "100%", height: "36px" }}
+                        label={t("direction")}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row col-space" span={24}>
+                    <Form.Item name="operationCode" style={{ margin: 0 }}>
+                      <CoperatorSelect
+                        label={t("oprCD")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                        isOpr
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row col-space" span={24}>
+                    <Form.Item name="dMethodCode" style={{ margin: 0 }}>
+                      <DeliveryMethodSelect
+                        label={t("deliveryMethod")}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                        }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row col-space" span={24} style={{ textAlign: "center" }}>
+                    <Button
+                      className="btn-query"
+                      type="default"
+                      htmlType="submit"
+                      style={{
+                        padding: "18px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "#EFB008",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                    >
+                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                    </Button>
+                  </Col>
+                </Row>
               </Form>
             </div>
           </>
         }
         content2={
           <>
-            {/* Search */}
-            <div style={{ display: "flex", marginBottom: "12px" }}>
-            </div>
+            <ContReport
+              fullData={fullData}
+              hiddenItems={["20r", "40r", "45r"]}
+            />
             {/* Table */}
             <AgGridComponent
               rowData={rowData}

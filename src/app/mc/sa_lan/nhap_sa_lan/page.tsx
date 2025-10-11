@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import { Button, Col, Form, Row, Tabs } from "antd";
+import { Button, Col, Form, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import LayoutContent from "@/components/layoutContent";
 import { useTranslations } from "next-intl";
@@ -17,38 +17,18 @@ import dayjs from "dayjs";
 function BargeImport() {
   const t = useTranslations("BargeImport");
   const [serviceForm] = Form.useForm();
-  const [formData] = useState({
-    dateRange: [null, null] as [string | null, string | null],
-    selectedShip: null,
-    isBeforeExit: true,
-  });
-  const [submittedData, setSubmittedData] = useState<{
-    selectedShip: any;
-    dateRange: [string | null, string | null];
-    isBeforeExit: boolean;
-  } | null>(null);
-  const [tempValues, setTempValues] = useState({
-    dateRange: [null, null] as [string | null, string | null],
-    selectedShip: null,
-    isBeforeExit: true,
-  });
+  const [filter, setFilter] = useState<any>({});
+  const [submitCount, setSubmitCount] = useState(0);
+  const [activeTabKey, setActiveTabKey] = useState("1");
 
-  const handleDateChange = (dates: any) => {
-    if (!dates || dates.length !== 2) {
-      console.error("⚠️ Ngày không hợp lệ:", dates);
-      return;
-    }
-    const formattedDates: [string | null, string | null] = [
-      dayjs(dates[0]?.toDate()).format("YYYY-MM-DD"),
-      dayjs(dates[1]?.toDate()).format("YYYY-MM-DD"),
-    ];
-    serviceForm.setFieldsValue({ dateRange: formattedDates });
-    // Cập nhật vào state
-    setTempValues((prev) => ({
-      ...prev,
-      dateRange: formattedDates,
-    }));
-  };
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
+  const [tempValues, setTempValues] = useState({ isBeforeExit: false, });
+
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -66,35 +46,40 @@ function BargeImport() {
     }));
   };
 
-  const handleFormSubmit = async () => {
-    try {
-      const values = await serviceForm.validateFields();
-      const newFormData = {
-        dateRange: tempValues.dateRange,
-        selectedShip: values.shipKey || null,
-        isBeforeExit: tempValues.isBeforeExit,
-      };
-      setSubmittedData(newFormData);
-    } catch (errorInfo) {
-      console.error(errorInfo);
-    }
+  const onFinish = (values: any) => {
+    const timeIn = startDate ? dayjs(startDate).toISOString() : "";
+    const timeOut = endDate ? dayjs(endDate).toISOString() : "";
+    const shipKey = values.shipKey;
+    const isBeforeExit = tempValues.isBeforeExit;
+    setFilter({
+      timeIn,
+      timeOut,
+      shipKey,
+      isBeforeExit,
+    });
+    setSubmitCount((prev) => prev + 1);
   };
 
   const items: TabsProps["items"] = [
     {
       key: "1",
       label: t("allocation"),
-      children: <Allocation formData={submittedData || formData} />,
+      children: <Allocation
+        filter={filter}
+        onSubmit={submitCount}
+        activeTabKey={activeTabKey} />,
     },
     {
       key: "2",
       label: t("jobRotation"),
-      children: <JobRotation formData={submittedData || formData} />,
+      children: <JobRotation filter={filter}
+        onSubmit={submitCount}
+        activeTabKey={activeTabKey} />,
     },
   ];
 
   return (
-    <>
+    <div className="bargeImport-area">
       <LayoutContent
         layoutType={3}
         content1={
@@ -105,17 +90,15 @@ function BargeImport() {
             className="antd-form"
             initialValues={{
               shipKey: "",
-              dateRange: [null, null],
+              dateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
               activity: "",
             }}
-            onFinish={handleFormSubmit}
+            onFinish={onFinish}
           >
-            <Row
-              gutter={24}
-              style={{ display: "flex", alignContent: "center" }}
+            <div
+              style={{ display: "flex", alignItems: "center", gap: "12px", width: "100%" }}
             >
-              {/* Input Ship */}
-              <Col lg={6} xl={6}>
+              <Col className="filter-field">
                 <Form.Item name="shipKey" style={{ margin: 0 }}>
                   <InputShip
                     isBarge={true}
@@ -126,80 +109,56 @@ function BargeImport() {
                 </Form.Item>
               </Col>
 
-              {/* Date Range Picker */}
-              <Col
-                lg={7}
-                xl={7.5}
-                style={{ display: "flex", alignContent: "center", gap: 12 }}
-              >
-                <div
-                  style={{
-                    fontWeight: 600,
-                    textWrap: "nowrap",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  {t("orderDate")}
-                </div>
-                <CRangePicker
-                  label={[t("fromDate"), t("toDate")]}
-                  placeholder={["", ""]}
-                  style={{ width: "100%", height: 36 }}
-                  onChange={handleDateChange}
-                  className="input-field"
-                />
+              <Col className="filter-field">
+                <Form.Item name="dateRange" style={{ margin: 0 }}>
+                  <CRangePicker
+                    label={[t("fromOrderDate"), t("toOrderDate")]}
+                    className="input-field"
+                    onChange={(dates) => {
+                      if (dates && dates[0] && dates[1]) {
+                        // Lấy giá trị timeIn và timeOut dưới dạng ISO string
+                        setStartDate(dates[0]);
+                        setEndDate(dates[1]);
+                      } else {
+                        setStartDate(null);
+                        setEndDate(null);
+                      }
+                    }}
+                    style={{ width: "100%", height: "36px" }}
+                  />
+                </Form.Item>
+
               </Col>
 
-              {/* Activity Selection */}
-              <Col
-                lg={7}
-                xl={7.5}
-                style={{ display: "flex", alignContent: "center", gap: 12 }}
-              >
-                <div
+              <Col className="radio-field">
+                <h4
                   style={{
                     fontWeight: 600,
                     textWrap: "nowrap",
                     display: "flex",
                     alignItems: "center",
+                    width: "auto"
                   }}
                 >
                   {t("activity")}
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-around",
-                    alignItems: "center",
-                    width: "auto",
-                  }}
-                >
+                </h4>
+                <div className="radio-group">
                   <CRadio
                     checked={tempValues.isBeforeExit}
-                    onChange={() => handleSelectChange(true)}
+                    onChange={() => handleSelectChange(false)}
                   >
                     {t("beforeExit")}
                   </CRadio>
                   <CRadio
                     checked={!tempValues.isBeforeExit}
-                    onChange={() => handleSelectChange(false)}
+                    onChange={() => handleSelectChange(true)}
                   >
                     {t("afterExit")}
                   </CRadio>
                 </div>
               </Col>
 
-              {/* Query Button */}
-              <Col
-                lg={4}
-                xl={4}
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  alignItems: "center",
-                }}
-              >
+              <Col className="query-btn-area">
                 <Button
                   className="btn-query"
                   type="default"
@@ -218,12 +177,19 @@ function BargeImport() {
                   {t("query")}
                 </Button>
               </Col>
-            </Row>
+            </div>
           </Form>
         }
-        content2={<Tabs defaultActiveKey="1" items={items} />}
+        content2={
+          <Tabs
+            defaultActiveKey="1"
+            items={items}
+            onChange={(key) => {
+              setActiveTabKey(key);
+            }}
+          />}
       />
-    </>
+    </div>
   );
 }
 
