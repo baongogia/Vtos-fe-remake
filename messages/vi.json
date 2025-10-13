@@ -6578,7 +6578,9 @@
     "restow": "Đảo hàng",
     "box": "Box",
     "teu": "TEU",
-    "truyvan": "Truy vấn"
+    "truyvan": "Truy vấn",
+    "fromday": "Từ ngày",
+    "today": "Đến ngày"
   },
   "BargeImportExportContainerReport": {
     "import": "Nhập",

@@ -138,6 +138,7 @@ function JobRotation({
         isActionRef.current = "action";
         setRowData(remainingRows);
         showSuccess(mes("success.rowsDeleted"));
+        fetchDataCus();
       } catch (error: any) {
         showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
