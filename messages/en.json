@@ -6744,7 +6744,9 @@
     "restow": "Restow",
     "box": "Box",
     "teu": "TEU",
-    "truyvan": "Query"
+    "truyvan": "Query",
+    "fromday":"From date",
+    "today": "To date"
   },
   "BargeImportExportContainerReport": {
     "import": "Import",
