@@ -1,14 +1,23 @@
-.equipment {
+.containerThroughputReportVessel_ct1 {
+  .ant-form-item {
+    margin-bottom: 0px;
+  }
+}
+
+.containerThroughputReportVessel_ct2 {
   .ag-header-group-cell .ag-header-cell-comp-wrapper {
     display: flex;
     justify-content: center;
   }
+
   // custom switch Button
   .gd {
     display: grid;
   }
+
   .totals-row {
-    background-color: #ffddc1 !important; /* Dùng !important trong CSS */
+    background-color: #ffddc1 !important;
+    /* Dùng !important trong CSS */
   }
 
   .toggle-button-container {
@@ -17,7 +26,7 @@
     top: -70px;
     scale: 0.9;
     box-sizing: border-box;
-    
+
   }
 
   .toggle-button {
@@ -57,7 +66,7 @@
   }
 
   .btn.btn-pill,
-  .btn.btn-pill > .btn-bg {
+  .btn.btn-pill>.btn-bg {
     border-radius: 100px;
   }
 
@@ -141,12 +150,12 @@
     z-index: 1;
   }
 
-  #custom-switch .checkbox:checked + .knob span {
+  #custom-switch .checkbox:checked+.knob span {
     transform: rotateY(-180deg);
     background-color: #f44336;
   }
 
-  #custom-switch .checkbox:checked ~ .btn-bg {
+  #custom-switch .checkbox:checked~.btn-bg {
     background-color: #fcebeb;
   }
 }

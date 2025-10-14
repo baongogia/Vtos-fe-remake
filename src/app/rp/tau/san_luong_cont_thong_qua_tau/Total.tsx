@@ -18,6 +18,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import "./style.scss";
+
 interface TotalProps {
   filter?: {
     fromDate: string;
@@ -39,11 +41,11 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
   const columnDefs = [
     {
       headerName: t("shipVoy"), //Tàu chuyến
-      field: "shipVoy",
+      field: "shipName",
     },
-    { headerName: t("bd"), field: "bd" }, //BD
-    { headerName: t("port"), field: "port" }, //PORT
-    { headerName: t("work"), field: "work" }, //Tác nghiệp
+    { headerName: t("bd"), field: "berthDate" }, //BD
+    { headerName: t("port"), field: "berthNo" }, //PORT
+    { headerName: t("work"), field: "tacNghiep" }, //Tác nghiệp
 
     {
       headerName: t("ShipYard"), //Tàu Bãi
@@ -196,209 +198,8 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
     },
   ];
 
-  // const [rowData, setRowData] = useState([
-  //   {
-  //     shipVoy: "Voyage 1",
-  //     bd: "BD1",
-  //     port: "Port A",
-  //     work: "Work 1",
-  //     ld2: 10,
-  //     dg2: 5,
-  //     og2: 3,
-  //     mt2: 7,
-  //     ld4: 20,
-  //     dg4: 10,
-  //     og4: 8,
-  //     mt4: 15,
-  //     ld45: 30,
-  //     dg45: 15,
-  //     og45: 12,
-  //     mt45: 22,
-  //     ld2X: 12,
-  //     dg2X: 6,
-  //     og2X: 4,
-  //     mt2X: 8,
-  //     ld4X: 22,
-  //     dg4X: 12,
-  //     og4X: 10,
-  //     mt4X: 18,
-  //     ld45X: 32,
-  //     dg45X: 17,
-  //     og45X: 14,
-  //     mt45X: 25,
-  //     unit: 150,
-  //     teu: 100,
-  //     ton: 200,
-  //   },
-  //   {
-  //     shipVoy: "Voyage 2",
-  //     bd: "BD2",
-  //     port: "Port B",
-  //     work: "Work 2",
-  //     ld2: 12,
-  //     dg2: 6,
-  //     og2: 4,
-  //     mt2: 8,
-  //     ld4: 22,
-  //     dg4: 11,
-  //     og4: 9,
-  //     mt4: 17,
-  //     ld45: 33,
-  //     dg45: 16,
-  //     og45: 13,
-  //     mt45: 24,
-  //     ld2X: 14,
-  //     dg2X: 7,
-  //     og2X: 5,
-  //     mt2X: 9,
-  //     ld4X: 24,
-  //     dg4X: 13,
-  //     og4X: 11,
-  //     mt4X: 18,
-  //     ld45X: 35,
-  //     dg45X: 18,
-  //     og45X: 15,
-  //     mt45X: 27,
-  //     unit: 160,
-  //     teu: 105,
-  //     ton: 210,
-  //   },
-  //   {
-  //     shipVoy: "Voyage 3",
-  //     bd: "BD3",
-  //     port: "Port C",
-  //     work: "Work 3",
-  //     ld2: 14,
-  //     dg2: 7,
-  //     og2: 5,
-  //     mt2: 9,
-  //     ld4: 24,
-  //     dg4: 12,
-  //     og4: 10,
-  //     mt4: 19,
-  //     ld45: 36,
-  //     dg45: 18,
-  //     og45: 15,
-  //     mt45: 26,
-  //     ld2X: 16,
-  //     dg2X: 8,
-  //     og2X: 6,
-  //     mt2X: 10,
-  //     ld4X: 26,
-  //     dg4X: 14,
-  //     og4X: 12,
-  //     mt4X: 20,
-  //     ld45X: 38,
-  //     dg45X: 19,
-  //     og45X: 16,
-  //     mt45X: 29,
-  //     unit: 170,
-  //     teu: 110,
-  //     ton: 220,
-  //   },
-  //   {
-  //     shipVoy: "Voyage 4",
-  //     bd: "BD4",
-  //     port: "Port D",
-  //     work: "Work 4",
-  //     ld2: 16,
-  //     dg2: 8,
-  //     og2: 6,
-  //     mt2: 10,
-  //     ld4: 26,
-  //     dg4: 13,
-  //     og4: 11,
-  //     mt4: 21,
-  //     ld45: 38,
-  //     dg45: 19,
-  //     og45: 16,
-  //     mt45: 28,
-  //     ld2X: 18,
-  //     dg2X: 9,
-  //     og2X: 7,
-  //     mt2X: 11,
-  //     ld4X: 28,
-  //     dg4X: 15,
-  //     og4X: 13,
-  //     mt4X: 22,
-  //     ld45X: 40,
-  //     dg45X: 20,
-  //     og45X: 17,
-  //     mt45X: 31,
-  //     unit: 180,
-  //     teu: 115,
-  //     ton: 230,
-  //   },
-  //   {
-  //     shipVoy: "Voyage 5",
-  //     bd: "BD5",
-  //     port: "Port E",
-  //     work: "Work 5",
-  //     ld2: 18,
-  //     dg2: 9,
-  //     og2: 7,
-  //     mt2: 11,
-  //     ld4: 28,
-  //     dg4: 14,
-  //     og4: 12,
-  //     mt4: 23,
-  //     ld45: 40,
-  //     dg45: 20,
-  //     og45: 17,
-  //     mt45: 30,
-  //     ld2X: 20,
-  //     dg2X: 10,
-  //     og2X: 8,
-  //     mt2X: 12,
-  //     ld4X: 30,
-  //     dg4X: 16,
-  //     og4X: 14,
-  //     mt4X: 24,
-  //     ld45X: 42,
-  //     dg45X: 21,
-  //     og45X: 18,
-  //     mt45X: 33,
-  //     unit: 190,
-  //     teu: 120,
-  //     ton: 240,
-  //   },
-  //   {
-  //     shipVoy: "TỔNG",
-  //     bd: "",
-  //     port: "",
-  //     work: "",
-  //     ld2: 70,
-  //     dg2: 35,
-  //     og2: 25,
-  //     mt2: 55,
-  //     ld4: 120,
-  //     dg4: 60,
-  //     og4: 45,
-  //     mt4: 106,
-  //     ld45: 180,
-  //     dg45: 90,
-  //     og45: 75,
-  //     mt45: 140,
-  //     ld2X: 80,
-  //     dg2X: 40,
-  //     og2X: 30,
-  //     mt2X: 60,
-  //     ld4X: 130,
-  //     dg4X: 70,
-  //     og4X: 55,
-  //     mt4X: 98,
-  //     ld45X: 170,
-  //     dg45X: 85,
-  //     og45X: 70,
-  //     mt45X: 120,
-  //     unit: 850,
-  //     teu: 550,
-  //     ton: 1050,
-  //   },
-  // ]);
-
   const totalItem = useMemo(
-    () => rowData.filter((item) => item.shipVoy !== "TỔNG"),
+    () => rowData.filter((item) => item.shipName !== "TỔNG CỘNG" && item.shipName !== "TỔNG"),
     [rowData]
   );
 
@@ -410,7 +211,7 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
 
   const TotalChart = ({ rowData }: { rowData: any[] }) => {
     const totalData = useMemo(
-      () => rowData.find((item) => item.shipVoy === "TỔNG"),
+      () => rowData.find((item) => item.shipName === "TỔNG"),
       [rowData]
     );
 
@@ -497,7 +298,7 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
   };
 
   const pinnedBottomRowData = useMemo(() => {
-    return rowData.filter((row) => row.shipVoy === "TỔNG");
+    return rowData.filter((row) => row.shipName === "TỔNG CỘNG" && row.shipName === "TỔNG");
   }, [rowData]);
 
   const fetchData = React.useCallback(async () => {

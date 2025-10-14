@@ -15,6 +15,7 @@ import "./index.scss";
 import { AgGridReact } from "@ag-grid-community/react";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import ContReport from "@/components/report/ContReport";
+import dayjs from "dayjs";
 
 interface FormValues {
   shipKey: string,
@@ -87,7 +88,13 @@ function RestowContainerReport() {
     { headerName: t("Yard Position"), field: "vPos", editable: false },
     { headerName: t("New Position"), field: "newPos", editable: false },
     { headerName: t("Shift Time"), field: "shiftTime", editable: false },
-    { headerName: t("Completion Date"), field: "fdate", editable: false },
+    {
+      headerName: t("Completion Date"), field: "fdate", editable: false,
+      valueFormatter: (params: any) => {
+        const date = dayjs(params.value);
+        return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+      },
+    },
     { headerName: t("Note"), field: "note", editable: false },
     { headerName: t("Work Direction"), field: "jobTypeRf", editable: false },
   ];
@@ -100,93 +107,93 @@ function RestowContainerReport() {
   }, []);
   return (
     <div className="restowContainerReport_area">
-    <LayoutContent
-      layoutType={3}
-      content1={
-        <Form
-          form={form}
-          onFinish={onFinish}
-        >
-          <div style={{ display: "flex", alignItems: "center", width: "100%", gap: 12 }}>
-            <Col style={{ width: "100%" }}>
-              <Form.Item style={{ marginBottom: 0 }} name="shipKey">
-                <InputShip onSelectShip={handleSelectShip} />
-              </Form.Item>
-            </Col>
-            <Col style={{ width: "100%" }}>
-              <Form.Item style={{ marginBottom: 0 }} name="operationCode">
-                <CoperatorSelect
-                  isOpr
-                  style={{ width: "100%", height: 36 }}
-                  label={t("Operator")}
-                />
-              </Form.Item>
-            </Col>
-            <Col style={{ width: "100%" }}>
-              <Form.Item name="fe">
-                <CFESelect style={{ width: "100%", height: 36 }} label={"F/E"} />
-              </Form.Item>
-            </Col>
-            <Col style={{ width: "100%" }}>
-              <Form.Item name="jobTypeRf">
-                <Cselect
-                  style={{ width: "100%", height: 36 }}
-                  label={t("Work Direction")}
-                  options={[
-                    { value: null, label: "*" },
-                    { value: "SL", label: "Shifting Loading" },
-                    { value: "SD", label: "Shifting Discharge" },
-                    { value: "SS", label: "Shifting In Bay" },
-                  ]}
-                />
-              </Form.Item>
-            </Col>
-            <Col>
-              <Button
-                className="btn-query"
-                type="default"
-                htmlType="submit"
-                style={{
-                  padding: "17px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  width: "100%",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  textAlign: "center",
-                  color: "#EFB008",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                }}
-              >
-                <AiOutlineLoading3Quarters size={20} /> {t("Query")}
-              </Button>
-            </Col>
+      <LayoutContent
+        layoutType={3}
+        content1={
+          <Form
+            form={form}
+            onFinish={onFinish}
+          >
+            <div style={{ display: "flex", alignItems: "center", width: "100%", gap: 12 }}>
+              <Col style={{ width: "100%" }}>
+                <Form.Item style={{ marginBottom: 0 }} name="shipKey">
+                  <InputShip onSelectShip={handleSelectShip} />
+                </Form.Item>
+              </Col>
+              <Col style={{ width: "100%" }}>
+                <Form.Item style={{ marginBottom: 0 }} name="operationCode">
+                  <CoperatorSelect
+                    isOpr
+                    style={{ width: "100%", height: 36 }}
+                    label={t("Operator")}
+                  />
+                </Form.Item>
+              </Col>
+              <Col style={{ width: "100%" }}>
+                <Form.Item name="fe">
+                  <CFESelect style={{ width: "100%", height: 36 }} label={"F/E"} />
+                </Form.Item>
+              </Col>
+              <Col style={{ width: "100%" }}>
+                <Form.Item name="jobTypeRf">
+                  <Cselect
+                    style={{ width: "100%", height: 36 }}
+                    label={t("Work Direction")}
+                    options={[
+                      { value: null, label: "*" },
+                      { value: "SL", label: "Shifting Loading" },
+                      { value: "SD", label: "Shifting Discharge" },
+                      { value: "SS", label: "Shifting In Bay" },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+              <Col>
+                <Button
+                  className="btn-query"
+                  type="default"
+                  htmlType="submit"
+                  style={{
+                    padding: "17px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    width: "100%",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    textAlign: "center",
+                    color: "#EFB008",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} /> {t("Query")}
+                </Button>
+              </Col>
+            </div>
+          </Form>
+        }
+        content2={
+          <div className="restowContainerReport_ct2">
+            <AgGridComponent
+              rowData={rowData}
+              columnDefs={columnDefs}
+              maxRowsVisible={11}
+              columnFlex={0}
+              gridRef={React.createRef()}
+              showSearch={true}
+              inputSearchProps={{
+                id: "filter-text-box",
+                placeholder: ("Tìm kiếm..."),
+                onInput: onFilterTextBoxChanged,
+              }}
+            />
+            <ContReport
+              fullData={fullData}
+              hiddenItems={["20r", "40r", "45r"]}
+            />
           </div>
-        </Form>
-      }
-      content2={
-        <div className="restowContainerReport_ct2">
-          <AgGridComponent
-            rowData={rowData}
-            columnDefs={columnDefs}
-            maxRowsVisible={11}
-            columnFlex={0}
-            gridRef={React.createRef()}
-            showSearch={true}
-            inputSearchProps={{
-              id: "filter-text-box",
-              placeholder: ("Tìm kiếm..."),
-              onInput: onFilterTextBoxChanged,
-            }}
-          />
-          <ContReport
-            fullData={fullData}
-            hiddenItems={["20r", "40r", "45r"]}
-          />
-        </div>
-      }
-    />
+        }
+      />
     </div>
   );
 }

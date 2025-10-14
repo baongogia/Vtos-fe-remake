@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import ContReport from "@/components/report/ContReport";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import { SumCont } from "@/model/rp/dtoSumCont";
 import { getContainerThroughputReportDetail } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -8,21 +10,6 @@ import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-interface SumCont {
-  sum20f: number;
-  sum20e: number;
-  sum40f: number;
-  sum40e: number;
-  sum45f: number;
-  sum45e: number;
-  sum20frf: number;
-  sum20erf: number;
-  sum40erf: number;
-  sum40frf: number;
-  totalContainers: number;
-  totalTeu: number;
-  totalWeight: number;
-}
 interface DetailProps {
   filter?: {
     fromDate: string;
@@ -32,13 +19,13 @@ interface DetailProps {
     oprCode: string;
   };
   count?: number;
-  setFullData: (data: SumCont) => void;
 }
-const Detail: React.FC<DetailProps> = ({ filter, count, setFullData }) => {
+const Detail: React.FC<DetailProps> = ({ filter, count }) => {
   const t = useTranslations("ContainerThroughputReportVesselDeatail");
   const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
   const [rowData, setRowData] = useState<any[]>([]);
+  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
 
   const columnDefs: ColDef[] = useMemo(
     () => [
@@ -159,7 +146,7 @@ const Detail: React.FC<DetailProps> = ({ filter, count, setFullData }) => {
     [t]
   );
 
-  
+
   const fetchData = React.useCallback(async () => {
     if (!filter) return;
     try {
@@ -199,14 +186,17 @@ const Detail: React.FC<DetailProps> = ({ filter, count, setFullData }) => {
 
   return (
     <div>
-      {" "}
+      <ContReport
+        fullData={fullData}
+        hiddenItems={["20r", "40r", "45r"]}
+      />
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
         gridRef={gridRef}
         maxRowsVisible={12}
-        headerHeight={100}
-        showSearch={false}
+        // headerHeight={100}
+        showSearch={true}
         inputSearchProps={{
           id: "filter-text-box",
           placeholder: ("Tìm kiếm..."),
