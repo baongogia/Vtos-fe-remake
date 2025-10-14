@@ -338,7 +338,7 @@ function ChassisProductivity() {
                               <Col span={24}>
                                 <Form.Item name="filterDateRange" style={{ margin: 0 }}>
                                   <CRangePicker
-                                    placeholder={[t("timeIn"), t("timeOut")]}
+                                    label={[t("timeIn"), t("timeOut")]}
                                     className="input-field"
                                     onChange={(dates) => {
                                       if (dates && dates[0] && dates[1]) {
@@ -354,8 +354,6 @@ function ChassisProductivity() {
                                   />
                                 </Form.Item>
                               </Col>
-
-
                             </>
                           )}
                         </Row>

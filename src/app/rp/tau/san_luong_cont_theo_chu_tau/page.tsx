@@ -10,7 +10,6 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { getContainerThroughputReportOwnerVessel } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
-import CInputLabel from "@/components/basicUI/CInputLabel";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import dayjs from "dayjs";
@@ -233,13 +232,13 @@ function ContainerThroughputReportOwnerVessel() {
                 />
               </Form.Item>
             </Col>
-            <Col style={{ width: "100%" }}>
+            {/* <Col style={{ width: "100%" }}>
               <Form.Item style={{ margin: 0 }} name="note">
                 <CInputLabel
                   label={t("remark")}
                 />
               </Form.Item>
-            </Col>
+            </Col> */}
             <Col>
               <Button
                 className="btn-query"
