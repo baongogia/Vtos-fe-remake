@@ -299,8 +299,8 @@ function YardStorageReport() {
                   }}
                 >
                   {/* <h4>{t("statusInYard")}</h4> */}
-                  <Row gutter={[12, 12]} style={{ display: "flex", justifyContent: "space-around", width: "100%" }}>
-                    <Col span={12}>
+                  <div className="radio-group" >
+                    <div className="radio-item" style={{width: "100%"}}>
                       <Form.Item name="traLai"
                         style={{
                           width: "100%",
@@ -315,8 +315,8 @@ function YardStorageReport() {
                           {t("return")}
                         </CcheckBox>
                       </Form.Item>
-                    </Col>
-                    <Col span={12}>
+                    </div>
+                    <div className="radio-item">
                       <Form.Item
                         name="contTinhLuuBai"
                         style={{
@@ -334,8 +334,8 @@ function YardStorageReport() {
                           {t("saveYard")}
                         </CcheckBox>
                       </Form.Item>
-                    </Col>
-                  </Row>
+                    </div>
+                  </div>
                 </div>
               </Col>
 
@@ -489,22 +489,13 @@ function YardStorageReport() {
                 </Form.Item>
               </Col>
               {/* Check box  */}
-              <Col style={{ paddingLeft: 6 }} className="gutter-row" span={24}>
-                <div
-                  style={{
-                    width: "100%",
-                    border: "1px solid #d9d9d9",
-                    padding: "0px 6px",
-                    borderRadius: "4px",
-                    display: "flex",
-                    gap: "20px",
-                    alignItems: "center",
-                  }}
-                >
+              <Col className="gutter-row" span={24}>
+                <div className="radio-label">
                   <h4 style={{ width: "20%" }}>{t("statusInYard")}</h4>
-                  <Form.Item style={{ margin: 0, width: "80%" }} name="trangThai">
+                  <Form.Item className="radio-group-label" name="trangThai">
                     <Checkbox.Group
                       style={{ width: "100%", display: "flex" }}
+                      className="radio-label-item"
                       options={[
                         { label: "Stacking", value: "Stacking" },
                         { label: "Delivery", value: "Delivery" },
@@ -515,24 +506,16 @@ function YardStorageReport() {
                 </div>
               </Col>
               <Col className="gutter-row" span={24}>
-                <div
-                  style={{
-                    border: "1px solid #d9d9d9",
-                    padding: "0px 6px",
-                    borderRadius: "4px",
-                    display: "flex",
-                    gap: "20px",
-                    alignItems: "center",
-                  }}
-                >
-                  <h4 style={{ width: "100%" }}>{t("isLocal")}</h4>
-                  <Form.Item name="isLocal" style={{ margin: 0, width: "100%" }}>
+                <div className="radio-label">
+                  <h4 style={{ width: "20%" }}>{t("isLocal")}</h4>
+                  <Form.Item name="isLocal" className="radio-group-label">
                     <Radio.Group
                       style={{
                         display: "flex",
                         gap: "12px",
                         width: "100%",
                       }}
+                      className="radio-label-item"
                     >
                       <Radio value={null} style={{ width: "100%" }}>{"*"}</Radio>
                       <Radio value="L" style={{ width: "100%" }}>{t("domestic")}</Radio>
@@ -543,24 +526,16 @@ function YardStorageReport() {
               </Col>
 
               <Col className="gutter-row" span={24}>
-                <div
-                  style={{
-                    border: "1px solid #d9d9d9",
-                    padding: "0px 6px",
-                    borderRadius: "4px",
-                    display: "flex",
-                    gap: "20px",
-                    alignItems: "center",
-                  }}
-                >
-                  <h4 style={{ width: "100%" }}>{t("status")}</h4>
-                  <Form.Item name="fe" style={{ margin: 0, width: "100%" }}>
+                <div className="radio-label">
+                  <h4 style={{ width: "20%" }}>{t("status")}</h4>
+                  <Form.Item name="fe" className="radio-group-label">
                     <Radio.Group
                       style={{
                         display: "flex",
                         gap: "12px",
                         width: "100%",
                       }}
+                      className="radio-label-item"
                     >
                       <Radio value={null} style={{ width: "100%" }}>{"*"}</Radio>
                       <Radio value="F" style={{ width: "100%" }}>F</Radio>
@@ -595,7 +570,7 @@ function YardStorageReport() {
           </Form>
         }
         content2={
-          <div style={{ position: "relative", height: "100%" }}>
+          <div className="yardStorageReport_ct2">
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
