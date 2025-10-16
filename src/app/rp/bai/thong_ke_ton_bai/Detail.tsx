@@ -377,7 +377,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
           >
             {/* <div style={{ width: "20%", display: "flex", flexDirection: "column", gap: "12px" }}> */}
             <Row
-              style={{ display: "flex", justifyContent: "center" }}
+              className="filter_area"
               gutter={[12, 12]}
             >
               <div
@@ -385,6 +385,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   width: "100%",
                   paddingLeft: "6px",
                   paddingRight: "6px",
+                  marginBottom: "12px",
                 }}
               >
                 <Form.Item
@@ -410,10 +411,8 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                           width: "100%",
                           justifyContent: "space-around",
                         }}
-                      // nếu muốn làm thêm khi chuyển radio thì xử lý ở onChange:
-                      // onChange={(e) => { if (e.target.value === 'nowDate') form.setFieldsValue({ dateTime: undefined }) }}
                       >
-                        <Radio value="nowDate" style={{ width: "max-content" }}>
+                        <Radio value="nowDate" className="radio-col" style={{ width: "max-content" }}>
                           {t("nowDate")}
                         </Radio>
                         <Radio value="dateTime" style={{ width: "max-content" }}>
@@ -431,7 +430,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                           <Form.Item name="dateTime" style={{ marginTop: 8 }}>
                             <CdatePicker
                               allowClear
-                              style={{ width: "100%" }}
+                              style={{ width: "100%", height: "36px" }}
                               showTime
                               format="DD/MM/YYYY HH:mm:ss"
                               disabled={disabled}
@@ -445,20 +444,21 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
               </div>
 
               {/* </div> */}
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="storageDay">
                   <CInputLabel
                     label={t("daysOfYardStorage")}
                     type="number"
+                    // style={{height: "36px", width: "100%"}}
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="shipKey">
                   <InputShip onSelectShip={handleSelectShip} allowClear />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="cjModeCode">
                   <Cselect
                     className="full"
@@ -481,7 +481,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                 </Form.Item>
               </Col>
 
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="block">
                   <CBlockMultiSelect
                     label="Block"
@@ -502,7 +502,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="terminalCode">
                   <CYardSelect
                     label={t("yard")}
@@ -523,7 +523,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                 </Form.Item>
               </Col>
 
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="isoSizeType">
                   <CSizeMultiSelect
                     mode="multiple"
@@ -547,7 +547,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   />
                 </Form.Item>
               </Col>
-              <Col span={24}>
+              <Col span={24} className="filter-field">
                 <Form.Item name="area">
                   <CareaMultiSelect
                     label={t("area")}
@@ -568,7 +568,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   />
                 </Form.Item>
               </Col>
-              <Col span={24}>
+              <Col span={24} className="filter-field">
                 <Form.Item name="cargoType">
                   <CcargoTypeMultiSelect
                     label={t("cargoType")}
@@ -589,7 +589,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="fe">
                   <CFESelect
                     style={{ width: "100%", height: "36px" }}
@@ -597,7 +597,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="isLocal">
                   <CLFSelect
                     style={{ width: "100%", height: "36px" }}
@@ -605,7 +605,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="containerClass">
                   <CntrClassSelect
                     style={{ width: "100%", height: "36px" }}
@@ -613,7 +613,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="operationCode">
                   <CoperatorSelect
                     style={{ width: "100%", height: "36px" }}
@@ -622,7 +622,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="transist">
                   <CTransferPortSelect
                     style={{ width: "100%", height: "36px" }}
@@ -630,7 +630,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="receiveDeliveryPort">
                   <CDeliveryPortSelect
                     style={{ width: "100%", height: "36px" }}
@@ -639,7 +639,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                 </Form.Item>
               </Col>
 
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="portCode">
                   <CPodSelect
                     style={{ width: "100%", height: "36px" }}
@@ -647,7 +647,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col span={12} className="filter-field">
                 <Form.Item name="fpod">
                   <CportFpodSelect
                     style={{ width: "100%", height: "36px" }}
@@ -655,7 +655,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
                   />
                 </Form.Item>
               </Col>
-              <Col span={24}>
+              <Col span={24} className="filter-field">
                 <div
                   style={{
                     border: "1px solid #d9d9d9",
@@ -726,9 +726,7 @@ function Detail({ filter, setFilter, activeTabKey }: DetailProps) {
           </Form>
         </div>
         {/* Table */}
-        <div
-          style={{ position: "relative", height: "100%", width: "70%" }}
-        >
+        <div className="table-detail">
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
