@@ -167,6 +167,8 @@ function General({ filter, activeTabKey }: DetailProps) {
       portCode?: string,
       fpod?: string
     ) => {
+      if (!dateTime) return showWarning(mes("warning.selectDate"));;
+
       try {
         const searchFilter: any = [];
         const res = await getYardInventoryStatisticsTotal(
@@ -441,10 +443,6 @@ function General({ filter, activeTabKey }: DetailProps) {
 
   return (
     <div className="yardInventoryStatistics_General-area">
-      {/* <Form
-        form={form}
-      style={{height: "100%"}}
-      > */}
       {toggleViewMode === "chart" ? (
         <div
           style={{
@@ -455,9 +453,9 @@ function General({ filter, activeTabKey }: DetailProps) {
             gap: 12,
           }}
         >
-          <div style={{ display: "flex", height: "50%" }}>
-            <div style={{ width: "100%" }}>
-              <ResponsiveContainer width="100%" height="100%">
+          <div className="chart-row">
+            <div className="first-chart-item">
+              <ResponsiveContainer width="100%" height="88%">
                 <BarChart data={perBlockData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="blockArea" />
@@ -473,8 +471,8 @@ function General({ filter, activeTabKey }: DetailProps) {
               <h4 style={{ textAlign: "center" }}>Empty Containers</h4>
             </div>
 
-            <div style={{ width: "100%" }}>
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="first-chart-item">
+              <ResponsiveContainer width="100%" height="88%">
                 <BarChart data={perBlockData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="blockArea" />
@@ -491,21 +489,12 @@ function General({ filter, activeTabKey }: DetailProps) {
             </div>
           </div>
 
-          <div
-            style={{
-              width: "100%",
-              height: "100%",
-              marginTop: 12,
-              alignItems: "center",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <div style={{ width: "50%", height: "100%" }}>
+          <div className="chart-row" >
+            <div className="second-chart-item">
               <ResponsiveContainer
                 className="yardInventoryStatistics_General-area-chart"
                 width="100%"
-                height="100%"
+                height="88%"
               >
                 <BarChart data={perBlockData}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -518,8 +507,8 @@ function General({ filter, activeTabKey }: DetailProps) {
                   <Bar dataKey="size45" fill="#ffc658" name="Size 45" />
                 </BarChart>
               </ResponsiveContainer>
+              <h4 style={{ textAlign: "center" }}>Container Sizes</h4>
             </div>
-            <h4 style={{ textAlign: "center" }}>Container Sizes</h4>
           </div>
         </div>
       ) : toggleViewMode === "doc" ? (
@@ -574,7 +563,6 @@ function General({ filter, activeTabKey }: DetailProps) {
           </div>
         </div>
       </div>
-      {/* </Form> */}
     </div>
   );
 }

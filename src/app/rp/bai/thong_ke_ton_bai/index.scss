@@ -1,17 +1,45 @@
+.ant-tabs {
+  height: 100% !important;
+}
+
+.ant-tabs .ant-tabs-content {
+  height: 100% !important;
+}
+
+.ant-tabs-tabpane .ant-tabs-tabpane-active {
+  height: 100% !important;
+}
+
 .yardInventoryStatistics_page-area {
   .ant-tabs-tabpane {
     height: 100% !important;
   }
 }
+
 .yardInventoryStatistics_Detail-area {
   width: 100%;
   height: 100%;
 
-  .yardInventoryStatistics_General-area-chart {
-    max-height: 100% !important;
-    .recharts-wrapper {
-      max-height: 100% !important;
-    }
+  .filter_area {
+    display: flex;
+    align-items: center;
+    flex-direction: row !important;
+    gap: 0px !important;
+  }
+
+  .radio-col {
+    width: max-content;
+  }
+
+  .table-detail {
+    positive: relative;
+    height: 100%;
+    width: 70%;
+  }
+
+  .filter-field {
+    margin-bottom: 12px;
+    width: 100%;
   }
 
   .ant-form-item {
@@ -42,17 +70,6 @@
   }
 }
 
-.ant-tabs {
-  height: 100% !important;
-}
-
-.ant-tabs .ant-tabs-content {
-  height: 100% !important;
-}
-
-.ant-tabs-tabpane .ant-tabs-tabpane-active {
-  height: 100% !important;
-}
 
 .yardInventoryStatistics_General-area {
   width: 100%;
@@ -62,6 +79,42 @@
     width: 100%;
     height: 36px;
   }
+
+  // chart 
+  .yardInventoryStatistics_General-area-chart {
+    max-height: 100% !important;
+
+    .recharts-wrapper {
+      max-height: 100% !important;
+    }
+  }
+
+  .chart-row {
+    width: 100%;
+    height: 50%;
+    display: flex;
+    gap: 12px;
+
+    .first-chart-item {
+      height: 100% !important;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .second-chart-item {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+  }
+
+
+
 
   // Custom checkbox
   .custom-checkbox .ant-checkbox-inner {
@@ -185,7 +238,7 @@
   }
 
   .btn.btn-pill,
-  .btn.btn-pill > .btn-bg {
+  .btn.btn-pill>.btn-bg {
     border-radius: 100px;
   }
 
@@ -269,12 +322,12 @@
     z-index: 1;
   }
 
-  #custom-switch .checkbox:checked + .knob span {
+  #custom-switch .checkbox:checked+.knob span {
     transform: rotateY(-180deg);
     background-color: #f44336;
   }
 
-  #custom-switch .checkbox:checked ~ .btn-bg {
+  #custom-switch .checkbox:checked~.btn-bg {
     background-color: #fcebeb;
   }
 }
@@ -285,4 +338,65 @@
 
 html.dark .statistics-container {
   background-color: var(--bg-card);
+}
+
+@media screen and (max-width: 1325px) {
+  .yardInventoryStatistics_General-area {
+    .chart-row {
+      &:first-child {
+        height: 66%;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      &:last-child {
+        height: 33%;
+      }
+
+      .first-chart-item {
+        height: 50% !important;
+        width: 100%;
+      }
+
+      .second-chart-item {
+        height: 100%;
+        width: 100%;
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 1297px) {
+  .yardInventoryStatistics_Detail-area {
+    .table-detail {
+      padding-top: 50px;
+
+      .cont-report {
+        position: absolute;
+        top: 0px;
+        right: 0px;
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .yardInventoryStatistics_Detail-area {
+    .radio-col {
+      width: max-content;
+    }
+
+    .table-detail {
+      padding-top: 134px;
+      width: 100%;
+
+      .cont-report {
+        position: absolute;
+        top: 839px;
+        right: 0px;
+      }
+    }
+  }
 }

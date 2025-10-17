@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
+import CcargoTypeMultiSelect from "@/components/basicUI/CapiSelect/CargoTypeMultiSelect";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import DeliveryMethodSelect from "@/components/basicUI/CapiSelect/DeliveryMethod";
 import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
@@ -18,13 +18,14 @@ import { SumCont } from "@/model/rp/dtoSumCont";
 import { getSanLuongDe } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Form, Radio, Row } from "antd";
+import { Button, Col, Form, Radio, Row, Tooltip } from "antd";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 dayjs.extend(utc);
+import "./index.scss";
 
 interface dtoVesselSchedule {
   shipKey: string;
@@ -104,8 +105,8 @@ function ChassisProductivity() {
   const fetchData = async (
     fromDate: string,
     toDate: string,
-    isoSizeType?: string,
-    cargoType?: string,
+    isoSizeType?: string[],
+    cargoType?: string[],
     jobType?: string,
     fe?: string,
     containerClass?: string,
@@ -139,23 +140,6 @@ function ChassisProductivity() {
     }
   };
 
-  const onFinish = (values: any) => {
-    const fromDate = startDate ? dayjs(startDate).toISOString() : "";
-    const toDate = endDate ? dayjs(endDate).toISOString() : "";
-    fetchData(
-      fromDate,
-      toDate,
-      values.isoSizeType,
-      values.cargoType,
-      values.jobType,
-      values.fullEmpty,
-      values.containerClass,
-      values.operationCode,
-      values.dMethodCode,
-      form.getFieldValue("shipKey")
-    );
-  };
-
   const handleSizeChange = (key: keyof SizeCheckboxes) => {
     let updatedSizes = [...selectedSizes];
 
@@ -183,6 +167,51 @@ function ChassisProductivity() {
 
     setSelectedSizes(updatedSizes);
   };
+
+  const onFinish = (values: any) => {
+    let fromDate = "";
+    let toDate = "";
+
+    if (selectedRadioDate === "month") {
+      // Lấy tháng (1-12) và năm (Dayjs -> number)
+      const month = values.month ?? (dayjs().month() + 1); // nếu không chọn mặc định tháng hiện tại
+      const yearNum = values.year ? dayjs(values.year).year() : dayjs().year();
+
+      // Tạo Dayjs UTC cho ngày bắt đầu (01 của tháng) và ngày kết thúc (cuối tháng)
+      const startOfMonth = dayjs
+        .utc(`${yearNum}-${String(month).padStart(2, "0")}-01`)
+        .startOf("day");
+      const endOfMonth = startOfMonth.endOf("month").endOf("day");
+
+      // Cập nhật state (tuỳ chọn, để UI biết khoảng thời gian hiện tại)
+      setStartDate(startOfMonth);
+      setEndDate(endOfMonth);
+
+      fromDate = startOfMonth.toISOString();
+      toDate = endOfMonth.toISOString();
+    } else {
+      // Nếu chọn theo ngày (range) dùng giá trị từ state startDate / endDate
+      fromDate = startDate ? dayjs(startDate).toISOString() : "";
+      toDate = endDate ? dayjs(endDate).toISOString() : "";
+    }
+
+    // Gọi API với from/to đã chuẩn hoá
+    fetchData(
+      fromDate,
+      toDate,
+      selectedSizes,
+      values.cargoType,
+      values.jobType,
+      values.fe,
+      values.containerClass,
+      values.operationCode,
+      values.dMethodCode,
+      form.getFieldValue("shipKey")
+    );
+  };
+
+
+
 
   useEffect(() => {
     if (gridRef.current) {
@@ -225,6 +254,7 @@ function ChassisProductivity() {
                 initialValues={{
                   filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
                   year: dayjs().utc(),
+                  month: dayjs().utc().month() + 1,
                 }}
               >
                 <Row gutter={[12, 12]}>
@@ -248,7 +278,7 @@ function ChassisProductivity() {
                             alignItems: "center",
                           }}
                         >
-                          <Col className="gutter-row" span={12}>
+                          <Col className="gutter-row" span={12} style={{ display: "flex", justifyContent: "center" }}>
                             <Radio
                               checked={selectedRadioDate === "month"}
                               onChange={() => handleRadioChangeDate("month")}
@@ -256,7 +286,7 @@ function ChassisProductivity() {
                             <label>{t("month")}</label>
                           </Col>
 
-                          <Col className="gutter-row" span={12}>
+                          <Col className="gutter-row" span={12} style={{ display: "flex", justifyContent: "center" }}>
                             <Radio
                               checked={selectedRadioDate === "day"}
                               onChange={() => handleRadioChangeDate("day")}
@@ -308,7 +338,7 @@ function ChassisProductivity() {
                               <Col span={24}>
                                 <Form.Item name="filterDateRange" style={{ margin: 0 }}>
                                   <CRangePicker
-                                    placeholder={[t("timeIn"), t("timeOut")]}
+                                    label={[t("timeIn"), t("timeOut")]}
                                     className="input-field"
                                     onChange={(dates) => {
                                       if (dates && dates[0] && dates[1]) {
@@ -324,8 +354,6 @@ function ChassisProductivity() {
                                   />
                                 </Form.Item>
                               </Col>
-
-
                             </>
                           )}
                         </Row>
@@ -422,12 +450,22 @@ function ChassisProductivity() {
                   </Col>
                   <Col className="gutter-row" span={24}>
                     <Form.Item name="cargoType" style={{ margin: 0 }}>
-                      <CcargoTypeSelect
+                      <CcargoTypeMultiSelect
                         label={t("cargoType")}
-                        style={{
-                          width: "100%",
-                          height: "36px",
-                        }}
+                        mode="multiple"
+                        style={{ height: "36px", width: "100%" }}
+                        maxTagCount="responsive" // Đảm bảo số lượng thẻ hiển thị phù hợp
+                        maxTagPlaceholder={(omittedValues) => (
+                          <Tooltip
+                            overlayStyle={{ pointerEvents: "none" }}
+                            title={omittedValues
+                              .map(({ label }) => label)
+                              .join(", ")}
+                          >
+                            <span>+{omittedValues.length} more</span>
+                          </Tooltip>
+                        )}
+                        allowClear
                       />
                     </Form.Item>
                   </Col>
@@ -462,7 +500,6 @@ function ChassisProductivity() {
                   <Col className="gutter-row col-space" span={24}>
                     <Form.Item name="containerClass" style={{ margin: 0 }}>
                       <CntrClassSelect
-                        mode="multiple"
                         style={{ width: "100%", height: "36px" }}
                         label={t("direction")}
                       />
@@ -516,7 +553,7 @@ function ChassisProductivity() {
           </>
         }
         content2={
-          <>
+          <div className="chassisProductivity_ct2">
             <ContReport
               fullData={fullData}
               hiddenItems={["20r", "40r", "45r"]}
@@ -535,7 +572,7 @@ function ChassisProductivity() {
                 onInput: onFilterTextBoxChanged,
               }}
             />
-          </>
+          </div>
         }
       />
     </div>

@@ -302,8 +302,8 @@ export const getDaoChuyenNoiBoTotal = (
 export const getSanLuongDe = (
   fromDate: string,
   toDate: string,
-  isoSizeType?: string,
-  cargoType?: string,
+  isoSizeType?: string[],
+  cargoType?: string[],
   jobType?: string,
   fe?: string,
   containerClass?: string,
@@ -318,11 +318,13 @@ export const getSanLuongDe = (
   if (toDate) {
     url += `&toDate=${toDate}`;
   }
-  if (isoSizeType) {
-    url += `&isoSizeType=${isoSizeType}`;
+  if (isoSizeType !== undefined && isoSizeType.length > 0) {
+    url +=
+      (url ? "&" : "") + isoSizeType.map((id) => `isoSizeType=${id}`).join("&");
   }
-  if (cargoType) {
-    url += `&cargoType=${cargoType}`;
+  if (cargoType !== undefined && cargoType.length > 0) {
+    url +=
+      (url ? "&" : "") + cargoType.map((id) => `cargoType=${id}`).join("&");
   }
   if (jobType) {
     url += `&jobType=${jobType}`;

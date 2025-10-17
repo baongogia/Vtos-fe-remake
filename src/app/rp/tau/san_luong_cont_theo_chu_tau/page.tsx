@@ -1,131 +1,149 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import InputShip from "@/components/chooseShip";
-import { DatePickerProps } from "antd/lib";
 import LayoutContent from "@/components/layoutContent";
-import { Col, Row, DatePicker, Button, Form } from "antd";
-import React, { useCallback, useRef, useState } from "react";
-import { GetProps } from "react-redux";
-import Cselect from "@/components/basicUI/Cselect";
+import { Col, Button, Form } from "antd";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { getContainerThroughputReportOwnerVessel } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CRangePicker from "@/components/basicUI/CrangePicker";
+import dayjs from "dayjs";
+import { ColDef } from "@ag-grid-community/core";
 
 function ContainerThroughputReportOwnerVessel() {
   const t = useTranslations("ContainerThroughputReportOwnerVessel");
   const mes = useTranslations("HandleNotion");
   const [form] = Form.useForm();
   const [rowData, setRowData] = useState([]);
-  type RangePickerProps = GetProps<typeof DatePicker.RangePicker>;
-  const { RangePicker } = DatePicker;
   const gridRef = useRef<AgGridReact>(null);
-  const onOk = (
-    value: DatePickerProps["value"] | RangePickerProps["value"]
-  ) => {
-    console.log("onOk: ", value);
-  };
-  const columnDefs = [
-    { headerName: t("vslVoy"), field: "im_voy" },
-    { headerName: t("vesselOpr"), field: "opr_cd" },
-    { headerName: t("grt"), field: "grt" },
-    { headerName: t("berthDate"), field: "berth_date" },
-    { headerName: t("departDate"), field: "departDate" },
-    { headerName: t("hrs"), field: "hourss" },
-    {
-      headerName: t("discharge"),
-      children: [
-        {
-          headerName: "20",
-          children: [
-            { headerName: "GP", field: "DS_F2_GP" },
-            { headerName: "RF", field: "DS_F2_RF" },
-            { headerName: "DG", field: "DS_F2_DG" },
-            { headerName: "SP", field: "DS_F2_SP" },
-          ],
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
+  const columnDefs: ColDef[] = useMemo(
+    () => [
+      { headerName: t("vslVoy"), field: "im_voy", editable: false },
+      { headerName: t("vesselOpr"), field: "opr_cd", editable: false },
+      { headerName: t("grt"), field: "n_grt", editable: false },
+      {
+        headerName: t("berthDate"), field: "berth_date",
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
-        {
-          headerName: "40",
-          children: [
-            { headerName: "GP", field: "DS_F4_GP" },
-            { headerName: "RF", field: "DS_F4_RF" },
-            { headerName: "DG", field: "DS_F4_DG" },
-            { headerName: "SP", field: "DS_F4_SP" },
-          ],
+        editable: false,
+      },
+      {
+        headerName: t("departDate"), field: "atd",
+        valueFormatter: (params) => {
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
         },
-        {
-          headerName: "20MT",
-          children: [
-            { headerName: "GP", field: "DS_E2_GP" },
-            { headerName: "RF", field: "DS_E2_RF" },
-            { headerName: "DG", field: "DS_E2_DG" },
-            { headerName: "SP", field: "DS_E2_SP" },
-          ],
-        },
-        {
-          headerName: "40MT",
-          children: [
-            { headerName: "GP", field: "DS_E4_GP" },
-            { headerName: "RF", field: "DS_E4_RF" },
-            { headerName: "DG", field: "DS_E4_DG" },
-            { headerName: "SP", field: "DS_E4_SP" },
-          ],
-        },
-      ],
-    },
-    {
-      headerName: t("loading"),
-      children: [
-        {
-          headerName: "20",
-          children: [
-            { headerName: "GP", field: "LD_F2_GP" },
-            { headerName: "RF", field: "LD_F2_RF" },
-            { headerName: "DG", field: "LD_F2_DG" },
-            { headerName: "SP", field: "LD_F2_SP" },
-          ],
-        },
-        {
-          headerName: "40",
-          children: [
-            { headerName: "GP", field: "LD_F4_GP" },
-            { headerName: "RF", field: "LD_F4_RF" },
-            { headerName: "DG", field: "LD_F4_DG" },
-            { headerName: "SP", field: "LD_F4_SP" },
-          ],
-        },
-        {
-          headerName: "20MT",
-          children: [
-            { headerName: "GP", field: "LD_E2_GP" },
-            { headerName: "RF", field: "LD_E2_RF" },
-            { headerName: "DG", field: "LD_E2_DG" },
-            { headerName: "SP", field: "LD_E2_SP" },
-          ],
-        },
-        {
-          headerName: "40MT",
-          children: [
-            { headerName: "GP", field: "LD_E4_GP" },
-            { headerName: "RF", field: "LD_E4_RF" },
-            { headerName: "DG", field: "LD_E4_DG" },
-            { headerName: "SP", field: "LD_E4_SP" },
-          ],
-        },
-      ],
-    },
-    {
-      headerName: t("restow"),
-      children: [
-        { headerName: "20", field: "RE20" },
-        { headerName: "40", field: "RE40" },
-      ],
-    },
-    { headerName: t("box"), field: "BOX" },
-    { headerName: t("teu"), field: "TEU" },
-  ];
+        editable: false,
+      },
+      { headerName: t("hrs"), field: "hourss", editable: false },
+      {
+        headerName: t("discharge"),
+        children: [
+          {
+            headerName: "20",
+            children: [
+              { headerName: "GP", field: "DS_F2_GP", editable: false },
+              { headerName: "RF", field: "DS_F2_RF", editable: false },
+              { headerName: "DG", field: "DS_F2_DG", editable: false },
+              { headerName: "SP", field: "DS_F2_SP", editable: false },
+            ],
+          },
+          {
+            headerName: "40",
+            children: [
+              { headerName: "GP", field: "DS_F4_GP", editable: false },
+              { headerName: "RF", field: "DS_F4_RF", editable: false },
+              { headerName: "DG", field: "DS_F4_DG", editable: false },
+              { headerName: "SP", field: "DS_F4_SP", editable: false },
+            ],
+          },
+          {
+            headerName: "20MT",
+            children: [
+              { headerName: "GP", field: "DS_E2_GP", editable: false },
+              { headerName: "RF", field: "DS_E2_RF", editable: false },
+              { headerName: "DG", field: "DS_E2_DG", editable: false },
+              { headerName: "SP", field: "DS_E2_SP", editable: false },
+            ],
+          },
+          {
+            headerName: "40MT",
+            children: [
+              { headerName: "GP", field: "DS_E4_GP", editable: false },
+              { headerName: "RF", field: "DS_E4_RF", editable: false },
+              { headerName: "DG", field: "DS_E4_DG", editable: false },
+              { headerName: "SP", field: "DS_E4_SP", editable: false },
+            ],
+          },
+        ],
+      },
+      {
+        headerName: t("loading"),
+        children: [
+          {
+            headerName: "20",
+            children: [
+              { headerName: "GP", field: "LD_F2_GP", editable: false },
+              { headerName: "RF", field: "LD_F2_RF", editable: false },
+              { headerName: "DG", field: "LD_F2_DG", editable: false },
+              { headerName: "SP", field: "LD_F2_SP", editable: false },
+            ],
+          },
+          {
+            headerName: "40",
+            children: [
+              { headerName: "GP", field: "LD_F4_GP", editable: false },
+              { headerName: "RF", field: "LD_F4_RF", editable: false },
+              { headerName: "DG", field: "LD_F4_DG", editable: false },
+              { headerName: "SP", field: "LD_F4_SP", editable: false },
+            ],
+          },
+          {
+            headerName: "20MT",
+            children: [
+              { headerName: "GP", field: "LD_E2_GP", editable: false },
+              { headerName: "RF", field: "LD_E2_RF", editable: false },
+              { headerName: "DG", field: "LD_E2_DG", editable: false },
+              { headerName: "SP", field: "LD_E2_SP", editable: false },
+            ],
+          },
+          {
+            headerName: "40MT",
+            children: [
+              { headerName: "GP", field: "LD_E4_GP", editable: false },
+              { headerName: "RF", field: "LD_E4_RF", editable: false },
+              { headerName: "DG", field: "LD_E4_DG", editable: false },
+              { headerName: "SP", field: "LD_E4_SP", editable: false },
+            ],
+          },
+        ],
+      },
+      {
+        headerName: t("restow"),
+        children: [
+          { headerName: "20", field: "RE20", editable: false },
+          { headerName: "40", field: "RE40", editable: false },
+        ],
+      },
+      { headerName: t("box"), field: "BOX", editable: false },
+      { headerName: t("teu"), field: "TEU", editable: false },
+    ],
+    [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
+  );
+
   const handleSelectedShip = (values: any) => {
     form.setFieldsValue({ selectedShip: values.shipKey });
   };
@@ -158,13 +176,9 @@ function ContainerThroughputReportOwnerVessel() {
     }
   };
   const onFinish = (values: any) => {
-    if (!values?.dateRange || values.dateRange.length < 2) {
-      showWarning(mes("warning.selectDate"));
-      return;
-    }
-    const fromDay = values.dateRange[0]?.toISOString();
-    const toDay = values.dateRange[1]?.toISOString();
-    fetchData(values.selectedShip, fromDay, toDay, values.oprCD);
+    const fromDate = startDate ? dayjs(startDate).toISOString() : "";
+    const toDate = endDate ? dayjs(endDate).toISOString() : "";
+    fetchData(values.selectedShip, fromDate, toDate, values.oprCD);
   };
 
   const onFilterTextBoxChanged = useCallback(() => {
@@ -178,52 +192,54 @@ function ContainerThroughputReportOwnerVessel() {
     <LayoutContent
       layoutType={3}
       content1={
-        <Form form={form} onFinish={onFinish}>
-          <Row gutter={12}>
-            <Col span={5}>
+        <Form
+          form={form}
+          onFinish={onFinish}
+          initialValues={{
+            filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", width: "100%", gap: 12 }}>
+            <Col style={{ width: "100%" }}>
               <Form.Item style={{ margin: 0 }} name="selectedShip">
                 <InputShip onSelectShip={handleSelectedShip} />
               </Form.Item>
             </Col>
-            <Col span={5}>
-              <Form.Item style={{ margin: 0 }} name="dateRange">
-                <RangePicker
-                  showTime={{ format: "HH:mm" }}
-                  format="YYYY-MM-DD HH:mm"
-                  onChange={(dateString) => {
-                    console.log("Formatted Selected Time: ", dateString);
+            <Col style={{ width: "100%" }}>
+              <Form.Item style={{ margin: 0 }} name="filterDateRange">
+                <CRangePicker
+                  label={[t("fromday"), t("today")]}
+                  className="input-field"
+                  onChange={(dates) => {
+                    if (dates && dates[0] && dates[1]) {
+                      setStartDate(dates[0]);
+                      setEndDate(dates[1]);
+                    } else {
+                      setStartDate(null);
+                      setEndDate(null);
+                    }
                   }}
-                  onOk={onOk}
-                  style={{ width: "100%", height: "36px" }}
+                  style={{ width: "100%", height: 36 }}
                 />
               </Form.Item>
             </Col>
-            <Col span={6}>
+            <Col style={{ width: "100%" }}>
               <Form.Item style={{ margin: 0 }} name="oprCD">
-                <Cselect
+                <CoperatorSelect
+                  isOpr
                   style={{ width: "100%", height: 36 }}
                   label={t("Owner")}
                 />
               </Form.Item>
             </Col>
-            <Col style={{ position: "relative" }} span={6}>
+            {/* <Col style={{ width: "100%" }}>
               <Form.Item style={{ margin: 0 }} name="note">
-                <textarea
-                  style={{
-                    position: "absolute",
-                    width: "98%",
-                    top: 0,
-                    padding: 1,
-                    textIndent: 4,
-                    fontWeight: 600,
-                    minHeight: 30,
-                    zIndex: 1,
-                  }}
-                  placeholder={t("remark")}
+                <CInputLabel
+                  label={t("remark")}
                 />
               </Form.Item>
-            </Col>
-            <Col span={2}>
+            </Col> */}
+            <Col>
               <Button
                 className="btn-query"
                 type="default"
@@ -244,7 +260,7 @@ function ContainerThroughputReportOwnerVessel() {
                 <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
               </Button>
             </Col>
-          </Row>
+          </div>
         </Form>
       }
       content2={
@@ -255,7 +271,7 @@ function ContainerThroughputReportOwnerVessel() {
             maxRowsVisible={12}
             columnFlex={0}
             gridRef={React.createRef()}
-            showSearch={false}
+            showSearch={true}
             inputSearchProps={{
               id: "filter-text-box",
               placeholder: ("Tìm kiếm..."),
