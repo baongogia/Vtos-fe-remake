@@ -5,7 +5,7 @@ import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 import {
   cntrClassOptionsFull,
-  hangNoiNgoaiAllOptions,
+  fe,
 } from "@/model/enumDropdown";
 import {
   deteleAllocation,
@@ -188,7 +188,7 @@ function Allocation({
         headerName: t("status"),
         editable: false,
         typeColumn: "Select",
-        selectOptions: hangNoiNgoaiAllOptions,
+        selectOptions: fe,
       },
       { field: "imVoy", headerName: t("imVoy"), editable: false },
       { field: "exVoy", headerName: t("outVoy"), editable: false },

@@ -370,7 +370,10 @@ export default function Tally() {
   // Get container by bay
   const getContainerByBay = useCallback(
     async (shipKey: string, cVBay: string) => {
-      if (shipKey && cVBay) {
+      if (cVBay === "NaN") {
+        showError(t("noneBay"));
+        return; 
+      } else if (shipKey && cVBay) {
         try {
           const res = await getContByBay(shipKey, cVBay);
           const gcWork = res.data.gcWork || [];
@@ -402,6 +405,7 @@ export default function Tally() {
 
   // Enhanced Bay Selection handling
   const handleBaySelection = (bay: any) => {
+    if (bay !== null || bay !== undefined || bay !== "NaN") {
     setSelectedBay(bay);
     form.setFieldsValue({
       bay: formatBayWithPair(bay),
@@ -418,6 +422,7 @@ export default function Tally() {
       duration: 2,
       className: "custom-notification",
     });
+    }
   };
 
   // Enhanced save and close with animation timing

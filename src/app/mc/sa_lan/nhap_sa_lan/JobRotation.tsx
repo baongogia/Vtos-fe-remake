@@ -2,7 +2,7 @@
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
-import { cntrClassOptionsFull } from "@/model/enumDropdown";
+import { cntrClassOptionsFull, fe } from "@/model/enumDropdown";
 import { deteleJobRotation, GetJobRotation } from "@/services/mc/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -107,7 +107,10 @@ function JobRotation({
       },
       { field: "oprCD", headerName: t("operator"), editable: false },
       { field: "isoSztp", headerName: t("sizeISO"), editable: false },
-      { field: "status", headerName: t("fullEmpty"), editable: false },
+      { field: "status", headerName: t("fullEmpty"), editable: false,
+         typeColumn: "Select",
+        selectOptions: fe,
+       },
       { field: "jobTypeRF", headerName: t("workType"), editable: false },
       {
         field: "fdate",
