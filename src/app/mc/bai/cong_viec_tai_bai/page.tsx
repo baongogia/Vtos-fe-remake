@@ -19,6 +19,7 @@ import {
   deteleYardJob,
   getSoDoBai,
   getYardJob,
+  successYardJob,
   updateYardJob,
 } from "@/services/mc/api";
 import { ColDef } from "@ag-grid-community/core";
@@ -38,6 +39,10 @@ import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import DraggableBayMap from "./components/DraggableBayMap";
 import { getBayMap } from "@/services/so/api";
 import dayjs from "dayjs";
+import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { useSelector } from "react-redux";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import { getItemId } from "@/utils/client/validationHelpers";
 
 const YardJob: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
@@ -61,6 +66,7 @@ const YardJob: React.FC = () => {
   const [selectedYardJob, setSelectedYardJob] = useState("");
   const cntrNo = Form.useWatch("cntrNo", filterTableForm);
   const cYardJob = Form.useWatch("cYardJob", filterTableForm);
+  // const [rowSelected, setRowSelected] = useState<number>(0);
 
   const originalLocationRef = useRef<{
     cBlock?: string | null;
@@ -69,6 +75,26 @@ const YardJob: React.FC = () => {
     cTier?: string | null;
   } | null>(null);
 
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessages = collectErrorMessagesForItem(itemId);
+        const hasErrors = errorMessages.length > 0;
+        return {
+          ...row,
+          errorMessages: errorMessages,
+          isError: hasErrors,
+          isSaved: !hasErrors,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
   const fetchData = useCallback(
     async (
@@ -428,6 +454,76 @@ const YardJob: React.FC = () => {
     }
   }, [rowData, mes, yardJobID, selectedCntrNo, selectedYardJob]);
 
+  const handleSuccess = useCallback(async () => {
+  const selectedRows = gridRef.current?.api.getSelectedRows();
+
+  if (!selectedRows || selectedRows.length === 0) {
+    showWarning(mes("warning.noRowsSelect"));
+    return;
+  }
+
+  // Build payload for ALL selected rows
+  const payload = selectedRows.map((row: any) => ({
+    yardId: row.id,
+    cYardJob: row.cYardJob ?? null,
+    isoSztp:
+      row.isoSztp ||
+      row.cntrDetail?.localSztp ||
+      row.cntrDetail?.isoSztp ||
+      null,
+    cArea: row.cArea ?? "",
+    cBlock: row.cBlock ?? "",
+    cBay: row.cBay ?? "",
+    cRow: row.cRow ?? "",
+    cTier: row.cTier ?? "",
+    cTractor: row.ctractor ?? row.cTractor ?? null,
+    equPre: row.equPre ?? null,
+  }));
+
+  try {
+    // Gọi API với mảng payload
+    const res = await successYardJob({ payload });
+
+    // Normalise response (tùy backend trả về cấu trúc nào)
+    const errorData = res?.data || res?.data?.data || [];
+
+    // Nếu không có lỗi trả về -> thành công tất cả
+    if (!errorData || errorData.length === 0) {
+      showSuccess(mes("success.completeJob") ?? "Hoàn tất công việc thành công");
+      // refresh danh sách
+      fetchData(selectedCntrNo, selectedYardJob);
+      // nếu muốn bỏ chọn sau thành công:
+      gridRef.current?.api.deselectAll?.();
+      return;
+    }
+
+    // Nếu có phần tử lỗi -> đánh dấu các row tương ứng trong rowData
+    setRowData((prevRowData) =>
+      prevRowData.map((r) => {
+        const errItem = errorData.find(
+          (e: any) => String(e.id) === String(r.id)
+        );
+        return errItem
+          ? {
+              ...r,
+              isError: true,
+              isSaved: false,
+              errorMessages: errItem.message ?? errItem, // tùy backend
+            }
+          : r;
+      })
+    );
+
+    // Thông báo tổng số lỗi (bạn có thể customize message)
+    showError(
+      `${errorData.length} ${mes("error.someRowsFailed") ?? "hàng gặp lỗi khi hoàn tất"}`
+    );
+  } catch (error: any) {
+    showError(error.response?.data || error.message || "Lỗi khi hoàn tất");
+  }
+}, [mes, fetchData, selectedCntrNo, selectedYardJob]);
+
+
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
@@ -684,100 +780,101 @@ const YardJob: React.FC = () => {
               layout="vertical"
             >
               <div className="filter-area">
-              <div style={{ display: "flex", width: "50%", gap: "12px" }}>
-                <Col className="gutter-row filter-field">
-                  <Form.Item name="cntrNo">
-                    <CInputLabel label={`${t("contnumber")}`} style={{ height: "36px" }}/>
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row filter-field">
-                  <Form.Item name="cYardJob">
-                    <CjobTypeSelect
-                      label={`${t("jobType")}`}
-                      style={{ height: "36px" }}
-                    />
-                  </Form.Item>
-                </Col>
-              </div>
-              <div className="btns-area">
-                <Col className="gutter-row">
-                  <Button
-                    className="btn-add"
-                    type="default"
-                    style={{
-                      width: "100%",
-                      border: "1px solid #5DC9EF",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "#E8F7FD",
-                      color: "#5DC9EF",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                    onClick={handleShowBayMap}
-                  >
-                    {t("yardmap")}
-                  </Button>
-                </Col>
+                <div style={{ display: "flex", width: "50%", gap: "12px" }}>
+                  <Col className="gutter-row filter-field">
+                    <Form.Item name="cntrNo">
+                      <CInputLabel label={`${t("contnumber")}`} style={{ height: "36px" }} />
+                    </Form.Item>
+                  </Col>
+                  <Col className="gutter-row filter-field">
+                    <Form.Item name="cYardJob">
+                      <CjobTypeSelect
+                        label={`${t("jobType")}`}
+                        style={{ height: "36px" }}
+                      />
+                    </Form.Item>
+                  </Col>
+                </div>
+                <div className="btns-area">
+                  <Col className="gutter-row">
+                    <Button
+                      className="btn-add"
+                      type="default"
+                      style={{
+                        width: "100%",
+                        border: "1px solid #5DC9EF",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "#E8F7FD",
+                        color: "#5DC9EF",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                      onClick={handleShowBayMap}
+                    >
+                      {t("yardmap")}
+                    </Button>
+                  </Col>
 
-                <Col className="gutter-row">
-                  <Button
-                    className="btn-add"
-                    type="default"
-                    style={{
-                      width: "100%",
-                      border: "1px solid #5DC9EF",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "#E8F7FD",
-                      color: "#5DC9EF",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                    onClick={handleYardEdit}
-                  >
-                    {t("yardedit")}
-                  </Button>
-                </Col>
-                <Col className="gutter-row">
-                  <Button
-                    className="btn-delete"
-                    type="default"
-                    style={{
-                      width: "100%",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#D83232",
-                      border: "1px solid #D83232",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                    onClick={deleteRow}
-                  >
-                    {t("canceljob")}
-                  </Button>
-                </Col>
-                <Col className="gutter-row">
-                  <Button
-                    className="btn-save"
-                    type="default"
-                    style={{
-                      width: "100%",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      textAlign: "center",
-                      backgroundColor: "white",
-                      border: "1px solid #12825F",
-                      color: "#12825F",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                  >
-                    {t("success")}
-                  </Button>
-                </Col>
-              </div>
+                  <Col className="gutter-row">
+                    <Button
+                      className="btn-add"
+                      type="default"
+                      style={{
+                        width: "100%",
+                        border: "1px solid #5DC9EF",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "#E8F7FD",
+                        color: "#5DC9EF",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                      onClick={handleYardEdit}
+                    >
+                      {t("yardedit")}
+                    </Button>
+                  </Col>
+                  <Col className="gutter-row">
+                    <Button
+                      className="btn-delete"
+                      type="default"
+                      style={{
+                        width: "100%",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        color: "#D83232",
+                        border: "1px solid #D83232",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                      onClick={deleteRow}
+                    >
+                      {t("canceljob")}
+                    </Button>
+                  </Col>
+                  <Col className="gutter-row">
+                    <Button
+                      className="btn-save"
+                      type="default"
+                      style={{
+                        width: "100%",
+                        borderRadius: "4px",
+                        fontWeight: "bold",
+                        textAlign: "center",
+                        backgroundColor: "white",
+                        border: "1px solid #12825F",
+                        color: "#12825F",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                      onClick={handleSuccess}
+                    >
+                      {t("success")}
+                    </Button>
+                  </Col>
+                </div>
               </div>
             </Form>
           </div>
@@ -790,7 +887,7 @@ const YardJob: React.FC = () => {
               gridRef={gridRef}
               maxRowsVisible={11}
               columnFlex={0}
-              rowSelection="single"
+              rowSelection="multiple"
               onSelectionChanged={onRowSelect}
               showSearch={true}
               inputSearchProps={{

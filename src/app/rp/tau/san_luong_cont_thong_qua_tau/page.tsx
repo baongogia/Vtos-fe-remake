@@ -28,6 +28,8 @@ function ContainerThroughputReportVessel() {
   const [form] = Form.useForm();
   const [selectedRadioDate, setSelectedRadioDate] = useState("month");
   const [count, setCount] = useState(0);
+    const [activeTabKey, setActiveTabKey] = useState("1");
+  
   const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
       dayjs().startOf("day")
     );
@@ -61,7 +63,7 @@ function ContainerThroughputReportVessel() {
     {
       key: "1",
       label: t("Total"),
-      children: <Total filter={allFilter} count={count} />,
+      children: <Total filter={allFilter} count={count} activeTabKey={activeTabKey}/>,
     },
     {
       key: "2",
@@ -73,8 +75,6 @@ function ContainerThroughputReportVessel() {
   ];
 
   const onFinish = (values: any) => {
-    // const { fromDate, toDate } = getRangeByDateType(values, selectedRadioDate);
-
     let fromDate = "";
     let toDate = "";
 
@@ -368,7 +368,12 @@ monthFrom: dayjs().utc(),
             <Tabs
               defaultActiveKey="1"
               items={items}
+              activeKey={activeTabKey}
               tabBarStyle={{ paddingLeft: 12 }}
+              onChange={(key) => {
+                setActiveTabKey(key);
+                // setSubmitCount(0);
+              }}
             />
           </div>
         }

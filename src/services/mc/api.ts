@@ -17,6 +17,10 @@ export const getSoDoBai = (searchFilter: SearchFilter[] = []) => {
   return api.get(`/v1/mc/cong-viec-bai/so-do-bai?${queryString}`);
 };
 
+export const successYardJob = (data: any) => {
+  return api.post("/v1/mc/hoan-tat-bai", data);
+};
+
 export const updateYardJob = (id: string, data: dtoYardJob) => {
   return api.put(`/v1/mc/dieu-chinh-bai/${id}`, data);
 };

@@ -7084,7 +7084,8 @@
     "containerSelectedMessage": "Container được chọn là",
     "baySelectedMessage": "Đã chọn Bay",
     "filterSection": "Bộ lọc",
-    "directionSection": "Hướng"
+    "directionSection": "Hướng",
+    "noneBay": "Không có số Bay"
   },
   "Gate": {
     "commandInfo": {
