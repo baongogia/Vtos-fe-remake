@@ -7085,7 +7085,9 @@
     "baySelectedMessage": "Đã chọn Bay",
     "filterSection": "Bộ lọc",
     "directionSection": "Hướng",
-    "noneBay": "Không có số Bay"
+    "noneBay": "Không có số Bay",
+    "jobListUpdatedForBarge": "Danh sách công việc đã được cập nhật cho sà lan.",
+    "notApplicable": "Không áp dụng"
   },
   "Gate": {
     "commandInfo": {

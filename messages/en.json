@@ -7248,7 +7248,9 @@
     "containerSelectedMessage": "Container selected is",
     "baySelectedMessage": "Bay selected",
     "filterSection": "Filter",
-    "directionSection": "Direction"
+    "directionSection": "Direction",
+    "jobListUpdatedForBarge": "Barge job list has been successfully updated.",
+    "notApplicable": "Not applicable"
   },
   "Gate": {
     "commandInfo": {
