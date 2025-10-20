@@ -2,7 +2,7 @@
 .modal-background {
   position: fixed;
   top: 10%;
-  left: 35%;
+  left: 15%;
   transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
@@ -17,7 +17,7 @@
   padding: 0;
   max-width: 1200px;
   border-radius: 8px;
-  border: 2px solid #5DC9EF;
+  border: 2px solid #5dc9ef;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
   overflow: hidden;
 }
@@ -54,7 +54,7 @@
 
 // Header styles
 .bay-map-header {
-  background: linear-gradient(135deg, #5DC9EF 0%, #4A90E2 100%);
+  background: linear-gradient(135deg, #5dc9ef 0%, #4a90e2 100%);
   color: white;
   padding: 12px 16px;
   display: flex;
@@ -72,12 +72,12 @@
   .header-controls {
     display: flex;
     align-items: center;
-    
+
     div {
       transition: all 0.2s ease;
       padding: 4px;
       border-radius: 4px;
-      
+
       &:hover {
         background: rgba(255, 255, 255, 0.2);
         transform: scale(1.1);
@@ -115,7 +115,7 @@
 }
 
 .fullscreen-header {
-  background: linear-gradient(135deg, #5DC9EF 0%, #4A90E2 100%);
+  background: linear-gradient(135deg, #5dc9ef 0%, #4a90e2 100%);
   color: white;
   padding: 16px 20px;
   display: flex;
@@ -133,12 +133,12 @@
   .fullscreen-controls {
     display: flex;
     align-items: center;
-    
+
     div {
       transition: all 0.2s ease;
       padding: 6px;
       border-radius: 6px;
-      
+
       &:hover {
         background: rgba(255, 255, 255, 0.2);
         transform: scale(1.1);
@@ -155,7 +155,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  
+
   // Scale up BayMap in fullscreen
   > div {
     transform: scale(1.2);
@@ -168,11 +168,11 @@
   .draggable-handle {
     max-width: 90vw;
   }
-  
+
   .modal-background {
     left: 50%;
   }
-  
+
   .fullscreen-bay-map-content > div {
     transform: scale(1);
   }
@@ -187,14 +187,14 @@
     padding: 12px;
     max-height: 60vh;
   }
-  
+
   .modal-background {
     top: 5%;
   }
-  
+
   .fullscreen-bay-map-content {
     padding: 12px;
-    
+
     > div {
       transform: scale(0.8);
     }
@@ -208,7 +208,7 @@ html.dark {
     background: #2c2c2c;
     color: #fff;
   }
-  
+
   .bay-map-content,
   .fullscreen-bay-map-content {
     background: #1a1a1a;

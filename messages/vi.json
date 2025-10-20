@@ -2526,7 +2526,8 @@
       "updateInfor": "Lỗi khi cập nhật thông tin!",
       "enterValidRowsCount": "Vui lòng nhập số hàng hợp lệ để thêm.",
       "errorSztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
-      "errorValidatingLocalSztp": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ"
+      "errorValidatingLocalSztp": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
+      "someRowsFailed": "Có {count} dòng hoàn tất công việc thất bại "
     },
     "success": {
       "newGroupsAdded": "Đã thêm thành công {count} nhóm người dùng mới!",
@@ -2543,7 +2544,8 @@
       "saveData": "Lưu thông tin thành công!",
       "enterValidRowsCount": "Hàng đã được thêm thành công!",
       "registerVoyage": "Đã đăng ký chuyến thành công!",
-      "rowsDataAdded": "Đã thêm dữ liệu thành công!"
+      "rowsDataAdded": "Đã thêm dữ liệu thành công!",
+      "completeJob": "Hoàn thành công việc thành công!"
     },
     "info": {
       "noChanges": "Không có dữ liệu bị thay đổi"
@@ -5840,7 +5842,7 @@
     "toDate": "Đến ngày",
     "month": "Tháng",
     "selectYear": "Năm",
-        "selectMonth": "Tháng",
+    "selectMonth": "Tháng",
     "month1": "Tháng 1",
     "month2": "Tháng 2",
     "month3": "Tháng 3",

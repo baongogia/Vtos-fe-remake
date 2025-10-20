@@ -43,6 +43,7 @@ import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { useSelector } from "react-redux";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { getItemId } from "@/utils/client/validationHelpers";
+import useSocket from "@/hooks/useSocket";
 
 const YardJob: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
@@ -66,7 +67,70 @@ const YardJob: React.FC = () => {
   const [selectedYardJob, setSelectedYardJob] = useState("");
   const cntrNo = Form.useWatch("cntrNo", filterTableForm);
   const cYardJob = Form.useWatch("cYardJob", filterTableForm);
-  // const [rowSelected, setRowSelected] = useState<number>(0);
+  const socket = useSocket();
+
+  useEffect(() => {
+    if (!socket) return;
+
+    // Accept payload as single object or array
+    const handleYardJobUpdate = (data: any) => {
+      console.log("INSERT_YARDJOB", data);
+      const items = Array.isArray(data) ? data : [data];
+      setRowData((prevRowData) => {
+        const incoming = items.filter(Boolean) as dtoYardJob[];
+
+        if (incoming.length === 0) return prevRowData;
+
+        const incomingIds = new Set(incoming.map((i) => i.id));
+        const filteredPrev = prevRowData.filter((r) => !incomingIds.has(r.id));
+
+        return [...incoming, ...filteredPrev];
+      });
+      try {
+        const incoming = Array.isArray(data) ? data : [data];
+        if (incoming.length === 1) {
+          const first = incoming[0];
+          showSuccess(
+            `New yard job: ${first.cntrNo ?? first.id ?? "(unknown)"}`
+          );
+        } else {
+          showSuccess(`Added ${incoming.length} yard jobs`);
+        }
+      } catch (err) {
+        // swallow notification errors
+        console.error("Notification error for INSERT_YARDJOB", err);
+      }
+    };
+
+    const handleYardJobComleteUpdate = (data: any) => {
+      console.log("COMPLETE_YARDJOB", data);
+      const items = Array.isArray(data) ? data : [data];
+      const idsToRemove = new Set(
+        items.map((d) => (d && d.id !== undefined ? d.id : d))
+      );
+      setRowData((prevRowData) =>
+        prevRowData.filter((row) => !idsToRemove.has(row.id))
+      );
+      try {
+        const removedCount = idsToRemove.size;
+        if (removedCount === 1) {
+          const first = Array.from(idsToRemove)[0];
+          showSuccess(`Completed yard job removed: ${first}`);
+        } else {
+          showSuccess(`Completed ${removedCount} yard jobs`);
+        }
+      } catch (err) {
+        console.error("Notification error for COMPLETE_YARDJOB", err);
+      }
+    };
+
+    socket.on("INSERT_YARDJOB", handleYardJobUpdate);
+    socket.on("COMPLETE_YARDJOB", handleYardJobComleteUpdate);
+    return () => {
+      socket.off("INSERT_YARDJOB", handleYardJobUpdate);
+      socket.off("COMPLETE_YARDJOB", handleYardJobComleteUpdate);
+    };
+  }, [socket.connected, socket]);
 
   const originalLocationRef = useRef<{
     cBlock?: string | null;
@@ -96,38 +160,34 @@ const YardJob: React.FC = () => {
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
-  const fetchData = useCallback(
-    async (
-      cntrNo: string,
-      cYardJob: string,
-    ) => {
-      try {
-        const searchFilter: any = [];
-        if (cntrNo)
-          searchFilter.push({
-            key: "cntrNo",
-            type: FilterOperationType.IContains,
-            value: cntrNo,
-          });
-        if (cYardJob)
-          searchFilter.push({
-            key: "cYardJob",
-            type: FilterOperationType.IContains,
-            value: cYardJob,
-          });
-        const res = await getYardJob(searchFilter);
-        const allData = res.data?.data; // Retrieve all data
+  const fetchData = useCallback(async (cntrNo: string, cYardJob: string) => {
+    try {
+      const searchFilter: any = [];
+      if (cntrNo)
+        searchFilter.push({
+          key: "cntrNo",
+          type: FilterOperationType.IContains,
+          value: cntrNo,
+        });
+      if (cYardJob)
+        searchFilter.push({
+          key: "cYardJob",
+          type: FilterOperationType.IContains,
+          value: cYardJob,
+        });
+      const res = await getYardJob(searchFilter);
+      const allData = res.data?.data; // Retrieve all data
 
-        const filteredData = allData.filter(
-          (item: any) =>
-            (!cntrNo || (item.cntrNo || "").includes(cntrNo)) &&
-            (!cYardJob || (item.cYardJob || "").includes(cYardJob))
-        );
-        setRowData(filteredData);
-      } catch (error: any) {
-        showError(error.response.data);
-      }
-    }, []);
+      const filteredData = allData.filter(
+        (item: any) =>
+          (!cntrNo || (item.cntrNo || "").includes(cntrNo)) &&
+          (!cYardJob || (item.cYardJob || "").includes(cYardJob))
+      );
+      setRowData(filteredData);
+    } catch (error: any) {
+      showError(error.response.data);
+    }
+  }, []);
 
   useEffect(() => {
     setSelectedCntrNo(cntrNo);
@@ -142,7 +202,6 @@ const YardJob: React.FC = () => {
   const handleYardEdit = useCallback(() => {
     const selectedRows = gridRef.current?.api.getSelectedRows();
     if (selectedRows && selectedRows.length > 0) {
-
       setIsYardEditModalVisible(true);
     } else {
       showWarning(mes("warning.noRowsSelect"));
@@ -152,19 +211,19 @@ const YardJob: React.FC = () => {
   // Khi bấm sơ đồ bãi, lấy hàng đầu tiên nếu chưa chọn hàng nào
   const handleShowBayMap = useCallback(async () => {
     const selectedRows = gridRef.current?.api.getSelectedRows();
-    if (selectedRows && selectedRows.length > 0) {
 
-      const cBlock = "";
-      const cBay = "";
+    if (selectedRows && selectedRows.length > 0) {
+      const cBlock = selectedRows[0].cBlock || "";
+      const cBay = selectedRows[0].cBay || "";
       try {
         // BayMap
         const bayMapFilter = [
-          { key: "block", type: FilterOperationType.IContains, value: cBlock },
+          { key: "block", type: FilterOperationType.EqString, value: cBlock },
         ];
         if (cBay) {
           bayMapFilter.push({
             key: "bay",
-            type: FilterOperationType.IContains,
+            type: FilterOperationType.EqString,
             value: cBay,
           });
         }
@@ -209,7 +268,6 @@ const YardJob: React.FC = () => {
     originalLocationRef.current = null;
     setAreaChanged(false);
   }, [filterModalForm]);
-
 
   const handleBlockChange = useCallback(
     (value: string) => {
@@ -273,7 +331,6 @@ const YardJob: React.FC = () => {
     [filterModalForm, areaChanged]
   );
 
-
   useEffect(() => {
     document.body.style.overflowX = "hidden";
     document.documentElement.style.overflowX = "hidden";
@@ -325,7 +382,6 @@ const YardJob: React.FC = () => {
     }
   }, [isYardEditModalVisible, filterModalForm]);
 
-
   const onRowSelect = async () => {
     const selectedRows = gridRef.current?.api.getSelectedRows();
 
@@ -350,7 +406,7 @@ const YardJob: React.FC = () => {
       { field: "cArea", headerName: t("area"), editable: false },
       { field: "isoSztp", headerName: t("isoSize"), editable: false },
       { field: "cFE", headerName: t("feStatus"), editable: false },
-      { field: "cmdWeight", headerName: t("cargoWeight"), editable: false, },
+      { field: "cmdWeight", headerName: t("cargoWeight"), editable: false },
       { field: "cPOD", headerName: t("pod"), editable: false },
       {
         field: "createdAt",
@@ -372,10 +428,10 @@ const YardJob: React.FC = () => {
       { field: "cntrClass", headerName: t("direction"), editable: false },
       { field: "cPOL", headerName: t("pol"), editable: false },
       { field: "cFPOD", headerName: t("fpod"), editable: false },
-      { field: "sealNo", headerName: t("sealNumber"), editable: false, },
-      { field: "sealNo1", headerName: t("sealNumber1"), editable: false, },
-      { field: "sealNo2", headerName: t("sealNumber2"), editable: false, },
-      { field: "remark", headerName: t("containerStatus"), editable: false, },
+      { field: "sealNo", headerName: t("sealNumber"), editable: false },
+      { field: "sealNo1", headerName: t("sealNumber1"), editable: false },
+      { field: "sealNo2", headerName: t("sealNumber2"), editable: false },
+      { field: "remark", headerName: t("containerStatus"), editable: false },
     ],
     [t] // Thêm hook t vào dependencies để cập nhật khi ngôn ngữ thay đổi
   );
@@ -424,7 +480,6 @@ const YardJob: React.FC = () => {
     }
   };
 
-
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -455,74 +510,78 @@ const YardJob: React.FC = () => {
   }, [rowData, mes, yardJobID, selectedCntrNo, selectedYardJob]);
 
   const handleSuccess = useCallback(async () => {
-  const selectedRows = gridRef.current?.api.getSelectedRows();
+    const selectedRows = gridRef.current?.api.getSelectedRows();
 
-  if (!selectedRows || selectedRows.length === 0) {
-    showWarning(mes("warning.noRowsSelect"));
-    return;
-  }
-
-  // Build payload for ALL selected rows
-  const payload = selectedRows.map((row: any) => ({
-    yardId: row.id,
-    cYardJob: row.cYardJob ?? null,
-    isoSztp:
-      row.isoSztp ||
-      row.cntrDetail?.localSztp ||
-      row.cntrDetail?.isoSztp ||
-      null,
-    cArea: row.cArea ?? "",
-    cBlock: row.cBlock ?? "",
-    cBay: row.cBay ?? "",
-    cRow: row.cRow ?? "",
-    cTier: row.cTier ?? "",
-    cTractor: row.ctractor ?? row.cTractor ?? null,
-    equPre: row.equPre ?? null,
-  }));
-
-  try {
-    // Gọi API với mảng payload
-    const res = await successYardJob({ payload });
-
-    // Normalise response (tùy backend trả về cấu trúc nào)
-    const errorData = res?.data || res?.data?.data || [];
-
-    // Nếu không có lỗi trả về -> thành công tất cả
-    if (!errorData || errorData.length === 0) {
-      showSuccess(mes("success.completeJob") ?? "Hoàn tất công việc thành công");
-      // refresh danh sách
-      fetchData(selectedCntrNo, selectedYardJob);
-      // nếu muốn bỏ chọn sau thành công:
-      gridRef.current?.api.deselectAll?.();
+    if (!selectedRows || selectedRows.length === 0) {
+      showWarning(mes("warning.noRowsSelect"));
       return;
     }
 
-    // Nếu có phần tử lỗi -> đánh dấu các row tương ứng trong rowData
-    setRowData((prevRowData) =>
-      prevRowData.map((r) => {
-        const errItem = errorData.find(
-          (e: any) => String(e.id) === String(r.id)
+    // Build payload for ALL selected rows
+    const payload = selectedRows.map((row: any) => ({
+      yardId: row.id,
+      cYardJob: row.cYardJob ?? null,
+      isoSztp:
+        row.isoSztp ||
+        row.cntrDetail?.localSztp ||
+        row.cntrDetail?.isoSztp ||
+        null,
+      cArea: row.cArea ?? "",
+      cBlock: row.cBlock ?? "",
+      cBay: row.cBay ?? "",
+      cRow: row.cRow ?? "",
+      cTier: row.cTier ?? "",
+      cTractor: row.ctractor ?? row.cTractor ?? null,
+      equPre: row.equPre ?? null,
+    }));
+
+    try {
+      // Gọi API với mảng payload
+      const res = await successYardJob({ payload });
+
+      // Normalise response (tùy backend trả về cấu trúc nào)
+      const errorData = res?.data || res?.data?.data || [];
+
+      // Nếu không có lỗi trả về -> thành công tất cả
+      if (!errorData || errorData.length === 0) {
+        showSuccess(
+          mes("success.completeJob") ?? "Hoàn tất công việc thành công"
         );
-        return errItem
-          ? {
-              ...r,
-              isError: true,
-              isSaved: false,
-              errorMessages: errItem.message ?? errItem, // tùy backend
-            }
-          : r;
-      })
-    );
+        // refresh danh sách
+        fetchData(selectedCntrNo, selectedYardJob);
+        // nếu muốn bỏ chọn sau thành công:
+        gridRef.current?.api.deselectAll?.();
+        return;
+      }
 
-    // Thông báo tổng số lỗi (bạn có thể customize message)
-    showError(
-      `${errorData.length} ${mes("error.someRowsFailed") ?? "hàng gặp lỗi khi hoàn tất"}`
-    );
-  } catch (error: any) {
-    showError(error.response?.data || error.message || "Lỗi khi hoàn tất");
-  }
-}, [mes, fetchData, selectedCntrNo, selectedYardJob]);
+      // Nếu có phần tử lỗi -> đánh dấu các row tương ứng trong rowData
+      setRowData((prevRowData) =>
+        prevRowData.map((r) => {
+          const errItem = errorData.find(
+            (e: any) => String(e.id) === String(r.id)
+          );
+          return errItem
+            ? {
+                ...r,
+                isError: true,
+                isSaved: false,
+                errorMessages: errItem.message ?? errItem, // tùy backend
+              }
+            : r;
+        })
+      );
 
+      // Thông báo tổng số lỗi (bạn có thể customize message)
+      showError(
+        `${
+          mes("error.someRowsFailed", { count: errorData.length }) ??
+          "hàng gặp lỗi khi hoàn tất"
+        }`
+      );
+    } catch (error: any) {
+      showError(error.response?.data || error.message || "Lỗi khi hoàn tất");
+    }
+  }, [mes, fetchData, selectedCntrNo, selectedYardJob]);
 
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
@@ -545,7 +604,6 @@ const YardJob: React.FC = () => {
     setAreaChanged(false);
     setIsYardEditModalVisible(false);
   }, [areaChanged, filterModalForm]);
-
 
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {
@@ -783,7 +841,10 @@ const YardJob: React.FC = () => {
                 <div style={{ display: "flex", width: "50%", gap: "12px" }}>
                   <Col className="gutter-row filter-field">
                     <Form.Item name="cntrNo">
-                      <CInputLabel label={`${t("contnumber")}`} style={{ height: "36px" }} />
+                      <CInputLabel
+                        label={`${t("contnumber")}`}
+                        style={{ height: "36px" }}
+                      />
                     </Form.Item>
                   </Col>
                   <Col className="gutter-row filter-field">
@@ -885,7 +946,7 @@ const YardJob: React.FC = () => {
               rowData={rowData}
               columnDefs={columnDefs}
               gridRef={gridRef}
-              maxRowsVisible={11}
+              maxRowsVisible={14}
               columnFlex={0}
               rowSelection="multiple"
               onSelectionChanged={onRowSelect}

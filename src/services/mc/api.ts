@@ -9,12 +9,12 @@ import { AssignmentEquipmentPayload } from "@/model/mc/bai/equipmentLocation";
 // Công việc tại bãi
 export const getYardJob = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/mc/cong-viec-bai?${queryString}`);
+  return api.get(`/v1/mc/cong-viec-bai${queryString}`);
 };
 
 export const getSoDoBai = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/mc/cong-viec-bai/so-do-bai?${queryString}`);
+  return api.get(`/v1/mc/cong-viec-bai/so-do-bai${queryString}`);
 };
 
 export const successYardJob = (data: any) => {

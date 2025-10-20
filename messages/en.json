@@ -2529,7 +2529,8 @@
       "undefineUpdateID": "ID not found for updating!",
       "updateInfor": "Error updating information!",
       "errorSztp": "Error occurred while fetching internal size",
-      "errorValidatingLocalSztp": "Error occurred while validating internal size"
+      "errorValidatingLocalSztp": "Error occurred while validating internal size",
+      "someRowsFailed": "{count} rows failed to process."
     },
     "success": {
       "newGroupsAdded": "Successfully added {count} new user groups!",
@@ -2544,7 +2545,8 @@
       "saveData": "Data has been saved successfully!",
       "enterValidRowsCount": "rows added successfully!",
       "updateInfor": "Update information successfully!",
-      "dataDeleted": "Data deleted successfully!"
+      "dataDeleted": "Data deleted successfully!",
+      "completeJob": "Job completed successfully!"
     },
     "info": {
       "noChanges": "No changes to save."
@@ -6745,7 +6747,7 @@
     "box": "Box",
     "teu": "TEU",
     "truyvan": "Query",
-    "fromday":"From date",
+    "fromday": "From date",
     "today": "To date"
   },
   "BargeImportExportContainerReport": {
