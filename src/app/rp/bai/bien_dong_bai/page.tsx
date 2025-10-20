@@ -114,18 +114,20 @@ function YardFluctuationReport() {
     { headerName: t("shipName"), field: "shipName", editable: false },
     { headerName: t("importTrip"), field: "imVoy", editable: false },
     { headerName: t("exportTrip"), field: "exVoy", editable: false },
-    { headerName: t("entryDate"), field: "dateIn", editable: false,
+    {
+      headerName: t("entryDate"), field: "dateIn", editable: false,
       valueFormatter: (params: any) => {
-                const date = dayjs(params.value);
-                return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
-              },
-     },
-    { headerName: t("exitDate"), field: "dateOut", editable: false,
+        const date = dayjs(params.value);
+        return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+      },
+    },
+    {
+      headerName: t("exitDate"), field: "dateOut", editable: false,
       valueFormatter: (params: any) => {
-                const date = dayjs(params.value);
-                return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
-              },
-     },
+        const date = dayjs(params.value);
+        return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+      },
+    },
     { headerName: t("truckNumber"), field: "truckNo", editable: false },
     { headerName: t("entryPlan"), field: "cjModeCode", editable: false },
     { headerName: t("entryMethod"), field: "dMethodCode", editable: false },
@@ -139,7 +141,7 @@ function YardFluctuationReport() {
     { headerName: t("weight"), field: "cmdWeight", editable: false },
     { headerName: t("VGM"), field: "vgm", editable: false },
     { headerName: t("temperature"), field: "temperature", editable: false },
-    { headerName: t("dangerous"), field: "dgChk", editable: false },  
+    { headerName: t("dangerous"), field: "dgChk", editable: false },
     { headerName: t("cargo"), field: "cmdCode", editable: false },
     { headerName: t("owner"), field: "cusCode", editable: false },
     { headerName: t("bookingNumber"), field: "bookingNo", editable: false },
@@ -437,7 +439,7 @@ function YardFluctuationReport() {
                   <CSolutionSelect className="full" label={t("entryPlan")} />
                 </Form.Item>
               </Col>
-               <Col span={12} className="filter-field">
+              <Col span={12} className="filter-field">
                 <Form.Item name="cjModeOutCode" style={{ margin: 0 }}>
                   <CSolutionSelect className="full" label={t("exitPlan")} />
                 </Form.Item>
@@ -451,7 +453,7 @@ function YardFluctuationReport() {
                   />
                 </Form.Item>
               </Col>
-             
+
               <Col span={12} className="filter-field">
                 <Form.Item name="dMethodOutCode" style={{ margin: 0 }}>
                   <Cselect

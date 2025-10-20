@@ -2,7 +2,6 @@
 "use client";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
-import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
@@ -17,6 +16,7 @@ import Detail from "./Detail";
 import "./style.scss";
 import Total from "./Total";
 import CRangePicker from "@/components/basicUI/CrangePicker";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 dayjs.extend(utc);
 
 // Define the SharedDirectory interface
@@ -26,20 +26,29 @@ function ContainerThroughputReportPort() {
   const [form] = Form.useForm();
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({
-      shipKey: selectedShip.shipKey,
+      shipKey: selectedShip.shipKey || null,
     });
   };
   const [count, setCount] = useState(0);
+    const [shipKeySelected, setShipKeySelected] = useState("");
+
   const [allFilter, setAllFilter] = useState<any>({});
+  const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
 
   const onFinish = (values: any) => {
-    const fromDate = form.getFieldValue("fromDate");
-    const toDate = form.getFieldValue("toDate");
+    const fromDate = startDate ? dayjs(startDate).toISOString() : "";
+    const toDate = endDate ? dayjs(endDate).toISOString() : "";
 
     setAllFilter({
       ...values,
       fromDate,
       toDate,
+      shipKey: shipKeySelected,
     });
     setCount((prev) => prev + 1);
   };
@@ -59,7 +68,8 @@ function ContainerThroughputReportPort() {
   return (
     <>
       <LayoutContent
-        layoutType={3}
+        layoutType={5}
+        option={{ sizeAdjust: [3, 7] }}
         content1={
           <>
             <Form
@@ -67,69 +77,16 @@ function ContainerThroughputReportPort() {
               onFinish={onFinish}
               className="from-quey"
               layout="vertical"
+              initialValues={{
+                filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
+              }}
             >
               <Row
                 gutter={[12, 12]}
                 style={{ margin: 0, width: "100%" }}
                 className="container__rows"
               >
-                <Col
-                  className="gutter-row"
-                  style={{ marginBottom: "12px", width: "20%" }}
-                >
-                  <Form.Item name="shipKey" style={{ margin: 0 }}>
-                    <InputShip
-                      style={{ width: "80% !important" }}
-                      onSelectShip={handleSelectShip}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" style={{ width: "20%" }}>
-                  <Form.Item name="oprCD" style={{ margin: 0 }}>
-                    <CoperatorSelect
-                      isOpr
-                      label={t("operator")} //Hãng khai thác
-                      style={{ width: "100%", height: "36px" }}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" style={{ width: "20%" }}>
-                  <Form.Item name="isoSztp" style={{ margin: 0 }}>
-                    <Cselect
-                      label={t("isoSize")} //Kichs thước ISO
-                      style={{ width: "100%", height: "36px" }}
-                      options={[
-                        { value: null, label: "*" },
-                        { value: "20", label: "20" },
-                        { value: "40", label: "40" },
-                        { value: "45", label: "45" },
-                      ]}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" style={{ width: "20%" }}>
-                  <Form.Item name="status" style={{ margin: 0 }}>
-                    <Cselect
-                      label={t("fullEmpty")}
-                      style={{ width: "100%", height: "36px" }}
-                      options={[
-                        { value: "F", label: t("full") },
-                        { value: "E", label: t("empty") },
-                      ]}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" style={{ width: "20%" }}>
-                  <Form.Item name="cntrClass" style={{ margin: 0 }}>
-                    <CntrClassSelect
-                      label={t("direction")} //Hương
-                      style={{ width: "100%", height: "36px" }}
-                    />
-                  </Form.Item>
-                </Col>
-              </Row>
-              <Row gutter={12} style={{ margin: 0, width: "100%" }}>
-                <Col style={{ width: "40%", height: "36px" }}>
+                <Col span={24} style={{ height: "36px" }}>
                   <Form.Item name="filterDateRange" style={{ width: "100%" }}>
                     <CRangePicker
                       label={[t("fromDate"), t("toDate")]}
@@ -137,35 +94,85 @@ function ContainerThroughputReportPort() {
                       className="input-field"
                       onChange={(dates) => {
                         if (dates && dates[0] && dates[1]) {
-                          // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                          const fromDate = dates[0].toISOString();
-                          const toDate = dates[1].toISOString();
-                          // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                          form.setFieldsValue({
-                            fromDate,
-                            toDate,
-                          });
+                          // Lấy giá trị timeIn và timeOut dưới dạng ISO string
+                          setStartDate(dates[0]);
+                          setEndDate(dates[1]);
+                        } else {
+                          setStartDate(null);
+                          setEndDate(null);
                         }
                       }}
                       style={{ width: "100%", height: "36px" }}
                     />
                   </Form.Item>
                 </Col>
-
-                <Col className="gutter-row col-space" style={{ width: "20%" }}>
+                <Col
+                  className="gutter-row"
+                  span={24}
+                >
+                  <Form.Item name="shipKey" style={{ margin: 0 }}>
+                    <InputShip
+                      onSelectShip={handleSelectShip}
+                      allowClear
+                      onChange={(s: any) => setShipKeySelected(s)}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col className="gutter-row" span={24}>
+                  <Form.Item name="oprCD" style={{ margin: 0 }}>
+                    <CoperatorSelect
+                      isOpr
+                      label={t("operator")}
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col className="gutter-row" span={24}>
+                  <Form.Item name="isoSztp" style={{ margin: 0 }}>
+                    <Cselect
+                      label={t("isoSize")} 
+                      style={{ width: "100%", height: "36px" }}
+                      options={[
+                        { value: null, label: "*" },
+                        { value: "20", label: "20" },
+                        { value: "40", label: "40" },
+                        { value: "45", label: "45" },
+                      ]}
+                      allowClear
+                    />
+                  </Form.Item>
+                </Col>
+                <Col className="gutter-row" span={24}>
+                  <Form.Item name="status" style={{ margin: 0 }}>
+                    <CFESelect
+                      label={t("fullEmpty")}
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col className="gutter-row" span={24}>
+                  <Form.Item name="cntrClass" style={{ margin: 0 }}>
+                    <CntrClassSelect
+                      label={t("direction")} 
+                      style={{ width: "100%", height: "36px" }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col className="gutter-row col-space" span={24}>
                   <Form.Item name="isLocal" style={{ margin: 0 }}>
                     <Cselect
                       style={{ width: "100%", height: "36px" }}
-                      label={t("plugDirection")} //Nội/ Ngoại
+                      label={t("plugDirection")} 
                       options={[
                         { value: null, label: "*" },
                         { value: "L", label: "Hướng Nội" },
                         { value: "F", label: "Hướng Ngoại" },
                       ]}
+                      allowClear
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row col-space" style={{ width: "20%" }}>
+                {/* <Col className="gutter-row col-space" span={24}>
                   <Form.Item name="note" style={{ margin: 0 }}>
                     <CInputLabel
                       label={t("remark")}
@@ -174,51 +181,41 @@ function ContainerThroughputReportPort() {
                       }}
                     />
                   </Form.Item>
-                </Col>
-                <Col className="gutter-row col-space" style={{ width: "20%" }}>
+                </Col> */}
+                <Col className="gutter-row col-space" span={24}>
                   <Form.Item name="cargoType" style={{ margin: 0 }}>
                     <Cselect
                       style={{ width: "100%", height: "36px" }}
-                      label={t("typeGoods")} //Loại hàng
+                      label={t("typeGoods")} 
                       options={[
                         { value: null, label: t("all") },
                         { value: 1, label: "OOG" },
                         { value: 2, label: "Reefer" },
                       ]}
+                      allowClear
                     />
                   </Form.Item>
                 </Col>
+                <Col span={24} style={{ textAlign: "center" }}>
+                  <Button
+                    htmlType="submit"
+                    className="btn-query"
+                    style={{
+                      padding: "17px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      textAlign: "center",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                  </Button>
+                </Col>
               </Row>
-              <div
-                style={{
-                  display: "flex",
-                  width: "100%",
-                  justifyContent: "flex-end",
-                  paddingRight: "6px",
-                }}
-              >
-                <Button
-                  htmlType="submit"
-                  className="query-button"
-                  icon={<AiOutlineLoading3Quarters />}
-                  style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    marginTop: "12px",
-                    padding: "18px",
-                    width: "7%",
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    color: "#EFB008",
-                  }}
-                >
-                  {t("query")}
-                </Button>
-              </div>
-              {/* </div> */}
-              {/* </div> */}
             </Form>
           </>
         }
@@ -227,7 +224,6 @@ function ContainerThroughputReportPort() {
             <Tabs
               defaultActiveKey="1"
               items={items}
-              // onChange={handleTabChange}
               tabBarStyle={{ paddingLeft: 12 }}
             />
           </div>

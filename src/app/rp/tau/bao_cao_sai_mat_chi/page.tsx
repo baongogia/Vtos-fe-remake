@@ -16,6 +16,7 @@ import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 import CntrClassSelect from "@/components/basicUI/CapiSelect/CntrClass";
 import { AgGridReact } from "@ag-grid-community/react";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import ContReport from "@/components/report/ContReport";
 
 function SealMissingDamageReport() {
   const t = useTranslations("SealMissingDamageReport");
@@ -26,7 +27,7 @@ function SealMissingDamageReport() {
 
   const columnDefs = [
     { headerName: t("containerNumber"), field: "cntrNo", cellEditorParams: { maxLength: 11 } },
-    { headerName: t("operator"), field: "hangKhaiThac" }, // thiếu trường
+    { headerName: t("operator"), field: "oprID" }, 
     { headerName: t("internalSize"), field: "localSztp" },
     { headerName: t("isoSize"), field: "isoSztp" },
     { headerName: t("fullEmpty"), field: "status" },
@@ -81,7 +82,7 @@ function SealMissingDamageReport() {
       return;
     }
     const shipKey = form.getFieldValue("shipKey");
- 
+
     fetchData(
       shipKey,
       selectedMethod === "IN" ? "true" : "false",
@@ -101,152 +102,155 @@ function SealMissingDamageReport() {
   }, []);
   return (
     <LayoutContent
-      layoutType={9}
+      layoutType={5}
+      option={{ sizeAdjust: [3, 7] }}
       content1={
-        <Form form={form} onFinish={onFinish}>
-          <Row gutter={[12, 12]}>
-            <Col span={8}>
-              <Form.Item style={{ margin: 0 }} name="shipKey">
-                <InputShip onSelectShip={handleSelectedShip} />
-              </Form.Item>
-            </Col>
+        <div className="sealMissingDamageReport_area-ct1">
+          <Form form={form} onFinish={onFinish}>
+            <Row gutter={[12, 12]}>
 
-            <Col
-              style={{
-                position: "relative",
-                borderRadius: 8,
-                cursor: "pointer",
-              }}
-              span={8}
-            >
-              <div style={{ width: "100%", height: 36 }} className="">
-                <div
-                  onClick={() => setSelectedMethod("IN")}
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: "50%",
-                    height: 36,
-                    backgroundColor:
-                      selectedMethod === "IN" ? "#5DC9EF" : "#fff",
-                    borderTopLeftRadius: 8,
-                    borderBottomLeftRadius: 8,
-                    display: "flex",
-                    fontWeight: 600,
-                    justifyContent: "center",
-                    border: "1px solid #ccc",
-                    alignItems: "center",
-                    color: selectedMethod === "IN" ? "#fff" : "#ccc",
-                  }}
-                  className=""
-                >
-                  {t("sealLost")}
-                </div>
-                <div
-                  onClick={() => setSelectedMethod("OUT")}
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    right: 0,
-                    width: "50%",
-                    height: 36,
-                    border: "1px solid #ccc",
-                    backgroundColor:
-                      selectedMethod === "OUT" ? "#5DC9EF" : "#fff",
-                    borderTopRightRadius: 8,
-                    borderBottomRightRadius: 8,
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    fontWeight: 600,
-                    color: selectedMethod === "OUT" ? "#fff" : "#ccc",
-                  }}
-                >
-                  {t("sealMismatch")}
-                </div>
-              </div>
-            </Col>
-
-            <Col span={8}>
-              <Form.Item style={{ margin: 0 }} name="cntrNo">
-                <CInputLabel className="full" label={t("containerNumber")} />
-              </Form.Item>
-            </Col>
-
-            <Col span={6}>
-              <Form.Item style={{ margin: 0 }} name="operationCode">
-                <CoperatorSelect className="full" label={t("operator")} />
-              </Form.Item>
-            </Col>
-            <Col span={6}>
-              <Form.Item style={{ margin: 0 }} name="fe">
-                <CFESelect
-                  className="full"
-                  label={t("fullEmpty")}
-                />
-              </Form.Item>
-            </Col>
-
-            <Col span={6}>
-              <Form.Item style={{ margin: 0 }} name="cntrClass">
-                <CntrClassSelect className="full" label={t("direction")} />
-              </Form.Item>
-            </Col>
-            <Col span={4}>
-              <Form.Item style={{ margin: 0 }} name="isoSztp">
-                <Cselect className="full" label={t("size")}
-                  options={[
-                    {
-                      value: null,
-                      label: "*",
-                    },
-                    {
-                      value: "20",
-                      label: "20",
-                    },
-                    {
-                      value: "40",
-                      label: "40",
-                    },
-                    {
-                      value: "45",
-                      label: "45",
-                    },
-                  ]}
-                />
-              </Form.Item>
-            </Col>
-            <Col span={2}>
-              <Button
-                className="btn-query"
-                type="default"
-                htmlType="submit"
-                style={{
-                  padding: "17px",
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  textAlign: "center",
-                  color: "#EFB008",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                }}
+              <Col
+                className="gutter-row "
+                span={24}
               >
-                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-              </Button>
-            </Col>
-          </Row>
-        </Form>
+                <div style={{
+                  width: "100%", height: 36, position: "relative",
+                  borderRadius: 8,
+                  cursor: "pointer",
+                }} className="">
+                  <div
+                    onClick={() => setSelectedMethod("IN")}
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      left: 0,
+                      width: "50%",
+                      height: 36,
+                      backgroundColor:
+                        selectedMethod === "IN" ? "#5DC9EF" : "#fff",
+                      borderTopLeftRadius: 8,
+                      borderBottomLeftRadius: 8,
+                      display: "flex",
+                      fontWeight: 600,
+                      justifyContent: "center",
+                      border: "1px solid #ccc",
+                      alignItems: "center",
+                      color: selectedMethod === "IN" ? "#fff" : "#ccc",
+                    }}
+                    className=""
+                  >
+                    {t("sealLost")}
+                  </div>
+                  <div
+                    onClick={() => setSelectedMethod("OUT")}
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      right: 0,
+                      width: "50%",
+                      height: 36,
+                      border: "1px solid #ccc",
+                      backgroundColor:
+                        selectedMethod === "OUT" ? "#5DC9EF" : "#fff",
+                      borderTopRightRadius: 8,
+                      borderBottomRightRadius: 8,
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      fontWeight: 600,
+                      color: selectedMethod === "OUT" ? "#fff" : "#ccc",
+                    }}
+                  >
+                    {t("sealMismatch")}
+                  </div>
+                </div>
+              </Col>
+              <Col span={24}>
+                <Form.Item style={{ margin: 0 }} name="shipKey">
+                  <InputShip onSelectShip={handleSelectedShip} />
+                </Form.Item>
+              </Col>
+
+              <Col span={24}>
+                <Form.Item style={{ margin: 0 }} name="cntrNo">
+                  <CInputLabel className="full" label={t("containerNumber")} />
+                </Form.Item>
+              </Col>
+
+              <Col span={24}>
+                <Form.Item style={{ margin: 0 }} name="operationCode">
+                  <CoperatorSelect isOpr className="full" label={t("operator")} />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item style={{ margin: 0 }} name="fe">
+                  <CFESelect
+                    className="full"
+                    label={t("fullEmpty")}
+                  />
+                </Form.Item>
+              </Col>
+
+              <Col span={24}>
+                <Form.Item style={{ margin: 0 }} name="cntrClass">
+                  <CntrClassSelect className="full" label={t("direction")} />
+                </Form.Item>
+              </Col>
+              <Col span={24}>
+                <Form.Item style={{ margin: 0 }} name="isoSztp">
+                  <Cselect className="full" label={t("size")}
+                    options={[
+                      {
+                        value: null,
+                        label: "*",
+                      },
+                      {
+                        value: "20",
+                        label: "20",
+                      },
+                      {
+                        value: "40",
+                        label: "40",
+                      },
+                      {
+                        value: "45",
+                        label: "45",
+                      },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={24} style={{ textAlign: "center" }}>
+                <Button
+                  className="btn-query"
+                  type="default"
+                  htmlType="submit"
+                  style={{
+                    padding: "17px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    textAlign: "center",
+                    color: "#EFB008",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                </Button>
+              </Col>
+            </Row>
+          </Form>
+        </div>
       }
       content2={
-        <>
+        <div className="sealMissingDamageReport_area-ct2">
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
             maxRowsVisible={12}
-            columnFlex={1}
+            columnFlex={0}
             gridRef={React.createRef()}
             showSearch={true}
             inputSearchProps={{
@@ -255,208 +259,10 @@ function SealMissingDamageReport() {
               onInput: onFilterTextBoxChanged,
             }}
           />
-        </>
-      }
-      content3={
-        <div
-          style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-          className=""
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: "16px",
-            }}>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20F:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum20f" initialValue={0} noStyle>
-                      <span>{fullData?.sum20f ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20E:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum20e" initialValue={0} noStyle>
-                      <span>{fullData?.sum20e ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40F:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum40f" initialValue={0} noStyle>
-                      <span>{fullData?.sum40f ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40E:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum40e" initialValue={0} noStyle>
-                      <span>{fullData?.sum40e ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>45F:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum45f" initialValue={0} noStyle>
-                      <span>{fullData?.sum45f ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>45E:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum45e" initialValue={0} noStyle>
-                      <span>{fullData?.sum45e ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20F RF:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum20frf" initialValue={0} noStyle>
-                      <span>{fullData?.sum20frf ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20E RF:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum20erf" initialValue={0} noStyle>
-                      <span>{fullData?.sum20erf ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40F RF:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum40frf" initialValue={0} noStyle>
-                      <span>{fullData?.sum40frf ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40E RF:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum40erf" initialValue={0} noStyle>
-                      <span>{fullData?.sum40erf ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalContainers")}:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="totalContainers" initialValue={0} noStyle>
-                      <span>{fullData?.totalContainers ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalTeu")}:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="totalTeu" initialValue={0} noStyle>
-                      <span>{fullData?.totalTeu ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: "2px",
-            }}
-            className=""
-          >
-            <div style={{ display: "flex", gap: "12px" }}>
-              <span><b>{t("totalWeight")}:</b></span>
-              <span>
-                <b>
-                  <Form.Item name="totalWeight" initialValue={0} noStyle>
-                    <span>{fullData?.totalWeight ?? 1}</span>
-                  </Form.Item>
-                </b>
-              </span>
-            </div>
-          </div>
+          <ContReport
+            fullData={fullData}
+            hiddenItems={["20r", "40r", "45r"]}
+          />
         </div>
       }
     />
