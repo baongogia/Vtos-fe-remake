@@ -4,6 +4,7 @@ import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getContainerThroughputReportPort } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Col, Row } from "antd";
+import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FaChartBar } from "react-icons/fa";
@@ -53,7 +54,7 @@ type PieChartData = {
 const Total: React.FC<TotalProps> = ({ filter, count }) => {
   const t = useTranslations("ContainerThroughputReportPortTotal");
   const mes = useTranslations("HandleNotion");
-  const [toggleViewMode, setToggleViewMode] = useState("chart");
+  const [toggleViewMode, setToggleViewMode] = useState("doc");
   const [rowData, setRowData] = useState<any[]>([]);
   const [dischargePieData, setDischargePieData] = useState<PieChartData[]>([]);
   const [dischargeBarData, setDischargeBarData] = useState<BarChartData[]>([]);
@@ -67,8 +68,20 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
       field: "vsl",
     }, //Thiết bị
     { headerName: t("voy"), field: "voy" }, //voy
-    { headerName: t("arr"), field: "berthDate" }, //arr
-    { headerName: t("dep"), field: "departed" }, //dep
+    {
+      headerName: t("arr"), field: "berthDate",
+      valueFormatter: (params: any) => {
+        const date = dayjs(params.value);
+        return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+      },
+    }, //arr
+    {
+      headerName: t("dep"), field: "departed",
+      valueFormatter: (params: any) => {
+        const date = dayjs(params.value);
+        return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+      },
+    }, //dep
     { headerName: t("berth"), field: "berth" }, //berth
     {
       headerName: t("Discharge"), //Discharge
@@ -289,6 +302,10 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
       return;
     }
 
+    if (!filter.fromDate && !filter.toDate) {
+      return showWarning(mes("warning.selectDate"));
+    }
+
     try {
       const response = await getContainerThroughputReportPort(
         filter.fromDate,
@@ -303,7 +320,7 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
         filter.shipKey
       );
 
-      const allData = response.data.data || [];
+      const allData = response.data || [];
       setRowData(allData);
 
       try {
@@ -364,8 +381,8 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
         setLoadingPieData(convertPieChartData(total, "ld"));
         setLoadingBarData(convertBarChartData(total, "ld"));
 
-        const totalRow = { vessel: "TỔNG", ...total };
-        setRowData([...allData, totalRow]);
+        // const totalRow = { vessel: "TỔNG", ...total };
+        // setRowData([...allData, totalRow]);
 
         showSuccess(mes("successs"));
       } catch (innerError) {

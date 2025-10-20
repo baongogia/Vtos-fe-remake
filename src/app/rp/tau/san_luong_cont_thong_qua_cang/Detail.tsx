@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { showError, showSuccess } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getContainerThroughputReportPortDetail } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -31,18 +31,10 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "cntrNo", headerName: t("Container"), editable: false }, // Container
-      {
-        field: "oprCD",
-        headerName: t("oprCode"), //Hãng KT
-        editable: false,
-      },
-      {
-        field: "localSzpt",
-        headerName: t("localSize"), //Kích thước nội bộ
-        editable: false,
-      },
-      { field: "isoSztp", headerName: t("isoSize"), editable: false }, //Kích cở Iso
+      { field: "cntrNo", headerName: t("Container"), editable: false },
+      { field: "oprCD", headerName: t("oprCode"), editable: false },
+      { field: "localSzpt", headerName: t("localSize"), editable: false },
+      { field: "isoSztp", headerName: t("isoSize"), editable: false }, 
       {
         field: "status",
         headerName: t("status"),
@@ -55,11 +47,7 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
           return status || ""; // Trả về giá trị mặc định nếu không phải "F" hoặc "E"
         },
       },
-      {
-        field: "shipName",
-        headerName: t("shipName"), //Tên tàu
-        editable: false,
-      },
+      { field: "shipName", headerName: t("shipName"), editable: false, },
       {
         field: "berthDate",
         headerName: t("dateIN"), //Ngày Cập
@@ -83,7 +71,7 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
       { field: "temperature", headerName: t("temperature"), editable: false }, //Nhiệt độ
       { field: "class", headerName: "Class", editable: false }, //Cảng dỡ CHƯA BIẾT
       { field: "unno", headerName: "UNNO", editable: false }, //Cảng dỡ CHƯA BIẾT
-      { field: "pod2", headerName: t("pod"), editable: false }, //Cảng dỡ
+      { field: "pod", headerName: t("pod"), editable: false }, //Cảng dỡ
       { field: "fpod", headerName: t("fpod"), editable: false }, //Cảng đích
       { field: "cmdWeight", headerName: t("weight"), editable: false }, //Trọng lượng
       { field: "sealNo", headerName: t("soniemchi"), editable: false }, //Số niêm chì
@@ -141,7 +129,14 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
   );
 
   const fetchData = React.useCallback(async () => {
-    if (!filter) return;
+    if (!filter) {
+      return showWarning(mes("warning.selectDateFirst"));
+    }
+
+    if (!filter.fromDate && !filter.toDate) {
+      return showWarning(mes("warning.selectDate"));
+    }
+
     try {
       const response = await getContainerThroughputReportPortDetail(
         filter.fromDate,
@@ -155,13 +150,15 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
         filter.cntrClass,
         filter.shipKey
       );
-      const allData = response.data.data;
+
+      const allData = response?.data?.data || [];
       setRowData(allData);
       showSuccess(mes("successs"));
     } catch (error: any) {
-      showError(error?.message);
+      showError(error?.message || "An unexpected error occurred");
     }
-  }, [filter]);
+  }, [filter, mes]);
+
 
   useEffect(() => {
     if (count ? count > 0 : "") {
@@ -183,7 +180,6 @@ const Detail: React.FC<DetailProps> = ({ filter, count }) => {
         columnDefs={columnDefs}
         gridRef={gridRef}
         maxRowsVisible={12}
-        headerHeight={100}
         showSearch={false}
         inputSearchProps={{
           id: "filter-text-box",
