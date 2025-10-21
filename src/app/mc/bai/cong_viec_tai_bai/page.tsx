@@ -1,18 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import "@/app/globals.css";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
-import BayWithBlockSelect from "@/components/basicUI/CapiSelect/BayWithBlockSelect";
-import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
-import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
-import CjobTypeSelect from "@/components/basicUI/CapiSelect/JobTypeSelect";
-import RowByBlockSelect from "@/components/basicUI/CapiSelect/RowbyBlockSelect";
-import CBayRowTierSelect from "@/components/basicUI/CapiSelect/TierByBlockSelect";
-import Cbutton from "@/components/basicUI/Cbutton";
-import CcheckBox from "@/components/basicUI/CcheckBox";
-import Cselect from "@/components/basicUI/Cselect";
-import AgGridComponent from "@/components/basicUI/cTableAG";
+// modal-specific components moved to `YardEditModal`
 import LayoutContent from "@/components/layoutContent";
 import { dtoYardJob } from "@/model/mc/bai/yardJob";
 import {
@@ -25,7 +14,7 @@ import {
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Divider, Form, Modal, Row, Typography } from "antd";
+import { Form } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -38,12 +27,17 @@ import "./index.scss";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import DraggableBayMap from "./components/DraggableBayMap";
 import { getBayMap } from "@/services/so/api";
+import YardEditModal from "./components/YardEditModal";
+// Toolbar and grid extracted to separate components
+import YardJobToolbar from "./components/YardJobToolbar";
+import YardJobGrid from "./components/YardJobGrid";
 import dayjs from "dayjs";
 import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { useSelector } from "react-redux";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { getItemId } from "@/utils/client/validationHelpers";
 import useSocket from "@/hooks/useSocket";
+import useYardJobSocket from "./hooks/useYardJobSocket";
 
 const YardJob: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
@@ -51,7 +45,6 @@ const YardJob: React.FC = () => {
   const t = useTranslations("YardJob");
   const [isClient, setIsClient] = useState(false);
   const [isYardEditModalVisible, setIsYardEditModalVisible] = useState(false);
-  const { Title } = Typography;
   const [applyToAll, setApplyToAll] = useState(false);
   const [rowData, setRowData] = useState<dtoYardJob[]>([]);
   const [filterTableForm] = Form.useForm();
@@ -69,68 +62,8 @@ const YardJob: React.FC = () => {
   const cYardJob = Form.useWatch("cYardJob", filterTableForm);
   const socket = useSocket();
 
-  useEffect(() => {
-    if (!socket) return;
-
-    // Accept payload as single object or array
-    const handleYardJobUpdate = (data: any) => {
-      console.log("INSERT_YARDJOB", data);
-      const items = Array.isArray(data) ? data : [data];
-      setRowData((prevRowData) => {
-        const incoming = items.filter(Boolean) as dtoYardJob[];
-
-        if (incoming.length === 0) return prevRowData;
-
-        const incomingIds = new Set(incoming.map((i) => i.id));
-        const filteredPrev = prevRowData.filter((r) => !incomingIds.has(r.id));
-
-        return [...incoming, ...filteredPrev];
-      });
-      try {
-        const incoming = Array.isArray(data) ? data : [data];
-        if (incoming.length === 1) {
-          const first = incoming[0];
-          showSuccess(
-            `New yard job: ${first.cntrNo ?? first.id ?? "(unknown)"}`
-          );
-        } else {
-          showSuccess(`Added ${incoming.length} yard jobs`);
-        }
-      } catch (err) {
-        // swallow notification errors
-        console.error("Notification error for INSERT_YARDJOB", err);
-      }
-    };
-
-    const handleYardJobComleteUpdate = (data: any) => {
-      console.log("COMPLETE_YARDJOB", data);
-      const items = Array.isArray(data) ? data : [data];
-      const idsToRemove = new Set(
-        items.map((d) => (d && d.id !== undefined ? d.id : d))
-      );
-      setRowData((prevRowData) =>
-        prevRowData.filter((row) => !idsToRemove.has(row.id))
-      );
-      try {
-        const removedCount = idsToRemove.size;
-        if (removedCount === 1) {
-          const first = Array.from(idsToRemove)[0];
-          showSuccess(`Completed yard job removed: ${first}`);
-        } else {
-          showSuccess(`Completed ${removedCount} yard jobs`);
-        }
-      } catch (err) {
-        console.error("Notification error for COMPLETE_YARDJOB", err);
-      }
-    };
-
-    socket.on("INSERT_YARDJOB", handleYardJobUpdate);
-    socket.on("COMPLETE_YARDJOB", handleYardJobComleteUpdate);
-    return () => {
-      socket.off("INSERT_YARDJOB", handleYardJobUpdate);
-      socket.off("COMPLETE_YARDJOB", handleYardJobComleteUpdate);
-    };
-  }, [socket.connected, socket]);
+  // Extract socket subscriptions to a dedicated hook
+  useYardJobSocket(socket, rowData, setRowData);
 
   const originalLocationRef = useRef<{
     cBlock?: string | null;
@@ -193,7 +126,7 @@ const YardJob: React.FC = () => {
     setSelectedCntrNo(cntrNo);
     setSelectedYardJob(cYardJob);
     fetchData(cntrNo, cYardJob);
-  }, [cntrNo, cYardJob]);
+  }, [cntrNo, cYardJob, fetchData]);
 
   const handleCheckboxChange = (e: any) => {
     setApplyToAll(e.target.checked);
@@ -218,12 +151,12 @@ const YardJob: React.FC = () => {
       try {
         // BayMap
         const bayMapFilter = [
-          { key: "block", type: FilterOperationType.EqString, value: cBlock },
+          { key: "block", type: FilterOperationType.IContains, value: cBlock },
         ];
         if (cBay) {
           bayMapFilter.push({
             key: "bay",
-            type: FilterOperationType.EqString,
+            type: FilterOperationType.IContains,
             value: cBay,
           });
         }
@@ -482,7 +415,7 @@ const YardJob: React.FC = () => {
 
   useEffect(() => {
     if (gridRef.current) {
-      gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
+      gridRef.current.api.refreshHeader();
     }
   }, [t]);
 
@@ -507,7 +440,7 @@ const YardJob: React.FC = () => {
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes, yardJobID, selectedCntrNo, selectedYardJob]);
+  }, [rowData, mes, yardJobID, selectedCntrNo, selectedYardJob, fetchData]);
 
   const handleSuccess = useCallback(async () => {
     const selectedRows = gridRef.current?.api.getSelectedRows();
@@ -620,345 +553,41 @@ const YardJob: React.FC = () => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
       {/* Yard edit modal */}
-      <Modal
+      <YardEditModal
         visible={isYardEditModalVisible}
-        footer={null}
         onCancel={handleModalCancel}
-        width={600}
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-          {/* Title */}
-          <p
-            style={{ textAlign: "center", fontWeight: "500", fontSize: "25px" }}
-          >
-            {t("yardedit")}
-          </p>
-          {/* Form */}
-          <Form
-            form={filterModalForm}
-            layout="vertical"
-            style={{ width: "100%", overflow: "" }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                marginBottom: "12px",
-              }}
-            >
-              <Title level={4} style={{ margin: 0 }}>
-                {t("containerPosition")}
-              </Title>
-              <Divider type="horizontal" style={{ flex: 1, margin: "0 8px" }} />
-            </div>
-
-            <Row gutter={16}>
-              <Col span={5}>
-                <Form.Item name="cBlock">
-                  <CblockSelect
-                    style={{ width: "100%", height: "36px" }}
-                    label={`${t("block")}`}
-                    onChange={handleBlockChange}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={4}>
-                <Form.Item name="cBay">
-                  <BayWithBlockSelect
-                    block={blockSelect}
-                    localSztp={selectedSztp}
-                    label="Bay"
-                    style={{
-                      width: "100%",
-                      height: 36,
-                      borderRadius: 12,
-                    }}
-                    onChange={handleLocationFieldChange}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={5}>
-                <Form.Item name="cRow">
-                  <RowByBlockSelect
-                    block={blockSelect}
-                    label="Row"
-                    style={{
-                      width: "100%",
-                      height: 36,
-                      borderRadius: 12,
-                    }}
-                    onChange={handleLocationFieldChange}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={5}>
-                <Form.Item name="cTier">
-                  <CBayRowTierSelect
-                    blockProp={blockSelect}
-                    type="tier"
-                    label="Tier"
-                    style={{
-                      width: "100%",
-                      height: 36,
-                      borderRadius: 12,
-                    }}
-                    onChange={handleLocationFieldChange}
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={5}>
-                <Form.Item name="cArea">
-                  <CareaSelect
-                    style={{
-                      height: "36px",
-                      display: "flex",
-                      alignItems: "center",
-                    }}
-                    label={t("region")}
-                    onChange={handleAreaChange}
-                  />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                marginBottom: "12px",
-              }}
-            >
-              <Title level={4} style={{ margin: 0 }}>
-                {t("equipment")}
-              </Title>
-              <Divider type="horizontal" style={{ flex: 1, margin: "0 8px" }} />
-            </div>
-            <Row gutter={16}>
-              <Col span={8}>
-                <Form.Item name="equPre">
-                  <Cselect
-                    label={t("forklift")}
-                    style={{ width: "100%" }}
-                    disabled
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item name="ctractor">
-                  <CEquipmentSelect
-                    label={t("tugboat")}
-                    style={{ width: "100%", height: "36px" }}
-                    filterType="YT" // Chỉ hiển thị thiết bị có equType1 = "YT"
-                  />
-                </Form.Item>
-              </Col>
-              <Col span={8}>
-                <Form.Item name="equPre">
-                  <CEquipmentSelect
-                    label={t("changeForklift")}
-                    style={{ width: "100%" }}
-                    filterType="RS" // Chỉ hiển thị thiết bị có equType1 = "RS"
-                  />
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row>
-              <Col style={{ textAlign: "right" }} span={24}>
-                <Form.Item name="">
-                  <CcheckBox
-                    checked={applyToAll}
-                    onChange={handleCheckboxChange}
-                  >
-                    <div className=""> {t("applyToAll")}</div>
-                  </CcheckBox>
-                </Form.Item>
-              </Col>
-            </Row>
-
-            <Row
-              style={{
-                display: "flex",
-                justifyContent: "right",
-                gap: "12px",
-                marginTop: "20px",
-              }}
-            >
-              <Col span={4}>
-                <Cbutton
-                  origin={{
-                    bgcolor: "#128DBA",
-                    color: "white",
-                    hoverBgColor: "#B9E7F8",
-                    width: "100%",
-                  }}
-                  onClick={handleSave}
-                >
-                  {t("save")}
-                </Cbutton>
-              </Col>
-              <Col span={4}>
-                <Cbutton
-                  origin={{
-                    bgcolor: "#D83232",
-                    color: "white",
-                    hoverBgColor: "#D83232",
-                    width: "100%",
-                  }}
-                  onClick={handleModalCancel}
-                >
-                  {t("cancel")}
-                </Cbutton>
-              </Col>
-            </Row>
-          </Form>
-        </div>
-      </Modal>
+        filterModalForm={filterModalForm}
+        blockSelect={blockSelect}
+        selectedSztp={selectedSztp}
+        applyToAll={applyToAll}
+        onBlockChange={handleBlockChange}
+        onLocationFieldChange={handleLocationFieldChange}
+        onAreaChange={handleAreaChange}
+        onCheckboxChange={handleCheckboxChange}
+        onSave={handleSave}
+      />
 
       <LayoutContent
         layoutType={3}
         content1={
-          <div className="yardJob-area">
-            <Form
-              form={filterTableForm}
-              // style={{
-              //   display: "flex",
-              //   width: "100%",
-              //   justifyContent: "space-between",
-              // }}
-              name="validateOnly"
-              layout="vertical"
-            >
-              <div className="filter-area">
-                <div style={{ display: "flex", width: "50%", gap: "12px" }}>
-                  <Col className="gutter-row filter-field">
-                    <Form.Item name="cntrNo">
-                      <CInputLabel
-                        label={`${t("contnumber")}`}
-                        style={{ height: "36px" }}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row filter-field">
-                    <Form.Item name="cYardJob">
-                      <CjobTypeSelect
-                        label={`${t("jobType")}`}
-                        style={{ height: "36px" }}
-                      />
-                    </Form.Item>
-                  </Col>
-                </div>
-                <div className="btns-area">
-                  <Col className="gutter-row">
-                    <Button
-                      className="btn-add"
-                      type="default"
-                      style={{
-                        width: "100%",
-                        border: "1px solid #5DC9EF",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "#E8F7FD",
-                        color: "#5DC9EF",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                      }}
-                      onClick={handleShowBayMap}
-                    >
-                      {t("yardmap")}
-                    </Button>
-                  </Col>
-
-                  <Col className="gutter-row">
-                    <Button
-                      className="btn-add"
-                      type="default"
-                      style={{
-                        width: "100%",
-                        border: "1px solid #5DC9EF",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "#E8F7FD",
-                        color: "#5DC9EF",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                      }}
-                      onClick={handleYardEdit}
-                    >
-                      {t("yardedit")}
-                    </Button>
-                  </Col>
-                  <Col className="gutter-row">
-                    <Button
-                      className="btn-delete"
-                      type="default"
-                      style={{
-                        width: "100%",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        color: "#D83232",
-                        border: "1px solid #D83232",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                      }}
-                      onClick={deleteRow}
-                    >
-                      {t("canceljob")}
-                    </Button>
-                  </Col>
-                  <Col className="gutter-row">
-                    <Button
-                      className="btn-save"
-                      type="default"
-                      style={{
-                        width: "100%",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        textAlign: "center",
-                        backgroundColor: "white",
-                        border: "1px solid #12825F",
-                        color: "#12825F",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                      }}
-                      onClick={handleSuccess}
-                    >
-                      {t("success")}
-                    </Button>
-                  </Col>
-                </div>
-              </div>
-            </Form>
-          </div>
+          <YardJobToolbar
+            filterTableForm={filterTableForm}
+            onShowBayMap={handleShowBayMap}
+            onYardEdit={handleYardEdit}
+            onDeleteRow={deleteRow}
+            onSuccess={handleSuccess}
+            t={(k: string) => t(k)}
+          />
         }
         content2={
-          <>
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              gridRef={gridRef}
-              maxRowsVisible={14}
-              columnFlex={0}
-              rowSelection="multiple"
-              onSelectionChanged={onRowSelect}
-              showSearch={true}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
-              }}
-              showActionButtons={false}
-            />
-          </>
+          <YardJobGrid
+            rowData={rowData}
+            columnDefs={columnDefs}
+            gridRef={gridRef}
+            onRowSelect={onRowSelect}
+            onFilterTextBoxChanged={onFilterTextBoxChanged}
+            t={(k: string) => t(k)}
+          />
         }
       />
 
