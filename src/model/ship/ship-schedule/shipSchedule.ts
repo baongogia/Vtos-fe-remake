@@ -63,4 +63,5 @@ export interface dtoShipSchedule {
   gpcm?: string | null;
   fromGpcm?: string | null;
   toGpcm?: string | null;
+  iMaxTEU?: number; 
 }
