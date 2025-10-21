@@ -586,12 +586,13 @@ function BayDetail({
 
   const handleBargeContainerClick = (container: any) => {
     if (jobData) {
-      if (jobData.cntrNo === container.cntrNo)
-      setSelectedContainerDetail(container);
-      setIsContainerModalVisible(true);
+      if (jobData.cntrNo === container.cntrNo) {
+        setSelectedContainerDetail(container);
+        setIsContainerModalVisible(true);
   
-      if (setSelectedJob) {
-        setSelectedJob(container);
+        if (setSelectedJob) {
+          setSelectedJob(container);
+        }
       } else {
         showInfo(t("pleaseSelectTheCorrectContainer"));
       }

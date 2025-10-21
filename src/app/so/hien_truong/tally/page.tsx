@@ -1057,15 +1057,15 @@ export default function Tally() {
             {selectedShip?.vesselType === "B" && bargeCapacityInfo && (
               <div className="barge-info-panel">
                 <div>
-                  <strong>Sức chứa:</strong> {bargeCapacityInfo.capacity}
+                  <strong>{t("capacity")}:</strong> {bargeCapacityInfo.capacity}
                 </div>
                 <div>
-                  <strong>Sử dụng:</strong> {bargeCapacityInfo.used} ( cont 20:{" "}
+                  <strong>{t("usage")}:</strong> {bargeCapacityInfo.used} ( cont 20:{" "}
                   <strong>{bargeCapacityInfo.cont20}</strong> - cont 40:{" "}
                   <strong>{bargeCapacityInfo.cont40}</strong> )
                 </div>
                 <div>
-                  <strong>Còn lại:</strong> {bargeCapacityInfo.remaining}
+                  <strong>{t("remaining")}:</strong> {bargeCapacityInfo.remaining}
                 </div>
               </div>
             )}
