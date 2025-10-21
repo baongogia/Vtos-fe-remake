@@ -1064,7 +1064,7 @@ export const createBreadcrumbMapping = (translations: {
       subCategoryName: rp("container_loading_unloading_reconciliation"),
     },
     {
-      menu: "/rp/tau/danh_sach_nhap_xuat_cont",
+      menu: "/rp/tau/danh_sach_cont_nhap_xuat_tau",
       moduleName: t("statisticalReport"),
       category: rp("title_group_4"),
       subCategoryName: rp("container_import_export_list"),

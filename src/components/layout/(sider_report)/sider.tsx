@@ -17,7 +17,6 @@ import {
 } from "react-icons/ai";
 import {
   FaChartBar,
-  FaRegListAlt,
   FaShip,
   FaTools,
   FaWarehouse,
@@ -126,10 +125,6 @@ export default function NewSiderRP() {
     }, // Sản lượng cơ giới
     san_luong_de: { icon: <GiCargoCrane />, title: t("chassis_productivity") }, // Sản lượng đế
     cong_vao_ra: { icon: <AiOutlineLogin />, title: t("gate_in_out") }, // Gate in/out
-    danh_sach_nhap_xuat_cont: {
-      icon: <FaRegListAlt />,
-      title: t("container_import_export_list"),
-    }, // Danh sách nhập/xuất container
     bien_ban_ket_toan_giao_nhan_hang: {
       icon: <AiOutlineFileText />,
       title: t("cargo_handover_reconciliation_record"),

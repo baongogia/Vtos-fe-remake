@@ -1,23 +1,53 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
-import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
 import { Button, Col, Form, Row } from "antd";
 import { useTranslations } from "next-intl";
-import React, { useCallback, useRef, useState, useEffect } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import "./style.scss";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { getXepDoTauTheoChuyen } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 
 function VesselLoadingUnloadingReportByVoyage() {
   const [form] = Form.useForm();
   const t = useTranslations("VesselLoadingUnloadingReportByVoyage");
   const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
+
+  // rowData should be an array for AgGrid
+  const [rowData, setRowData] = useState<any[]>([]);
+  const labelMap: Record<string, string> = {
+    hangNoiDischarge: "Hàng nội - Discharge",
+    hangNoiLoading: "Hàng nội - Loading",
+    hangNgoaiDischarge: "Hàng ngoại - Discharge",
+    hangNgoaiLoading: "Hàng ngoại - Loading",
+    totalDischarge: "Tổng cộng - Discharge",
+    totalLoading: "Tổng cộng - Loading",
+    rowQuayCrane: "Quay Crane",
+    rowTotal: "Tổng",
+  };
+
+  const transformApiToRows = (data: any) => {
+    if (!data) return [];
+    if (Array.isArray(data)) {
+      // nếu API đã trả array thì đảm bảo item có giá trị
+      return data.map((r: any, idx: number) => ({ item: r.item ?? `Hàng ${idx + 1}`, ...r }));
+    }
+    // data là object, map entries -> rows
+    return Object.entries(data).map(([key, value]) => {
+      return {
+        item: labelMap[key] ?? key, // cột đầu tiên chứa tên object (readable)
+        ...(value && typeof value === "object" ? value : {}),
+      };
+    });
+  };
+
+
   const columnDefs = [
     { headerName: t("Item"), field: "item" },
     {
@@ -125,6 +155,7 @@ function VesselLoadingUnloadingReportByVoyage() {
       field: "TEUS",
     },
   ];
+
   const columnDefs2 = [
     { headerName: t("Item"), field: "item" },
     {
@@ -228,383 +259,6 @@ function VesselLoadingUnloadingReportByVoyage() {
       ],
     },
   ];
-  const getRowData = useCallback(() => [
-    {
-      item: t("discharged"),
-      vslCy20Ld: 10,
-      vslCy20Mt: 5,
-      vslCy20Dg: 2,
-      vslCy20Og: 1,
-      vslCy40Ld: 20,
-      vslCy40Mt: 10,
-      vslCy40Dg: 4,
-      vslCy40Og: 2,
-      vslCy45Ld: 5,
-      vslCy45Mt: 3,
-      vslCy45Dg: 1,
-      vslCy45Og: 0,
-      shipSide20Ld: 8,
-      shipSide20Mt: 4,
-      shipSide20Dg: 1,
-      shipSide20Og: 0,
-      shipSide40Ld: 15,
-      shipSide40Mt: 6,
-      shipSide40Dg: 3,
-      shipSide40Og: 1,
-      shipSide45Ld: 4,
-      shipSide45Mt: 2,
-      shipSide45Dg: 1,
-      shipSide45Og: 0,
-      total20Ld: 18,
-      total20Mt: 9,
-      total20Dg: 3,
-      total20Og: 1,
-      total40Ld: 35,
-      total40Mt: 16,
-      total40Dg: 7,
-      total40Og: 3,
-      total45Ld: 9,
-      total45Mt: 5,
-      total45Dg: 2,
-      total45Og: 0,
-      total40Box: 120,
-      total45Teus: 240,
-    },
-    {
-      item: t("domestic"),
-      vslCy20Ld: 5,
-      vslCy20Mt: 2,
-      vslCy20Dg: 1,
-      vslCy20Og: 0,
-      vslCy40Ld: 10,
-      vslCy40Mt: 4,
-      vslCy40Dg: 2,
-      vslCy40Og: 1,
-      vslCy45Ld: 2,
-      vslCy45Mt: 1,
-      vslCy45Dg: 0,
-      vslCy45Og: 0,
-      shipSide20Ld: 6,
-      shipSide20Mt: 2,
-      shipSide20Dg: 0,
-      shipSide20Og: 1,
-      shipSide40Ld: 12,
-      shipSide40Mt: 5,
-      shipSide40Dg: 1,
-      shipSide40Og: 0,
-      shipSide45Ld: 2,
-      shipSide45Mt: 1,
-      shipSide45Dg: 0,
-      shipSide45Og: 0,
-      total20Ld: 11,
-      total20Mt: 4,
-      total20Dg: 1,
-      total20Og: 1,
-      total40Ld: 22,
-      total40Mt: 9,
-      total40Dg: 3,
-      total40Og: 1,
-      total45Ld: 4,
-      total45Mt: 2,
-      total45Dg: 0,
-      total45Og: 0,
-      total40Box: 60,
-      total45Teus: 120,
-    },
-    {
-      item: t("foreign"),
-      vslCy20Ld: 5,
-      vslCy20Mt: 3,
-      vslCy20Dg: 1,
-      vslCy20Og: 1,
-      vslCy40Ld: 10,
-      vslCy40Mt: 6,
-      vslCy40Dg: 2,
-      vslCy40Og: 1,
-      vslCy45Ld: 3,
-      vslCy45Mt: 2,
-      vslCy45Dg: 1,
-      vslCy45Og: 1,
-      shipSide20Ld: 5,
-      shipSide20Mt: 3,
-      shipSide20Dg: 1,
-      shipSide20Og: 0,
-      shipSide40Ld: 9,
-      shipSide40Mt: 5,
-      shipSide40Dg: 2,
-      shipSide40Og: 1,
-      shipSide45Ld: 3,
-      shipSide45Mt: 1,
-      shipSide45Dg: 1,
-      shipSide45Og: 0,
-      total20Ld: 10,
-      total20Mt: 6,
-      total20Dg: 2,
-      total20Og: 1,
-      total40Ld: 19,
-      total40Mt: 11,
-      total40Dg: 4,
-      total40Og: 2,
-      total45Ld: 6,
-      total45Mt: 3,
-      total45Dg: 2,
-      total45Og: 1,
-      total40Box: 80,
-      total45Teus: 160,
-    },
-    {
-      item: t("totalSummary"),
-      vslCy20Ld: 20,
-      vslCy20Mt: 10,
-      vslCy20Dg: 5,
-      vslCy20Og: 2,
-      vslCy40Ld: 40,
-      vslCy40Mt: 20,
-      vslCy40Dg: 10,
-      vslCy40Og: 4,
-      vslCy45Ld: 10,
-      vslCy45Mt: 6,
-      vslCy45Dg: 2,
-      vslCy45Og: 1,
-      shipSide20Ld: 18,
-      shipSide20Mt: 10,
-      shipSide20Dg: 2,
-      shipSide20Og: 1,
-      shipSide40Ld: 35,
-      shipSide40Mt: 17,
-      shipSide40Dg: 5,
-      shipSide40Og: 2,
-      shipSide45Ld: 8,
-      shipSide45Mt: 4,
-      shipSide45Dg: 1,
-      shipSide45Og: 0,
-      total20Ld: 38,
-      total20Mt: 20,
-      total20Dg: 7,
-      total20Og: 3,
-      total40Ld: 74,
-      total40Mt: 37,
-      total40Dg: 15,
-      total40Og: 7,
-      total45Ld: 18,
-      total45Mt: 10,
-      total45Dg: 4,
-      total45Og: 1,
-      total40Box: 260,
-      total45Teus: 520,
-    },
-    {
-      item: t("loading"),
-      vslCy20Ld: 0,
-      vslCy20Mt: 0,
-      vslCy20Dg: 0,
-      vslCy20Og: 0,
-      vslCy40Ld: 0,
-      vslCy40Mt: 0,
-      vslCy40Dg: 0,
-      vslCy40Og: 0,
-      vslCy45Ld: 0,
-      vslCy45Mt: 0,
-      vslCy45Dg: 0,
-      vslCy45Og: 0,
-      shipSide20Ld: 16,
-      shipSide20Mt: 8,
-      shipSide20Dg: 4,
-      shipSide20Og: 0,
-      shipSide40Ld: 40,
-      shipSide40Mt: 20,
-      shipSide40Dg: 8,
-      shipSide40Og: 4,
-      shipSide45Ld: 8,
-      shipSide45Mt: 4,
-      shipSide45Dg: 2,
-      shipSide45Og: 0,
-      total20Ld: 16,
-      total20Mt: 8,
-      total20Dg: 4,
-      total20Og: 0,
-      total40Ld: 40,
-      total40Mt: 20,
-      total40Dg: 8,
-      total40Og: 4,
-      total45Ld: 8,
-      total45Mt: 4,
-      total45Dg: 2,
-      total45Og: 0,
-      total40Box: 120,
-      total45Teus: 240,
-    },
-    {
-      item: t("domestic"),
-      vslCy20Ld: 10,
-      vslCy20Mt: 4,
-      vslCy20Dg: 2,
-      vslCy20Og: 0,
-      vslCy40Ld: 20,
-      vslCy40Mt: 8,
-      vslCy40Dg: 4,
-      vslCy40Og: 2,
-      vslCy45Ld: 4,
-      vslCy45Mt: 2,
-      vslCy45Dg: 0,
-      vslCy45Og: 0,
-      shipSide20Ld: 12,
-      shipSide20Mt: 4,
-      shipSide20Dg: 0,
-      shipSide20Og: 2,
-      shipSide40Ld: 24,
-      shipSide40Mt: 10,
-      shipSide40Dg: 2,
-      shipSide40Og: 0,
-      shipSide45Ld: 4,
-      shipSide45Mt: 2,
-      shipSide45Dg: 0,
-      shipSide45Og: 0,
-      total20Ld: 22,
-      total20Mt: 8,
-      total20Dg: 2,
-      total20Og: 2,
-      total40Ld: 44,
-      total40Mt: 18,
-      total40Dg: 6,
-      total40Og: 2,
-      total45Ld: 8,
-      total45Mt: 4,
-      total45Dg: 0,
-      total45Og: 0,
-      total40Box: 120,
-      total45Teus: 240,
-    },
-    {
-      item: t("foreign"),
-      vslCy20Ld: 10,
-      vslCy20Mt: 6,
-      vslCy20Dg: 2,
-      vslCy20Og: 2,
-      vslCy40Ld: 20,
-      vslCy40Mt: 12,
-      vslCy40Dg: 4,
-      vslCy40Og: 2,
-      vslCy45Ld: 6,
-      vslCy45Mt: 4,
-      vslCy45Dg: 2,
-      vslCy45Og: 2,
-      shipSide20Ld: 10,
-      shipSide20Mt: 6,
-      shipSide20Dg: 2,
-      shipSide20Og: 0,
-      shipSide40Ld: 18,
-      shipSide40Mt: 10,
-      shipSide40Dg: 4,
-      shipSide40Og: 2,
-      shipSide45Ld: 6,
-      shipSide45Mt: 2,
-      shipSide45Dg: 2,
-      shipSide45Og: 0,
-      total20Ld: 20,
-      total20Mt: 12,
-      total20Dg: 4,
-      total20Og: 2,
-      total40Ld: 38,
-      total40Mt: 22,
-      total40Dg: 8,
-      total40Og: 4,
-      total45Ld: 12,
-      total45Mt: 6,
-      total45Dg: 4,
-      total45Og: 2,
-      total40Box: 160,
-      total45Teus: 320,
-    },
-    {
-      item: t("totalSummary"),
-      vslCy20Ld: 40,
-      vslCy20Mt: 20,
-      vslCy20Dg: 10,
-      vslCy20Og: 4,
-      vslCy40Ld: 80,
-      vslCy40Mt: 40,
-      vslCy40Dg: 20,
-      vslCy40Og: 8,
-      vslCy45Ld: 20,
-      vslCy45Mt: 12,
-      vslCy45Dg: 4,
-      vslCy45Og: 2,
-      shipSide20Ld: 36,
-      shipSide20Mt: 20,
-      shipSide20Dg: 4,
-      shipSide20Og: 2,
-      shipSide40Ld: 70,
-      shipSide40Mt: 34,
-      shipSide40Dg: 10,
-      shipSide40Og: 4,
-      shipSide45Ld: 16,
-      shipSide45Mt: 8,
-      shipSide45Dg: 2,
-      shipSide45Og: 0,
-      total20Ld: 76,
-      total20Mt: 40,
-      total20Dg: 14,
-      total20Og: 6,
-      total40Ld: 148,
-      total40Mt: 74,
-      total40Dg: 30,
-      total40Og: 14,
-      total45Ld: 36,
-      total45Mt: 20,
-      total45Dg: 8,
-      total45Og: 2,
-      total40Box: 520,
-      total45Teus: 1040,
-    },
-    {
-      item: t("grandTotal"),
-      vslCy20Ld: 40,
-      vslCy20Mt: 20,
-      vslCy20Dg: 10,
-      vslCy20Og: 4,
-      vslCy40Ld: 80,
-      vslCy40Mt: 40,
-      vslCy40Dg: 20,
-      vslCy40Og: 8,
-      vslCy45Ld: 20,
-      vslCy45Mt: 12,
-      vslCy45Dg: 4,
-      vslCy45Og: 2,
-      shipSide20Ld: 36,
-      shipSide20Mt: 20,
-      shipSide20Dg: 4,
-      shipSide20Og: 2,
-      shipSide40Ld: 70,
-      shipSide40Mt: 34,
-      shipSide40Dg: 10,
-      shipSide40Og: 4,
-      shipSide45Ld: 16,
-      shipSide45Mt: 8,
-      shipSide45Dg: 2,
-      shipSide45Og: 0,
-      total20Ld: 76,
-      total20Mt: 40,
-      total20Dg: 14,
-      total20Og: 6,
-      total40Ld: 148,
-      total40Mt: 74,
-      total40Dg: 30,
-      total40Og: 14,
-      total45Ld: 36,
-      total45Mt: 20,
-      total45Dg: 8,
-      total45Og: 2,
-      total40Box: 520,
-      total45Teus: 1040,
-    },
-  ], [t]);
-
-  const [rowData, setRowData] = useState(getRowData);
-
-  useEffect(() => {
-    setRowData(getRowData());
-  }, [getRowData]);
 
   const handleSelectedShip = (selectedShip: any) => {
     form.setFieldsValue({
@@ -615,21 +269,36 @@ function VesselLoadingUnloadingReportByVoyage() {
   const fetchData = async (shipKey?: string, oprId?: string) => {
     try {
       const res = await getXepDoTauTheoChuyen(shipKey, oprId);
-      const data = res.data.data;
-      setRowData(data);
-      if (data) {
+      const data = res?.data;
+      const rows = transformApiToRows(data); // cho bảng 1 (columnDefs)
+
+      // let rows: any[] = [];
+      // if (Array.isArray(data)) {
+      //   rows = data;
+      // } else if (data && typeof data === "object") {
+      //   // If object of rows like { id1: {...}, id2: {...} } => use values
+      //   const values = Object.values(data);
+      //   const allAreObjects = values.length > 0 && values.every((v) => v && typeof v === "object");
+      //   rows = allAreObjects ? (values as any[]) : [data];
+      // } else {
+      //   rows = [];
+      // }
+
+      setRowData(rows);
+
+      // show message correctly
+      if (!rows || rows.length === 0) {
         showWarning(mes("nofind"));
       } else {
         showSuccess(mes("successs"));
       }
     } catch (error: any) {
       console.log("error", error);
-      showError(error.message);
+      showError(error?.message || "Lỗi khi truy vấn");
     }
   };
 
   const onFisnish = (values: any) => {
-    console.log("values", values);
     fetchData(values.shipKey || "", values.oprId || "");
   };
 
@@ -645,42 +314,31 @@ function VesselLoadingUnloadingReportByVoyage() {
       layoutType={9}
       content1={
         <Form form={form} onFinish={onFisnish}>
-          <Row gutter={12}>
-            <Col span={7}>
-              <Form.Item name={"shipKey"} style={{ margin: 0 }}>
-                <InputShip onSelectShip={handleSelectedShip} />
-              </Form.Item>
-            </Col>
-            <Col span={7}>
-              <Form.Item name={"oprId"} style={{ margin: 0 }}>
-                <Cselect
-                  style={{ width: "100%", height: 36 }}
-                  label={t("Operator")}
-                />
-              </Form.Item>
-            </Col>
-            <Col style={{ position: "relative" }} span={8}>
-              <textarea
-                style={{
-                  position: "absolute",
-                  width: "98%",
-                  top: 0,
-                  padding: 1,
-                  textIndent: 4,
-                  fontWeight: 600,
-                  minHeight: 30,
-                  zIndex: 1,
-                }}
-                placeholder={t("note")}
-              />
-            </Col>
-            <Col className="gutter-row" span={2}>
+          <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <Row gutter={12} style={{ width: "100%" }}>
+              <Col span={8}>
+                <Form.Item name={"shipKey"} style={{ margin: 0 }}>
+                  <InputShip onSelectShip={handleSelectedShip} />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item name={"oprId"} style={{ margin: 0 }}>
+                  <CoperatorSelect
+                    isOpr
+                    allowClear
+                    style={{ width: "100%", height: 36 }}
+                    label={t("Operator")}
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
+            <Col className="gutter-row" >
               <Button
                 className="btn-query"
                 type="default"
                 htmlType="submit"
                 style={{
-                  padding: "18px",
+                  padding: "17px",
                   border: "1px solid #EFB008",
                   borderRadius: "4px",
                   fontWeight: "bold",
@@ -693,7 +351,7 @@ function VesselLoadingUnloadingReportByVoyage() {
                 <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
               </Button>
             </Col>
-          </Row>
+          </div>
         </Form>
       }
       content2={
@@ -724,7 +382,7 @@ function VesselLoadingUnloadingReportByVoyage() {
             showSearch={false}
             inputSearchProps={{
               id: "filter-text-box",
-              placeholder: ("Tìm kiếm..."),
+              placeholder: "Tìm kiếm...",
               onInput: onFilterTextBoxChanged,
             }}
           />

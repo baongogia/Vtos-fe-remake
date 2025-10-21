@@ -13,7 +13,9 @@ import CRadio from "@/components/basicUI/Cradio";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { getBaoCaoBienBanKetToanGiaoNhanHang } from "@/services/rp/api";
 import CRangePicker from "@/components/basicUI/CrangePicker";
-import { showError, showInfo, showWarning } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import dayjs from "dayjs";
+import ContReport from "@/components/report/ContReport";
 
 export interface Import {
   portcd: string; // Cảng xếp
@@ -65,6 +67,18 @@ function CargoHandoverReconciliationRecord() {
   const [rowData, setRowData] = useState<Import[]>([]);
   const [fullData, setFullData] = useState<any>(null);
   const mes = useTranslations("HandleNotion");
+  const [dischargingFromDate, setDischargingFromDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [dischargingToDate, setDischargingToDate] = useState<dayjs.Dayjs | null>(
+    dayjs().startOf("day")
+  );
+  const [loadingFromDate, setLoadingFromDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
+  const [loadingToDate, setLoadingToDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
 
   const columnDefsImport: ColDef[] = useMemo(
     () => [
@@ -164,7 +178,7 @@ function CargoHandoverReconciliationRecord() {
       if (allData.length === 0) {
         showWarning(mes("nofind"));
       } else {
-        showInfo(mes("successs"));
+        showSuccess(mes("successs"));
       }
     } catch (error: any) {
       showError(error);
@@ -172,12 +186,10 @@ function CargoHandoverReconciliationRecord() {
   };
 
   const onFinish = (values: any) => {
-    // const atw = values.atw ? values.atw.toISOString() : "";
-    // const atcd = values.atcd ? values.atcd.toISOString() : "";
-    const atw = form.getFieldValue("atw");
-    const atcd = form.getFieldValue("atcd");
-    const atwl = form.getFieldValue("atwl");
-    const atc = form.getFieldValue("atc");
+    const atw = dischargingFromDate ? dayjs(dischargingFromDate).toISOString() : "";
+    const atcd = dischargingToDate ? dayjs(dischargingToDate).toISOString() : "";
+    const atwl = loadingFromDate ? dayjs(loadingFromDate).toISOString() : "";
+    const atc = loadingToDate ? dayjs(loadingToDate).toISOString() : "";
 
     if (!values.shipSelected) {
       showWarning(mes("warning.selectShipFirst"));
@@ -220,10 +232,18 @@ function CargoHandoverReconciliationRecord() {
     <>
       <div className="cargoHandoverReconciliationRecord-area">
         <LayoutContent
-          layoutType={9}
+          layoutType={3}
           content1={
             <div style={{ width: "100%" }}>
-              <Form form={form} onFinish={onFinish}>
+              <Form
+                form={form}
+                onFinish={onFinish}
+                initialValues={{
+                  dischargingDate: [dayjs().startOf("day"), dayjs().endOf("day")],
+                  loadingDate: [dayjs().startOf("day"), dayjs().endOf("day")],
+                  event: "import",
+                }}
+              >
                 <div style={{ marginBottom: "-1px" }}>
                   {/* Select */}
                   <Row
@@ -277,13 +297,12 @@ function CargoHandoverReconciliationRecord() {
                             className="input-field"
                             onChange={(dates) => {
                               if (dates && dates[0] && dates[1]) {
-                                const atw = dates[0].toISOString();
-                                const atcd = dates[1].toISOString();
-                                // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                                form.setFieldsValue({
-                                  atw,
-                                  atcd,
-                                });
+                                // Lấy giá trị timeIn và timeOut dưới dạng ISO string
+                                setDischargingFromDate(dates[0]);
+                                setDischargingToDate(dates[1]);
+                              } else {
+                                setDischargingFromDate(null);
+                                setDischargingToDate(null);
                               }
                             }}
                             style={{ width: "100%", height: 36 }}
@@ -298,13 +317,12 @@ function CargoHandoverReconciliationRecord() {
                             className="input-field"
                             onChange={(dates) => {
                               if (dates && dates[0] && dates[1]) {
-                                const atwl = dates[0].toISOString();
-                                const atc = dates[1].toISOString();
-                                // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                                form.setFieldsValue({
-                                  atwl,
-                                  atc,
-                                });
+                                // Lấy giá trị timeIn và timeOut dưới dạng ISO string
+                                setLoadingFromDate(dates[0]);
+                                setLoadingToDate(dates[1]);
+                              } else {
+                                setLoadingFromDate(null);
+                                setLoadingToDate(null);
                               }
                             }}
                             style={{ width: "100%", height: 36 }}
@@ -339,202 +357,23 @@ function CargoHandoverReconciliationRecord() {
             </div>
           }
           content2={
-            <>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "12px",
+            <div className="cargoHandoverReconciliationRecord_area-ct2">
+              <AgGridComponent
+                rowData={rowData}
+                columnDefs={columnDefsImport}
+                gridRef={gridRef}
+                maxRowsVisible={10}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "filter-text-box",
+                  placeholder: mes("search"),
+                  onInput: onFilterTextBoxChanged,
                 }}
-                className=""
-              >
-                <AgGridComponent
-                  rowData={rowData}
-                  columnDefs={columnDefsImport}
-                  gridRef={gridRef}
-                  maxRowsVisible={10}
-                  showSearch={true}
-                  inputSearchProps={{
-                    id: "filter-text-box",
-                    placeholder: mes("search"),
-                    onInput: onFilterTextBoxChanged,
-                  }}
-                />
-              </div>
-            </>
-          }
-          content3={
-            <div
-              style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-              className=""
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: "16px",
-                }}>
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: "16px",
-                  }}>
-
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <span><b>20F:</b></span>
-                    <span>
-                      <b>
-                        <Form.Item name="sum20F" noStyle>
-                          <span>{fullData?.sum20F ?? 1}</span>
-                        </Form.Item>
-                      </b>
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <span><b>20E:</b></span>
-                    <span>
-                      <b>
-                        <Form.Item name="sum20E" noStyle>
-                          <span>{fullData?.sum20E ?? 1}</span>
-                        </Form.Item>
-                      </b>
-                    </span>
-                  </div>
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: "16px",
-                  }}>
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <span><b>40F:</b></span>
-                    <span>
-                      <b>
-                        <Form.Item name="sum40F" noStyle>
-                          <span>{fullData?.sum40F ?? 1}</span>
-                        </Form.Item>
-                      </b>
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <span><b>40E:</b></span>
-                    <span>
-                      <b>
-                        <Form.Item name="sum40E" noStyle>
-                          <span>{fullData?.sum40E ?? 1}</span>
-                        </Form.Item>
-                      </b>
-                    </span>
-                  </div>
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: "16px",
-                  }}>
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <span><b>20RF:</b></span>
-                    <span>
-                      <b>
-                        <Form.Item name="sum20RF" noStyle>
-                          <span>{fullData?.sum20RF ?? 1}</span>
-                        </Form.Item>
-                      </b>
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <span><b>40RF:</b></span>
-                    <span>
-                      <b>
-                        <Form.Item name="sum40RF" noStyle>
-                          <span>{fullData?.sum40RF ?? 1}</span>
-                        </Form.Item>
-                      </b>
-                    </span>
-                  </div>
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: "16px",
-                  }}>
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <span><b>20DG:</b></span>
-                    <span>
-                      <b>
-                        <Form.Item name="sum20DG" noStyle>
-                          <span>{fullData?.sum20DG ?? 1}</span>
-                        </Form.Item>
-                      </b>
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <span><b>40DG:</b></span>
-                    <span>
-                      <b>
-                        <Form.Item name="sum40DG" noStyle>
-                          <span>{fullData?.sum40DG ?? 1}</span>
-                        </Form.Item>
-                      </b>
-                    </span>
-                  </div>
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: "16px",
-                  }}>
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <span><b>{t("totalcont")}:</b></span>
-                    <span>
-                      <b>
-                        <Form.Item name="totalContainers" noStyle>
-                          <span>{fullData?.totalContainers ?? 1}</span>
-                        </Form.Item>
-                      </b>
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", gap: "12px" }}>
-                    <span><b>{t("totalteu")}:</b></span>
-                    <span>
-                      <b>
-                        <Form.Item name="totalTeu" noStyle>
-                          <span>{fullData?.totalTeu ?? 1}</span>
-                        </Form.Item>
-                      </b>
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  gap: "2px",
-                }}
-                className=""
-              >
-                <div style={{ display: "flex", gap: "12px" }}>
-                  <span><b>{t("totalweight")}:</b></span>
-                  <span>
-                    <b>
-                      <Form.Item name="totalWeight" noStyle>
-                        <span>{fullData?.totalWeight ?? 1}</span>
-                      </Form.Item>
-                    </b>
-                  </span>
-                </div>
-              </div>
+              />
+              <ContReport
+                fullData={fullData}
+                hiddenItems={["20r", "40r", "45r"]}
+              />
             </div>
           }
         />

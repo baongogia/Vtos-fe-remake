@@ -671,7 +671,7 @@ const jsonData = {
     },
     {
       props: {
-        rsname: "rp/tau/danh_sach_nhap_xuat_cont",
+        rsname: "rp/tau/danh_sach_cont_nhap_xuat_tau",
         scopes: ["view", "update", "create", "delete"],
       },
     },
