@@ -580,6 +580,9 @@ export default function Tally() {
   ) => {
     try {
       const shipKey = selectedShip?.shipKey;
+      if(!shipKey) {
+        return;
+      }
       const searchFilterJob: any = [];
       searchFilterJob.push({
         key: "shipKey",
@@ -603,11 +606,15 @@ export default function Tally() {
           });
           return;
         }
-        searchFilterJob.push({
-          key: "cMaLoaiPT1",
-          type: FilterOperationType.IContains,
-          value: equNo,
-        });
+
+        if (selectedShip?.vesselType !== "B") {
+          searchFilterJob.push({
+            key: "cMaLoaiPT1",
+            type: FilterOperationType.IContains,
+            value: equNo,
+          });
+        }
+        
         if (cBay) {
           searchFilterJob.push({
             key: "cVBay",
@@ -616,6 +623,7 @@ export default function Tally() {
           });
         }
       }
+      console.log("Đang gọi API công việc với filter:", searchFilterJob);
       const res = await getCongViec(searchFilterJob);
       setJobData(res.data.data);
     } catch (error) {
@@ -1062,32 +1070,44 @@ export default function Tally() {
               </div>
             )}
 
-            <div className="baydetail-scale-container" ref={containerRef}>
-              <div
-                className="baydetail-scale-content"
-                ref={contentRef}
-                style={{
-                  transform: `scale(${scale})`,
-                  transformOrigin: "top left",
-                  width: contentSize.width ? `${contentSize.width}px` : "auto",
-                  height: contentSize.height
-                    ? `${contentSize.height}px`
-                    : "auto",
-                  minWidth: "100px",
-                  minHeight: "100px",
-                }}
-              >
+            {selectedShip?.vesselType === 'B' ? (
+              <div style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
                 <BayDetail
                   jobData={selectedJob}
                   selectedBayToDisplay={selectedBay?.bayAmount}
-                  contData={contByBay}
+                  contData={jobData}
                   equipment={selectedEquipment}
                   workerCD={selectedWorkerTeam?.wGroupName}
                   vesselType={selectedShip?.vesselType}
                   setSelectedJob={setSelectedJob}
                 />
               </div>
-            </div>
+            ) : (
+              <div className="baydetail-scale-container" ref={containerRef}>
+                <div
+                  className="baydetail-scale-content"
+                  ref={contentRef}
+                  style={{
+                    transform: `scale(${scale})`,
+                    transformOrigin: "top left",
+                    width: contentSize.width ? `${contentSize.width}px` : "auto",
+                    height: contentSize.height ? `${contentSize.height}px` : "auto",
+                    minWidth: "100px",
+                    minHeight: "100px",
+                  }}
+                >
+                  <BayDetail
+                    jobData={selectedJob}
+                    selectedBayToDisplay={selectedBay?.bayAmount}
+                    contData={contByBay}
+                    equipment={selectedEquipment}
+                    workerCD={selectedWorkerTeam?.wGroupName}
+                    vesselType={selectedShip?.vesselType}
+                    setSelectedJob={setSelectedJob}
+                  />
+                </div>
+              </div>
+            )}
           </>
         }
         key={1}
