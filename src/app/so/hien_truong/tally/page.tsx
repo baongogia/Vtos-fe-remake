@@ -103,7 +103,6 @@ export default function Tally() {
   const [isBayModalOpen, setIsBayModalOpen] = useState(false);
   const [isAdditionalInfoModalOpen, setIsAdditionalInfoModalOpen] =
     useState(false);
-  const [isBargeJobModalOpen, setIsBargeJobModalOpen] = useState(false);
   const [selectedBay, setSelectedBay] = useState<any>(null);
   const [loadingJobIndex, setLoadingJobIndex] = useState<number | null>(null);
   const [selectedJobIndex, setSelectedJobIndex] = useState<number | null>(null);
@@ -641,79 +640,42 @@ export default function Tally() {
   const handleContainerCardClick = (index: number) => {
     setLoadingJobIndex(index);
     const job = jobData[index];
-    const exportJobTypes = ["LD"];
 
-    // Kiểm tra xem có phải công việc xuất của sà lan không
-    if (
-      job.bargeCode &&
-      job.bargeYear &&
-      exportJobTypes.includes(job.jobTypeRF)
-    ) {
-      // Nếu đúng, đây là luồng xử lý đặc biệt
-      console.log("Phát hiện công việc xuất sà lan. Mở modal tượng trưng.");
-      setSelectedJobIndex(index); // Vẫn chọn job để highlight trên UI
-      setSelectedJob(job);
-      setIsBargeJobModalOpen(true); // Mở modal mới
-      setLoadingJobIndex(null); // Tắt loading ngay lập tức
+    // If this container was already selected, you can toggle the selection off
+    if (selectedJobIndex === index) {
+      setSelectedJobIndex(null);
+      setSelectedJob(null);
     } else {
-      // If this container was already selected, you can toggle the selection off
-      if (selectedJobIndex === index) {
-        setSelectedJobIndex(null);
-        setSelectedJob(null);
-      } else {
-        // Chỉ thực hiện chọn Bay nếu không phải là Sà Lan
-        if (selectedShip?.vesselType !== "B") {
-          const bay =
-            parseInt(jobData[index].cVBay) % 2
-              ? jobData[index].cVBay
-              : String(parseInt(jobData[index].cVBay) + 1).padStart(2, "0");
-          handleBaySelection({
-            id: jobData[index].bayId,
-            bayAmount: bay,
-            hatchAmount: jobData[index].hatchAmount,
-          });
-        }
-        setSelectedJobIndex(index);
-        setSelectedJob({
-          id: jobData[index].id,
-          shipKey: jobData[index].shipKey,
-          cntrNo: jobData[index].cntrNo,
-          jobTypeRF: jobData[index].jobTypeRF,
-          sealNo: jobData[index].sealNo,
-          sealNo1: jobData[index].sealNo1,
-          sealNo2: jobData[index].sealNo2,
-          isoSztp: jobData[index].isoSztp,
-          remark: jobData[index].remark,
-          workerCD: jobData[index].workerCD,
-          cMaLoaiPT1: jobData[index].cMaLoaiPT1,
-          cMaLoaiPT2: jobData[index].cMaLoaiPT2,
-          contCondition: jobData[index].contCondition,
-          cVBay: jobData[index].cVBay,
-          cVRow: jobData[index].cVRow,
-          cVTier: jobData[index].cVTier,
-          cBlock: jobData[index].cBlock,
-          cBay: jobData[index].cBay,
-          cRow: jobData[index].cRow,
-          cTier: jobData[index].cTier,
-          jobStatus: jobData[index].jobStatus,
+      setSelectedJobIndex(index);
+      setSelectedJob(job);
+
+      // Chỉ chọn Bay nếu không phải là Sà Lan
+      if (selectedShip?.vesselType !== "B" && job.cVBay) {
+        const bayValue = parseInt(job.cVBay, 10);
+        const bay =
+          bayValue % 2 ? job.cVBay : String(bayValue + 1).padStart(2, "0");
+
+        handleBaySelection({
+          id: job.bayId,
+          bayAmount: bay,
+          hatchAmount: job.hatchAmount,
         });
       }
+    }
 
-      // Simulate loading process
-      setTimeout(() => {
-        // Here you would normally do something with the selected container
+    // Simulate loading process
+    setTimeout(() => {
+      // Here you would normally do something with the selected container
+      if (selectedJobIndex !== index) {
         api.info({
           message: t("containerSelected"),
-          description: `${t("containerSelectedMessage")} ${
-            jobData[index].cntrNo
-          }`,
+          description: `${t("containerSelectedMessage")} ${job.cntrNo}`,
           placement: "topRight",
           duration: 2,
         });
-
-        setLoadingJobIndex(null);
-      }, 2000);
-    }
+      }
+      setLoadingJobIndex(null);
+    }, 2000);
   };
 
   // Set initial form values
@@ -1517,40 +1479,6 @@ export default function Tally() {
             </Row>
           </div>
         </Form>
-      </Modal>
-
-      <Modal
-        title="Xác nhận Công việc Xuất Sà lan"
-        open={isBargeJobModalOpen}
-        onOk={() => setIsBargeJobModalOpen(false)}
-        onCancel={() => setIsBargeJobModalOpen(false)}
-        footer={[
-          <Button
-            key="ok"
-            type="primary"
-            onClick={() => setIsBargeJobModalOpen(false)}
-          >
-            {t("confirm")}
-          </Button>,
-        ]}
-        centered
-      >
-        <p>Đây là modal tượng trưng cho công việc xuất của sà lan.</p>
-        <p>
-          Thông tin công việc:
-          <ul>
-            <li>
-              Container: <strong>{selectedJob?.cntrNo}</strong>
-            </li>
-            <li>
-              Mã sà lan: <strong>{selectedJob?.bargeCode}</strong>
-            </li>
-            <li>
-              Năm sà lan: <strong>{selectedJob?.bargeYear}</strong>
-            </li>
-          </ul>
-        </p>
-        <p>Các logic xử lý nghiệp vụ chuyên sâu sẽ được triển khai tại đây.</p>
       </Modal>
     </>
   );

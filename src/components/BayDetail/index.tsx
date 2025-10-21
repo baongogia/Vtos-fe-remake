@@ -36,7 +36,7 @@ import {
   Popconfirm,
   Row,
 } from "antd";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import { FaArrowDown, FaArrowUp } from "react-icons/fa";
 import { IoReloadCircle } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
@@ -272,6 +272,7 @@ function BayDetail({
   const dispatch = useDispatch();
   const [form] = Form.useForm();
   const { DECK, COVER, HOLD } = BayDesign;
+  const prevJobDataRef = useRef<any>();
   const { shipData } = useSelector(selectShipData);
   const [tractor, setTractor] = useState<any>([]);
   const [dataBay, setDataBay] = useState<BayData[]>([]);
@@ -1250,6 +1251,37 @@ function BayDetail({
   useEffect(() => {
     getBay();
   }, [shipData?.shipCD]);
+
+  useEffect(() => {
+    // Danh sách các loại job xuất cần mở modal ngay
+    const exportJobTypes = ['LO', 'GO', 'XO', 'CO'];
+
+    // Kiểm tra xem job hiện tại có phải là job xuất sà lan đặc biệt không
+    const isSpecialBargeExportJob =
+      jobData &&
+      jobData.bargeCode && // Có mã sà lan
+      jobData.bargeYear && // Có năm sà lan
+      exportJobTypes.includes(jobData.jobTypeRF); // Là loại job xuất
+
+    // Điều kiện mở modal tự động:
+    const shouldAutoOpenModal =
+      vesselType === 'B' &&              // 1. Phải là sà lan
+      jobData &&                         // 2. Phải có jobData
+      jobData.id !== prevJobDataRef.current?.id && // 3. Phải là job MỚI chọn
+      (
+        jobData.jobTypeRF === 'LD' ||    // 4a. Là job LD
+        isSpecialBargeExportJob          // 4b. HOẶC là job xuất sà lan đặc biệt
+      );
+
+    if (shouldAutoOpenModal) {
+      console.log("Tự động mở modal cho công việc sà lan:", jobData.jobTypeRF);
+      setSelectedContainerDetail(jobData);
+      setIsContainerModalVisible(true);
+    }
+
+    prevJobDataRef.current = jobData;
+
+  }, [jobData, vesselType]);
 
   // Kiểm tra nếu không có bay nào được chọn để hiển thị
   if (vesselType !== 'B' && !selectedBayToDisplay) {
