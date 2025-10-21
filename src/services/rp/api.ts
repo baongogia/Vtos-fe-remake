@@ -1581,7 +1581,7 @@ export const getColdContainerLoading = (
   status?: string
 ) => {
   let url = `/v1/report/bao-cao-container-lanh-xep-do-tau?`;
-  url += `&shipKey=${shipKey}`;
+  url += `shipKey=${shipKey}`;
   if (cntrClass) {
     url += `&cntrClass=${cntrClass}`;
   }
@@ -1616,7 +1616,7 @@ export const getHandoverRecordDamagedContainer = (
   cntrClass?: string
 ) => {
   let url = `/v1/report/bien-ban-giao-nhan-container-hu-hong?`;
-  url += `&shipKey=${shipKey}`;
+  url += `shipKey=${shipKey}`;
   if (fe) {
     url += `&fe=${fe}`;
   }
