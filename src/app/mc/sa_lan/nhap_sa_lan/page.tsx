@@ -27,7 +27,7 @@ function BargeImport() {
   const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
     dayjs().endOf("day")
   );
-  const [tempValues, setTempValues] = useState({ isBeforeExit: false, });
+  const [tempValues, setTempValues] = useState({ isBeforeExit: false });
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -64,17 +64,24 @@ function BargeImport() {
     {
       key: "1",
       label: t("allocation"),
-      children: <Allocation
-        filter={filter}
-        onSubmit={submitCount}
-        activeTabKey={activeTabKey} />,
+      children: (
+        <Allocation
+          filter={filter}
+          onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+        />
+      ),
     },
     {
       key: "2",
       label: t("jobRotation"),
-      children: <JobRotation filter={filter}
-        onSubmit={submitCount}
-        activeTabKey={activeTabKey} />,
+      children: (
+        <JobRotation
+          filter={filter}
+          onSubmit={submitCount}
+          activeTabKey={activeTabKey}
+        />
+      ),
     },
   ];
 
@@ -96,7 +103,12 @@ function BargeImport() {
             onFinish={onFinish}
           >
             <div
-              style={{ display: "flex", alignItems: "center", gap: "12px", width: "100%" }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                width: "100%",
+              }}
             >
               <Col className="filter-field">
                 <Form.Item name="shipKey" style={{ margin: 0 }}>
@@ -127,7 +139,6 @@ function BargeImport() {
                     style={{ width: "100%", height: "36px" }}
                   />
                 </Form.Item>
-
               </Col>
 
               <Col className="radio-field">
@@ -137,7 +148,7 @@ function BargeImport() {
                     textWrap: "nowrap",
                     display: "flex",
                     alignItems: "center",
-                    width: "auto"
+                    width: "auto",
                   }}
                 >
                   {t("activity")}
@@ -145,13 +156,13 @@ function BargeImport() {
                 <div className="radio-group">
                   <CRadio
                     checked={tempValues.isBeforeExit}
-                    onChange={() => handleSelectChange(false)}
+                    onChange={() => handleSelectChange(true)}
                   >
                     {t("beforeExit")}
                   </CRadio>
                   <CRadio
                     checked={!tempValues.isBeforeExit}
-                    onChange={() => handleSelectChange(true)}
+                    onChange={() => handleSelectChange(false)}
                   >
                     {t("afterExit")}
                   </CRadio>
@@ -187,7 +198,8 @@ function BargeImport() {
             onChange={(key) => {
               setActiveTabKey(key);
             }}
-          />}
+          />
+        }
       />
     </div>
   );

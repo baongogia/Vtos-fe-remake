@@ -29,7 +29,7 @@ function Detail({
   const [rowData, setRowData] = useState<any[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
-  
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -57,13 +57,13 @@ function Detail({
       {
         headerName: t("arrivalDate"), field: "berth_date",
         valueFormatter: (params) => {
-                  const date = dayjs(params.value);
-                  return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
-                },
-                editable: false,
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY HH:mm:ss") : ""; // Định dạng khi hiển thị
+        },
+        editable: false,
       },
       { headerName: t("imVoy"), field: "im_voy", editable: false },
-      { headerName: t("exVoy"), field: "ex_voy, editable: false"},
+      { headerName: t("exVoy"), field: "ex_voy, editable: false" },
       { headerName: t("cargoType"), field: "cargoType", editable: false }, // chưa có
       { headerName: t("cargo"), field: "cmd_cd", editable: false },
       { headerName: t("temperature"), field: "temperature", editable: false },
@@ -76,7 +76,7 @@ function Detail({
       { headerName: t("sealNumber1"), field: "seal_no_1", editable: false },
       { headerName: t("sealNumber2"), field: "seal_no_2", editable: false },
       { headerName: t("yardPosition"), field: "yard_position", editable: false },
-      { headerName: t("shipPosition"), field: "ship_position", editable: false },  
+      { headerName: t("shipPosition"), field: "ship_position", editable: false },
       { headerName: t("imYardDate"), field: "date_in", editable: false },
       { headerName: t("exYardDate"), field: "date_out", editable: false },
       { headerName: t("equipment"), field: "c_ma_loai_pt1", editable: false }, // thiếu  
@@ -159,15 +159,10 @@ function Detail({
       <AgGridComponent
         rowData={rowData}
         columnDefs={columnDefs}
-        maxRowsVisible={15}
+        maxRowsVisible={17}
         columnFlex={0}
         gridRef={gridRef}
         showSearch={true}
-      // inputSearchProps={{
-      //   id: "filter-text-box",
-      //   placeholder: t("search"),
-      //   onInput: onFilterTextBoxChanged,
-      // }}
       />
     </>
   );

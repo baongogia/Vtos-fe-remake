@@ -36,7 +36,7 @@ import {
   Popconfirm,
   Row,
 } from "antd";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRef, useCallback, useEffect, useMemo, useState } from "react";
 import { FaArrowDown, FaArrowUp } from "react-icons/fa";
 import { IoReloadCircle } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
@@ -101,7 +101,8 @@ export interface SavedDataGC extends SavedData {
 interface BayDetailProps {
   selectedBayToDisplay?: string | null;
   jobData?: any;
-  contData?: any;
+  jobList?: any[];
+  contData?: any[];
   equipment?: any;
   workerCD?: string;
   vesselType?: string;
@@ -113,10 +114,158 @@ const dataNap = { rowNap: 118, tierNap: 2 };
 interface BoardCastChannelNew {
   isSubmit: boolean; // Define the type of your bookingAssignItems here
 }
+
+interface BargeContainerCardProps {
+  container: any;
+  onClick: () => void;
+  isSelected: boolean;
+}
+
+const BargeContainerCard: React.FC<BargeContainerCardProps> = ({ container, onClick, isSelected }) => {
+  return (
+    <div
+      onClick={onClick}
+      style={{
+        cursor: 'pointer',
+        width: '220px',
+        minHeight: '100px',
+        border: isSelected ? '3px solid #ff9800' : '1px solid #3eb5e0',
+        borderRadius: '8px',
+        backgroundColor: isSelected ? 'rgba(255, 248, 225, 0.9)' : '#fff',
+        display: 'flex',
+        flexDirection: 'column',
+        fontFamily: 'Arial, sans-serif',
+        position: 'relative',
+        overflow: 'hidden',
+        boxShadow: isSelected ? '0 0 15px rgba(255, 152, 0, 0.7)' : '0 1px 3px rgba(0,0,0,0.1)',
+        transform: isSelected ? 'scale(1.03)' : 'none',
+        transition: 'all 0.2s ease-in-out',
+        zIndex: isSelected ? 10 : 1,
+      }}
+    >
+      {/* Phần Header (Số Container) */}
+      <div
+        style={{
+          backgroundColor: isSelected ? '#ffb74d' : '#d4e9ff',
+          width: '90%',
+          position: 'relative',
+          left: '-15px',
+          top: '0',
+          borderRight: isSelected ? '1px solid #e65100' : '1px solid #0056b3',
+          borderBottom: isSelected ? '1px solid #e65100' : '1px solid #0056b3',
+          padding: '4px 0',
+          display: 'inline-block',
+          transform: 'skew(-30deg)',
+          fontSize: '20px',
+          fontWeight: 'bold',
+          paddingLeft: '20px',
+          zIndex: 1,
+        }}
+      >
+        <strong
+          style={{
+            display: 'inline-block',
+            transform: 'skew(30deg)',
+            color: isSelected ? '#7f0000' : 'black',
+            fontSize: '22px',
+          }}
+        >
+          {container.cntrNo}
+        </strong>
+      </div>
+
+      {/* Phần Body (Thông tin chi tiết) */}
+      <div style={{ padding: '0 10px', marginTop: '8px' }}>
+        {/* Dòng 1: OPR, ISO, Status */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-start',
+              alignItems: 'center',
+              gap: '20px',
+              width: '100%',
+              fontSize: '16px',
+              fontWeight: 'bold',
+              color: '#333',
+            }}
+          >
+          <span>{container.oprCD}</span>
+          <span>{container.isoSztp}</span>
+          <span>
+            {container.status}
+            <span style={{ fontWeight: 'normal', color: '#666' }}>
+              ({container.contCondition ?? "-"})
+            </span>
+          </span>
+        </div>
+        {/* Dòng 2: PoDischarge, Weight*/}
+        <div
+          style={{
+              display: 'flex',
+              justifyContent: 'flex-start',
+              alignItems: 'center',
+              gap: '20px',
+              width: '100%',
+              fontSize: '16px',
+              fontWeight: 'bold',
+              color: '#333',
+            }}
+        >
+          <span>{container.poDischarge || " "}</span>
+          <span>{container.cmdWeight}</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface BargeAreaViewProps {
+  containers: any[];
+  jobData?: any;
+  onContainerClick: (container: any) => void;
+}
+
+const BargeAreaView: React.FC<BargeAreaViewProps> = ({ containers, jobData, onContainerClick }) => {
+  const t = useTranslations("BayDetail");
+
+  if (!containers || containers.length === 0) {
+    return (
+      <div style={{ padding: '20px', textAlign: 'center', color: '#888', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {t("noDSJobsForBarge")}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        overflowY: 'auto',
+        padding: '15px',
+        height: '100%',
+        alignItems: 'flex-start',
+        gap: '10px',
+      }}
+    >
+      {containers.map((container) => (
+        <BargeContainerCard
+          key={container.id || container.cntrNo}
+          container={container}
+          onClick={() => container.isJob && onContainerClick(container)}
+          isSelected={jobData?.cntrNo === container.cntrNo}
+        />
+      ))}
+    </div>
+  );
+};
+
 function BayDetail({
   selectedBayToDisplay,
   jobData,
-  contData,
+  jobList = [],
+  contData = [],
   equipment,
   workerCD,
   vesselType,
@@ -125,6 +274,7 @@ function BayDetail({
   const dispatch = useDispatch();
   const [form] = Form.useForm();
   const { DECK, COVER, HOLD } = BayDesign;
+  const prevJobDataRef = useRef<any>();
   const { shipData } = useSelector(selectShipData);
   const [tractor, setTractor] = useState<any>([]);
   const [dataBay, setDataBay] = useState<BayData[]>([]);
@@ -378,8 +528,15 @@ function BayDetail({
         case "DS":
         case "LD":
         case "SL": {
-          await completeJob(jobData.id || "", payload);
-          break;
+          try {
+              const res = await completeJob(jobData.id || "", payload);
+              if (res.status === 200) {
+                  showSuccess(t("jobSuccess"));
+              }
+            } catch (error: any) {
+                showError(error?.response?.data?.message || "Hoàn tất công việc thất bại!");
+            }
+            break;
         }
         default:
           break;
@@ -429,12 +586,52 @@ function BayDetail({
     handleSendMessageBoardCastNew({ isSubmit: true });
   };
 
+  const combinedBargeList = useMemo(() => {
+    if (vesselType !== 'B') return [];
+    const jobMap = new Map(jobList.map((job: any) => [job.cntrNo, job]));
+
+    // Get all cont in contData
+    const staticContainers = contData
+      .filter((cont: any) => !jobMap.has(cont.cntrNo))
+      .map((cont: any) => ({
+        ...cont,
+        isJob: false,
+      }));
+
+    // Get job from jobList
+    const jobContainers = jobList.map((job: any) => ({
+      ...job,
+      isJob: true,
+    }));
+
+    return [...jobContainers, ...staticContainers];
+
+  }, [jobList, contData, vesselType]);
+
+  const handleBargeContainerClick = (container: any) => {
+    if (jobData) {
+      if (jobData.cntrNo === container.cntrNo) {
+        setSelectedContainerDetail(container);
+        setIsContainerModalVisible(true);
+  
+        if (setSelectedJob) {
+          setSelectedJob(container);
+        }
+      } else {
+        showInfo(t("pleaseSelectTheCorrectContainer"));
+      }
+    }
+  };
+
   // Update the form values when the modal is opened
   useEffect(() => {
     if (isContainerModalVisible && jobData) {
+      const isBarge = jobData?.bargeCode && jobData?.bargeYear;
       form.setFieldsValue({
-        positionNew: jobData
-          ? `${jobData.cVBay}-${jobData.cVRow}-${jobData.cVTier}`
+        positionNew: !isBarge
+          ? jobData
+            ? `${jobData.cVBay}-${jobData.cVRow}-${jobData.cVTier}`
+            : ""
           : "",
         oldPosition: "",
         positionYard:
@@ -1081,9 +1278,39 @@ function BayDetail({
     getBay();
   }, [shipData?.shipCD]);
 
+  useEffect(() => {
+    // Danh sách các loại job xuất cần mở modal ngay
+    const exportJobTypes = ['LO', 'GO', 'XO', 'CO'];
+
+    // Kiểm tra xem job hiện tại có phải là job xuất sà lan đặc biệt không
+    const isSpecialBargeExportJob =
+      jobData &&
+      jobData.bargeCode && // Có mã sà lan
+      jobData.bargeYear && // Có năm sà lan
+      exportJobTypes.includes(jobData.jobTypeRF); // Là loại job xuất
+
+    // Điều kiện mở modal tự động:
+    const shouldAutoOpenModal =
+      vesselType === 'B' &&              // 1. Phải là sà lan
+      jobData &&                         // 2. Phải có jobData
+      jobData.id !== prevJobDataRef.current?.id && // 3. Phải là job MỚI chọn
+      (
+        jobData.jobTypeRF === 'LD' ||    // 4a. Là job LD
+        isSpecialBargeExportJob          // 4b. HOẶC là job xuất sà lan đặc biệt
+      );
+
+    if (shouldAutoOpenModal) {
+      console.log("Tự động mở modal cho công việc sà lan:", jobData.jobTypeRF);
+      setSelectedContainerDetail(jobData);
+      setIsContainerModalVisible(true);
+    }
+
+    prevJobDataRef.current = jobData;
+
+  }, [jobData, vesselType]);
+
   // Kiểm tra nếu không có bay nào được chọn để hiển thị
-  if (!selectedBayToDisplay) {
-    // Trả về một div trống với thông báo không có dữ liệu
+  if (vesselType !== 'B' && !selectedBayToDisplay) {
     return (
       <div className="print-container empty-state">
         <p>No data available</p>
@@ -1098,6 +1325,14 @@ function BayDetail({
     <div className="print-container">
       {/* Hiển thị thông báo từ Notification component */}
       {contextHolder}
+      {vesselType === 'B' ? (
+        // Chế độ Sà Lan (Area View)
+        <BargeAreaView
+          containers={combinedBargeList}
+          jobData={jobData}
+          onContainerClick={handleBargeContainerClick}
+        />
+      ) : (
       <div className="print-container-bay">
         {/* Lặp qua tất cả các bay được chọn để hiển thị */}
         {bayToDisplay.map((currBay) => (
@@ -2728,6 +2963,7 @@ function BayDetail({
           </div>
         ))}
       </div>
+      )}
 
       <Modal
         open={isContainerModalVisible}

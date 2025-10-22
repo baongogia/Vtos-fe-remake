@@ -307,18 +307,7 @@ function ExportingImportingListVessel() {
                   <CRangePicker
                     label={[t("timeIn"), t("timeOut")]}
                     className="input-field"
-                    // onChange={(dates) => {
-                    //   if (dates && dates[0] && dates[1]) {
-                    //     // Lấy giá trị timeIn và timeOut dưới dạng ISO string
-                    //     setStartDate(dates[0]);
-                    //     setEndDate(dates[1]);
-                    //   } else {
-                    //     setStartDate(null);
-                    //     setEndDate(null);
-                    //   }
-                    // }}
                     disabled
-                    // value={fDate ? [dayjs(fDate), dayjs(fDate)] : [null, null]}
                     style={{ width: "100%", height: "36px" }}
                   />
                 </Form.Item>

@@ -4,7 +4,7 @@ import { SearchFilter } from "../search";
 import { filterQueryString } from "@/utils/client/filterQueryString ";
 import { ContainerData } from "@/model/billing/containerData";
 
-// Tally
+// #region Tally
 export const getTauChuyen = () => {
   return api.get("/v1/so/tally/ship");
 };
@@ -89,7 +89,7 @@ export const getBayChe = (searchFilter: SearchFilter[] = []) => {
 
 export const getBayMap = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/so/che/bay-map?${queryString}`);
+  return api.get(`/v1/so/che/bay-map${queryString}`);
 };
 
 export const getContInBay = (block: string, bay: string) => {

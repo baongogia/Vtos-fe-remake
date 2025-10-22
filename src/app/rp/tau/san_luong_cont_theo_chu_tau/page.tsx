@@ -232,13 +232,6 @@ function ContainerThroughputReportOwnerVessel() {
                 />
               </Form.Item>
             </Col>
-            {/* <Col style={{ width: "100%" }}>
-              <Form.Item style={{ margin: 0 }} name="note">
-                <CInputLabel
-                  label={t("remark")}
-                />
-              </Form.Item>
-            </Col> */}
             <Col>
               <Button
                 className="btn-query"

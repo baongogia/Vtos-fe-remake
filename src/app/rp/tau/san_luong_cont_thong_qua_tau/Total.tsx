@@ -20,23 +20,53 @@ import {
 } from "recharts";
 import "./style.scss";
 
-interface TotalProps {
-  filter?: {
-    fromDate: string;
-    toDate: string;
-    cntrClass: string;
-    shipKey: string;
-    oprCode: string;
-  };
-  count?: number;
-}
-const Total: React.FC<TotalProps> = ({ filter, count }) => {
+  function Total({
+  filter,
+  count,
+  activeTabKey,
+  // fullData,
+}: {
+  filter: any;
+  count: number;
+  activeTabKey: string;
+  // fullData?: SumCont;
+}) {
   const t = useTranslations("ContainerThroughputReportVesselToTal");
   const mes = useTranslations("HandleNotion");
-  const [toggleViewMode, setToggleViewMode] = useState("chart");
+  const [toggleViewMode, setToggleViewMode] = useState("doc");
   const [rowData, setRowData] = useState<any[]>([]);
   const gridRef = useRef<AgGridReact>(null);
 
+   const fetchData = React.useCallback(async () => {
+    if (!filter) return;
+    try {
+      const response = await getContainerThroughputReport(
+        filter.fromDate,
+        filter.toDate,
+        filter.cntrClass,
+        filter.shipKey,
+        filter.oprCode?.toString() || ""
+      );
+      const allData = response.data.data;
+      setRowData(allData);
+      if (allData.length === 0) {
+        showWarning(mes("nofind"));
+      } else {
+        showSuccess(mes("successs"));
+      }
+    } catch (error: any) {
+      showError(error?.message);
+    }
+  }, [filter]);
+
+    useEffect(() => {
+    // if (count ? count > 0 : "") {
+    //   fetchData();
+    // }
+    if (count > 0 && activeTabKey === "1") {
+      fetchData();
+    }
+  }, [count, fetchData]);
 
   const columnDefs = [
     {
@@ -199,7 +229,7 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
   ];
 
   const totalItem = useMemo(
-    () => rowData.filter((item) => item.shipName !== "TỔNG CỘNG" && item.shipName !== "TỔNG"),
+    () => rowData.filter((item) => ((item.shipName !== "TỔNG CỘNG") && (item.shipName !== "TỔNG"))),
     [rowData]
   );
 
@@ -297,31 +327,11 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
     );
   };
 
-  const pinnedBottomRowData = useMemo(() => {
-    return rowData.filter((row) => row.shipName === "TỔNG CỘNG" && row.shipName === "TỔNG");
+  const pinnedBottomRowData = useMemo(() => { 
+    return rowData.filter((row) => ((row.shipName === "TỔNG CỘNG") || (row.shipName === "TỔNG"))); 
   }, [rowData]);
 
-  const fetchData = React.useCallback(async () => {
-    if (!filter) return;
-    try {
-      const response = await getContainerThroughputReport(
-        filter.fromDate,
-        filter.toDate,
-        filter.cntrClass,
-        filter.shipKey,
-        filter.oprCode?.toString() || ""
-      );
-      const allData = response.data.data;
-      setRowData(allData);
-      if (allData.length === 0) {
-        showWarning(mes("nofind"));
-      } else {
-        showSuccess(mes("successs"));
-      }
-    } catch (error: any) {
-      showError(error?.message);
-    }
-  }, [filter]);
+ 
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -330,11 +340,6 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
     );
   }, []);
 
-  useEffect(() => {
-    if (count ? count > 0 : "") {
-      fetchData();
-    }
-  }, [count, fetchData]);
 
   return (
     <>
@@ -349,7 +354,7 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
           columnDefs={columnDefs}
           maxRowsVisible={12}
           columnFlex={0}
-          gridRef={React.createRef()}
+          gridRef={gridRef}
           headerHeight={36}
           pinnedBottomRowData={pinnedBottomRowData}
           // add style for pinned row
@@ -362,11 +367,11 @@ const Total: React.FC<TotalProps> = ({ filter, count }) => {
                 backgroundImage: "url('/assets/image/bg.png')",
               }; // Gán lớp CSS cho dòng "TỔNG"
             }
-            if (params.data.thietbi === "TỔNG") {
-              return {
-                display: "none",
-              };
-            }
+            // if (params.data.thietbi === "TỔNG") {
+            //   return {
+            //     display: "none",
+            //   };
+            // }
             return "";
           }}
           showSearch={false}

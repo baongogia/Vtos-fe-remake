@@ -2526,7 +2526,8 @@
       "updateInfor": "Lỗi khi cập nhật thông tin!",
       "enterValidRowsCount": "Vui lòng nhập số hàng hợp lệ để thêm.",
       "errorSztp": "Có lỗi xảy ra khi lấy kích cỡ nội bộ",
-      "errorValidatingLocalSztp": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ"
+      "errorValidatingLocalSztp": "Có lỗi xảy ra khi xác thực kích cỡ nội bộ",
+      "someRowsFailed": "Có {count} dòng hoàn tất công việc thất bại "
     },
     "success": {
       "newGroupsAdded": "Đã thêm thành công {count} nhóm người dùng mới!",
@@ -2543,7 +2544,8 @@
       "saveData": "Lưu thông tin thành công!",
       "enterValidRowsCount": "Hàng đã được thêm thành công!",
       "registerVoyage": "Đã đăng ký chuyến thành công!",
-      "rowsDataAdded": "Đã thêm dữ liệu thành công!"
+      "rowsDataAdded": "Đã thêm dữ liệu thành công!",
+      "completeJob": "Hoàn thành công việc thành công!"
     },
     "info": {
       "noChanges": "Không có dữ liệu bị thay đổi"
@@ -5840,7 +5842,7 @@
     "toDate": "Đến ngày",
     "month": "Tháng",
     "selectYear": "Năm",
-        "selectMonth": "Tháng",
+    "selectMonth": "Tháng",
     "month1": "Tháng 1",
     "month2": "Tháng 2",
     "month3": "Tháng 3",
@@ -7084,7 +7086,13 @@
     "containerSelectedMessage": "Container được chọn là",
     "baySelectedMessage": "Đã chọn Bay",
     "filterSection": "Bộ lọc",
-    "directionSection": "Hướng"
+    "directionSection": "Hướng",
+    "noneBay": "Không có số Bay",
+    "jobListUpdatedForBarge": "Danh sách công việc đã được cập nhật cho sà lan.",
+    "notApplicable": "Không áp dụng",
+    "capacity": "Sức chứa",
+    "usage": "Sử dụng",
+    "remaining": "Còn lại"
   },
   "Gate": {
     "commandInfo": {
@@ -7432,7 +7440,9 @@
     "cancel": "Hủy",
     "areYouSureYouWantToStart": "Bạn có chắc chắn muốn bắt đầu không?",
     "areYouSureYouWantToComplete": "Bạn có chắc chắn muốn hoàn tất không?",
-    "chooseShipPosition": "Chọn vị trí tàu (Bay - Row - Tier)"
+    "chooseShipPosition": "Chọn vị trí tàu (Bay - Row - Tier)",
+    "noDSJobsForBarge": "Không có công việc nhập nào cho sà lan này",
+    "pleaseSelectTheCorrectContainer": "Vui lòng chọn đúng container cho công việc đã được chỉ định"
   },
   "BayView": {
     "selectBlock": "Vui lòng chọn block!",
