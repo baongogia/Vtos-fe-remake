@@ -603,9 +603,12 @@ function BayDetail({
   // Update the form values when the modal is opened
   useEffect(() => {
     if (isContainerModalVisible && jobData) {
+      const isBarge = jobData?.bargeCode && jobData?.bargeYear;
       form.setFieldsValue({
-        positionNew: jobData
-          ? `${jobData.cVBay}-${jobData.cVRow}-${jobData.cVTier}`
+        positionNew: !isBarge
+          ? jobData
+            ? `${jobData.cVBay}-${jobData.cVRow}-${jobData.cVTier}`
+            : ""
           : "",
         oldPosition: "",
         positionYard:
