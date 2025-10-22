@@ -527,7 +527,7 @@ export default function Tally() {
         setSelectedJobIndex(null);
       }
       // Update Ref
-      activeShipIdRef.current = selectedShip.id;
+      activeShipIdRef.current = selectedShip?.id ?? undefined;
 
       const shipKey = selectedShip?.shipKey || "";
 
