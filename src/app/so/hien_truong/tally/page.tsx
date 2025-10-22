@@ -128,7 +128,7 @@ export default function Tally() {
     useBroadcastChannel<BoardCastChannelNew>("isSubmit");
 
   const lastSubmitTimeRef = useRef<number>(0);
-
+  const activeShipIdRef = useRef<string | undefined>()
   // Reflow-scaling for BayDetail inside content3
   const containerRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -522,6 +522,13 @@ export default function Tally() {
 
     // Only fetch Bay and Job when all required selections are made
     if (selectedShip && selectedWorkerTeam && selectedEquipment) {
+      if (activeShipIdRef.current !== selectedShip.id) {
+        setSelectedJob(null);
+        setSelectedJobIndex(null);
+      }
+      // Update Ref
+      activeShipIdRef.current = selectedShip.id;
+
       const shipKey = selectedShip?.shipKey || "";
 
       // If ship is Barge, step on choose Bay
@@ -1047,7 +1054,7 @@ export default function Tally() {
                 {jobData.length > 0 ? (
                   jobData.map((job: any, index: any) => (
                     <ContainerCard
-                      key={index}
+                      key={job.id}
                       job={job}
                       onClick={() => handleContainerCardClick(index)}
                       loading={loadingJobIndex === index}
