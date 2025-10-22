@@ -251,17 +251,46 @@ export default function Tally() {
     return "95vw";
   };
 
-  useEffect(() => {
-    if (submitSuccessfully?.message?.isSubmit) {
-      const currentTime = Date.now();
-      if (currentTime - lastSubmitTimeRef.current > 1000) {
-        lastSubmitTimeRef.current = currentTime;
-        if (selectedBay) {
-          handleBaySelection(selectedBay);
-        }
+  const refreshDataForVessel = useCallback(async () => {
+    if (!selectedShip) return;
+
+    const shipKey = selectedShip?.shipKey || "";
+    try {
+      // Xử lý cho Sà lan
+      if (selectedShip.vesselType === 'B') {
+        const [jobsRes, containersRes] = await Promise.all([
+          getCongViecWithFilter(buildJobFilter(shipKey)),
+          getContByBay(shipKey, "")
+        ]);
+        setJobData(jobsRes.data.data || []);
+        const containersOnBarge = (containersRes.data?.gcWork || []).concat(containersRes.data?.quayJob || []);
+        setContByBay(containersOnBarge);
+
+        // Xóa job đang chọn để tránh giữ lại thông tin cũ
+        setSelectedJob(null);
+        setSelectedJobIndex(null);
       }
+      // Xử lý cho tàu container thông thường
+      else if (selectedBay) {
+        handleBaySelection(selectedBay);
+        // Xóa job đang chọn để tránh giữ lại thông tin cũ
+        setSelectedJob(null);
+        setSelectedJobIndex(null);
+      }
+    } catch (error: any) {
+      showError(error.message || "Lỗi khi làm mới dữ liệu.");
     }
-  }, [submitSuccessfully?.message]); // Only depend on the message property
+  }, [selectedShip, selectedBay]);
+
+  useEffect(() => {
+      if (submitSuccessfully?.message?.isSubmit) {
+          const currentTime = Date.now();
+          if (currentTime - lastSubmitTimeRef.current > 1000) {
+            lastSubmitTimeRef.current = currentTime;
+            refreshDataForVessel();
+          }
+      }
+  }, [submitSuccessfully?.message, refreshDataForVessel]);
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -459,9 +488,22 @@ export default function Tally() {
     if (selectedShip?.vesselType !== "B") {
       setBargeCapacityInfo(null);
     }
-  }, [selectedShip]);
+  }, [selectedShip]); 
 
-  // Enhanced save and close with animation timing
+  // Filter for API
+  const buildJobFilter = (shipKey: string, cntrNo?: string) => {
+    const searchFilter: any = [{ key: "shipKey", type: FilterOperationType.Ilike, value: shipKey }];
+    if (cntrNo) {
+        searchFilter.push({ key: "cntrNo", type: FilterOperationType.IContains, value: cntrNo });
+    }
+    return searchFilter;
+  }
+
+  const getCongViecWithFilter = (filter: any[]) => {
+    return getCongViec(filter);
+  }
+
+  // Enhanced save and close with anzimation timing
   const handleSave = async () => {
     form.setFieldsValue({
       ship: selectedShip
@@ -479,23 +521,21 @@ export default function Tally() {
       // If ship is Barge, step on choose Bay
       if (selectedShip.vesselType === "B") {
         try {
-          console.log(">>> BẮT ĐẦU VÀO LUỒNG SÀ LAN");
+          const [jobsRes, containersRes] = await Promise.all([
+              getCongViecWithFilter(buildJobFilter(shipKey)),
+              getContByBay(shipKey, "")
+          ]);
 
-          handleGetCongViec("", undefined, selectedEquipment?.equNo || "");
+          // Update state jobData
+          const jobs = jobsRes.data.data || [];
+          setJobData(jobs);
 
-          const containersRes = await getContByBay(shipKey, "");
-          const allContainersOnBarge = (
-            containersRes.data?.gcWork || []
-          ).concat(containersRes.data?.quayJob || []);
-
-          if (containersRes.status === 200) {
-            setContByBay(allContainersOnBarge);
-          } else {
-            setContByBay([]);
-          }
+          // Update state contData
+          const containersOnBarge = (containersRes.data?.gcWork || []).concat(containersRes.data?.quayJob || []);
+          setContByBay(containersOnBarge);
 
           // Calculaion TEU
-          const usageData = calculateTEUUsage(containersRes.data?.gcWork);
+          const usageData = calculateTEUUsage(containersOnBarge);
           const capacity = selectedShip.iMaxTEU || 0;
           const remaining = capacity - usageData.used;
 
@@ -677,7 +717,7 @@ export default function Tally() {
       setLoadingJobIndex(null);
     }, 2000);
   };
-
+  
   // Set initial form values
   useEffect(() => {
     form.setFieldsValue({
@@ -1036,8 +1076,9 @@ export default function Tally() {
               <div style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
                 <BayDetail
                   jobData={selectedJob}
-                  selectedBayToDisplay={selectedBay?.bayAmount}
-                  contData={jobData}
+                  selectedBayToDisplay={null}
+                  jobList={jobData} 
+                  contData={contByBay}
                   equipment={selectedEquipment}
                   workerCD={selectedWorkerTeam?.wGroupName}
                   vesselType={selectedShip?.vesselType}

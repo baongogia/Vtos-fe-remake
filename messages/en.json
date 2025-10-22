@@ -7249,6 +7249,7 @@
     "baySelectedMessage": "Bay selected",
     "filterSection": "Filter",
     "directionSection": "Direction",
+    "nonebay": "None bay",
     "jobListUpdatedForBarge": "Barge job list has been successfully updated.",
     "notApplicable": "Not applicable",
     "capacity": "Capacity",

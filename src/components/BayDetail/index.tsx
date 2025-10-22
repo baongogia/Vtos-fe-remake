@@ -101,7 +101,8 @@ export interface SavedDataGC extends SavedData {
 interface BayDetailProps {
   selectedBayToDisplay?: string | null;
   jobData?: any;
-  contData?: any;
+  jobList?: any[];
+  contData?: any[];
   equipment?: any;
   workerCD?: string;
   vesselType?: string;
@@ -126,7 +127,7 @@ const BargeContainerCard: React.FC<BargeContainerCardProps> = ({ container, onCl
       onClick={onClick}
       style={{
         cursor: 'pointer',
-        width: '220px', // Kích thước to hơn
+        width: '220px',
         minHeight: '100px',
         border: isSelected ? '3px solid #ff9800' : '1px solid #3eb5e0',
         borderRadius: '8px',
@@ -142,13 +143,13 @@ const BargeContainerCard: React.FC<BargeContainerCardProps> = ({ container, onCl
         zIndex: isSelected ? 10 : 1,
       }}
     >
-      {/* Phần Header (Số Container) - Style lấy từ BayMap.tsx */}
+      {/* Phần Header (Số Container) */}
       <div
         style={{
           backgroundColor: isSelected ? '#ffb74d' : '#d4e9ff',
           width: '90%',
           position: 'relative',
-          left: '-15px', // Điều chỉnh để hiệu ứng skew đẹp hơn
+          left: '-15px',
           top: '0',
           borderRight: isSelected ? '1px solid #e65100' : '1px solid #0056b3',
           borderBottom: isSelected ? '1px solid #e65100' : '1px solid #0056b3',
@@ -252,7 +253,7 @@ const BargeAreaView: React.FC<BargeAreaViewProps> = ({ containers, jobData, onCo
         <BargeContainerCard
           key={container.id || container.cntrNo}
           container={container}
-          onClick={() => onContainerClick(container)}
+          onClick={() => container.isJob && onContainerClick(container)}
           isSelected={jobData?.cntrNo === container.cntrNo}
         />
       ))}
@@ -263,7 +264,8 @@ const BargeAreaView: React.FC<BargeAreaViewProps> = ({ containers, jobData, onCo
 function BayDetail({
   selectedBayToDisplay,
   jobData,
-  contData,
+  jobList = [],
+  contData = [],
   equipment,
   workerCD,
   vesselType,
@@ -526,8 +528,15 @@ function BayDetail({
         case "DS":
         case "LD":
         case "SL": {
-          await completeJob(jobData.id || "", payload);
-          break;
+          try {
+              const res = await completeJob(jobData.id || "", payload);
+              if (res.status === 200) {
+                  showSuccess(t("jobSuccess"));
+              }
+            } catch (error: any) {
+                showError(error?.response?.data?.message || "Hoàn tất công việc thất bại!");
+            }
+            break;
         }
         default:
           break;
@@ -577,13 +586,27 @@ function BayDetail({
     handleSendMessageBoardCastNew({ isSubmit: true });
   };
 
-  const bargeDSJobs = useMemo(() => {
-    if (vesselType === 'B') {
-      // Chỉ lấy các công việc/container có jobTypeRF là 'DS'
-      return contData?.filter((cont: any) => cont.jobTypeRF === 'DS') || [];
-    }
-    return [];
-  }, [contData, vesselType]);
+  const combinedBargeList = useMemo(() => {
+    if (vesselType !== 'B') return [];
+    const jobMap = new Map(jobList.map((job: any) => [job.cntrNo, job]));
+
+    // Get all cont in contData
+    const staticContainers = contData
+      .filter((cont: any) => !jobMap.has(cont.cntrNo))
+      .map((cont: any) => ({
+        ...cont,
+        isJob: false,
+      }));
+
+    // Get job from jobList
+    const jobContainers = jobList.map((job: any) => ({
+      ...job,
+      isJob: true,
+    }));
+
+    return [...jobContainers, ...staticContainers];
+
+  }, [jobList, contData, vesselType]);
 
   const handleBargeContainerClick = (container: any) => {
     if (jobData) {
@@ -1305,7 +1328,7 @@ function BayDetail({
       {vesselType === 'B' ? (
         // Chế độ Sà Lan (Area View)
         <BargeAreaView
-          containers={bargeDSJobs}
+          containers={combinedBargeList}
           jobData={jobData}
           onContainerClick={handleBargeContainerClick}
         />
