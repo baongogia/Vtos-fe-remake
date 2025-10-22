@@ -66,6 +66,32 @@ const { useBreakpoint } = Grid;
 interface BoardCastChannelNew {
   isSubmit: boolean; // Define the type of your bookingAssignItems here
 }
+
+// Interface Barge's Info
+interface BargeInfo {
+  capacity?: number;
+  used?: number;
+  cont20?: number;
+  cont40?: number;
+  remaining?: number;
+}
+
+// Helper: Calculation TEU
+const calculateTEUUsage = (containers: any[]) => {
+  let cont20 = 0;
+  let cont40 = 0;
+
+  for (const cont of containers) {
+    if (cont.isoSztp?.startsWith("2")) {
+      cont20 += 1;
+    } else if (cont.isoSztp?.startsWith("4")) {
+      cont40 += 1;
+    }
+  }
+  const usedTEU = cont20 + cont40 * 2;
+  return { used: usedTEU, cont20, cont40 };
+};
+
 export default function Tally() {
   const t = useTranslations("Tally");
   const screens = useBreakpoint();
@@ -89,7 +115,9 @@ export default function Tally() {
   // Add this near your other state declarations
   const [isAutoGetJob, setAutoGetJob] = useState<boolean>(false);
   const [api, contextHolder] = notification.useNotification();
-
+  const [bargeCapacityInfo, setBargeCapacityInfo] = useState<BargeInfo | null>(
+    null
+  );
   const [jobData, setJobData] = useState<any>([]);
   const [ships, setShips] = useState<dtoShipSchedule[]>([]);
   const [workerTeams, setWorkerTeams] = useState<any[]>([]);
@@ -223,17 +251,52 @@ export default function Tally() {
     return "95vw";
   };
 
-  useEffect(() => {
-    if (submitSuccessfully?.message?.isSubmit) {
-      const currentTime = Date.now();
-      if (currentTime - lastSubmitTimeRef.current > 1000) {
-        lastSubmitTimeRef.current = currentTime;
-        if (selectedBay) {
-          handleBaySelection(selectedBay);
-        }
+  const extractAndCombineContainers = (apiResponse: any): any[] => {
+    const gcWorkContainers = apiResponse?.data?.gcWork || [];
+    const quayJobContainers = apiResponse?.data?.quayJob || [];
+    return [...gcWorkContainers, ...quayJobContainers];
+  };
+
+  const refreshDataForVessel = useCallback(async () => {
+    if (!selectedShip) return;
+
+    const shipKey = selectedShip?.shipKey || "";
+    try {
+      // Xử lý cho Sà lan
+      if (selectedShip.vesselType === 'B') {
+        const [jobsRes, containersRes] = await Promise.all([
+          getCongViecWithFilter(buildJobFilter(shipKey)),
+          getContByBay(shipKey, "")
+        ]);
+        setJobData(jobsRes.data.data || []);
+        const allContainersOnBarge = extractAndCombineContainers(containersRes);
+        setContByBay(allContainersOnBarge);
+
+        // Xóa job đang chọn để tránh giữ lại thông tin cũ
+        setSelectedJob(null);
+        setSelectedJobIndex(null);
       }
+      // Xử lý cho tàu container thông thường
+      else if (selectedBay) {
+        handleBaySelection(selectedBay);
+        // Xóa job đang chọn để tránh giữ lại thông tin cũ
+        setSelectedJob(null);
+        setSelectedJobIndex(null);
+      }
+    } catch (error: any) {
+      showError(error.message || "Lỗi khi làm mới dữ liệu.");
     }
-  }, [submitSuccessfully?.message]); // Only depend on the message property
+  }, [selectedShip, selectedBay]);
+
+  useEffect(() => {
+      if (submitSuccessfully?.message?.isSubmit) {
+          const currentTime = Date.now();
+          if (currentTime - lastSubmitTimeRef.current > 1000) {
+            lastSubmitTimeRef.current = currentTime;
+            refreshDataForVessel();
+          }
+      }
+  }, [submitSuccessfully?.message, refreshDataForVessel]);
 
   const fetchAllData = useCallback(async () => {
     try {
@@ -372,7 +435,7 @@ export default function Tally() {
     async (shipKey: string, cVBay: string) => {
       if (cVBay === "NaN") {
         showError(t("noneBay"));
-        return; 
+        return;
       } else if (shipKey && cVBay) {
         try {
           const res = await getContByBay(shipKey, cVBay);
@@ -406,26 +469,47 @@ export default function Tally() {
   // Enhanced Bay Selection handling
   const handleBaySelection = (bay: any) => {
     if (bay !== null || bay !== undefined || bay !== "NaN") {
-    setSelectedBay(bay);
-    form.setFieldsValue({
-      bay: formatBayWithPair(bay),
-    });
-    getContainerByBay(selectedShip?.shipKey || "", bay.bayAmount || "");
+      setSelectedBay(bay);
+      form.setFieldsValue({
+        bay: formatBayWithPair(bay),
+      });
+      getContainerByBay(selectedShip?.shipKey || "", bay.bayAmount || "");
 
-    setIsBayModalOpen(false);
-    handleGetCongViec("", bay.bayAmount, selectedEquipment?.equNo || "");
-    // Show success notification for bay selection
-    api.success({
-      message: t("baySelected"),
-      description: `${t("baySelectedMessage")} ${formatBayWithPair(bay)}`,
-      placement: "topRight",
-      duration: 2,
-      className: "custom-notification",
-    });
+      setIsBayModalOpen(false);
+      handleGetCongViec("", bay.bayAmount, selectedEquipment?.equNo || "");
+      // Show success notification for bay selection
+      api.success({
+        message: t("baySelected"),
+        description: `${t("baySelectedMessage")} ${formatBayWithPair(bay)}`,
+        placement: "topRight",
+        duration: 2,
+        className: "custom-notification",
+      });
     }
   };
 
-  // Enhanced save and close with animation timing
+  // Clean state Barge Capacity
+  useEffect(() => {
+    // If ship selected is not barge
+    if (selectedShip?.vesselType !== "B") {
+      setBargeCapacityInfo(null);
+    }
+  }, [selectedShip]); 
+
+  // Filter for API
+  const buildJobFilter = (shipKey: string, cntrNo?: string) => {
+    const searchFilter: any = [{ key: "shipKey", type: FilterOperationType.Ilike, value: shipKey }];
+    if (cntrNo) {
+        searchFilter.push({ key: "cntrNo", type: FilterOperationType.IContains, value: cntrNo });
+    }
+    return searchFilter;
+  }
+
+  const getCongViecWithFilter = (filter: any[]) => {
+    return getCongViec(filter);
+  }
+
+  // Enhanced save and close with anzimation timing
   const handleSave = async () => {
     form.setFieldsValue({
       ship: selectedShip
@@ -438,49 +522,108 @@ export default function Tally() {
 
     // Only fetch Bay and Job when all required selections are made
     if (selectedShip && selectedWorkerTeam && selectedEquipment) {
-      const shipCD = selectedShip?.shipCD;
+      const shipKey = selectedShip?.shipKey || "";
 
-      const searchFilterBay = shipCD
-        ? [{ key: "shipCD", type: FilterOperationType.Ilike, value: shipCD }]
-        : [];
+      // If ship is Barge, step on choose Bay
+      if (selectedShip.vesselType === "B") {
+        try {
+          const [jobsRes, containersRes] = await Promise.all([
+              getCongViecWithFilter(buildJobFilter(shipKey)),
+              getContByBay(shipKey, "")
+          ]);
 
-      try {
-        const [Bay] = await Promise.all([getBay(searchFilterBay)]);
-        setBays(Bay.data.data);
-        handleGetCongViec(
-          "",
-          selectedBay?.bayAmount,
-          selectedEquipment?.equNo || ""
-        );
-      } catch (error: any) {
-        showError(error.message);
+          // Update state jobData
+          setJobData(jobsRes.data.data || []);
+
+          // Update state contData
+          const containersOnBarge = extractAndCombineContainers(containersRes);
+          setContByBay(containersOnBarge);
+
+          // Hiển thị thông báo thành công
+          api.success({
+            message: t("completeSelection"),
+            description: t("jobListUpdatedForBarge"),
+            placement: "topRight",
+            duration: 3,
+            className: "custom-notification",
+          });
+
+          // Xóa dữ liệu bay cũ nếu có
+          setSelectedBay(null);
+          setBays([]);
+        } catch (error: any) {
+          showError(error.message);
+          setContByBay([]);
+          setBargeCapacityInfo(null);
+        }
+      } else {
+        // Logic cũ cho tàu container thông thường
+        const shipCD = selectedShip?.shipCD;
+
+        const searchFilterBay = shipCD
+          ? [{ key: "shipCD", type: FilterOperationType.Ilike, value: shipCD }]
+          : [];
+
+        try {
+          const [Bay] = await Promise.all([getBay(searchFilterBay)]);
+          setBays(Bay.data.data);
+          handleGetCongViec(
+            "",
+            selectedBay?.bayAmount,
+            selectedEquipment?.equNo || ""
+          );
+
+          // Giữ nguyên thông báo cũ
+          if (!selectedBay) {
+            api.success({
+              message: t("completeSelection"),
+              description: t("pleaseSelectBay"),
+              placement: "topRight",
+              duration: 3,
+              className: "custom-notification",
+            });
+          } else {
+            api.success({
+              message: t("completeSelection"),
+              description: t("completeSelectionDescription"),
+              placement: "topRight",
+              duration: 3,
+              className: "custom-notification",
+            });
+          }
+        } catch (error: any) {
+          showError(error.message);
+        }
       }
     }
 
-    if (!selectedBay) {
-      // Show success notification
-      api.success({
-        message: t("completeSelection"),
-        description: t("pleaseSelectBay"),
-        placement: "topRight",
-        duration: 3,
-        className: "custom-notification",
-      });
-    } else {
-      // Show success notification
-      api.success({
-        message: t("completeSelection"),
-        description: t("completeSelectionDescription"),
-        placement: "topRight",
-        duration: 3,
-        className: "custom-notification",
-      });
-    }
     // Add a small delay for animation to complete
     setTimeout(() => {
       setIsOpenModal(false);
     }, 100);
   };
+
+  useEffect(() => {
+    // Chỉ thực hiện tính toán nếu tàu được chọn là Sà lan ('B')
+    if (selectedShip?.vesselType === 'B') {
+      const usageData = calculateTEUUsage(contByBay);
+      const capacity = selectedShip.iMaxTEU || 0;
+      const remaining = capacity - usageData.used;
+
+      const newBargeInfo: BargeInfo = {
+        capacity,
+        used: usageData.used,
+        cont20: usageData.cont20,
+        cont40: usageData.cont40,
+        remaining,
+      };
+
+      setBargeCapacityInfo(newBargeInfo);
+    } else {
+      // Nếu không phải là sà lan, xóa thông tin capacity
+      setBargeCapacityInfo(null);
+    }
+  }, [contByBay, selectedShip]);
 
   const handleGetCongViec = async (
     value?: string,
@@ -489,6 +632,9 @@ export default function Tally() {
   ) => {
     try {
       const shipKey = selectedShip?.shipKey;
+      if(!shipKey) {
+        return;
+      }
       const searchFilterJob: any = [];
       searchFilterJob.push({
         key: "shipKey",
@@ -503,7 +649,7 @@ export default function Tally() {
         });
       }
       if (!isAutoGetJob) {
-        if (!cBay) {
+        if (!cBay && selectedShip?.vesselType !== "B") {
           api.warning({
             message: t("bayNotSelected"),
             description: t("pleaseSelectBayForJob"),
@@ -512,18 +658,24 @@ export default function Tally() {
           });
           return;
         }
-        searchFilterJob.push({
-          key: "cMaLoaiPT1",
-          type: FilterOperationType.IContains,
-          value: equNo,
-        });
 
-        searchFilterJob.push({
-          key: "cVBay",
-          type: FilterOperationType.IContains,
-          value: cBay,
-        });
+        if (selectedShip?.vesselType !== "B") {
+          searchFilterJob.push({
+            key: "cMaLoaiPT1",
+            type: FilterOperationType.IContains,
+            value: equNo,
+          });
+        }
+        
+        if (cBay) {
+          searchFilterJob.push({
+            key: "cVBay",
+            type: FilterOperationType.IContains,
+            value: cBay,
+          });
+        }
       }
+      console.log("Đang gọi API công việc với filter:", searchFilterJob);
       const res = await getCongViec(searchFilterJob);
       setJobData(res.data.data);
     } catch (error) {
@@ -540,63 +692,45 @@ export default function Tally() {
   // Handle container card click with loading state
   const handleContainerCardClick = (index: number) => {
     setLoadingJobIndex(index);
+    const job = jobData[index];
 
     // If this container was already selected, you can toggle the selection off
     if (selectedJobIndex === index) {
       setSelectedJobIndex(null);
       setSelectedJob(null);
     } else {
-      const bay =
-        parseInt(jobData[index].cVBay) % 2
-          ? jobData[index].cVBay
-          : String(parseInt(jobData[index].cVBay) + 1).padStart(2, "0");
-      handleBaySelection({
-        id: jobData[index].bayId,
-        bayAmount: bay,
-        hatchAmount: jobData[index].hatchAmount,
-      });
       setSelectedJobIndex(index);
-      setSelectedJob({
-        id: jobData[index].id,
-        shipKey: jobData[index].shipKey,
-        cntrNo: jobData[index].cntrNo,
-        jobTypeRF: jobData[index].jobTypeRF,
-        sealNo: jobData[index].sealNo,
-        sealNo1: jobData[index].sealNo1,
-        sealNo2: jobData[index].sealNo2,
-        isoSztp: jobData[index].isoSztp,
-        remark: jobData[index].remark,
-        workerCD: jobData[index].workerCD,
-        cMaLoaiPT1: jobData[index].cMaLoaiPT1,
-        cMaLoaiPT2: jobData[index].cMaLoaiPT2,
-        contCondition: jobData[index].contCondition,
-        cVBay: jobData[index].cVBay,
-        cVRow: jobData[index].cVRow,
-        cVTier: jobData[index].cVTier,
-        cBlock: jobData[index].cBlock,
-        cBay: jobData[index].cBay,
-        cRow: jobData[index].cRow,
-        cTier: jobData[index].cTier,
-        jobStatus: jobData[index].jobStatus,
-      });
+      setSelectedJob(job);
+
+      // Chỉ chọn Bay nếu không phải là Sà Lan
+      if (selectedShip?.vesselType !== "B" && job.cVBay) {
+        const bayValue = parseInt(job.cVBay, 10);
+        const bay =
+          bayValue % 2 ? job.cVBay : String(bayValue + 1).padStart(2, "0");
+
+        handleBaySelection({
+          id: job.bayId,
+          bayAmount: bay,
+          hatchAmount: job.hatchAmount,
+        });
+      }
     }
 
     // Simulate loading process
     setTimeout(() => {
       // Here you would normally do something with the selected container
-      api.info({
-        message: t("containerSelected"),
-        description: `${t("containerSelectedMessage")} ${
-          jobData[index].cntrNo
-        }`,
-        placement: "topRight",
-        duration: 2,
-      });
-
+      if (selectedJobIndex !== index) {
+        api.info({
+          message: t("containerSelected"),
+          description: `${t("containerSelectedMessage")} ${job.cntrNo}`,
+          placement: "topRight",
+          duration: 2,
+        });
+      }
       setLoadingJobIndex(null);
     }, 2000);
   };
-
+  
   // Set initial form values
   useEffect(() => {
     form.setFieldsValue({
@@ -854,8 +988,12 @@ export default function Tally() {
                 <div
                   className={`tally-bay-card ${
                     selectedBay ? "tally-bay-selected" : "tally-bay-empty"
+                  } ${
+                    selectedShip?.vesselType === "B" ? "tally-bay-disabled" : ""
                   }`}
-                  onClick={openBayModal}
+                  onClick={
+                    selectedShip?.vesselType !== "B" ? openBayModal : undefined
+                  }
                 >
                   {selectedBay ? (
                     <div className="tally-bay-content">
@@ -929,30 +1067,64 @@ export default function Tally() {
           </>
         }
         content3={
-          <div className="baydetail-scale-container" ref={containerRef}>
-            <div
-              className="baydetail-scale-content"
-              ref={contentRef}
-              style={{
-                transform: `scale(${scale})`,
-                transformOrigin: "top left",
-                width: contentSize.width ? `${contentSize.width}px` : "auto",
-                height: contentSize.height ? `${contentSize.height}px` : "auto",
-                minWidth: "100px",
-                minHeight: "100px",
-              }}
-            >
-              <BayDetail
-                jobData={selectedJob}
-                selectedBayToDisplay={selectedBay?.bayAmount}
-                contData={contByBay}
-                equipment={selectedEquipment}
-                workerCD={selectedWorkerTeam?.wGroupName}
-                vesselType={selectedShip?.vesselType}
-                setSelectedJob={setSelectedJob}
-              />
-            </div>
-          </div>
+          <>
+            {/* Chỉ hiển thị panel này khi tàu được chọn là Sà lan */}
+            {selectedShip?.vesselType === "B" && bargeCapacityInfo && (
+              <div className="barge-info-panel">
+                <div>
+                  <strong>{t("capacity")}:</strong> {bargeCapacityInfo.capacity}
+                </div>
+                <div>
+                  <strong>{t("usage")}:</strong> {bargeCapacityInfo.used} ( cont 20:{" "}
+                  <strong>{bargeCapacityInfo.cont20}</strong> - cont 40:{" "}
+                  <strong>{bargeCapacityInfo.cont40}</strong> )
+                </div>
+                <div>
+                  <strong>{t("remaining")}:</strong> {bargeCapacityInfo.remaining}
+                </div>
+              </div>
+            )}
+
+            {selectedShip?.vesselType === 'B' ? (
+              <div style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
+                <BayDetail
+                  jobData={selectedJob}
+                  selectedBayToDisplay={null}
+                  jobList={jobData} 
+                  contData={contByBay}
+                  equipment={selectedEquipment}
+                  workerCD={selectedWorkerTeam?.wGroupName}
+                  vesselType={selectedShip?.vesselType}
+                  setSelectedJob={setSelectedJob}
+                />
+              </div>
+            ) : (
+              <div className="baydetail-scale-container" ref={containerRef}>
+                <div
+                  className="baydetail-scale-content"
+                  ref={contentRef}
+                  style={{
+                    transform: `scale(${scale})`,
+                    transformOrigin: "top left",
+                    width: contentSize.width ? `${contentSize.width}px` : "auto",
+                    height: contentSize.height ? `${contentSize.height}px` : "auto",
+                    minWidth: "100px",
+                    minHeight: "100px",
+                  }}
+                >
+                  <BayDetail
+                    jobData={selectedJob}
+                    selectedBayToDisplay={selectedBay?.bayAmount}
+                    contData={contByBay}
+                    equipment={selectedEquipment}
+                    workerCD={selectedWorkerTeam?.wGroupName}
+                    vesselType={selectedShip?.vesselType}
+                    setSelectedJob={setSelectedJob}
+                  />
+                </div>
+              </div>
+            )}
+          </>
         }
         key={1}
       />

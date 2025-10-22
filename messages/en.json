@@ -7250,7 +7250,13 @@
     "containerSelectedMessage": "Container selected is",
     "baySelectedMessage": "Bay selected",
     "filterSection": "Filter",
-    "directionSection": "Direction"
+    "directionSection": "Direction",
+    "noneBay": "None bay",
+    "jobListUpdatedForBarge": "Barge job list has been successfully updated.",
+    "notApplicable": "Not applicable",
+    "capacity": "Capacity",
+    "usage": "Usage",
+    "remaining": "Remaining"
   },
   "Gate": {
     "commandInfo": {
@@ -7593,7 +7599,9 @@
     "cancel": "Cancel",
     "areYouSureYouWantToStart": "Are you sure you want to start?",
     "areYouSureYouWantToComplete": "Are you sure you want to complete?",
-    "chooseShipPosition": "Choose ship position (Bay - Row - Tier)"
+    "chooseShipPosition": "Choose ship position (Bay - Row - Tier)",
+    "noDSJobsForBarge": "No jobs found for this barge",
+    "pleaseSelectTheCorrectContainer": "Please select the correct container for the assigned job"
   },
   "BayView": {
     "selectBlock": "Please select Block!",

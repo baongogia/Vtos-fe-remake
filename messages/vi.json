@@ -7087,7 +7087,12 @@
     "baySelectedMessage": "Đã chọn Bay",
     "filterSection": "Bộ lọc",
     "directionSection": "Hướng",
-    "noneBay": "Không có số Bay"
+    "noneBay": "Không có số Bay",
+    "jobListUpdatedForBarge": "Danh sách công việc đã được cập nhật cho sà lan.",
+    "notApplicable": "Không áp dụng",
+    "capacity": "Sức chứa",
+    "usage": "Sử dụng",
+    "remaining": "Còn lại"
   },
   "Gate": {
     "commandInfo": {
@@ -7435,7 +7440,9 @@
     "cancel": "Hủy",
     "areYouSureYouWantToStart": "Bạn có chắc chắn muốn bắt đầu không?",
     "areYouSureYouWantToComplete": "Bạn có chắc chắn muốn hoàn tất không?",
-    "chooseShipPosition": "Chọn vị trí tàu (Bay - Row - Tier)"
+    "chooseShipPosition": "Chọn vị trí tàu (Bay - Row - Tier)",
+    "noDSJobsForBarge": "Không có công việc nhập nào cho sà lan này",
+    "pleaseSelectTheCorrectContainer": "Vui lòng chọn đúng container cho công việc đã được chỉ định"
   },
   "BayView": {
     "selectBlock": "Vui lòng chọn block!",
