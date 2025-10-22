@@ -251,6 +251,12 @@ export default function Tally() {
     return "95vw";
   };
 
+  const extractAndCombineContainers = (apiResponse: any): any[] => {
+    const gcWorkContainers = apiResponse?.data?.gcWork || [];
+    const quayJobContainers = apiResponse?.data?.quayJob || [];
+    return [...gcWorkContainers, ...quayJobContainers];
+  };
+
   const refreshDataForVessel = useCallback(async () => {
     if (!selectedShip) return;
 
@@ -263,8 +269,8 @@ export default function Tally() {
           getContByBay(shipKey, "")
         ]);
         setJobData(jobsRes.data.data || []);
-        const containersOnBarge = (containersRes.data?.gcWork || []).concat(containersRes.data?.quayJob || []);
-        setContByBay(containersOnBarge);
+        const allContainersOnBarge = extractAndCombineContainers(containersRes);
+        setContByBay(allContainersOnBarge);
 
         // Xóa job đang chọn để tránh giữ lại thông tin cũ
         setSelectedJob(null);
@@ -527,26 +533,11 @@ export default function Tally() {
           ]);
 
           // Update state jobData
-          const jobs = jobsRes.data.data || [];
-          setJobData(jobs);
+          setJobData(jobsRes.data.data || []);
 
           // Update state contData
-          const containersOnBarge = (containersRes.data?.gcWork || []).concat(containersRes.data?.quayJob || []);
+          const containersOnBarge = extractAndCombineContainers(containersRes);
           setContByBay(containersOnBarge);
-
-          // Calculaion TEU
-          const usageData = calculateTEUUsage(containersOnBarge);
-          const capacity = selectedShip.iMaxTEU || 0;
-          const remaining = capacity - usageData.used;
-
-          const bargeInfoObject: BargeInfo = {
-            capacity,
-            used: usageData.used,
-            cont20: usageData.cont20,
-            cont40: usageData.cont40,
-            remaining,
-          };
-          setBargeCapacityInfo(bargeInfoObject);
 
           // Hiển thị thông báo thành công
           api.success({
@@ -611,6 +602,28 @@ export default function Tally() {
       setIsOpenModal(false);
     }, 100);
   };
+
+  useEffect(() => {
+    // Chỉ thực hiện tính toán nếu tàu được chọn là Sà lan ('B')
+    if (selectedShip?.vesselType === 'B') {
+      const usageData = calculateTEUUsage(contByBay);
+      const capacity = selectedShip.iMaxTEU || 0;
+      const remaining = capacity - usageData.used;
+
+      const newBargeInfo: BargeInfo = {
+        capacity,
+        used: usageData.used,
+        cont20: usageData.cont20,
+        cont40: usageData.cont40,
+        remaining,
+      };
+
+      setBargeCapacityInfo(newBargeInfo);
+    } else {
+      // Nếu không phải là sà lan, xóa thông tin capacity
+      setBargeCapacityInfo(null);
+    }
+  }, [contByBay, selectedShip]);
 
   const handleGetCongViec = async (
     value?: string,
