@@ -100,6 +100,10 @@ export default function SiderOM() {
       icon: <AiOutlineNodeExpand />,
       title: t("direct_delivery"),
     },
+    xuat_sa_lan: {
+      icon: <AiOutlineNodeExpand />,
+      title: t("Exportbarges"),
+    },
     cap_nhat_to_khai_hq: {
       icon: <AiOutlineFileText />,
       title: t("customs_declaration_update"),

@@ -52,8 +52,9 @@ export const deteleChassis = (id: string) => {
 };
 
 //Phương án
-export const getMethodDelivery = () => {
-  return api.get(`/v1/category/delivery-mode`);
+export const getMethodDelivery = (searchFilter = []) => {
+  const queryString = filterQueryString(searchFilter);
+  return api.get(`/v1/category/delivery-mode${queryString}`);
 };
 
 export const addMethodDelivery = (data: dtoMethodDelivery) => {
@@ -70,7 +71,7 @@ export const deteleMethodDelivery = (id: string) => {
 //Cảng
 export const getTerminal = (searchFilter = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/category/terminal?${queryString}`);
+  return api.get(`/v1/category/terminal${queryString}`);
 };
 
 export const addTerminal = (data: dtoTerminals) => {

@@ -303,7 +303,8 @@
     "reefer_monitor_history": "Reefer monitor history",
     "reefer_electricity_usage_hours": "Reefer electricity usage hours",
     "report_electrical_refrigeration": "Report on electrical refrigeration output",
-    "report_on_reefer_container": "Report on reefer container output"
+    "report_on_reefer_container": "Report on reefer container output",
+    "Exportbarges": "Export barges"
   },
   "CommodityType": {
     "search": "Search...",
@@ -525,7 +526,10 @@
     "finalLoadList": "Final Load List",
     "totalcont": "Total container",
     "totalteu": "Total TEU",
-    "totalweight": "Total weight"
+    "totalweight": "Total weight",
+    "containerInYard": "ContainerInYard",
+    "Reconcile": "Reconcile",
+    "summary": "Summary"
   },
   "TemporaryLoadList": {
     "totalcont": "Total container",

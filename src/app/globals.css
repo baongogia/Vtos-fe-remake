@@ -61,6 +61,17 @@ body::-webkit-scrollbar {
   --text-secondary: #b0b3b8;
 }
 
+.btn-query {
+  background-color: white !important;
+  color: #efb008 !important;
+  padding: 18px !important;
+  border: 1px solid #efb008 !important;
+  border-radius: 4px !important;
+  font-weight: bold !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  margin-left: 12px !important;
+}
 html.dark {
   background-color: var(--bg-dark) !important;
   color: var(--text-primary) !important;
@@ -181,4 +192,105 @@ html.dark .ant-layout {
   .category__name {
     -ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=1, M12=0, M21=0, M22=1, SizingMethod='auto expand')";
   }
+}
+
+/* Utility for vertical scrollable areas with a light-gray thumb */
+.scrollable-y {
+  overflow-y: auto;
+  /* For layout elements that may not fill height, ensure scrolling shows when needed */
+}
+
+/* WebKit browsers (Chrome, Edge, Safari) */
+.scrollable-y::-webkit-scrollbar {
+  width: 2px !important;
+}
+.scrollable-y::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollable-y::-webkit-scrollbar-thumb {
+  background-color: #d9d9d9; /* light gray */
+  border-radius: 8px;
+  border: 2px solid transparent; /* give some breathing room */
+  background-clip: padding-box;
+}
+.scrollable-y::-webkit-scrollbar-thumb:hover {
+  background-color: #cfcfcf;
+}
+
+/* Firefox */
+.scrollable-y {
+  scrollbar-width: thin;
+  scrollbar-color: #d9d9d9 transparent;
+}
+
+/* Dark theme variant */
+html.dark .scrollable-y::-webkit-scrollbar-thumb {
+  background-color: #3a3a3a; /* slightly lighter than dark bg */
+}
+html.dark .scrollable-y {
+  scrollbar-color: #3a3a3a transparent;
+}
+
+/* .custom-scrollbar: used in layoutContent and similar places to get a thinner scrollbar */
+.custom-scrollbar {
+  overflow-y: auto;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px; /* thinner */
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #d9d9d9;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #cfcfcf;
+}
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #d9d9d9 transparent;
+}
+html.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #3a3a3a;
+}
+html.dark .custom-scrollbar {
+  scrollbar-color: #3a3a3a transparent;
+}
+
+/* Global: make all scrollbars thinner and use light-gray thumb by default.
+   This ensures elements styled with inline `overflowY: "auto"` pick up the thinner thumb
+   without needing to add a class. If you prefer scoping, tell me and I'll limit it. */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: #d9d9d9;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #cfcfcf;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d9d9d9 transparent;
+}
+
+/* Dark theme global variant */
+html.dark *::-webkit-scrollbar-thumb {
+  background-color: #3a3a3a;
+}
+html.dark * {
+  scrollbar-color: #3a3a3a transparent;
 }

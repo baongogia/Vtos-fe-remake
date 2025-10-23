@@ -21,6 +21,7 @@ type MySelectProps = Pick<
   | "maxTagPlaceholder"
   | "suffixIcon"
   | "prefix"
+  | "loading"
 > & {
   label?: any;
   activeLabelBgColor?: string;
@@ -44,6 +45,7 @@ const Cselect: React.FC<MySelectProps> = ({
   activeLabelBgColor = "#fff",
   suffixIcon,
   prefix,
+  loading,
 }) => {
   const [isLabelFloating, setIsLabelFloating] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -81,6 +83,7 @@ const Cselect: React.FC<MySelectProps> = ({
       <Select
         allowClear={allowClear}
         defaultValue={defaultValue}
+        loading={loading}
         className={`custom-select ${className || ""}`}
         options={options}
         value={value}

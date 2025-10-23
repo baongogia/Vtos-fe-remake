@@ -25,8 +25,8 @@ export const updateYardJob = (id: string, data: dtoYardJob) => {
   return api.put(`/v1/mc/dieu-chinh-bai/${id}`, data);
 };
 
-export const deteleYardJob = (id: string) => {
-  return api.delete(`/v1/mc/huy-cong-viec/${id}`);
+export const deteleYardJob = (data: string[]) => {
+  return api.delete(`/v1/mc/huy-cong-viec/`, { data });
 };
 
 // Phân bổ thiết bị
