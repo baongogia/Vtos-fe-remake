@@ -26,7 +26,6 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
   const t = useTranslations("ContainerLoadingUnloadingProductivityReportBarge");
   const mes = useTranslations("HandleNotion");
   const [selectedRadioDate, setSelectedRadioDate] = useState("month");
-  const [fullData, setFullData] = useState<any>({});
   const [filter, setFilter] = useState<any>({});
   const [form] = Form.useForm();
   const [submitCount, setSubmitCount] = useState(0);
@@ -70,7 +69,6 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
           <Details
             filter={filter}
             onSubmit={submitCount}
-            setFullData={setFullData}
           />
         </>
       ),
@@ -147,7 +145,8 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
   };
   return (
     <LayoutContent
-      layoutType={9}
+      layoutType={5}
+      option={{ sizeAdjust: [3, 7] }}
       content1={
         <Form
           form={form}
@@ -162,15 +161,13 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
             yearQuy: dayjs().utc(),
           }}
         >
-          <Row gutter={16}>
-            <Col span={8}>
-              <Row gutter={12}>
-                <Col span={24}>
+          <Row gutter={[12, 12]}>
+            <Col span={24}>
                   <Form.Item style={{ margin: 0 }} name="selectedShip">
                     <InputShip onSelectShip={handleSelectShip} />
                   </Form.Item>
                 </Col>
-                <Col span={24}>
+           <Col span={24}>
                   <Form.Item
                     style={{
                       marginTop: "12px",
@@ -206,12 +203,8 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
                     <CLFSelect label={t("domesticForeign")} />
                   </Form.Item>
                 </Col>
-              </Row>
-            </Col>
 
-            <Col span={8}>
-              <Row gutter={12}>
-                <Col
+           <Col
                   span={24}
                   style={{
                     display: "flex",
@@ -468,12 +461,8 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
                     />
                   </Form.Item>
                 </Col>
-              </Row>
-            </Col>
 
-            <Col span={8}>
-              <Row gutter={12}>
-                <Col span={24}>
+            <Col span={24}>
                   <Form.Item style={{ margin: 0 }} name="operationCode">
                     <CoperatorSelect
                       isOpr
@@ -546,55 +535,10 @@ function ContainerLoadingUnloadingProductivityReportBarge() {
                     <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                   </Button>
                 </Col>
-              </Row>
-            </Col>
           </Row>
         </Form>
       }
       content2={<Tabs defaultActiveKey="1" items={items}></Tabs>}
-      content3={
-        <Row gutter={[12, 12]}>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 F: {fullData?.sum20f ?? 0}</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 F: {fullData?.sum40f ?? 0}</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 F: {fullData?.sum45f ?? 0}</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>
-              {t("totalContainers")}: {fullData?.totalContainers ?? 0}
-            </p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>20 E: {fullData?.sum20e ?? 0}</p>
-          </Col>
-          <Col span={8}>
-            <p style={{ fontWeight: 600 }}>40 E: {fullData?.sum40e ?? 0}</p>
-          </Col>
-          <Col span={6}>
-            <p style={{ fontWeight: 600 }}>45 E: {fullData?.sum45e ?? 0}</p>
-          </Col>
-          <Col span={2}>
-            <p style={{ fontWeight: 600 }}>
-              {t("totalTEU")}: {fullData?.totalTeu ?? 0}
-            </p>
-          </Col>
-          <Col
-            style={{
-              display: "flex",
-              justifyContent: "flex-end",
-            }}
-            span={24}
-          >
-            <p style={{ fontWeight: 600 }}>
-              {t("totalWeight")}: {fullData?.totalWeight ?? 0}
-            </p>
-          </Col>
-        </Row>
-      }
     />
   );
 }

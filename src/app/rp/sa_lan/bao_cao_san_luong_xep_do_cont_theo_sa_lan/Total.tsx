@@ -19,6 +19,8 @@ import {
 import { getBaoCaoSanLuongXepDoContTheoSaLanAll } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { showError, showInfo } from "@/hooks/useNotification";
+import ContReport from "@/components/report/ContReport";
+import { SumCont } from "@/model/rp/dtoSumCont";
 
 interface DetailsProps {
   filter: any;
@@ -29,6 +31,9 @@ export default function Total({ filter, onSubmit }: DetailsProps) {
   const mes = useTranslations("HandleNotion");
   const [toggleViewMode, setToggleViewMode] = useState("chart");
   const gridRef = useRef<AgGridReact>(null);
+  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
+    const [rowData, setRowData] = useState<any[]>([]);
+  
   const columnDefs = [
     { headerName: t("bargeVoyage"), field: "bargeVoyage" },
     { headerName: t("portDelivery"), field: "portDelivery" },
@@ -180,256 +185,7 @@ export default function Total({ filter, onSubmit }: DetailsProps) {
       field: "totalFullTeus",
     },
   ];
-  const rowData = [
-    {
-      bargeVoyage: "SA LAN LE - STORAGE/CN/CX",
-      portDelivery: "CN",
-      note: "Regular Operation",
-      import20: 120,
-      import40: 80,
-      import45: 10,
-      import20RF: 5,
-      import40RF: 2,
-      importUnit: 217,
-      importTeus: 237,
-      export20: 110,
-      export40: 70,
-      export45: 5,
-      export20RF: 4,
-      export40RF: 1,
-      exportUnit: 190,
-      exportTeus: 205,
-      totalFull20: 230,
-      totalFull40: 150,
-      totalFull45: 15,
-      totalFull20RF: 9,
-      totalFull40RF: 3,
-      totalFullUnit: 427,
-      totalFullTeus: 442,
-      totalEmpty20: 10,
-      totalEmpty40: 20,
-      totalEmpty45: 5,
-      totalEmptyUnit: 35,
-      totalEmptyTeus: 40,
-    },
-    {
-      bargeVoyage: "SA LAN WEST - STORAGE/HCM/CX",
-      portDelivery: "HCM",
-      note: "Special Case",
-      import20: 100,
-      import40: 70,
-      import45: 5,
-      import20RF: 3,
-      import40RF: 1,
-      importUnit: 179,
-      importTeus: 193,
-      export20: 90,
-      export40: 60,
-      export45: 4,
-      export20RF: 2,
-      export40RF: 0,
-      exportUnit: 156,
-      exportTeus: 170,
-      totalFull20: 190,
-      totalFull40: 130,
-      totalFull45: 9,
-      totalFull20RF: 5,
-      totalFull40RF: 1,
-      totalFullUnit: 336,
-      totalFullTeus: 363,
-      totalEmpty20: 7,
-      totalEmpty40: 15,
-      totalEmpty45: 2,
-      totalEmptyUnit: 24,
-      totalEmptyTeus: 28,
-    },
-    {
-      bargeVoyage: "SA LAN NORTH - STORAGE/DN/CX",
-      portDelivery: "DN",
-      note: "Urgent Case",
-      import20: 150,
-      import40: 100,
-      import45: 20,
-      import20RF: 7,
-      import40RF: 4,
-      importUnit: 281,
-      importTeus: 321,
-      export20: 140,
-      export40: 90,
-      export45: 15,
-      export20RF: 6,
-      export40RF: 2,
-      exportUnit: 253,
-      exportTeus: 293,
-      totalFull20: 290,
-      totalFull40: 190,
-      totalFull45: 35,
-      totalFull20RF: 13,
-      totalFull40RF: 6,
-      totalFullUnit: 524,
-      totalFullTeus: 614,
-      totalEmpty20: 10,
-      totalEmpty40: 25,
-      totalEmpty45: 10,
-      totalEmptyUnit: 45,
-      totalEmptyTeus: 60,
-    },
-    {
-      bargeVoyage: "SA LAN EAST - STORAGE/HP/CX",
-      portDelivery: "HP",
-      note: "Seasonal Operation",
-      import20: 200,
-      import40: 140,
-      import45: 30,
-      import20RF: 10,
-      import40RF: 5,
-      importUnit: 385,
-      importTeus: 445,
-      export20: 190,
-      export40: 130,
-      export45: 25,
-      export20RF: 9,
-      export40RF: 4,
-      exportUnit: 358,
-      exportTeus: 418,
-      totalFull20: 390,
-      totalFull40: 270,
-      totalFull45: 55,
-      totalFull20RF: 19,
-      totalFull40RF: 9,
-      totalFullUnit: 743,
-      totalFullTeus: 863,
-      totalEmpty20: 15,
-      totalEmpty40: 35,
-      totalEmpty45: 10,
-      totalEmptyUnit: 60,
-      totalEmptyTeus: 85,
-    },
-    {
-      bargeVoyage: "SA LAN SOUTH - STORAGE/VT/CX",
-      portDelivery: "VT",
-      note: "Regular Operation",
-      import20: 180,
-      import40: 120,
-      import45: 25,
-      import20RF: 8,
-      import40RF: 3,
-      importUnit: 336,
-      importTeus: 396,
-      export20: 170,
-      export40: 110,
-      export45: 20,
-      export20RF: 7,
-      export40RF: 2,
-      exportUnit: 309,
-      exportTeus: 369,
-      totalFull20: 350,
-      totalFull40: 230,
-      totalFull45: 45,
-      totalFull20RF: 15,
-      totalFull40RF: 5,
-      totalFullUnit: 645,
-      totalFullTeus: 765,
-      totalEmpty20: 10,
-      totalEmpty40: 20,
-      totalEmpty45: 5,
-      totalEmptyUnit: 35,
-      totalEmptyTeus: 45,
-    },
-    {
-      bargeVoyage: "SA LAN CENTRAL - STORAGE/CN/CX",
-      portDelivery: "CN",
-      note: "Overflow",
-      import20: 170,
-      import40: 130,
-      import45: 15,
-      import20RF: 5,
-      import40RF: 2,
-      importUnit: 322,
-      importTeus: 372,
-      export20: 160,
-      export40: 120,
-      export45: 12,
-      export20RF: 6,
-      export40RF: 1,
-      exportUnit: 299,
-      exportTeus: 349,
-      totalFull20: 330,
-      totalFull40: 250,
-      totalFull45: 27,
-      totalFull20RF: 11,
-      totalFull40RF: 3,
-      totalFullUnit: 618,
-      totalFullTeus: 721,
-      totalEmpty20: 8,
-      totalEmpty40: 15,
-      totalEmpty45: 3,
-      totalEmptyUnit: 26,
-      totalEmptyTeus: 31,
-    },
-    {
-      bargeVoyage: "SA LAN SPECIAL - STORAGE/HCM/CX",
-      portDelivery: "HCM",
-      note: "Special Handling",
-      import20: 130,
-      import40: 90,
-      import45: 8,
-      import20RF: 2,
-      import40RF: 1,
-      importUnit: 231,
-      importTeus: 251,
-      export20: 120,
-      export40: 80,
-      export45: 6,
-      export20RF: 3,
-      export40RF: 0,
-      exportUnit: 209,
-      exportTeus: 229,
-      totalFull20: 250,
-      totalFull40: 170,
-      totalFull45: 14,
-      totalFull20RF: 5,
-      totalFull40RF: 1,
-      totalFullUnit: 425,
-      totalFullTeus: 480,
-      totalEmpty20: 6,
-      totalEmpty40: 10,
-      totalEmpty45: 2,
-      totalEmptyUnit: 18,
-      totalEmptyTeus: 22,
-    },
-    {
-      bargeVoyage: "SA LAN TEST - STORAGE/DN/CX",
-      portDelivery: "DN",
-      note: "Testing Phase",
-      import20: 80,
-      import40: 60,
-      import45: 5,
-      import20RF: 1,
-      import40RF: 0,
-      importUnit: 146,
-      importTeus: 156,
-      export20: 75,
-      export40: 55,
-      export45: 4,
-      export20RF: 0,
-      export40RF: 0,
-      exportUnit: 134,
-      exportTeus: 144,
-      totalFull20: 155,
-      totalFull40: 115,
-      totalFull45: 9,
-      totalFull20RF: 1,
-      totalFull40RF: 0,
-      totalFullUnit: 280,
-      totalFullTeus: 300,
-      totalEmpty20: 4,
-      totalEmpty40: 5,
-      totalEmpty45: 1,
-      totalEmptyUnit: 10,
-      totalEmptyTeus: 12,
-    },
-  ];
+
   const fetchData = React.useCallback(
     async (
       operationCode: string,
@@ -463,7 +219,8 @@ export default function Total({ filter, onSubmit }: DetailsProps) {
           cbQuy
         );
         const allData = res.data.data;
-        console.log(" Total ~ allData:", allData);
+        setRowData(allData);
+        setFullData(res.data.sumCont);
         showInfo(mes("successs"));
       } catch (error: any) {
         showError(error.message);
@@ -648,7 +405,7 @@ export default function Total({ filter, onSubmit }: DetailsProps) {
           </ResponsiveContainer>
         </div>
       ) : toggleViewMode === "doc" ? (
-        // Table
+        <>
         <AgGridComponent
           rowData={rowData}
           columnDefs={columnDefs}
@@ -664,6 +421,11 @@ export default function Total({ filter, onSubmit }: DetailsProps) {
             onInput: onFilterTextBoxChanged,
           }}
         />
+        <ContReport
+        fullData={fullData}
+        hiddenItems={["20r", "40r", "45r"]}
+      />
+        </>
       ) : null}
       {/* ToggleButton */}
       <div className="toggle-button-container">

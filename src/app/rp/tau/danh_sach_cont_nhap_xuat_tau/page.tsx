@@ -44,7 +44,7 @@ function ExportingImportingListVessel() {
   const [fDate, setFDate] = useState("");
 
   console.log("fDate", fDate);
-  
+
 
   useEffect(() => {
     const fetchDeliveryModeOptions = async () => {
@@ -93,7 +93,7 @@ function ExportingImportingListVessel() {
             filter={filter}
             onSubmit={submitCount}
             activeTabKey={activeTabKey}
-          setFDate={setFDate}
+            setFDate={setFDate}
           />
         </>
       ),
@@ -261,19 +261,11 @@ function ExportingImportingListVessel() {
               </Col>
               <Col span={24}>
                 <Form.Item style={{ margin: 0 }} name="equipment">
-                  {/* <CEquipmentSelect
-                    style={{ width: "100%", height: 36 }}
-                    label={t("equipment")}
-                  /> */}
                   <Cselect
                     className="full"
                     label={t("equipment")}
                     allowClear
                     options={[
-                      // {
-                      //   value: null,
-                      //   label: t("all"),
-                      // },
                       {
                         value: "QC1",
                         label: "QC1",
