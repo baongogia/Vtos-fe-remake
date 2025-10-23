@@ -127,10 +127,9 @@ const BargeContainerCard: React.FC<BargeContainerCardProps> = ({ container, onCl
       onClick={onClick}
       style={{
         cursor: 'pointer',
-        width: '220px',
+        width: '200px',
         minHeight: '100px',
         border: isSelected ? '3px solid #ff9800' : '1px solid #3eb5e0',
-        borderRadius: '8px',
         backgroundColor: isSelected ? 'rgba(255, 248, 225, 0.9)' : '#fff',
         display: 'flex',
         flexDirection: 'column',
@@ -175,45 +174,58 @@ const BargeContainerCard: React.FC<BargeContainerCardProps> = ({ container, onCl
       </div>
 
       {/* Phần Body (Thông tin chi tiết) */}
-      <div style={{ padding: '0 10px', marginTop: '8px' }}>
-        {/* Dòng 1: OPR, ISO, Status */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'flex-start',
-              alignItems: 'center',
-              gap: '20px',
-              width: '100%',
-              fontSize: '16px',
-              fontWeight: 'bold',
-              color: '#333',
-            }}
-          >
-          <span>{container.oprCD}</span>
-          <span>{container.isoSztp}</span>
-          <span>
-            {container.status}
-            <span style={{ fontWeight: 'normal', color: '#666' }}>
-              ({container.contCondition ?? "-"})
-            </span>
+      <div
+        style={{
+          padding: '5px 8px',
+          display: 'grid',
+          gridTemplateColumns: 'auto auto 1fr',
+          gap: '4px 12px',
+          fontSize: '16px',
+          fontWeight: 'semibold',
+          alignItems: 'center',
+        }}
+      >
+        {/* --- Dòng 1 --- */}
+        <span>{container.oprCD || "-"}</span>
+        <span>{container.isoSztp || "-"}</span>
+        <span>
+          {container.status}
+          <span style={{ fontWeight: 'normal', color: '#666', marginLeft: '4px' }}>
+            ({container.contCondition ?? "-"})
           </span>
-        </div>
-        {/* Dòng 2: PoDischarge, Weight*/}
-        <div
-          style={{
-              display: 'flex',
-              justifyContent: 'flex-start',
-              alignItems: 'center',
-              gap: '20px',
-              width: '100%',
-              fontSize: '16px',
-              fontWeight: 'bold',
-              color: '#333',
-            }}
-        >
-          <span>{container.poDischarge || " "}</span>
-          <span>{container.cmdWeight}</span>
-        </div>
+        </span>
+
+        {/* --- Dòng 2 --- */}
+        <span>{container.poDischarge || "-"}</span>
+        <span>{container.cmdWeight || "-"}</span>
+      </div>
+      <div
+        className="blink-container"
+        style={{
+          position: 'absolute',
+          bottom: '6px',
+          right: '6px',
+          width: '35px',
+          height: '35px',
+          borderRadius: '50%',
+          backgroundColor: 'green',
+          display: isSelected ? 'flex' : 'none',
+          alignItems: 'center',
+          justifyContent: 'center',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
+          animation: 'pulse 1.5s infinite',
+          zIndex: 11,
+        }}
+      >
+        {container.jobTypeRF && (
+          <>
+            {['DS', 'SD', 'SS'].includes(container.jobTypeRF) ? (
+              <FaArrowUp style={{ color: 'white' }} size={21} />
+            ) : (
+              <FaArrowDown style={{ color: 'white' }} size={21} />
+            )}
+          </>
+        )}
       </div>
     </div>
   );
