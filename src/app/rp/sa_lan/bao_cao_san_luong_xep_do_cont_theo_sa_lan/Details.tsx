@@ -1,36 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import AgGridComponent from "@/components/basicUI/cTableAG";
+import ContReport from "@/components/report/ContReport";
 import { showError, showInfo } from "@/hooks/useNotification";
+import { SumCont } from "@/model/rp/dtoSumCont";
 import { getBaoCaoSanLuongXepDoContTheoSaLan } from "@/services/rp/api";
 import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
-interface SumCont {
-  sum20f: number;
-  sum20e: number;
-  sum40f: number;
-  sum40e: number;
-  sum45f: number;
-  sum45e: number;
-  sum20frf: number;
-  sum20erf: number;
-  sum40erf: number;
-  sum40frf: number;
-  totalContainers: number;
-  totalTeu: number;
-  totalWeight: number;
-}
-
 interface DetailsProps {
   filter: any;
   onSubmit: number;
-  setFullData: (data: SumCont) => void;
 }
-export default function Details({ filter, onSubmit, setFullData }: DetailsProps) {
+export default function Details({ filter, onSubmit }: DetailsProps) {
   const t = useTranslations("ContainerLoadingUnloadingProductivityReportBarge");
   const mes = useTranslations("HandleNotion");
   const gridRef = useRef<AgGridReact>(null);
+  const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
+
   const columnDefs = [
     { headerName: t("containerNumber"), field: "containerNo" },
     { headerName: t("operator"), field: "operationCode" },
@@ -99,7 +86,7 @@ export default function Details({ filter, onSubmit, setFullData }: DetailsProps)
         );
         const allData = res.data.data;
         setRowData(allData);
-      setFullData(res.data.sumCont);
+        setFullData(res.data.sumCont);
         showInfo(mes("successs"));
       } catch (error: any) {
         showError(error.message);
@@ -135,18 +122,25 @@ export default function Details({ filter, onSubmit, setFullData }: DetailsProps)
     );
   }, []);
   return (
-    <AgGridComponent
-      rowData={rowData}
-      columnDefs={columnDefs}
-      maxRowsVisible={42}
-      columnFlex={0}
-      gridRef={React.createRef()}
-      showSearch={false}
-      inputSearchProps={{
-        id: "filter-text-box",
-        placeholder: ("Tìm kiếm..."),
-        onInput: onFilterTextBoxChanged,
-      }}
-    />
+    <>
+      <ContReport
+        fullData={fullData}
+        hiddenItems={["20r", "40r", "45r"]}
+      />
+
+      <AgGridComponent
+        rowData={rowData}
+        columnDefs={columnDefs}
+        maxRowsVisible={42}
+        columnFlex={0}
+        gridRef={React.createRef()}
+        showSearch={false}
+        inputSearchProps={{
+          id: "filter-text-box",
+          placeholder: ("Tìm kiếm..."),
+          onInput: onFilterTextBoxChanged,
+        }}
+      />
+    </>
   );
 }

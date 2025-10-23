@@ -814,6 +814,7 @@ export const getYardTransferOperations = (
 
 // Bao cao container nhap xuat sa lan
 export const gerReportContExImBarge = (
+  nhapXuat?: string,
   shipKey?: string,
   operationCode?: string,
   dMethodOutCode?: string,
@@ -827,8 +828,11 @@ export const gerReportContExImBarge = (
   equipment?: string
 ) => {
   let url = `/v1/report/bao-cao-container-nhap-xuat-sa-lan?`;
+   if (nhapXuat) {
+    url += `nhapXuat=${nhapXuat}`;
+  }
   if (shipKey) {
-    url += `shipKey=${shipKey}`;
+    url += `&shipKey=${shipKey}`;
   }
   if (operationCode) {
     url += `&operationCode=${operationCode}`;

@@ -6629,8 +6629,8 @@
     "note": "Ghi chú",
     "transferPort": "Cảng chuyển tải",
     "receivingPort": "Cảng giao nhận",
-    "fromDate": "Từ ngày",
-    "toDate": "Đến ngày",
+    "fromDate": "Ngày bắt đầu làm hàng",
+    "toDate": "Ngày kết thúc làm hàng",
     "notCompleted": "Chưa hoàn tất",
     "completed": "Đã hoàn tất"
   },
