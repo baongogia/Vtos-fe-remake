@@ -426,12 +426,10 @@ const YardJob: React.FC = () => {
       const remainingRows = [...rowData];
 
       try {
-        if (yardJobID) {
-          await deteleYardJob(yardJobID);
-          fetchData(selectedCntrNo, selectedYardJob);
-        }
+        await deteleYardJob(selectedNodes.map((node) => node.data.id));
+        fetchData(selectedCntrNo, selectedYardJob);
         setRowData(remainingRows);
-        showSuccess(mes("success.rowsDeleted"));
+        // showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
         showError(
           mes("error.deletingRows", { error: error.response?.data?.message })
@@ -440,7 +438,7 @@ const YardJob: React.FC = () => {
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes, yardJobID, selectedCntrNo, selectedYardJob, fetchData]);
+  }, [rowData, mes, selectedCntrNo, selectedYardJob, fetchData]);
 
   const handleSuccess = useCallback(async () => {
     const selectedRows = gridRef.current?.api.getSelectedRows();

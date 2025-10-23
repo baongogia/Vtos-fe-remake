@@ -11,6 +11,7 @@ import {
   resolveContainerNumbers,
   formatInsertMessage,
   formatCompleteMessage,
+  formatCancelMessage,
 } from "./useYardJobSocketUtils";
 
 type MaybeSocket = Socket | null | undefined;
@@ -53,8 +54,6 @@ export default function useYardJobSocket(
     };
 
     const handleYardJobComleteUpdate = (data: unknown) => {
-      console.log("COMPLETE_YARDJOB", data);
-
       const items = normalizeToArray(data);
       const truthy = filterTruthy(items);
 
@@ -70,12 +69,30 @@ export default function useYardJobSocket(
         console.error("Notification error for COMPLETE_YARDJOB", err);
       }
     };
+    const handleYardJobCancelJob = (data: unknown) => {
+      const items = normalizeToArray(data);
+      const truthy = filterTruthy(items);
+
+      const idsToRemove = extractIdsSet(truthy);
+      setRowData((prevRowData) =>
+        prevRowData.filter((row) => !idsToRemove.has(row.id))
+      );
+
+      try {
+        const cntrNos = resolveContainerNumbers(truthy, rowData);
+        showSuccess(formatCancelMessage(cntrNos, idsToRemove));
+      } catch (err) {
+        console.error("Notification error for COMPLETE_YARDJOB", err);
+      }
+    };
 
     socket.on("INSERT_YARDJOB", handleYardJobUpdate);
     socket.on("COMPLETE_YARDJOB", handleYardJobComleteUpdate);
+    socket.on("CANCEL_YARDJOB", handleYardJobCancelJob);
     return () => {
       socket.off("INSERT_YARDJOB", handleYardJobUpdate);
       socket.off("COMPLETE_YARDJOB", handleYardJobComleteUpdate);
+      socket.off("CANCEL_YARDJOB", handleYardJobCancelJob);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket, socket?.connected, rowData, setRowData]);

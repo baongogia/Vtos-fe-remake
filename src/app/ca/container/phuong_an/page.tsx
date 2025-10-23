@@ -52,7 +52,8 @@ function InfoMethod() {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
   // Search function
-  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
   useEffect(() => {
     setRowData((prevRowData) =>
@@ -117,7 +118,9 @@ function InfoMethod() {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+        if (
+          !validateField(label, data[field], true, field, "string", itemId, mes)
+        ) {
           isValid = false;
         }
       });
@@ -148,7 +151,7 @@ function InfoMethod() {
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
-      rowData.forEach(row => {
+      rowData.forEach((row) => {
         validateRowData(row);
       });
     }
@@ -161,7 +164,15 @@ function InfoMethod() {
       const id = event.data.id; // Lấy id của dòng
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field; // Tên trường
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;
@@ -497,9 +508,7 @@ function InfoMethod() {
               await addMethodDelivery(row);
             })
           );
-          showSuccess(
-            mes("success.rowsAdded", { count: newRows.length })
-          );
+          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
         }
 
         // Xử lý cập nhật các hàng đã có
@@ -643,7 +652,7 @@ function InfoMethod() {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               onSelectionChanged={onSelectionChanged}
-              maxRowsVisible={10}
+              maxRowsVisible={12}
               columnFlex={0}
               showSearch={true}
               inputSearchProps={{

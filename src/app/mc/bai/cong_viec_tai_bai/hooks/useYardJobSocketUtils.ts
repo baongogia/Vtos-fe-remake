@@ -68,3 +68,19 @@ export const formatCompleteMessage = (
   }
   return `Đã hoàn tất ${removedCount} công việc bãi`;
 };
+
+export const formatCancelMessage = (
+  cntrNos: string[],
+  idsToRemove: Set<unknown>
+): string => {
+  if (cntrNos.length === 1) return `Đã hủy công việc container: ${cntrNos[0]}`;
+  if (cntrNos.length > 1)
+    return `Đã hủy công việc các container: ${cntrNos.join(", ")}`;
+
+  const removedCount = idsToRemove.size;
+  if (removedCount === 1) {
+    const first = Array.from(idsToRemove)[0];
+    return `Đã hủy công việc container: ${first}`;
+  }
+  return `Đã hủy công việc ${removedCount} công việc bãi`;
+};

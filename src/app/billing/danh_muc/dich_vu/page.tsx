@@ -639,9 +639,9 @@ const Service: React.FC = () => {
               onSelectionChanged={onSelectionChanged}
               onFillChanges={fillChangesHandler}
               gridRef={gridRef}
-              maxRowsVisible={8}
+              maxRowsVisible={15}
               columnFlex={1}
-              pagination={true}
+              // pagination={true}
               inputSearchProps={{
                 id: "filter-text-box",
                 placeholder: mes("search"),

@@ -117,7 +117,7 @@ export function useInfiniteScroll<T, BroadcastMessage = any>(
         loadMore(searchTerm);
       }
     }
-  }, [broadcastChannel?.message, loadMore, offsetRef, resetData]);
+  }, [broadcastChannel, loadMore, offsetRef, resetData]);
 
   return { handleScroll, loadMore };
 }

@@ -270,6 +270,12 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: om("reconcile"),
       },
       {
+        menu: "/om/hang_xuat/xuat_sa_lan",
+        moduleName: t("operationManagement"),
+        category: om("title_group_2"),
+        subCategoryName: om("Exportbarges"),
+      },
+      {
         menu: "/om/hang_xuat/chuyen_tau",
         moduleName: t("operationManagement"),
         category: om("title_group_2"),

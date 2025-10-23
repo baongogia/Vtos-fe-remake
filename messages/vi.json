@@ -303,7 +303,8 @@
     "reefer_monitor_history": "Lịch sử giám sát container lạnh",
     "reefer_electricity_usage_hours": "Số giờ sử dụng điện của container lạnh",
     "report_electrical_refrigeration": "Kết toán sản lượng điện lạnh",
-    "report_on_reefer_container": "Sản lượng cắm rút container lạnh"
+    "report_on_reefer_container": "Sản lượng cắm rút container lạnh",
+    "Exportbarges": "Xuất sà lan"
   },
   "CommodityType": {
     "search": "Tìm kiếm...",
@@ -546,7 +547,10 @@
     "finalLoadList": "Danh sách tải cuối cùng",
     "totalcont": "Tổng số container",
     "totalteu": "Tổng số TEU",
-    "totalweight": "Tổng lượng tải trọng"
+    "totalweight": "Tổng lượng tải trọng",
+    "containerInYard": "Container trên bãi",
+    "Reconcile": "Đối chiếu",
+    "summary": "Thống kê"
   },
   "TemporaryLoadList": {
     "size": "Kích cỡ nội bộ",

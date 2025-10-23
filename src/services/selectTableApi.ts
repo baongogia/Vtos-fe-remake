@@ -288,10 +288,7 @@ export const getDropdownShipper = (
   quickSearch?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-
-  // Use the quickSearch parameter if provided, otherwise use empty string
   const searchParam = quickSearch ? `&quickSearch=${quickSearch}` : "";
-
   return api.get(`/v1/om/dropdown-shipper${queryString}${searchParam}`);
 };
 

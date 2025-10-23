@@ -8,7 +8,7 @@ export interface dtoShipSchedule {
   shipYear?: string | null;
   shipName?: string | null;
   shipVoy?: string | null;
-  shipKey?: string | null;
+  shipKey: string;
   shipArrStatus?: string | null;
   oprCD?: string | null;
   berthNo?: string | null;
@@ -63,5 +63,5 @@ export interface dtoShipSchedule {
   gpcm?: string | null;
   fromGpcm?: string | null;
   toGpcm?: string | null;
-  iMaxTEU?: number; 
+  iMaxTEU?: number;
 }
