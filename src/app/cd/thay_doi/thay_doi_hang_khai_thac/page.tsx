@@ -353,6 +353,9 @@ function OperatorChange() {
               showActionButtons={true}
               actionButtonsProps={{
                 onSave: onSave,
+                hideAdd: true,
+                hideDelete: true,
+                hideDivider: true,
                 // onDelete: deleteRow,
                 // onModalOk: handleModalOk,
                 // rowSelected,

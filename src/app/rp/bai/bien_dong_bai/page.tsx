@@ -23,6 +23,7 @@ import CcargoTypeSelect from "@/components/basicUI/CapiSelect/CargoTypeSelect";
 import CLFSelect from "@/components/basicUI/CapiSelect/LocalForeignSelect";
 import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
 import { getDeliveryMethod } from "@/services/ca/api";
+import CFESelect from "@/components/basicUI/CapiSelect/FullEmptySelect";
 
 interface SizeCheckboxes {
   all: boolean;
@@ -391,8 +392,8 @@ function YardFluctuationReport() {
                     label={t("status")}
                     options={[
                       { label: "*", value: null },
-                      { label: t("inYard"), value: "In Yard" },
-                      { label: t("delivery"), value: "Delivery" },
+                      { label: "In Yard", value: "In Yard" },
+                      { label: "Delivery", value: "Delivery" },
                     ]}
                   />
                 </Form.Item>
@@ -404,15 +405,10 @@ function YardFluctuationReport() {
               </Col>
               <Col span={12} className="filter-field">
                 <Form.Item name="status" style={{ margin: 0 }}>
-                  <Cselect
+                  <CFESelect
                     className="full"
                     label={t("F/E")}
                     allowClear
-                    options={[
-                      { label: "*", value: "" },
-                      { label: t("full"), value: "F" },
-                      { label: t("empty"), value: "E" },
-                    ]}
                   />
                 </Form.Item>
               </Col>
