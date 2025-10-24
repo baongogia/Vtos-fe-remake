@@ -34,13 +34,12 @@ const fullData = {
   totalWeight: 18500,
 };
 
-function Filter({ selectOption, shipData }: FilterProps) {
-  const [form] = Form.useForm();
+function Filter({ selectOption, shipData, onFilter }: FilterProps) {
+  const [form] = Form.useForm<FormValues>();
   const { oprOptions, loading } = useSelectOpr(shipData?.shipKey ?? null);
-  console.log("oprOptions", oprOptions);
 
   const onFinish = (values: FormValues) => {
-    console.log("values", values);
+    onFilter?.(values);
   };
   useEffect(() => {
     form.resetFields();
@@ -55,6 +54,7 @@ function Filter({ selectOption, shipData }: FilterProps) {
               <Cselect
                 label="Kích cỡ"
                 mode="multiple"
+                allowClear
                 options={localSizeOption}
               />
             </Form.Item>
@@ -64,6 +64,7 @@ function Filter({ selectOption, shipData }: FilterProps) {
               <Cselect
                 label="Loại hàng"
                 mode="multiple"
+                allowClear
                 options={selectOption.cargoOptions}
               />
             </Form.Item>
@@ -73,6 +74,7 @@ function Filter({ selectOption, shipData }: FilterProps) {
               <Cselect
                 label="Block"
                 mode="multiple"
+                allowClear
                 options={selectOption.blockOptions}
               />
             </Form.Item>
@@ -82,19 +84,21 @@ function Filter({ selectOption, shipData }: FilterProps) {
               <Cselect
                 label="Area"
                 mode="multiple"
+                allowClear
                 options={selectOption.areaOptions}
               />
             </Form.Item>
           </Col>
           <Col span={6}>
             <Form.Item name="method" style={{ margin: 0 }}>
-              <Cselect label="Phương án" options={methodOpiton} />
+              <Cselect label="Phương án" allowClear options={methodOpiton} />
             </Form.Item>
           </Col>
           <Col span={6}>
             <Form.Item name="oprCd" style={{ margin: 0 }}>
               <Cselect
                 label="Hãng khai thác"
+                allowClear
                 options={oprOptions || []}
                 loading={loading}
               />
@@ -102,25 +106,26 @@ function Filter({ selectOption, shipData }: FilterProps) {
           </Col>
           <Col span={6}>
             <Form.Item name="brage" style={{ margin: 0 }}>
-              <Cselect label="Sà lan" options={[]} />
+              <Cselect label="Sà lan" options={[]} allowClear />
             </Form.Item>
           </Col>
           <Col span={6}>
             <Form.Item name="isLocal" style={{ margin: 0 }}>
               <Cselect
                 label="Hàng nội/ngoại"
+                allowClear
                 options={hangNoiNgoaiAllOptions}
               />
             </Form.Item>
           </Col>
           <Col span={6}>
             <Form.Item name="tlhq" style={{ margin: 0 }}>
-              <Cselect label="TLHQ" options={tlhqOption} />
+              <Cselect label="TLHQ" options={tlhqOption} allowClear />
             </Form.Item>
           </Col>
           <Col span={4}>
             <Form.Item name="status" style={{ margin: 0 }}>
-              <Cselect label="Trạng thái" options={statusOption} />
+              <Cselect label="Trạng thái" options={statusOption} allowClear />
             </Form.Item>
           </Col>
           <Col span={4}>

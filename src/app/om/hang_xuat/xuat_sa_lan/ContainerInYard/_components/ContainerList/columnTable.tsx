@@ -18,12 +18,12 @@ export function getTableContainerInYardColumns() {
     {
       headerName: "Số công văn",
       field: "soCongVan",
-      filter: false,
+      filter: true,
     },
     {
       headerName: "Số CV nội bộ",
       field: "soCongVanNoiBo",
-      filter: false,
+      filter: true,
     },
     {
       headerName: "Số Container",
@@ -95,7 +95,7 @@ export function getTableContainerInYardColumns() {
     {
       headerName: "Transit CD",
       field: "transistCD",
-      filter: false,
+      filter: true,
     },
     {
       headerName: "Chủ hàng",
