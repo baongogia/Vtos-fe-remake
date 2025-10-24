@@ -712,6 +712,12 @@ export const getBaoCaoSanLuongXepDoContTheoSaLanAll = (
   cbQuy: string
 ) => {
   let url = `/v1/report/san-luong-xep-do-cont-theo-salan?`;
+  if (fromDate) {
+    url += `fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
   if (operationCode) {
     url += `&operationCode=${operationCode}`;
   }
@@ -741,12 +747,6 @@ export const getBaoCaoSanLuongXepDoContTheoSaLanAll = (
   }
   if (rdOin) {
     url += `&rdOin=${rdOin}`;
-  }
-  if (fromDate) {
-    url += `&fromDate=${fromDate}`;
-  }
-  if (toDate) {
-    url += `&toDate=${toDate}`;
   }
   if (cbQuy) {
     url += `&cbQuy=${cbQuy}`;

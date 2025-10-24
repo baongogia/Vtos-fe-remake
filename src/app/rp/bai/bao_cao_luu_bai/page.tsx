@@ -112,7 +112,6 @@ function YardStorageReport() {
         showSuccess(mes("successs"));
       }
 
-      console.log("fullData", res.data.sumCont);
     } catch (error: any) {
       showError(error.response.data);
     }
@@ -411,6 +410,7 @@ function YardStorageReport() {
                         label: "Truck",
                       },
                     ]}
+                    allowClear
                   />
                 </Form.Item>
               </Col>
@@ -447,10 +447,6 @@ function YardStorageReport() {
                     }}
                     options={[
                       {
-                        value: null,
-                        label: "*",
-                      },
-                      {
                         value: "20",
                         label: "20",
                       },
@@ -463,6 +459,7 @@ function YardStorageReport() {
                         label: "45",
                       },
                     ]}
+                    allowClear
                   />
                 </Form.Item>
               </Col>
@@ -517,7 +514,7 @@ function YardStorageReport() {
                       }}
                       className="radio-label-item"
                     >
-                      <Radio value={null} style={{ width: "100%" }}>{"*"}</Radio>
+                      <Radio value={undefined} style={{ width: "100%" }}>{"*"}</Radio>
                       <Radio value="L" style={{ width: "100%" }}>{t("domestic")}</Radio>
                       <Radio value="F" style={{ width: "100%" }}>{t("foreign")}</Radio>
                     </Radio.Group>
@@ -537,7 +534,7 @@ function YardStorageReport() {
                       }}
                       className="radio-label-item"
                     >
-                      <Radio value={null} style={{ width: "100%" }}>{"*"}</Radio>
+                      <Radio value={undefined} style={{ width: "100%" }}>{"*"}</Radio>
                       <Radio value="F" style={{ width: "100%" }}>F</Radio>
                       <Radio value="E" style={{ width: "100%" }}>E</Radio>
                     </Radio.Group>

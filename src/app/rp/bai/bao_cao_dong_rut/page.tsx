@@ -363,6 +363,7 @@ function StuffingUnstuffingReport() {
                     className="full"
                     label={t("option")}
                     options={deliveryModeOptions}
+                    allowClear
                   >
                   </Cselect>
                 </Form.Item>
@@ -373,6 +374,7 @@ function StuffingUnstuffingReport() {
                     className="full"
                     label={t("method")}
                     options={deliveryMethodOptions}
+                    allowClear
                   ></Cselect>
                 </Form.Item>
               </Col>
