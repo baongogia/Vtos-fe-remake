@@ -1958,3 +1958,46 @@ export const getStuffingUnstuffingReport = (
   }
   return api.get(url);
 };
+
+// Kết toán xếp dỡ cont
+export const getKetToanXepDo = (
+  shipKey?: string,
+  listOperationCode?: string,
+  classCntr?: string,
+  listTerm1?: string,
+  listTerm2?: string,
+  cjModeCode1?: string,
+  cjModeCode2?: string,
+  jobTypeRF?: string,
+  fe?: string
+) => {
+  let url = `/v1/report/ket-toan-xep-do-container?`;
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (listOperationCode) {
+    url += `&listOperationCode=${listOperationCode}`;
+  }
+  if (classCntr) {
+    url += `&class=${classCntr}`;
+  }
+  if (listTerm1) {
+    url += `&listTerm1=${listTerm1}`;
+  }
+  if (listTerm2) {
+    url += `&listTerm2=${listTerm2}`;
+  }
+  if (cjModeCode1) {
+    url += `&cjModeCode1=${cjModeCode1}`;
+  }
+  if (cjModeCode2) {
+    url += `&cjModeCode2=${cjModeCode2}`;
+  }
+  if (jobTypeRF) {
+    url += `&jobTypeRF=${jobTypeRF}`;
+  }
+  if (fe) {
+    url += `&fe=${fe}`;
+  }
+  return api.get(url);
+};

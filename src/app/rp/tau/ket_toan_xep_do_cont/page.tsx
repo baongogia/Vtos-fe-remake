@@ -7,7 +7,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import InputShip from "@/components/chooseShip";
 import "./index.scss";
 import CdatePicker from "@/components/basicUI/CdatePicker";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AgGridReact } from "@ag-grid-community/react";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import CPodSelect from "@/components/basicUI/CapiSelect/PodSelect";
@@ -16,11 +16,64 @@ import CTextAreaLabel from "@/components/basicUI/CTextArea";
 import { IoPrint } from "react-icons/io5";
 import CSolutionSelect from "@/components/basicUI/CapiSelect/SolutionSelect";
 import CjobTypeSelect from "@/components/basicUI/CapiSelect/JobTypeSelect";
+import { getKetToanXepDo } from "@/services/rp/api";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 function ContainerLoadingUnloadingReconciliation() {
   const t = useTranslations("ContainerLoadingUnloadingReconciliation");
+    const mes = useTranslations("HandleNotion");
   const [isClient, setIsClient] = useState(false);
   const gridRef = useRef<AgGridReact>(null);
+  const [form] = Form.useForm();
+
+  const fetchData = useCallback(
+    async (
+      shipKey?: string,
+      listOperationCode?: string,
+      classCntr?: string,
+      listTerm1?: string,
+      listTerm2?: string,
+      cjModeCode1?: string,
+      cjModeCode2?: string,
+      jobTypeRF?: string,
+      fe?: string
+    ) => {
+      try {
+        const response = await getKetToanXepDo(
+          shipKey,
+          listOperationCode,
+          classCntr,
+          listTerm1,
+          listTerm2,
+          cjModeCode1,
+          cjModeCode2,
+          jobTypeRF,
+          fe
+        );
+        const allData = response.data;
+        if (allData.length === 0) {
+          showWarning(mes("nofind"));
+        } else {
+          showSuccess(mes("successs"));
+        }
+      } catch (error: any) {
+        showError(error?.message);
+      }
+    },
+    [mes]
+  );
+
+  const onFinish = async (values: any) => {
+    const { shipKey, contClass, operationCode, status } = values;
+    fetchData(shipKey, contClass, operationCode, status);
+  };
+
+
+  const handleSelectedShip = (ship: any) => {
+    form.setFieldsValue({
+      shipKey: ship.shipKey,
+    });
+  };
 
   useEffect(() => {
     if (gridRef.current) {
@@ -43,7 +96,7 @@ function ContainerLoadingUnloadingReconciliation() {
           layoutType={3}
           content1={
             <div style={{ width: "100%" }}>
-              <Form>
+              <Form form={form} onFinish={onFinish}>
                 <div style={{ marginBottom: "-1px" }} className="">
                   <div
                     style={{
@@ -54,7 +107,7 @@ function ContainerLoadingUnloadingReconciliation() {
                   >
                     <Col span={6}>
                       <Form.Item name="statusSelected">
-                        <InputShip />
+                        <InputShip onSelectShip={handleSelectedShip} />
                       </Form.Item>
                     </Col>
                     <Col>

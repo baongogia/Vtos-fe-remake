@@ -1,0 +1,28 @@
+.dangerContainerHandoverRecord_area-ct2 {
+    position: relative;
+    height: 100%;
+}
+
+@media screen and (max-width: 1325px) {
+  .dangerContainerHandoverRecord_area-ct2 {
+    padding-top: 50px;
+
+    .cont-report {
+      position: absolute;
+      top: 0px;
+      right: 0px;
+    }
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .dangerContainerHandoverRecord_area-ct2 {
+    padding-top: 134px;
+
+    .cont-report {
+      position: absolute;
+      top: 0px;
+      right: 0px;
+    }
+  }
+}
