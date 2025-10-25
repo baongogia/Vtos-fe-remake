@@ -6,14 +6,16 @@ import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
+import ContReport from "@/components/report/ContReport";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getHandoverRecordDangerousContainer } from "@/services/rp/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Button, Col, Form, Row } from "antd";
+import { Button, Col, Form } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import "./index.scss";
 
 interface DangerousContainer {
   oprCD: string;
@@ -47,24 +49,24 @@ function DangerousGoodsContainerHandoverRecord() {
 
   const columnDefs: ColDef[] = useMemo(
     () => [
-      { field: "oprCD", headerName: t("operatorCode") },
-      { field: "cntrNo", headerName: t("containerNumber"), cellEditorParams: { maxLength: 11 } },
-      { field: "localSize", headerName: t("localSize") },
-      { field: "isoSize", headerName: t("isoSize") },
-      { field: "status", headerName: t("status") },
-      { field: "cargoType", headerName: t("cargoType") },
-      { field: "weight", headerName: t("weight") },
-      { field: "sealNo", headerName: t("sealNumber") },
-      { field: "sealNo1", headerName: t("sealNumber1") },
-      { field: "sealNo2", headerName: t("sealNumber2") },
-      { field: "class", headerName: t("class") },
-      { field: "unno", headerName: t("unno") },
-      { field: "pod", headerName: t("portOfDestination") },
-      { field: "yardPosition", headerName: t("yardPosition") },
-      { field: "shipPosition", headerName: t("shipPosition") },
-      { field: "fDate", headerName: t("finishDate") },
-      { field: "cargo", headerName: t("cargo") },
-      { field: "note", headerName: t("note") },
+      { field: "oprCD", headerName: t("operatorCode"), editable: false },
+      { field: "cntrNo", headerName: t("containerNumber"), cellEditorParams: { maxLength: 11 }, editable: false },
+      { field: "localSize", headerName: t("localSize"), editable: false },
+      { field: "isoSize", headerName: t("isoSize"), editable: false },
+      { field: "status", headerName: t("status"), editable: false },
+      { field: "cargoType", headerName: t("cargoType"), editable: false },
+      { field: "weight", headerName: t("weight"), editable: false },
+      { field: "sealNo", headerName: t("sealNumber"), editable: false },
+      { field: "sealNo1", headerName: t("sealNumber1"), editable: false },
+      { field: "sealNo2", headerName: t("sealNumber2"), editable: false },
+      { field: "class", headerName: t("class"), editable: false },
+      { field: "unno", headerName: t("unno"), editable: false },
+      { field: "pod", headerName: t("portOfDestination"), editable: false },
+      { field: "yardPosition", headerName: t("yardPosition"), editable: false },
+      { field: "shipPosition", headerName: t("shipPosition"), editable: false },
+      { field: "fDate", headerName: t("finishDate"), editable: false },
+      { field: "cargo", headerName: t("cargo"), editable: false },
+      { field: "note", headerName: t("note"), editable: false },
     ],
     [t]
   );
@@ -132,23 +134,18 @@ function DangerousGoodsContainerHandoverRecord() {
 
   return (
     <LayoutContent
-      layoutType={9}
+      layoutType={3}
       content1={
-        <>
+        <div className="dangerContainerHandoverRecord_area-ct1">
           <Form form={form} onFinish={onFinish}>
-            <Row
-              gutter={12}
-              style={{
-                display: "flex",
-                alignItems: "center",
-              }}
-            >
-              <Col className="gutter-row" span={6}>
+            <div style={{ display: "flex", alignItems: "center", width: "100%", gap: 12 }}>
+
+              <Col className="gutter-row" style={{ width: "100%" }}>
                 <Form.Item name={"shipKey"} style={{ marginBottom: 0 }}>
                   <InputShip onSelectShip={handleSelectedShip} />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={6}>
+              <Col className="gutter-row" style={{ width: "100%" }}>
                 <Form.Item name={"status"} style={{ marginBottom: 0 }}>
                   <CFESelect
                     label={t("status")}
@@ -159,7 +156,7 @@ function DangerousGoodsContainerHandoverRecord() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={5}>
+              <Col className="gutter-row" style={{ width: "100%" }}>
                 <Form.Item name={"contClass"} style={{ marginBottom: 0 }}>
                   <CntrClassSelect
                     label={t("class")}
@@ -170,7 +167,7 @@ function DangerousGoodsContainerHandoverRecord() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={5}>
+              <Col className="gutter-row" style={{ width: "100%" }}>
                 <Form.Item name={"operationCode"} style={{ marginBottom: 0 }}>
                   <CoperatorSelect
                     label={t("operatorCode")}
@@ -178,37 +175,41 @@ function DangerousGoodsContainerHandoverRecord() {
                       width: "100%",
                       height: "36px",
                     }}
+                    isOpr
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={2}>
+              <Col>
                 <Button
                   className="btn-query"
                   type="default"
                   htmlType="submit"
                   style={{
-                    padding: "18px",
+                    padding: "17px",
                     border: "1px solid #EFB008",
                     borderRadius: "4px",
-                    width: "100%",
                     fontWeight: "bold",
                     backgroundColor: "white",
+                    textAlign: "center",
                     color: "#EFB008",
                     whiteSpace: "nowrap",
                     flexShrink: 0,
+                    marginLeft: "0px !important"
                   }}
                 >
                   <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
                 </Button>
               </Col>
-            </Row>
+            </div>
           </Form>
-        </>
+        </div>
       }
       content2={
-        <>
-          <div style={{ marginBottom: "12px" }}>
-          </div>
+        <div className="dangerContainerHandoverRecord_area-ct2">
+          <ContReport
+            fullData={fullData}
+            hiddenItems={["20r", "40r", "45r"]}
+          />
           <AgGridComponent
             rowData={rowData}
             columnDefs={columnDefs}
@@ -222,152 +223,6 @@ function DangerousGoodsContainerHandoverRecord() {
               onInput: onFilterTextBoxChanged,
             }}
           />
-        </>
-      }
-      content3={
-        <div
-          style={{ display: "flex", flexDirection: "column", gap: "24px" }}
-          className=""
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: "16px",
-            }}>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20F:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum20f" initialValue={0} noStyle>
-                      <span>{fullData?.sum20f ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>20E:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum20e" initialValue={0} noStyle>
-                      <span>{fullData?.sum20e ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40F:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum40f" initialValue={0} noStyle>
-                      <span>{fullData?.sum40f ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>40E:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum40e" initialValue={0} noStyle>
-                      <span>{fullData?.sum40e ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>45F:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum45f" initialValue={0} noStyle>
-                      <span>{fullData?.sum45f ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>45E:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="sum45e" initialValue={0} noStyle>
-                      <span>{fullData?.sum45e ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "16px",
-              }}>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalcont")}:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="totalContainers" initialValue={0} noStyle>
-                      <span>{fullData?.totalContainers ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-              <div style={{ display: "flex", gap: "12px" }}>
-                <span><b>{t("totalteu")}:</b></span>
-                <span>
-                  <b>
-                    <Form.Item name="totalTeu" initialValue={0} noStyle>
-                      <span>{fullData?.totalTeu ?? 1}</span>
-                    </Form.Item>
-                  </b>
-                </span>
-              </div>
-            </div>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: "2px",
-            }}
-            className=""
-          >
-            <div style={{ display: "flex", gap: "12px" }}>
-              <span><b>{t("totalweight")}:</b></span>
-              <span>
-                <b>
-                  <Form.Item name="totalWeight" initialValue={0} noStyle>
-                    <span>{fullData?.totalWeight ?? 1}</span>
-                  </Form.Item>
-                </b>
-              </span>
-            </div>
-          </div>
         </div>
       }
     />
