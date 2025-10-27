@@ -23,7 +23,7 @@ import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form } from "antd";
+import { Button, Col, Form, Row } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { useTranslations } from "next-intl";
@@ -454,186 +454,174 @@ const YardOperationChange: React.FC = () => {
   }
 
   return (
-    <div style={{ width: "100%", height: "100%" }}>
-      {/* Content */}
-      <LayoutContent
-        layoutType={3}
-        content1={
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "12px",
-            }}
-          >
-            <Form
-              form={form}
-              onFinish={onFinish}
-              className="from-quey"
-              layout="vertical"
-            >
-              {/* Input */}
-              <div style={{ width: "100%", display: "flex", gap: "12px" }}>
-                <Col className="gutter-row" style={{ width: "21%" }}>
-                  <Form.Item name="shipKey" style={{ margin: 0 }}>
-                    <InputShip onSelectShip={handleSelectShip} />
-                  </Form.Item>
-                </Col>
+    <LayoutContent
+      layoutType={3}
+      content1={
+        <Form
+          form={form}
+          style={{ height: 36 }}
+          onFinish={onFinish}
+          className="from-quey"
+        >
+          <Row gutter={12}>
+            <Col span={4}>
+              <Form.Item name="shipKey" style={{ margin: 0 }}>
+                <InputShip onSelectShip={handleSelectShip} />
+              </Form.Item>
+            </Col>
 
-                <Col className="gutter-row" style={{ width: "11%" }}>
-                  <Form.Item name="roiCauRaPhao" valuePropName="checked">
-                    <CcheckBox
-                      checked={outGateDate.createdAt}
-                      onChange={() => handleDateChange("createdAt")}
-                    >
-                      {t("outGateDate")}
-                    </CcheckBox>
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" style={{ width: "21%" }}>
-                  <Form.Item
-                    name="date"
-                    style={{ margin: 0 }}
-                    initialValue={[
-                      dayjs().startOf("day"), // Giá trị mặc định: 00:00 ngày hiện tại
-                      dayjs().endOf("day"), // Giá trị mặc định: 23:59 ngày hiện tại
-                    ]}
-                  >
-                    <CRangePicker
-                      // label={t("fromDate")}
-                      label={[t("fromDate"), t("toDate")]}
-                      placeholder={["", ""]}
-                      style={{ width: "100%", height: "36px" }}
-                      disabled={!outGateDate.createdAt} // Disable nếu không check
-                      onChange={(dates) => {
-                        if (dates && dates[0] && dates[1]) {
-                          // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                          const fromDate = dates[0].toISOString();
-                          const toDate = dates[1].toISOString();
-                          form.setFieldsValue({
-                            fromDate,
-                            toDate,
-                          });
-                        } else {
-                          form.setFieldsValue({
-                            fromDate: undefined,
-                            toDate: undefined,
-                          });
-                        }
-                      }}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" style={{ width: "21%" }}>
-                  <Form.Item name="cntrNo" style={{ margin: 0 }}>
-                    <CInputLabel label={t("contnumber")} />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" style={{ width: "21%" }}>
-                  <Form.Item name="gateJob" style={{ margin: 0 }}>
-                    <CjobTypeSelect
-                      style={{ width: "100%", height: "36px" }}
-                      label={`${t("job")}`}
-                      isNameGate
-                    />
-                  </Form.Item>
-                </Col>
-                <Col className="gutter-row" style={{ width: "8%" }}>
-                  <Button
-                    htmlType="submit"
-                    className="btn-query"
-                    style={{
-                      padding: "17px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      textAlign: "center",
-                      color: "#EFB008",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                      width: "100%",
-                    }}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                  </Button>
-                </Col>
-                <Col
-                  className="gutter-row"
-                  span={4}
-                  style={{ display: "flex", height: "36px" }}
+            <Col span={2}>
+              <Form.Item name="roiCauRaPhao" valuePropName="checked">
+                <CcheckBox
+                  checked={outGateDate.createdAt}
+                  onChange={() => handleDateChange("createdAt")}
                 >
-                  <Cbutton
-                    origin={{
-                      bgcolor: "#FFF",
-                      color: "#5DC9EF",
-                      hoverBgColor: "#5DC9EF",
-                      hoverColor: "#fff",
-                      border: "1px solid gray",
-                    }}
-                    onClick={toggleModal}
-                  >
-                    {t("searchCont")}
-                  </Cbutton>
-                  <SearchContainer
-                    isOpen={isSearchContainerOpen}
-                    onClose={() => setIsSearchContainerOpen(false)}
-                    onSubmit={(data) => {
-                      setCntrNo(data);
-                      setIsSearchContainerOpen(false);
-                      form.submit();
-                    }}
-                  />
-                  <span
-                    style={{
-                      paddingTop: "7px",
-                      paddingLeft: "4px",
-                      paddingRight: "12px",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                  >
-                    ({cntrNo.length} cont)
-                  </span>
-                </Col>
+                  {t("outGateDate")}
+                </CcheckBox>
+              </Form.Item>
+            </Col>
+            <Col span={4}>
+              <Form.Item
+                name="date"
+                style={{ margin: 0 }}
+                initialValue={[
+                  dayjs().startOf("day"), // Giá trị mặc định: 00:00 ngày hiện tại
+                  dayjs().endOf("day"), // Giá trị mặc định: 23:59 ngày hiện tại
+                ]}
+              >
+                <CRangePicker
+                  // label={t("fromDate")}
+                  label={[t("fromDate"), t("toDate")]}
+                  placeholder={["", ""]}
+                  style={{ width: "100%", height: "36px" }}
+                  disabled={!outGateDate.createdAt} // Disable nếu không check
+                  onChange={(dates) => {
+                    if (dates && dates[0] && dates[1]) {
+                      // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                      const fromDate = dates[0].toISOString();
+                      const toDate = dates[1].toISOString();
+                      form.setFieldsValue({
+                        fromDate,
+                        toDate,
+                      });
+                    } else {
+                      form.setFieldsValue({
+                        fromDate: undefined,
+                        toDate: undefined,
+                      });
+                    }
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={4}>
+              <Form.Item name="cntrNo" style={{ margin: 0 }}>
+                <CInputLabel label={t("contnumber")} />
+              </Form.Item>
+            </Col>
+            <Col span={4}>
+              <Form.Item name="gateJob" style={{ margin: 0 }}>
+                <CjobTypeSelect
+                  style={{ width: "100%", height: "36px" }}
+                  label={`${t("job")}`}
+                  isNameGate
+                />
+              </Form.Item>
+            </Col>
+
+            <Col span={3}>
+              <Cbutton
+                origin={{
+                  bgcolor: "#FFF",
+                  color: "#5DC9EF",
+                  hoverBgColor: "#5DC9EF",
+                  hoverColor: "#fff",
+                  border: "1px solid gray",
+                }}
+                style={{ height: "36px" }}
+                onClick={toggleModal}
+              >
+                {t("searchCont")}
+              </Cbutton>
+              <SearchContainer
+                isOpen={isSearchContainerOpen}
+                onClose={() => setIsSearchContainerOpen(false)}
+                onSubmit={(data) => {
+                  setCntrNo(data);
+                  setIsSearchContainerOpen(false);
+                  form.submit();
+                }}
+              />
+              <span
+                style={{
+                  paddingTop: "7px",
+                  paddingLeft: "4px",
+                  paddingRight: "12px",
+                  borderRadius: "4px",
+                  fontWeight: "bold",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
+                }}
+              >
+                ({cntrNo.length} cont)
+              </span>
+            </Col>
+
+            <Col span={3}>
+              <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                <Button
+                  htmlType="submit"
+                  className="btn-query"
+                  style={{
+                    padding: "17px",
+                    border: "1px solid #EFB008",
+                    borderRadius: "4px",
+                    fontWeight: "bold",
+                    backgroundColor: "white",
+                    textAlign: "center",
+                    color: "#EFB008",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                </Button>
               </div>
-            </Form>
-          </div>
-        }
-        content2={
-          <>
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              onCellValueChanged={onCellValueChanged}
-              gridRef={gridRef}
-              maxRowsVisible={7}
-              columnFlex={0}
-              showSearch={true}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
-              }}
-              showActionButtons={true}
-              actionButtonsProps={{
-                onSave: onSave,
-                hideAdd: true,
-                hideDelete: true,
-                hideDivider: true,
-                // onDelete: deleteRow,
-                // onModalOk: handleModalOk,
-                // rowSelected,
-                showAddRowsModal: true,
-                modalInitialCount: 1,
-              }}
-            />
-          </>
-        }
-      />
-    </div>
+            </Col>
+          </Row>
+        </Form>
+      }
+      content2={
+        <>
+          <AgGridComponent
+            rowData={rowData}
+            columnDefs={columnDefs}
+            onCellValueChanged={onCellValueChanged}
+            gridRef={gridRef}
+            maxRowsVisible={7}
+            columnFlex={0}
+            showSearch={true}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: t("search"),
+              onInput: onFilterTextBoxChanged,
+            }}
+            showActionButtons={true}
+            actionButtonsProps={{
+              onSave: onSave,
+              hideAdd: true,
+              hideDelete: true,
+              hideDivider: true,
+              // onDelete: deleteRow,
+              // onModalOk: handleModalOk,
+              // rowSelected,
+              showAddRowsModal: true,
+              modalInitialCount: 1,
+            }}
+          />
+        </>
+      }
+    />
   );
 };
 

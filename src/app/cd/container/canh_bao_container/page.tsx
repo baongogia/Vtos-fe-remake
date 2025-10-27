@@ -17,7 +17,7 @@ import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Form } from "antd"; // Import Modal và InputNumber từ Ant Design
+import { Button, Form, Row, Col } from "antd"; // Import Modal và InputNumber từ Ant Design
 import { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
@@ -304,70 +304,69 @@ const ContainerAlert: React.FC = () => {
   }
 
   return (
-    <div className="containerAlert-container">
-      <LayoutContent
-        layoutType={3}
-        content1={
-          <Form
-            form={form}
-            onFinish={onFinish}
-            className="from-quey"
-            layout="vertical"
-          >
-            <div className="filter-container">
-              <div style={{ width: "6%", alignContent: "center" }}>
-                <CcheckBox
-                  className="checkDate"
-                  checked={createdAtCheck.createdAt}
-                  onChange={() => handleDateChange("createdAt")}
-                >
-                  {t("createDate")}
-                </CcheckBox>
-              </div>
-              <div style={{ width: "41%" }}>
-                <Form.Item name="filterDateRange" style={{ width: "100%" }}>
-                  <CRangePicker
-                    label={[t("fromDate"), t("toDate")]}
-                    placeholder={["", ""]}
-                    className="input-field"
-                    disabled={!createdAtCheck.createdAt} // Disable nếu không check
-                    onChange={(dates) => {
-                      if (dates && dates[0] && dates[1]) {
-                        // Lấy giá trị fromDate và toDate dưới dạng ISO string
-                        const fromDate = dates[0].toISOString();
-                        const toDate = dates[1].toISOString();
-                        // Cập nhật lại giá trị form với ngày đã chuyển đổi
-                        form.setFieldsValue({
-                          fromDate,
-                          toDate,
-                        });
-                      }
-                    }}
-                  />
-                </Form.Item>
-              </div>
-
-              <div style={{ width: "21%" }}>
-                <Form.Item name="cntrNo">
-                  <CInputLabel label={t("containerNo")} />
-                </Form.Item>
-              </div>
-              <div style={{ width: "21%" }}>
-                <Form.Item name="oprCD">
-                  <CoperatorSelect
-                    isOpr
-                    style={{ width: "100%", height: "36px" }}
-                    placeholder={`${t("operator")}`}
-                  />
-                </Form.Item>
-              </div>
-              <div>
+    <LayoutContent
+      layoutType={3}
+      content1={
+        <Form
+          form={form}
+          onFinish={onFinish}
+          className="from-quey"
+          layout="vertical"
+        >
+          <Row gutter={[12, 12]} align="middle" className="filter-container">
+            <Col span={2}>
+              <CcheckBox
+                className="checkDate"
+                checked={createdAtCheck.createdAt}
+                onChange={() => handleDateChange("createdAt")}
+              >
+                {t("createDate")}
+              </CcheckBox>
+            </Col>
+            <Col span={5}>
+              <Form.Item name="filterDateRange" style={{ margin: 0 }}>
+                <CRangePicker
+                  label={[t("fromDate"), t("toDate")]}
+                  placeholder={["", ""]}
+                  className="input-field"
+                  disabled={!createdAtCheck.createdAt} // Disable nếu không check
+                  onChange={(dates) => {
+                    if (dates && dates[0] && dates[1]) {
+                      // Lấy giá trị fromDate và toDate dưới dạng ISO string
+                      const fromDate = dates[0].toISOString();
+                      const toDate = dates[1].toISOString();
+                      // Cập nhật lại giá trị form với ngày đã chuyển đổi
+                      form.setFieldsValue({
+                        fromDate,
+                        toDate,
+                      });
+                    }
+                  }}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={5}>
+              <Form.Item name="cntrNo" style={{ margin: 0 }}>
+                <CInputLabel label={t("containerNo")} />
+              </Form.Item>
+            </Col>
+            <Col span={5}>
+              <Form.Item name="oprCD" style={{ margin: 0 }}>
+                <CoperatorSelect
+                  isOpr
+                  style={{ width: "100%", height: "36px" }}
+                  placeholder={`${t("operator")}`}
+                />
+              </Form.Item>
+            </Col>
+            <Col span={7}>
+              <div style={{ display: "flex", justifyContent: "flex-end" }}>
                 <Button
                   className="btn-query"
                   htmlType="submit"
                   style={{
-                    width: "100%",
                     padding: "17px",
+                    height: "36px",
                     border: "1px solid #EFB008",
                     borderRadius: "4px",
                     fontWeight: "bold",
@@ -380,38 +379,36 @@ const ContainerAlert: React.FC = () => {
                   <AiOutlineLoading3Quarters size={20} /> {t("query")}
                 </Button>
               </div>
-            </div>
-          </Form>
-        }
-        content2={
-          <>
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              onCellValueChanged={onCellValueChanged}
-              onSelectionChanged={onSelectionChanged}
-              gridRef={gridRef}
-              maxRowsVisible={12}
-              columnFlex={0}
-              showSearch={true}
-              inputSearchProps={{
-                id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
-              }}
-              showActionButtons={true}
-              actionButtonsProps={{
-                onDelete: deleteRow,
-                onSave: onSave,
-                rowSelected,
-                showAddRowsModal: false,
-                modalInitialCount: 1,
-              }}
-            />
-          </>
-        }
-      />
-    </div>
+            </Col>
+          </Row>
+        </Form>
+      }
+      content2={
+        <AgGridComponent
+          rowData={rowData}
+          columnDefs={columnDefs}
+          onCellValueChanged={onCellValueChanged}
+          onSelectionChanged={onSelectionChanged}
+          gridRef={gridRef}
+          maxRowsVisible={12}
+          columnFlex={1}
+          showSearch={true}
+          inputSearchProps={{
+            id: "filter-text-box",
+            placeholder: t("search"),
+            onInput: onFilterTextBoxChanged,
+          }}
+          showActionButtons={true}
+          actionButtonsProps={{
+            onDelete: deleteRow,
+            onSave: onSave,
+            rowSelected,
+            showAddRowsModal: false,
+            modalInitialCount: 1,
+          }}
+        />
+      }
+    />
   );
 };
 

@@ -266,7 +266,7 @@ function OperatorChange() {
             layout="vertical"
           >
             <Row gutter={12}>
-              <Col className="gutter-row" span={5}>
+              <Col className="gutter-row" span={4}>
                 <Form.Item name="oprCD" style={{ margin: 0 }}>
                   <CoperatorSelect
                     isOpr
@@ -275,7 +275,7 @@ function OperatorChange() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={5}>
+              <Col className="gutter-row" span={4}>
                 <Form.Item name="cntrClassCD" style={{ margin: 0 }}>
                   <CntrClassSelect
                     label={t("direction")}
@@ -283,12 +283,12 @@ function OperatorChange() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={5}>
+              <Col className="gutter-row" span={4}>
                 <Form.Item name="cntrNo" style={{ margin: 0 }}>
                   <CInputLabel label={t("inputContainer")} />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={5}>
+              <Col className="gutter-row" span={4}>
                 <Form.Item name="isoSztp" style={{ margin: 0 }}>
                   <Cselect
                     label={t("size")}
@@ -302,7 +302,7 @@ function OperatorChange() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={2}>
+              <Col className="gutter-row" span={4}>
                 <Form.Item name="status" style={{ margin: 0 }}>
                   <Cselect
                     label="F/E"
@@ -315,22 +315,24 @@ function OperatorChange() {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={2}>
-                <Button
-                  htmlType="submit"
-                  className="query-button"
-                  icon={<AiOutlineLoading3Quarters />}
-                  style={{
-                    padding: "18px",
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    color: "#EFB008",
-                  }}
-                >
-                  {t("query")}
-                </Button>
+              <Col className="gutter-row" span={4}>
+                <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                  <Button
+                    htmlType="submit"
+                    className="query-button"
+                    icon={<AiOutlineLoading3Quarters />}
+                    style={{
+                      padding: "18px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                    }}
+                  >
+                    {t("query")}
+                  </Button>
+                </div>
               </Col>
             </Row>
           </Form>

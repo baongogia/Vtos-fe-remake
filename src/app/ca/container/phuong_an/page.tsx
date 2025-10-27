@@ -102,6 +102,7 @@ function InfoMethod() {
 
   useEffect(() => {
     fetchDataCus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const validateRowData = useCallback(
     (data: dtoMethodDelivery): boolean => {
@@ -140,6 +141,7 @@ function InfoMethod() {
 
       return isValid;
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [t]
   );
   useEffect(() => {
@@ -155,6 +157,7 @@ function InfoMethod() {
         validateRowData(row);
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t, mes]);
 
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
@@ -221,6 +224,7 @@ function InfoMethod() {
         return updatedRows;
       });
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [rowData]
   );
 
@@ -548,6 +552,7 @@ function InfoMethod() {
     } else {
       showInfo(mes("info.noChanges"));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     editedRows,
     mes,
@@ -628,6 +633,7 @@ function InfoMethod() {
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowData, mes]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {

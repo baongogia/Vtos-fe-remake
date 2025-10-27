@@ -2760,7 +2760,8 @@
     "inspectionStatus": "Tình trạng giám định",
     "inspectionTime": "Thời gian giám định",
     "postRepairStatus": "Tình trạng sau sửa chữa",
-    "postRepairCompletionTime": "Thời gian hoàn tất sửa chữa"
+    "postRepairCompletionTime": "Thời gian hoàn tất sửa chữa",
+    "selectSize": "Chọn kích cỡ"
   },
   "EmptyManagement": {
     "add": "Thêm dòng mới",

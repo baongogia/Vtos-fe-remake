@@ -2,8 +2,8 @@
 "use client";
 import CcontConditionSelect from "@/components/basicUI/CapiSelect/ContConditionSelect";
 import CoperatorSelect from "@/components/basicUI/CapiSelect/OperatorSelect";
+import CSizeMultiSelect from "@/components/basicUI/CapiSelect/SizeMultiSelect";
 import Cbutton from "@/components/basicUI/Cbutton";
-import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import CRangePicker from "@/components/basicUI/CrangePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -16,8 +16,7 @@ import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Row } from "antd";
-import { CheckboxChangeEvent } from "antd/es/checkbox";
+import { Button, Col, Form, Row, Tooltip } from "antd";
 import dayjs, { Dayjs } from "dayjs";
 import { useTranslations } from "next-intl";
 import "./index.scss";
@@ -28,7 +27,10 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import {
+  AiOutlineLoading3Quarters,
+  AiOutlineCheckCircle,
+} from "react-icons/ai";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 
 interface FormValues {
@@ -39,6 +41,7 @@ interface FormValues {
   tinhTrangCont?: string;
   cntrNo?: string;
   oprCD?: string;
+  isoSztp?: string[];
 }
 
 const MscStatusManagement: React.FC = () => {
@@ -46,10 +49,6 @@ const MscStatusManagement: React.FC = () => {
   const t = useTranslations("MscStatusManagement");
   const [isClient, setIsClient] = useState(false);
   const [editedRows, setEditedRows] = useState<dtoMscStatus[]>([]);
-  const [checkedAll, setCheckedAll] = useState(false);
-  const [checked20, setChecked20] = useState(false);
-  const [checked40, setChecked40] = useState(false);
-  const [checked45, setChecked45] = useState(false);
   const [form] = Form.useForm();
   const [cntrNo, setCntrNo] = useState<string[]>([]);
   const [isSearchContainerOpen, setIsSearchContainerOpen] = useState(false);
@@ -138,28 +137,9 @@ const MscStatusManagement: React.FC = () => {
       values.ngayHoanTat,
       values.tinhTrangCont,
       values.cntrNo,
-      values.oprCD
+      values.oprCD,
+      values.isoSztp
     );
-  };
-
-  const handleAllChange = () => {
-    const newValue = !checkedAll;
-    setCheckedAll(newValue);
-    setChecked20(newValue);
-    setChecked40(newValue);
-    setChecked45(newValue);
-  };
-
-  const handleIndividualChange = (size: "20" | "40" | "45") => {
-    if (size === "20") setChecked20((prev) => !prev);
-    if (size === "40") setChecked40((prev) => !prev);
-    if (size === "45") setChecked45((prev) => !prev);
-    setCheckedAll(checked20 && checked40 && checked45);
-  };
-  const handlePostRepairChange = (e: CheckboxChangeEvent) => {
-    // setPostRepairChecked(true); // Toggle postRepair checkbox
-    setPostRepairChecked(e.target.checked);
-    form.setFieldsValue({ ngayHoanTat: e.target.checked });
   };
   const [rowData, setRowData] = useState<dtoMscStatus[]>([]);
   const gridRef = useRef<AgGridReact>(null);
@@ -305,7 +285,7 @@ const MscStatusManagement: React.FC = () => {
     } else {
       console.log("Error when updated.");
     }
-  }, [editedRows, t, changedValues, form, mes]);
+  }, [editedRows, t, changedValues, form, mes, fetchData]);
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -336,10 +316,7 @@ const MscStatusManagement: React.FC = () => {
       <LayoutContent
         layoutType={3}
         content1={
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "12px" }}
-            className=""
-          >
+          <div style={{ display: "flex", flexDirection: "column" }}>
             <Form
               form={form}
               onFinish={onFinish}
@@ -349,8 +326,8 @@ const MscStatusManagement: React.FC = () => {
                 ...getDefaultDateRange(),
               }}
             >
-              <Row gutter={[12, 12]} style={{ marginBottom: "12px" }}>
-                <Col className="gutter-row" span={10}>
+              <Row gutter={[12, 12]}>
+                <Col className="gutter-row" span={6}>
                   <Form.Item name="date" style={{ margin: 0 }}>
                     <CRangePicker
                       label={[t("fromDate"), t("toDate")]}
@@ -358,10 +335,8 @@ const MscStatusManagement: React.FC = () => {
                       style={{ width: "100%", height: "36px" }}
                       onChange={(dates) => {
                         if (dates && dates[0] && dates[1]) {
-                          // Lấy giá trị fromDate và toDate dưới dạng ISO string
                           const fromDate = dates[0].toISOString();
                           const toDate = dates[1].toISOString();
-                          // Cập nhật lại giá trị form với ngày đã chuyển đổi
                           form.setFieldsValue({
                             fromDate,
                             toDate,
@@ -371,66 +346,37 @@ const MscStatusManagement: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
-
-                <Col className="gutter-row" span={7}>
+                <Col className="gutter-row" span={1}>
                   <Form.Item name="ngayHoanTat" style={{ margin: 0 }}>
-                    <CcheckBox
-                      checked={postRepairChecked}
-                      onChange={handlePostRepairChange}
-                    >
-                      {t("postRepairCompletionTime")}
-                    </CcheckBox>
+                    <Tooltip title={t("postRepairCompletionTime")}>
+                      <Button
+                        type={postRepairChecked ? "primary" : "default"}
+                        size="small"
+                        icon={<AiOutlineCheckCircle />}
+                        onClick={() => {
+                          const newValue = !postRepairChecked;
+                          setPostRepairChecked(newValue);
+                          form.setFieldsValue({ ngayHoanTat: newValue });
+                        }}
+                        style={{
+                          width: "100%",
+                          height: "36px",
+                          padding: "0 8px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      />
+                    </Tooltip>
                   </Form.Item>
                 </Col>
 
-                <Col className="gutter-row" span={6}>
-                  <Form.Item name="isoSztp" style={{ margin: 0 }}>
-                    <div className="">{t("size")}</div>
-                    <Row gutter={12} align="middle">
-                      <Col className="gutter-row" span={6}>
-                        <CcheckBox
-                          checked={checkedAll}
-                          onChange={handleAllChange}
-                        >
-                          {t("all")}
-                        </CcheckBox>
-                      </Col>
-                      <Col className="gutter-row" span={6}>
-                        <CcheckBox
-                          checked={checked20}
-                          onChange={() => handleIndividualChange("20")}
-                        >
-                          {"20'"}
-                        </CcheckBox>
-                      </Col>
-                      <Col className="gutter-row" span={6}>
-                        <CcheckBox
-                          checked={checked40}
-                          onChange={() => handleIndividualChange("40")}
-                        >
-                          {"40'"}
-                        </CcheckBox>
-                      </Col>
-                      <Col className="gutter-row" span={6}>
-                        <CcheckBox
-                          checked={checked45}
-                          onChange={() => handleIndividualChange("45")}
-                        >
-                          {"45'"}
-                        </CcheckBox>
-                      </Col>
-                    </Row>
-                  </Form.Item>
-                </Col>
-              </Row>
-
-              <Row gutter={12} align="middle">
-                <Col className="gutter-row" span={5}>
+                <Col className="gutter-row" span={3}>
                   <Form.Item name="cntrNo" style={{ margin: 0 }}>
                     <CInputLabel label={t("contnumber")} />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={5}>
+                <Col className="gutter-row" span={3}>
                   <Form.Item name="tinhTrangCont" style={{ margin: 0 }}>
                     <CcontConditionSelect
                       style={{ width: "100%", height: "36px" }}
@@ -438,12 +384,27 @@ const MscStatusManagement: React.FC = () => {
                     />
                   </Form.Item>
                 </Col>
-                <Col className="gutter-row" span={7}>
+                <Col className="gutter-row" span={3}>
                   <Form.Item name="oprCD" style={{ margin: 0 }}>
                     <CoperatorSelect
                       isOpr
                       label={t("operator")}
                       style={{ width: "100%", height: "36px" }}
+                    />
+                  </Form.Item>
+                </Col>
+
+                <Col className="gutter-row" span={3}>
+                  <Form.Item name="isoSztp" style={{ margin: 0 }}>
+                    <CSizeMultiSelect
+                      label={t("size")}
+                      mode="multiple"
+                      style={{ width: "100%", height: "36px" }}
+                      placeholder={t("selectSize")}
+                      maxTagCount={2}
+                      maxTagPlaceholder={(omittedValues) =>
+                        `+${omittedValues.length}`
+                      }
                     />
                   </Form.Item>
                 </Col>
@@ -457,6 +418,7 @@ const MscStatusManagement: React.FC = () => {
                       hoverColor: "#fff",
                       border: "1px solid gray",
                     }}
+                    style={{ height: "36px" }}
                     onClick={toggleModal}
                   >
                     {t("searchCont")}
@@ -485,25 +447,30 @@ const MscStatusManagement: React.FC = () => {
                   </span>
                 </Col>
 
-                <Col className="gutter-row" span={1}>
-                  <Button
-                    htmlType="submit"
-                    className="btn-query"
-                    type="default"
-                    style={{
-                      padding: "17px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      textAlign: "center",
-                      color: "#EFB008",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                  </Button>
+                <Col className="gutter-row" span={2}>
+                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                    <Button
+                      htmlType="submit"
+                      className="btn-query"
+                      type="default"
+                      style={{
+                        padding: "17px",
+                        border: "1px solid #EFB008",
+                        borderRadius: "4px",
+                        height: "34px",
+                        fontWeight: "bold",
+                        backgroundColor: "white",
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        textAlign: "right",
+                        color: "#EFB008",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                    >
+                      <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
+                    </Button>
+                  </div>
                 </Col>
               </Row>
             </Form>

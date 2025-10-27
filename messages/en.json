@@ -2832,7 +2832,8 @@
     "inspectionStatus": "Inspection Status",
     "inspectionTime": "Inspection Time",
     "postRepairStatus": "Post-Repair Status",
-    "postRepairCompletionTime": "Post-Repair Completion Time"
+    "postRepairCompletionTime": "Post-Repair Completion Time",
+    "selectSize": "Select Size"
   },
   "EmptyManagement": {
     "add": "Add new row",

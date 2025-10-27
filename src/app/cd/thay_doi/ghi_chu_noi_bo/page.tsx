@@ -220,58 +220,64 @@ const InternalNote: React.FC = () => {
   }
 
   return (
-    <div style={{ width: "100%", height: "100%" }}>
-      <LayoutContent
-        layoutType={1}
-        content1={
-          <>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <Cbutton
-                origin={{
-                  bgcolor: "#FFF",
-                  color: "#5DC9EF",
-                  hoverBgColor: "#5DC9EF",
-                  hoverColor: "#fff",
-                  border: "1px solid gray",
-                }}
-                onClick={toggleModal}
-              >
-                {t("searchCont")}
-              </Cbutton>
-              <SearchContainer
-                label={t("searchCont")}
-                isOpen={isSearchContainerOpen}
-                onClose={() => setIsSearchContainerOpen(false)}
-                onSubmit={(data) => {
-                  setCntrNo(data);
-                  setIsSearchContainerOpen(false);
-                  fetchData(data);
-                }}
-              />
-            </div>
-
-            <AgGridComponent
-              rowData={rowData}
-              columnDefs={columnDefs}
-              onCellValueChanged={onCellValueChanged}
-              gridRef={gridRef}
-              maxRowsVisible={15}
-              columnFlex={0}
-              showSearch={false}
-              showActionButtons={true}
-              actionButtonsProps={{
-                onSave: onSave,
-                // onDelete: deleteRow,
-                // onModalOk: handleModalOk,
-                // rowSelected,
-                showAddRowsModal: false,
-                modalInitialCount: 1,
+    <LayoutContent
+      layoutType={1}
+      content1={
+        <div style={{ position: "relative" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              position: "absolute",
+              top: 0,
+              left: 0,
+            }}
+          >
+            <Cbutton
+              origin={{
+                bgcolor: "#FFF",
+                color: "#5DC9EF",
+                hoverBgColor: "#5DC9EF",
+                hoverColor: "#fff",
+                border: "1px solid gray",
+              }}
+              onClick={toggleModal}
+            >
+              {t("searchCont")}
+            </Cbutton>
+            <SearchContainer
+              label={t("searchCont")}
+              isOpen={isSearchContainerOpen}
+              onClose={() => setIsSearchContainerOpen(false)}
+              onSubmit={(data) => {
+                setCntrNo(data);
+                setIsSearchContainerOpen(false);
+                fetchData(data);
               }}
             />
-          </>
-        }
-      />
-    </div>
+          </div>
+
+          <AgGridComponent
+            rowData={rowData}
+            columnDefs={columnDefs}
+            onCellValueChanged={onCellValueChanged}
+            gridRef={gridRef}
+            maxRowsVisible={15}
+            columnFlex={0}
+            showSearch={false}
+            showActionButtons={true}
+            actionButtonsProps={{
+              onSave: onSave,
+              // onDelete: deleteRow,
+              // onModalOk: handleModalOk,
+              // rowSelected,
+              showAddRowsModal: false,
+              modalInitialCount: 1,
+            }}
+          />
+        </div>
+      }
+    />
   );
 };
 

@@ -106,6 +106,7 @@ const Operator: React.FC = () => {
 
   useEffect(() => {
     fetchDataCus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -157,6 +158,7 @@ const Operator: React.FC = () => {
 
       return isValid;
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [t]
   );
 
@@ -173,6 +175,7 @@ const Operator: React.FC = () => {
         validateRowData(row);
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t, mes]);
 
   // Thêm cellStyle trong columnDefs để thay đổi màu border khi có lỗi
@@ -409,6 +412,7 @@ const Operator: React.FC = () => {
         return updatedRows;
       });
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [rowData]
   );
 
@@ -524,6 +528,7 @@ const Operator: React.FC = () => {
     } else {
       showInfo(mes("info.noChanges"));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     editedRows,
     validateRowData,
@@ -566,6 +571,7 @@ const Operator: React.FC = () => {
         showError(mes("error.invalidRowCount"));
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [t]
   );
 
@@ -605,6 +611,7 @@ const Operator: React.FC = () => {
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowData, mes]);
 
   //tìm kiếm all col
