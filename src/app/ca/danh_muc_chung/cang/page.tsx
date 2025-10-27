@@ -35,7 +35,12 @@ import {
   useItemErrorCellStyle,
 } from "@/utils/client/validationHelpers";
 import { store } from "@/lib/store";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 const Port: React.FC = () => {
@@ -43,7 +48,7 @@ const Port: React.FC = () => {
   const [editedRows, setEditedRows] = useState<dtoTerminals[]>([]);
   const t = useTranslations("Port");
   const mes = useTranslations("HandleNotion");
-  const gridRef = useRef<AgGridReact>(null);
+  const gridRef = useRef<AgGridReact>({} as AgGridReact);
   const [rowData, setRowData] = useState<dtoTerminals[]>([]);
   // !! Step 1
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
@@ -53,8 +58,9 @@ const Port: React.FC = () => {
   // !! Step 2 - delete unused elements
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
-  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
-  
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
   useEffect(() => {
     setRowData((prevRowData) =>
       prevRowData.map((row) => {
@@ -112,7 +118,9 @@ const Port: React.FC = () => {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+        if (
+          !validateField(label, data[field], true, field, "string", itemId, mes)
+        ) {
           isValid = false;
         }
       });
@@ -137,7 +145,7 @@ const Port: React.FC = () => {
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
-      rowData.forEach(row => {
+      rowData.forEach((row) => {
         validateRowData(row);
       });
     }
@@ -250,7 +258,15 @@ const Port: React.FC = () => {
       const id = event.data.id; // Lấy id của dòng
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field; // Tên trường
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;
@@ -429,9 +445,7 @@ const Port: React.FC = () => {
               await addTerminal(row);
             })
           );
-          showSuccess(
-            mes("success.rowsAdded", { count: newRows.length })
-          );
+          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
         }
 
         // Xử lý cập nhật các hàng đã có
@@ -543,13 +557,7 @@ const Port: React.FC = () => {
       showWarning(mes("warning.noRowsSelected"));
     }
   }, [rowData, mes]);
-  //tìm kiếm all col
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -571,8 +579,6 @@ const Port: React.FC = () => {
               showSearch={true}
               inputSearchProps={{
                 id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
               }}
               showActionButtons={true}
               actionButtonsProps={{
