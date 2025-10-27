@@ -321,6 +321,10 @@ function Total({
             columnFlex={0}
             gridRef={gridRef}
             showSearch={true}
+             inputSearchProps={{
+        id: "filter-text-box",
+        placeholder: t("search"),
+      }}
             pinnedBottomRowData={pinnedBottomRowData}
           />
           <ContReport fullData={fullData} hiddenItems={["20r", "40r", "45r"]} />
