@@ -188,7 +188,7 @@ export default function EquipmetDefine() {
       }
       setRefetchEquipTrigger((prev) => prev + 1);
     } catch (error: any) {
-      showError(error.response?.data || "Có lỗi xảy ra khi lưu thiết bị!");
+      showError(error.response?.message || "Có lỗi xảy ra khi lưu thiết bị!");
     }
   };
 
