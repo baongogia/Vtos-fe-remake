@@ -48,7 +48,7 @@ const Port: React.FC = () => {
   const [editedRows, setEditedRows] = useState<dtoTerminals[]>([]);
   const t = useTranslations("Port");
   const mes = useTranslations("HandleNotion");
-  const gridRef = useRef<AgGridReact>(null);
+  const gridRef = useRef<AgGridReact>({} as AgGridReact);
   const [rowData, setRowData] = useState<dtoTerminals[]>([]);
   // !! Step 1
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
@@ -563,13 +563,7 @@ const Port: React.FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowData, mes]);
-  //tìm kiếm all col
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+
   if (!isClient) {
     return null; // Tránh render trên server
   }
@@ -591,8 +585,6 @@ const Port: React.FC = () => {
               showSearch={true}
               inputSearchProps={{
                 id: "filter-text-box",
-                placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
               }}
               showActionButtons={true}
               actionButtonsProps={{

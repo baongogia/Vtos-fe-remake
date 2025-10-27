@@ -40,7 +40,7 @@ const InputSearch: React.FC<InputSearchProps> = ({
   onPressEnter,
   onInput,
   gridRef,
-  idSearch,
+  idSearch = "filter-text-box",
   // Filter props with defaults
   enableFilterButton = true,
   onFilterClick,
@@ -84,6 +84,7 @@ const InputSearch: React.FC<InputSearchProps> = ({
       if (onPressEnter) onPressEnter(); // Gọi hàm onPressEnter khi nhấn Enter
     }
   };
+
   const onFilterTextBoxChanged = useCallback(() => {
     if (gridRef?.current?.api) {
       const inputElement = document.getElementById(

@@ -2692,13 +2692,14 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
                   // id="filter-text-box"
                   placeholder={t("search")}
                   {...inputSearchProps}
+                  gridRef={gridRef}
                   isFiltered={isFiltered}
                   onFilterClick={handleOpenFilterModal}
                   enableFilterButton={enableFilter}
                   onInputValueChange={(setValue: string) => {
                     setSearchText(setValue);
                   }}
-                  // onResetFilter={handleResetFilters}
+                  onResetFilter={handleResetFilters}
                   filterCount={selectedFilterColumns.length}
                 />
               )}
