@@ -329,6 +329,13 @@ function ExportEDIByContainer() {
     }
   };
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   return (
     <LayoutContent
       layoutType={3}
@@ -443,6 +450,12 @@ function ExportEDIByContainer() {
           rowData={rowData}
           columnDefs={columnDefs}
           gridRef={gridRef}
+          showSearch={true}
+          inputSearchProps={{
+            id: "filter-text-box",
+            placeholder: t("search"),
+            onInput: onFilterTextBoxChanged,
+          }}
         />
       }
     />

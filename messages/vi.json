@@ -4861,6 +4861,7 @@
     "filePath": "Địa chỉ tệp"
   },
   "ExportEDIByContainer": {
+    "search": "Tìm kiếm",
     "messageId": "Mã thông điệp",
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",

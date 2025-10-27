@@ -5068,6 +5068,7 @@
     "filePath": "File Path"
   },
   "ExportEDIByContainer": {
+    "search": "Search",
     "messageId": "Message ID",
     "fromDate": "From Date",
     "toDate": "To Date",
