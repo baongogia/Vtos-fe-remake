@@ -21,4 +21,5 @@ export interface FilterProps {
     blockOptions: SelectOption[];
     areaOptions: SelectOption[];
   };
+  onFilter?: (values: any) => void;
 }

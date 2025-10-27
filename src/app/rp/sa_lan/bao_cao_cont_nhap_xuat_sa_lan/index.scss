@@ -1,0 +1,98 @@
+.bargeImportExportContainerReport_area-ct1 {
+
+  .filter_area {
+    display: flex;
+    align-items: center;
+    flex-direction: row !important;
+    gap: 0px !important;
+  }
+
+  .ant-form-item {
+    margin-bottom: 0px !important;
+  }
+
+  .filter-field {
+    margin-bottom: 12px;
+    width: 100%;
+
+    .ant-form-item {
+      margin-bottom: 0px !important;
+    }
+  }
+
+  .select-button-left {
+    position: absolute !important;
+    top: 0px;
+    left: 0px;
+    height: 36px;
+    width: 50%;
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+    display: flex;
+    font-weight: 600;
+    justify-content: center;
+    border: 1px solid #ccc;
+    align-items: center;
+  }
+
+  .select-button-right {
+    position: absolute !important;
+    top: 0px;
+    right: 0px;
+    height: 36px;
+    width: 50%;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+    display: flex;
+    font-weight: 600;
+    justify-content: center;
+    border: 1px solid #ccc;
+    align-items: center;
+  }
+}
+
+.bargeImportExportContainerReport_area-ct2 {
+  position: relative;
+  height: 100%;
+  width: 100%;
+
+  .cont-report {
+    position: absolute;
+    top: 0px;
+    right: 100px;
+  }
+}
+
+@media screen and (max-width: 1490px) {
+  .bargeImportExportContainerReport_area-ct2 {
+    padding-top: 50px;
+
+    .cont-report {
+      position: absolute;
+      top: 0px;
+      right: 0px;
+    }
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .bargeImportExportContainerReport_area-ct1 {
+    .select-button-left {
+      width: 50% !important;
+    }
+
+    .select-button-right {
+      width: 50% !important;
+    }
+  }
+
+  .bargeImportExportContainerReport_area-ct2 {
+    padding-top: 134px;
+
+    .cont-report {
+      position: absolute;
+      top: 0px;
+      right: 0px;
+    }
+  }
+}

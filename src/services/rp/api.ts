@@ -712,6 +712,12 @@ export const getBaoCaoSanLuongXepDoContTheoSaLanAll = (
   cbQuy: string
 ) => {
   let url = `/v1/report/san-luong-xep-do-cont-theo-salan?`;
+  if (fromDate) {
+    url += `fromDate=${fromDate}`;
+  }
+  if (toDate) {
+    url += `&toDate=${toDate}`;
+  }
   if (operationCode) {
     url += `&operationCode=${operationCode}`;
   }
@@ -741,12 +747,6 @@ export const getBaoCaoSanLuongXepDoContTheoSaLanAll = (
   }
   if (rdOin) {
     url += `&rdOin=${rdOin}`;
-  }
-  if (fromDate) {
-    url += `&fromDate=${fromDate}`;
-  }
-  if (toDate) {
-    url += `&toDate=${toDate}`;
   }
   if (cbQuy) {
     url += `&cbQuy=${cbQuy}`;
@@ -814,6 +814,7 @@ export const getYardTransferOperations = (
 
 // Bao cao container nhap xuat sa lan
 export const gerReportContExImBarge = (
+  nhapXuat?: string,
   shipKey?: string,
   operationCode?: string,
   dMethodOutCode?: string,
@@ -827,8 +828,11 @@ export const gerReportContExImBarge = (
   equipment?: string
 ) => {
   let url = `/v1/report/bao-cao-container-nhap-xuat-sa-lan?`;
+   if (nhapXuat) {
+    url += `nhapXuat=${nhapXuat}`;
+  }
   if (shipKey) {
-    url += `shipKey=${shipKey}`;
+    url += `&shipKey=${shipKey}`;
   }
   if (operationCode) {
     url += `&operationCode=${operationCode}`;
@@ -1951,6 +1955,49 @@ export const getStuffingUnstuffingReport = (
   }
   if (paymentType) {
     url += `&paymentType=${paymentType}`;
+  }
+  return api.get(url);
+};
+
+// Kết toán xếp dỡ cont
+export const getKetToanXepDo = (
+  shipKey?: string,
+  listOperationCode?: string,
+  classCntr?: string,
+  listTerm1?: string,
+  listTerm2?: string,
+  cjModeCode1?: string,
+  cjModeCode2?: string,
+  jobTypeRF?: string,
+  fe?: string
+) => {
+  let url = `/v1/report/ket-toan-xep-do-container?`;
+  if (shipKey) {
+    url += `&shipKey=${shipKey}`;
+  }
+  if (listOperationCode) {
+    url += `&listOperationCode=${listOperationCode}`;
+  }
+  if (classCntr) {
+    url += `&class=${classCntr}`;
+  }
+  if (listTerm1) {
+    url += `&listTerm1=${listTerm1}`;
+  }
+  if (listTerm2) {
+    url += `&listTerm2=${listTerm2}`;
+  }
+  if (cjModeCode1) {
+    url += `&cjModeCode1=${cjModeCode1}`;
+  }
+  if (cjModeCode2) {
+    url += `&cjModeCode2=${cjModeCode2}`;
+  }
+  if (jobTypeRF) {
+    url += `&jobTypeRF=${jobTypeRF}`;
+  }
+  if (fe) {
+    url += `&fe=${fe}`;
   }
   return api.get(url);
 };

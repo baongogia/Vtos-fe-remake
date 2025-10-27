@@ -363,6 +363,7 @@ function StuffingUnstuffingReport() {
                     className="full"
                     label={t("option")}
                     options={deliveryModeOptions}
+                    allowClear
                   >
                   </Cselect>
                 </Form.Item>
@@ -373,109 +374,144 @@ function StuffingUnstuffingReport() {
                     className="full"
                     label={t("method")}
                     options={deliveryMethodOptions}
+                    allowClear
                   ></Cselect>
                 </Form.Item>
               </Col>
 
-              <Col style={{ display: "flex", flexDirection: "column" }} span={24}>
-                <p style={{ fontWeight: 600, marginBottom: 14 }}>{t("size")}</p>
-                <Form.Item name="isoSizeType">
-                  <div style={{ display: "flex", width: "100%", gap: 10, margin: 0 }}>
-                    <div className="select-item">
-                      <CcheckBox
-                        className="custom-checkbox"
-                        checked={sizeCheckboxes.all}
-                        onChange={() => handleSizeChange("all")}
-                      >
-                        {t("all")}
-                      </CcheckBox>
-                    </div>
-                    <div className="col-checkbox-item">
-                      <CcheckBox
-                        className="custom-checkbox"
-                        checked={sizeCheckboxes["20"]}
-                        onChange={() => handleSizeChange("20")}
-                      >
-                        {"20'"}
-                      </CcheckBox>
-                      <CcheckBox
-                        className="custom-checkbox"
-                        checked={sizeCheckboxes["20HC"]}
-                        onChange={() => handleSizeChange("20HC")}
-                      >
-                        {"20'HC"}
-                      </CcheckBox>
-                    </div>
-                    <div className="col-checkbox-item">
-                      <CcheckBox
-                        className="custom-checkbox"
-                        checked={sizeCheckboxes["40"]}
-                        onChange={() => handleSizeChange("40")}
-                      >
-                        {"40'"}
-                      </CcheckBox>
-                      <CcheckBox
-                        className="custom-checkbox"
-                        checked={sizeCheckboxes["40HC"]}
-                        onChange={() => handleSizeChange("40HC")}
-                      >
-                        {"40'HC"}
-                      </CcheckBox>
-                    </div>
-                    <div className="col-checkbox-item">
-                      <CcheckBox
-                        className="custom-checkbox"
-                        checked={sizeCheckboxes["45"]}
-                        onChange={() => handleSizeChange("45")}
-                      >
-                        {"45'"}
-                      </CcheckBox>
-                      <CcheckBox
-                        className="custom-checkbox"
-                        checked={sizeCheckboxes["48"]}
-                        onChange={() => handleSizeChange("48")}
-                      >
-                        {"48'"}
-                      </CcheckBox>
-                    </div>
-                  </div>
-                </Form.Item>
+              <Col span={24}>
+                <div
+                  style={{
+                    border: "1px solid #d9d9d9",
+                    borderRadius: "4px",
+                  }}
+                >
+                  <Form.Item name="isoSizeType">
+                    <Row gutter={[12, 12]}
+                      style={{
+                        padding: "6px 12px",
+                      }}>
+                      <Col span={6}>
+                        <p style={{ fontWeight: 600 }}>
+                          {t("size")}
+                        </p>
+                      </Col>
+                      <Col span={6}>
+                        <CcheckBox
+                          className="custom-checkbox"
+                          checked={sizeCheckboxes.all}
+                          onChange={() => handleSizeChange("all")}
+                        >
+                          {t("all")}
+                        </CcheckBox>
+                      </Col>
+                      <Col span={6}>
+                        <CcheckBox
+                          className="custom-checkbox"
+                          checked={sizeCheckboxes["20"]}
+                          onChange={() => handleSizeChange("20")}
+                        >
+                          {"20'"}
+                        </CcheckBox>
+                      </Col>
+                      <Col span={6}>
+                        <CcheckBox
+                          className="custom-checkbox"
+                          checked={sizeCheckboxes["20HC"]}
+                          onChange={() => handleSizeChange("20HC")}
+                        >
+                          {"20'HC"}
+                        </CcheckBox>
+                      </Col>
+                      <Col span={6}>
+                        <CcheckBox
+                          className="custom-checkbox"
+                          checked={sizeCheckboxes["40"]}
+                          onChange={() => handleSizeChange("40")}
+                        >
+                          {"40'"}
+                        </CcheckBox>
+                      </Col>
+                      <Col span={6}>
+                        <CcheckBox
+                          className="custom-checkbox"
+                          checked={sizeCheckboxes["40HC"]}
+                          onChange={() => handleSizeChange("40HC")}
+                        >
+                          {"40'HC"}
+                        </CcheckBox>
+                      </Col>
+                      <Col span={6}>
+                        <CcheckBox
+                          className="custom-checkbox"
+                          checked={sizeCheckboxes["45"]}
+                          onChange={() => handleSizeChange("45")}
+                        >
+                          {"45'"}
+                        </CcheckBox>
+                      </Col>
+                      <Col span={6}>
+                        <CcheckBox
+                          className="custom-checkbox"
+                          checked={sizeCheckboxes["48"]}
+                          onChange={() => handleSizeChange("48")}
+                        >
+                          {"48'"}
+                        </CcheckBox>
+                      </Col>
+                    </Row>
+                  </Form.Item>
+                </div>
               </Col>
 
-              <Col style={{ display: "flex", flexDirection: "column" }} span={24}>
-                <p style={{ fontWeight: 600, marginBottom: 14 }}>HTTT</p>
-                <Form.Item name="isoSizeType">
-                  <div style={{ display: "flex", width: "100%", gap: 10, margin: 0 }}>
-                    <div className="select-item">
-                    <CcheckBox
-                      className="custom-checkbox"
-                      checked={httCheckboxes.all}
-                      onChange={() => handleHttChange("all")}
-                    >
-                      {t("all")}
-                    </CcheckBox>
-                    </div>
-                    <div className="select-item">
-                    <CcheckBox
-                      className="custom-checkbox"
-                      checked={httCheckboxes.payNow}
-                      onChange={() => handleHttChange("payNow")}
+              <Col span={24}>
+                <div
+                  style={{
+                    border: "1px solid #d9d9d9",
+                    borderRadius: "4px",
+                  }}
+                >
+                  <Form.Item name="isoSizeType">
+                    <Row gutter={[12, 12]}
+                      style={{
+                        padding: "6px 12px",
+                      }}>
+                      <Col span={24}>
+                        <p style={{ fontWeight: 600 }}>
+                          <p style={{ fontWeight: 600 }}>HTTT</p>
+                        </p>
+                      </Col>
+                      <Col span={8}>
+                        <CcheckBox
+                          className="custom-checkbox"
+                          checked={httCheckboxes.all}
+                          onChange={() => handleHttChange("all")}
+                        >
+                          {t("all")}
+                        </CcheckBox>
+                      </Col>
+                      <Col span={8}>
+                        <CcheckBox
+                          className="custom-checkbox"
+                          checked={httCheckboxes.payNow}
+                          onChange={() => handleHttChange("payNow")}
 
-                    >
-                      {t("pay now")}
-                    </CcheckBox>
-                    </div>
-                    <div className="select-item">
-                    <CcheckBox
-                      className="custom-checkbox"
-                      checked={httCheckboxes.payLater}
-                      onChange={() => handleHttChange("payLater")}
-                    >
-                      {t("pay later")}
-                    </CcheckBox>
-                    </div>
-                  </div>
-                </Form.Item>
+                        >
+                          {t("pay now")}
+                        </CcheckBox>
+                      </Col>
+                      <Col span={8}>
+                        <CcheckBox
+                          className="custom-checkbox"
+                          checked={httCheckboxes.payLater}
+                          onChange={() => handleHttChange("payLater")}
+                        >
+                          {t("pay later")}
+                        </CcheckBox>
+                      </Col>
+                    </Row>
+                  </Form.Item>
+                </div>
               </Col>
               <Col
                 style={{ display: "flex", justifyContent: "center" }}
@@ -503,7 +539,7 @@ function StuffingUnstuffingReport() {
           </Form>
         }
         content2={
-          <>
+          <div className="stuffingUnstuffingReport_area-ct2">
             <AgGridComponent
               rowData={rowData}
               columnDefs={columnDefs}
@@ -521,7 +557,7 @@ function StuffingUnstuffingReport() {
               fullData={fullData}
               hiddenItems={["20r", "40r", "45r"]}
             />
-          </>
+          </div>
         }
       />
     </div>

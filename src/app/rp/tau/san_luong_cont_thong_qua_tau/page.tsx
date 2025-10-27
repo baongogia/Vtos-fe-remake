@@ -28,14 +28,14 @@ function ContainerThroughputReportVessel() {
   const [form] = Form.useForm();
   const [selectedRadioDate, setSelectedRadioDate] = useState("month");
   const [count, setCount] = useState(0);
-    const [activeTabKey, setActiveTabKey] = useState("1");
-  
+  const [activeTabKey, setActiveTabKey] = useState("1");
+
   const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
-      dayjs().startOf("day")
-    );
-    const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
-      dayjs().endOf("day")
-    );
+    dayjs().startOf("day")
+  );
+  const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
+    dayjs().endOf("day")
+  );
 
   const [allFilter, setAllFilter] = useState<any>({
     shipKey: "",
@@ -63,7 +63,7 @@ function ContainerThroughputReportVessel() {
     {
       key: "1",
       label: t("Total"),
-      children: <Total filter={allFilter} count={count} activeTabKey={activeTabKey}/>,
+      children: <Total filter={allFilter} count={count} activeTabKey={activeTabKey} />,
     },
     {
       key: "2",
@@ -79,40 +79,40 @@ function ContainerThroughputReportVessel() {
     let toDate = "";
 
     if (selectedRadioDate === "month") {
-          fromDate = values.monthFrom
-            ? dayjs(values.monthFrom).startOf("month").toISOString()
-            : "";
-          toDate = values.monthTo
-            ? dayjs(values.monthTo).endOf("month").toISOString()
-            : "";
-        } else if (selectedRadioDate === "quy") {
-          const quarter = values.quy;
-          const year = values.yearQuy ? dayjs(values.yearQuy).year() : dayjs().year();
-          if (quarter && year) {
-            fromDate = dayjs()
-              .year(year)
-              .quarter(quarter)
-              .startOf("quarter")
-              .toISOString();
-            toDate = dayjs()
-              .year(year)
-              .quarter(quarter)
-              .endOf("quarter")
-              .toISOString();
-          }
-        } else if (selectedRadioDate === "year") {
-          fromDate = values.yearFrom
-            ? dayjs(values.yearFrom).startOf("year").toISOString()
-            : "";
-          toDate = values.yearTo
-            ? dayjs(values.yearTo).endOf("year").toISOString()
-            : "";
+      fromDate = values.monthFrom
+        ? dayjs(values.monthFrom).startOf("month").toISOString()
+        : "";
+      toDate = values.monthTo
+        ? dayjs(values.monthTo).endOf("month").toISOString()
+        : "";
+    } else if (selectedRadioDate === "quy") {
+      const quarter = values.quy;
+      const year = values.yearQuy ? dayjs(values.yearQuy).year() : dayjs().year();
+      if (quarter && year) {
+        fromDate = dayjs()
+          .year(year)
+          .quarter(quarter)
+          .startOf("quarter")
+          .toISOString();
+        toDate = dayjs()
+          .year(year)
+          .quarter(quarter)
+          .endOf("quarter")
+          .toISOString();
+      }
+    } else if (selectedRadioDate === "year") {
+      fromDate = values.yearFrom
+        ? dayjs(values.yearFrom).startOf("year").toISOString()
+        : "";
+      toDate = values.yearTo
+        ? dayjs(values.yearTo).endOf("year").toISOString()
+        : "";
 
-        } else {
-          // Nếu chọn theo ngày (range) dùng giá trị từ state startDate / endDate
-          fromDate = startDate ? dayjs(startDate).toISOString() : "";
-          toDate = endDate ? dayjs(endDate).toISOString() : "";
-        }
+    } else {
+      // Nếu chọn theo ngày (range) dùng giá trị từ state startDate / endDate
+      fromDate = startDate ? dayjs(startDate).toISOString() : "";
+      toDate = endDate ? dayjs(endDate).toISOString() : "";
+    }
 
     setAllFilter({
       shipKey: values.shipKey,
@@ -143,7 +143,7 @@ function ContainerThroughputReportVessel() {
               layout="vertical"
               initialValues={{
                 filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
-monthFrom: dayjs().utc(),
+                monthFrom: dayjs().utc(),
                 monthTo: dayjs().utc(),
                 quy: 1,
 
