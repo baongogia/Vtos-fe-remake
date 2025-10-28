@@ -63,6 +63,13 @@ const RegionalPlan: React.FC = () => {
       );
       const allData = res.data.data; // Retrieve all data
       setRowData(allData);
+
+
+                if (allData.length <= 0) {
+                  showWarning(mes("nofind")); // Không tìm thấy
+                } else {
+                  showSuccess(mes("successs")); // Tải dữ liệu thành công
+                }
     } catch (error: any) {
       showError(error.response.data);
     }
@@ -179,7 +186,7 @@ const RegionalPlan: React.FC = () => {
   }
 
   return (
-    // <div className="regionalPlan-area">
+    <div className="regionalPlan-area">
     <LayoutContent
       layoutType={2}
       content1={
@@ -194,7 +201,7 @@ const RegionalPlan: React.FC = () => {
               style={{ display: "flex", flexDirection: "column", gap: "12px" }}
             >
               <h4 className="title-t">{t("settingList")}</h4>
-              <Row gutter={12} className="filter-area">
+              <Row gutter={[12, 12]} className="filter-area">
                 <Col span={8}>
                   <Form.Item name="shipCD">
                     <CVesselSelect
@@ -238,27 +245,28 @@ const RegionalPlan: React.FC = () => {
                   <Form.Item name="cntrClass">
                     <CntrClassSelect
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("enterdirection")}`}
+                      label={`${t("enterdirection")}`}
                     />
                   </Form.Item>
                 </Col>
                 <Col span={8}>
                   <Form.Item name="oprCD">
                     <CoperatorSelect
+                    isOpr
                       style={{ width: "100%", height: "36px" }}
-                      placeholder={`${t("operator")}`}
+                      label={`${t("operator")}`}
                     />
                   </Form.Item>
                 </Col>
                 <Col span={8}>
-                  <Form.Item name="fe">
+                  <Form.Item name="status">
                     <CFESelect
                       style={{
                         width: "100%",
                         height: "36px",
                         borderRadius: "8px",
                       }}
-                      placeholder={`${t("feType")}`}
+                      label={`${t("feType")}`}
                     />
                   </Form.Item>
                 </Col>
@@ -309,7 +317,7 @@ const RegionalPlan: React.FC = () => {
       }
       content2={<Tabs defaultActiveKey="1" items={items} />}
     />
-    // </div>
+   </div>
   );
 };
 

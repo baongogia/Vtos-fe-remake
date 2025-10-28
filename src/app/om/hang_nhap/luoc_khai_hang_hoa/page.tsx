@@ -355,7 +355,7 @@ const ProductManifest: React.FC = () => {
           setChangedValues([]);
         }
       } catch (error: any) {
-        showError(error.response.data || "Failed to fetch dataaa");
+        showError(error.response.data || "Failed to fetch data");
       } finally {
         setLoading(false);
       }
