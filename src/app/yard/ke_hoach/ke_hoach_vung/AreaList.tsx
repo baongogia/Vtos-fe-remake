@@ -61,51 +61,64 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
   };
 
   const fetchDataPriorityList = async (areas: string[]) => {
-    try {
-      const res = await getAreaList(areas);
-      const allData = res.data.data || [];
-      console.log("getAreaList response:", allData);
+  try {
+    const res = await getAreaList(areas);
+    const allData = res.data.data || [];
+    console.log("getAreaList response:", allData);
 
-      const dataWithPriority = allData.map((item: any) => {
-        const areaData = areaListData.find(
-          (areaItem) => areaItem.area === item.area
+    // đảm bảo id tồn tại và là string
+    const dataWithPriority = allData.map((item: any) => {
+      // const areaData = areaListData.find((areaItem) => areaItem.area === item.area);
+      return {
+        ...item,
+        id: item.id !== undefined && item.id !== null ? String(item.id) : undefined,
+        priority: (item.seq ?? 0) > 0,
+        seq: item.seq ?? 0,
+        capacity: Number(item.capacity) ?? 1,
+        maxTeu: Number(item.maxTeu) ?? 0,
+      };
+    });
+
+    if (dataWithPriority.length > 0) {
+      // merge pendingChanges: ưu tiên match theo id, fallback area
+      const merged = dataWithPriority.map((item: any) => {
+        const pending = pendingChanges.find(
+          (p) =>
+            (p.id !== undefined && p.id !== null && String(p.id) === String(item.id)) ||
+            (p.id === undefined && p.area && p.area === item.area)
         );
-        return {
-          ...item,
-          priority: (item.seq ?? 0) > 0,
-          seq: item.seq ?? 0,
-          id: areaData?.id ?? undefined,
-          capacity: Number(item.capacity) ?? 1,
-          maxTeu: Number(item.maxTeu) ?? 0,
-        };
+        return pending ? { ...item, ...pending } : item;
       });
 
-      // Chỉ xóa pendingChanges nếu API trả về dữ liệu hợp lệ
-      if (dataWithPriority.length > 0) {
-        // merge lại thay đổi người dùng vừa làm (pendingChanges)
-        const merged = dataWithPriority.map((item: any) => {
-          const pending = pendingChanges.find((p) => p.area === item.area);
-          return pending ? { ...item, ...pending } : item;
-        });
+      // pending mà chưa có trong API trả về -> append (giữ nguyên id nếu có)
+      const missingPendings = pendingChanges.filter(
+        (p) =>
+          !merged.some(
+            (m: any) =>
+              (m.id !== undefined && String(m.id) === String(p.id)) ||
+              (m.id === undefined && m.area === p.area)
+          )
+      );
 
-        // có thể có pending cho các area mới mà API chưa trả
-        const missingPendings = pendingChanges.filter(
-          (p) => !merged.some((m: any) => m.area === p.area)
-        );
+      const finalMerged = [...merged, ...missingPendings.map((p) => ({ ...p }))];
 
-        const finalMerged = [...merged, ...missingPendings];
+      // ensure ids are strings (consistency)
+      const normalized = finalMerged.map((it: any) => ({ ...it, id: it.id ? String(it.id) : undefined }));
 
-        setPriorityRowData(finalMerged);
-        setClickedPriority(finalMerged);
-        setPendingChanges([]); // clear sau khi apply
-      }
-    } catch (error: any) {
-      // Giữ pendingChanges nếu fetch thất bại
-      setPriorityRowData(pendingChanges);
-      setClickedPriority(pendingChanges);
-      console.error("Error fetching priority list:", error);
+      setPriorityRowData(normalized);
+      setClickedPriority(normalized);
+      setPendingChanges([]); // clear sau khi apply
+    } else {
+      setPriorityRowData([]);
+      setClickedPriority([]);
     }
-  };
+  } catch (error: any) {
+    // Giữ pendingChanges nếu fetch thất bại
+    setPriorityRowData(pendingChanges);
+    setClickedPriority(pendingChanges);
+    console.error("Error fetching priority list:", error);
+  }
+};
 
   const functionUpdatePriority = async (updatedData: any) => {
     try {
@@ -134,16 +147,19 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
     }
   };
 
-  const functionDeletePriority = async (area: string, id?: string) => {
-    if (!id) return;
+  const functionDeletePriority = async (item: any) => {
+    if (!item?.id) return;
     try {
       const formattedData = {
         areaPriorityList: [
           {
-            id: id,
-            area: area,
-            areaCode: shipData.code,
-            seq: 0,
+            id: item.id,
+          area: item.area,
+          areaCode: shipData.code,
+          seq: 0,
+          // Gửi capacity và maxTeu cùng lúc (ép kiểu số để nhất quán)
+          capacity: Number(item.capacity ?? 1),
+          maxTeu: Number(item.maxTeu ?? 0),
           },
         ],
       };
@@ -169,7 +185,7 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
       }
 
       for (const item of deleteData) {
-        await functionDeletePriority(item.area, item.id);
+        await functionDeletePriority(item);
       }
 
       await fetchDataPriorityList(
@@ -181,78 +197,86 @@ const AreaList: React.FC<ShipDataProps> = ({ shipData }) => {
   };
 
   const onCellValueChanged = useCallback(
-    (event: CellValueChangedEvent) => {
-      const { data, newValue, colDef } = event;
-      const fieldName = colDef.field;
+  (event: CellValueChangedEvent) => {
+    const { colDef, data, newValue } = event;
+    if (colDef?.field !== "priority") return;
 
-      if (fieldName === "priority") {
-        let updatedPriorityData = [...priorityRowData];
-        const areaData = areaListData.find((item) => item.area === data.area);
+    const checked = !!newValue;
+    // LUÔN ưu tiên dùng data.id (string). Nếu không có id thì fallback area (ít xảy ra với data bạn gửi).
+    const rowId = data?.id !== undefined && data?.id !== null ? String(data.id) : data?.area;
+    if (!rowId) {
+      console.warn("Row không có id hoặc area:", data);
+      return;
+    }
 
-        if (newValue) {
-          updatedPriorityData = updatedPriorityData.map((item) =>
-            item.area === data.area
-              ? {
-                  ...item,
-                  priority: true,
-                  seq:
-                    item.seq ||
-                    Math.max(...priorityRowData.map((x) => x.seq || 0), 0) + 1,
-                  id: areaData?.id ?? undefined,
-                  capacity: Number(item.capacity) ?? 1,
-                  maxTeu: Number(item.maxTeu) ?? 0,
-                }
-              : item
-          );
+    setPriorityRowData((prev) => {
+      // clone shallow
+      const updated = prev.map((r) => ({ ...r }));
+
+      // tìm index bằng id (ưu tiên) hoặc area
+      const idx = updated.findIndex((r) => {
+        const key = r.id !== undefined && r.id !== null ? String(r.id) : r.area;
+        return key === rowId;
+      });
+
+      if (idx === -1) {
+        // hàng mới (không có trong prev) -> thêm mới với id/area từ event.data
+        const newItem = {
+          ...data,
+          id: data?.id !== undefined && data?.id !== null ? String(data.id) : undefined,
+          priority: checked,
+          seq: checked ? Math.max(0, ...updated.map((x) => Number(x.seq ?? 0))) + 1 : 0,
+        };
+        updated.push(newItem);
+      } else {
+        // cập nhật hàng tồn tại
+        if (checked) {
+          const maxSeq = updated.reduce((m, it) => Math.max(m, Number(it.seq ?? 0)), 0);
+          updated[idx].priority = true;
+          updated[idx].seq = Number(updated[idx].seq ?? 0) > 0 ? Number(updated[idx].seq) : maxSeq + 1;
         } else {
-          updatedPriorityData = updatedPriorityData.map((item) =>
-            item.area === data.area
-              ? {
-                  ...item,
-                  priority: false,
-                  seq: 0,
-                  id: areaData?.id ?? undefined,
-                  capacity: Number(item.capacity) ?? 1,
-                  maxTeu: Number(item.maxTeu) ?? 0,
-                }
-              : item
-          );
+          // untick: set seq = 0 cho hàng này và reindex các hàng tick còn lại
+          updated[idx].priority = false;
+          updated[idx].seq = 0;
 
-          const tickedRows = updatedPriorityData
-            .filter((item) => item.priority)
-            .sort((a, b) => (a.seq || 0) - (b.seq || 0));
+          const ticked = updated
+            .filter((it) => it.priority)
+            .sort((a, b) => Number(a.seq ?? 0) - Number(b.seq ?? 0));
 
-          tickedRows.forEach((item, index) => {
-            const areaDataForSeq = areaListData.find(
-              (areaItem) => areaItem.area === item.area
-            );
-            updatedPriorityData = updatedPriorityData.map((row) =>
-              row.area === item.area
-                ? {
-                    ...row,
-                    seq: index + 1,
-                    id: areaDataForSeq?.id ?? undefined,
-                    capacity: Number(item.capacity) ?? 1,
-                    maxTeu: Number(item.maxTeu) ?? 0,
-                  }
-                : row
-            );
+          ticked.forEach((it, i) => {
+            it.seq = i + 1;
           });
         }
-
-        setPriorityRowData(updatedPriorityData);
-        setClickedPriority(updatedPriorityData);
-        const changedItem = updatedPriorityData.find(
-          (item) => item.area === data.area
-        );
-        setPendingChanges((prev) => [
-          ...prev.filter((item) => item.area !== data.area),
-          changedItem,
-        ]);
       }
-    },
-    [priorityRowData, areaListData]
-  );
+
+      // normalise: đảm bảo id là string nếu có
+      const finalArr = updated.map((it) => ({ ...it, id: it.id ? String(it.id) : undefined }));
+
+      // cập nhật pendingChanges theo id/area
+      const changedKey = rowId;
+      setPendingChanges((prevPend) => {
+        const filtered = prevPend.filter(
+          (p) => {
+            const key = p.id !== undefined && p.id !== null ? String(p.id) : p.area;
+            return key !== changedKey;
+          }
+        );
+        // tìm item mới nhất trong finalArr theo changedKey
+        const changed = finalArr.find((r) => {
+          const key = r.id !== undefined && r.id !== null ? String(r.id) : r.area;
+          return key === changedKey;
+        });
+        return changed ? [...filtered, { ...changed }] : filtered;
+      });
+
+      setClickedPriority(finalArr);
+      return finalArr;
+    });
+  },
+  [areaListData]
+);
+
+
 
   useEffect(() => {
     fetchDataPriorityList([]);

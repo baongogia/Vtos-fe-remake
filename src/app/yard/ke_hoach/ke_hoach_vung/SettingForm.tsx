@@ -130,7 +130,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <h4 className="title-t">{t("setting")}</h4>
           <div className="vessel-schedule">
-            <Row gutter={12} className="filter-area">
+            <Row gutter={[12, 12]} className="filter-area">
               <Col span={8}>
                 <Form.Item name="shipCD">
                   <AutoCompleteWithLabel
