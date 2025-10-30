@@ -4852,6 +4852,7 @@
     "vesselCompanyOpr": "Hãng tàu/Hãng khai thác"
   },
   "EDISubmissionHistory": {
+    "search": "Tìm kiếm",
     "truyvan": "Truy vấn",
     "sendDate": "Ngày gửi",
     "ediFileName": "Tên file EDI",

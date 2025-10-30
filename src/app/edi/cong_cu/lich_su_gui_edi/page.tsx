@@ -1,113 +1,100 @@
 "use client";
-import ActionButtons from "@/components/action-button";
-import CdatePicker from "@/components/basicUI/CdatePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { Button, Col, Row } from "antd";
+import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import React from "react";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { getApiLog } from "@/services/his/api";
+//
 
 function EDISubmissionHistory() {
   const t = useTranslations("EDISubmissionHistory");
-  const rowData = [
-    {
-      sendDate: "2024-11-25",
-      ediFileName: "file1.edi",
-      carrier: "Carrier A",
-      containerStatus: "Full",
-      sendStatus: "Success",
-      sendMethod: "FTP",
-    },
-    {
-      sendDate: "2024-11-24",
-      ediFileName: "file2.edi",
-      carrier: "Carrier B",
-      containerStatus: "Empty",
-      sendStatus: "Pending",
-      sendMethod: "Email",
-    },
-    {
-      sendDate: "2024-11-23",
-      ediFileName: "file3.edi",
-      carrier: "Carrier C",
-      containerStatus: "Damaged",
-      sendStatus: "Failed",
-      sendMethod: "API",
-    },
-    {
-      sendDate: "2024-11-22",
-      ediFileName: "file4.edi",
-      carrier: "Carrier D",
-      containerStatus: "Full",
-      sendStatus: "Success",
-      sendMethod: "FTP",
-    },
-    {
-      sendDate: "2024-11-25",
-      ediFileName: "file1.edi",
-      carrier: "Carrier A",
-      containerStatus: "Full",
-      sendStatus: "Success",
-      sendMethod: "FTP",
-    },
-    {
-      sendDate: "2024-11-24",
-      ediFileName: "file2.edi",
-      carrier: "Carrier B",
-      containerStatus: "Empty",
-      sendStatus: "Pending",
-      sendMethod: "Email",
-    },
-    {
-      sendDate: "2024-11-23",
-      ediFileName: "file3.edi",
-      carrier: "Carrier C",
-      containerStatus: "Damaged",
-      sendStatus: "Failed",
-      sendMethod: "API",
-    },
-    {
-      sendDate: "2024-11-22",
-      ediFileName: "file4.edi",
-      carrier: "Carrier D",
-      containerStatus: "Full",
-      sendStatus: "Success",
-      sendMethod: "FTP",
-    },
-    {
-      sendDate: "2024-11-25",
-      ediFileName: "file1.edi",
-      carrier: "Carrier A",
-      containerStatus: "Full",
-      sendStatus: "Success",
-      sendMethod: "FTP",
-    },
-    {
-      sendDate: "2024-11-24",
-      ediFileName: "file2.edi",
-      carrier: "Carrier B",
-      containerStatus: "Empty",
-      sendStatus: "Pending",
-      sendMethod: "Email",
-    },
-    {
-      sendDate: "2024-11-23",
-      ediFileName: "file3.edi",
-      carrier: "Carrier C",
-      containerStatus: "Damaged",
-      sendStatus: "Failed",
-      sendMethod: "API",
-    },
-    {
-      sendDate: "2024-11-22",
-      ediFileName: "file4.edi",
-      carrier: "Carrier D",
-      containerStatus: "Full",
-      sendStatus: "Success",
-      sendMethod: "FTP",
-    },
-  ];
+  const gridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<Array<Record<string, string>>>([]);
+  const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const defaultPageSize = 20;
+  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [total, setTotal] = useState(0);
+
+  const formatVN = (ts: string) => {
+    if (!ts) return "";
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return "";
+    const parts = new Intl.DateTimeFormat("vi-VN", {
+      timeZone: "Asia/Ho_Chi_Minh",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    }).formatToParts(d);
+    const v = (t: string) => parts.find((p) => p.type === t)?.value || "";
+    return `${v("day")}/${v("month")}/${v("year")} ${v("hour")}:${v(
+      "minute"
+    )}:${v("second")}`;
+  };
+
+  useEffect(() => {
+    const fetchLogs = async (page: number, size: number) => {
+      setLoading(true);
+      try {
+        const from = page <= 1 ? 0 : (page - 1) * size;
+        const res = await getApiLog(
+          from,
+          size,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          "send-edi"
+        );
+        setTotal(res?.data?.total || 0);
+        const logs: Array<Record<string, unknown>> = res?.data?.logs || [];
+        const mapped = logs.map((log) => {
+          const anyLog = log as Record<string, unknown>;
+          const fields = (anyLog["fields"] as Record<string, unknown>) || {};
+          const metadata =
+            (fields["metadata"] as Record<string, unknown>) || {};
+          const trace = (metadata["trace"] as Record<string, unknown>) || null;
+          const src = (trace || metadata) as Record<string, unknown>;
+          const createdAt =
+            (src["createdAt"] as string) ||
+            (anyLog["@timestamp"] as string) ||
+            "";
+          const status = src["status"] as number | undefined;
+          const severity = fields["severity"] as number | undefined;
+          const method = (src["method"] as string | undefined) || "";
+          return {
+            sendDate: formatVN(createdAt),
+            ediFileName:
+              (src["ediFileName"] as string) ||
+              (src["fileName"] as string) ||
+              "",
+            carrier: (src["carrier"] as string) || "",
+            containerStatus: (src["containerStatus"] as string) || "",
+            sendStatus:
+              (status || severity) === 200
+                ? "Success"
+                : status
+                ? String(status)
+                : "",
+            sendMethod: method,
+          };
+        });
+        setRowData(mapped);
+      } catch {
+        setRowData([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchLogs(currentPage, pageSize);
+  }, [currentPage, pageSize]);
 
   const columnDefs = [
     {
@@ -154,61 +141,38 @@ function EDISubmissionHistory() {
     },
   ];
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value
+    );
+  }, []);
+
   return (
     <LayoutContent
       layoutType={1}
       content1={
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div
-            style={{ display: "flex", justifyContent: "space-between" }}
-            className=""
-          >
-            <Col span={6}>
-              <CdatePicker style={{ width: "100%", height: 36 }} />
-            </Col>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 12,
-              }}
-            >
-              <Button
-                className="btn-query"
-                type="default"
-                style={{
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  padding: 12,
-                  height: 38,
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  textAlign: "center",
-                  color: "#EFB008",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                }}
-              >
-                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-              </Button>
-              <ActionButtons
-                onAdd={() => console.log("add")}
-                onDelete={() => console.log("delete")}
-                onSave={() => console.log("save")}
-              />
-            </div>
-          </div>
-
-          <Row style={{ fontWeight: "bold" }}>
-            {t("filePath")}: D:\EDI\LogSendEDII
-          </Row>
-
           <AgGridComponent
             rowData={rowData}
+            loading={loading}
+            showSearch={true}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: t("search"),
+              onInput: onFilterTextBoxChanged,
+            }}
             columnDefs={columnDefs}
             maxRowsVisible={15}
             columnFlex={1}
-            gridRef={React.createRef()}
+            gridRef={gridRef}
+            pagination={true}
+            total={total}
+            paginationPageSize={pageSize}
+            onChangePage={(page, size) => {
+              setCurrentPage(page);
+              setPageSize(size);
+            }}
           />
         </div>
       }

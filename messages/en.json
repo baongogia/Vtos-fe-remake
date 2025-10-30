@@ -5059,6 +5059,7 @@
     "vesselCompanyOpr": "Vessel Company/Operator"
   },
   "EDISubmissionHistory": {
+    "search": "Search",
     "truyvan": "Query",
     "sendDate": "Send Date",
     "ediFileName": "EDI File Name",
