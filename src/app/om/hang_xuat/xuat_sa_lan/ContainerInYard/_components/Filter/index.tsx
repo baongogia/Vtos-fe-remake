@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import Cselect from "@/components/basicUI/Cselect";
 import { hangNoiNgoaiAllOptions } from "@/model/enumDropdown";
 import { Button, Col, Form, Row } from "antd";
@@ -15,26 +16,22 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import ContReport from "@/components/report/ContReport";
 import "./index.scss";
-const fullData = {
-  sum20f: 125,
-  sum20e: 85,
-  sum20r: 15,
-  sum40f: 200,
-  sum40e: 150,
-  sum40r: 20,
-  sum45f: 50,
-  sum45e: 30,
-  sum45r: 5,
-  sum20frf: 10,
-  sum20erf: 8,
-  sum40erf: 12,
-  sum40frf: 15,
-  totalContainers: 725,
-  totalTeu: 1075,
-  totalWeight: 18500,
+
+const parseNumber = (value: any): number => {
+  if (value === null || value === undefined || value === "") return 0;
+  if (typeof value === "number") return value;
+  if (typeof value === "string") {
+    // loại bỏ tất cả ký tự không phải số, dấu trừ, dấu chấm
+    // xử lý chuỗi có dấu phân nghìn như "18,500" hay "18.500"
+    const cleaned = value.replace(/[^\d.-]/g, "");
+    const parsed = Number(cleaned);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  return 0;
 };
 
-function Filter({ selectOption, shipData, onFilter }: FilterProps) {
+
+function Filter({ selectOption, shipData, onFilter, fullData }: FilterProps) {
   const [form] = Form.useForm<FormValues>();
   const { oprOptions, loading } = useSelectOpr(shipData?.shipKey ?? null);
 
@@ -44,6 +41,14 @@ function Filter({ selectOption, shipData, onFilter }: FilterProps) {
   useEffect(() => {
     form.resetFields();
   }, [form, shipData]);
+
+const normalizedFullData = fullData
+  ? {
+      ...fullData,
+      totalWeight: parseNumber((fullData as any).totalWeight),
+    }
+  : fullData;
+
 
   return (
     <div className="filter-container">
@@ -145,7 +150,7 @@ function Filter({ selectOption, shipData, onFilter }: FilterProps) {
           </Col>
           <Col span={21}>
             <ContReport
-              fullData={fullData}
+              fullData={normalizedFullData}
               hiddenItems={["20r", "40r", "45r"]}
             />
           </Col>
