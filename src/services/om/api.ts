@@ -872,3 +872,36 @@ export const getPtiRF = (
   }
   return api.get(url);
 };
+
+
+// Xuất sà lan
+export const getContainerYard = (
+  searchFilter: [],
+  shipKey: string,
+  contSize?: string[],
+  cargoType?: string[],
+  cntrNoFilter?: string[],
+      params?: string,
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/om/container-in-yard?${queryString}&shipKey=${shipKey}`;
+  
+  if (contSize) {
+    url += `&contSize=${contSize}`;
+  }
+  if (cargoType) {
+    url += `&cargoType=${cargoType}`;
+  }
+   if (cntrNoFilter) {
+    url += `&cntrNoFilter=${cntrNoFilter}`;
+  }
+  if (params !== undefined) {
+    url += `&${params}`;
+  }
+  return api.get(url);
+};
+
+export const updateContainerYard = (body: any) => {
+  const payload = { payload: body };
+  return api.put(`/v1/om/container-in-yard`, payload);
+};

@@ -1,3 +1,4 @@
+import { SumCont } from "@/model/rp/dtoSumCont";
 import { SelectOption } from "@/model/select";
 import { dtoShipSchedule } from "@/model/ship/ship-schedule/shipSchedule";
 
@@ -22,4 +23,5 @@ export interface FilterProps {
     areaOptions: SelectOption[];
   };
   onFilter?: (values: any) => void;
+  fullData: SumCont;
 }
