@@ -288,8 +288,9 @@ const ApiHistory: React.FC = () => {
     },
     {
       field: "responseTime",
-      headerName: t("responseTime"),
+      headerName: `${t("responseTime")} (ms)`,
       editable: false,
+      width: 235,
       valueFormatter: (params: any) => {
         const value = params.value;
         if (
