@@ -306,7 +306,12 @@ const ApiHistory: React.FC = () => {
     },
     { field: "createdAt", headerName: t("createdAt"), editable: false },
     { field: "ipAddress", headerName: t("ipAddress"), editable: false },
-    { field: "userAgent", headerName: t("userAgent"), editable: false },
+    {
+      field: "userAgent",
+      headerName: t("userAgent"),
+      editable: false,
+      width: 235,
+    },
     {
       field: "requestHeaders",
       headerName: t("requestHeaders"),
