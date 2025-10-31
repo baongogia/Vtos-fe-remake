@@ -1368,7 +1368,7 @@ export const getYardStorage = (
   transist?: string,
   terminal?: string,
   cjModeCode?: string[],
-  // params?: string,
+  params?: string,
 ) => {
   const queryString = filterQueryString(searchFilter);
   let url = `/v1/report/luu-bai-container?${queryString}`;
@@ -1410,9 +1410,9 @@ export const getYardStorage = (
     url +=
       (url ? "&" : "") + cjModeCode.map((id) => `cjModeCode=${id}`).join("&");
   }
-  // if (params !== undefined) {
-  //   url += `&${params}`;
-  // }
+  if (params !== undefined) {
+    url += `&${params}`;
+  }
   return api.get(url);
 };
 // Bao cao dong / rut

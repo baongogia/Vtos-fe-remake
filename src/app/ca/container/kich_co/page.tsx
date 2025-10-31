@@ -181,6 +181,7 @@ function MapSize() {
         validateRowData(row);
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t, mes]);
 
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới

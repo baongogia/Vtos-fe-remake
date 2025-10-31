@@ -8,33 +8,37 @@ export const getApiLog = (
   endDate?: string,
   message?: string,
   tableEffect?: string,
+  url?: string,
   action?: string,
   keyword?: string
 ) => {
-  let url = `/logs/logger?from=${from}&size=${size}&sortOrder=desc`;
+  let urls = `/logs/logger?from=${from}&size=${size}&sortOrder=desc`;
   if (level) {
-    url += `&level=${level}`;
+    urls += `&level=${level}`;
   }
   if (startDate) {
-    url += `&startDate=${startDate}`;
+    urls += `&startDate=${startDate}`;
   }
   if (endDate) {
-    url += `&endDate=${endDate}`;
+    urls += `&endDate=${endDate}`;
   }
   if (message) {
-    url += `&message=${message}`;
+    urls += `&message=${message}`;
   }
   if (tableEffect) {
-    url += `&tableEffect=${tableEffect}`;
+    urls += `&tableEffect=${tableEffect}`;
+  }
+  if (url) {
+    urls += `&url=${url}`;
   }
   if (action) {
-    url += `&action=${action}`;
+    urls += `&action=${action}`;
   }
   if (keyword) {
-    url += `&keyword=${keyword}`;
+    urls += `&keyword=${keyword}`;
   }
 
-  return api.get(url);
+  return api.get(urls);
 };
 
 // Cong

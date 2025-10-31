@@ -162,6 +162,7 @@ function TerminalInformation() {
       console.error("Error loading logo:", error);
       showError(mes("error.serverInfor"));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

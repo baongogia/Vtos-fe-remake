@@ -163,6 +163,11 @@ export const getDeletePlan = (
   return api.get(url);
 };
 
+export const getListVessel = (beforeDeparture: boolean) => {
+  return api.get(`/v1/yard-planning/list-vessel?beforeDeparture=${beforeDeparture}`);
+};
+
+
 export const deletePlan = (id: string) => {
   return api.delete(`/v1/yard-planning/delete-plan/${id}`);
 };

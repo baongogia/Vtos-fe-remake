@@ -287,7 +287,7 @@ const ContainerHoldAtPort: React.FC = () => {
                   />
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={5}>
+              <Col className="gutter-row" span={4}>
                 <Form.Item
                   name="terHoldCHK"
                   style={{ margin: 0 }}
@@ -305,25 +305,26 @@ const ContainerHoldAtPort: React.FC = () => {
                   </Radio.Group>
                 </Form.Item>
               </Col>
-              <Col className="gutter-row" span={2}>
-                <Button
-                  htmlType="submit"
-                  className="btn-query"
-                  type="default"
-                  style={{
-                    width: "100%",
-                    padding: "17px",
-                    border: "1px solid #EFB008",
-                    borderRadius: "4px",
-                    fontWeight: "bold",
-                    backgroundColor: "white",
-                    color: "#EFB008",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                  }}
-                >
-                  <AiOutlineLoading3Quarters size={20} /> {t("query")}
-                </Button>
+              <Col className="gutter-row" span={3}>
+                <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                  <Button
+                    htmlType="submit"
+                    className="btn-query"
+                    type="default"
+                    style={{
+                      padding: "17px",
+                      border: "1px solid #EFB008",
+                      borderRadius: "4px",
+                      fontWeight: "bold",
+                      backgroundColor: "white",
+                      color: "#EFB008",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <AiOutlineLoading3Quarters size={20} /> {t("query")}
+                  </Button>
+                </div>
               </Col>
             </Row>
           </Form>

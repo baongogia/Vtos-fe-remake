@@ -2760,7 +2760,8 @@
     "inspectionStatus": "Tình trạng giám định",
     "inspectionTime": "Thời gian giám định",
     "postRepairStatus": "Tình trạng sau sửa chữa",
-    "postRepairCompletionTime": "Thời gian hoàn tất sửa chữa"
+    "postRepairCompletionTime": "Thời gian hoàn tất sửa chữa",
+    "selectSize": "Chọn kích cỡ"
   },
   "EmptyManagement": {
     "add": "Thêm dòng mới",
@@ -4851,11 +4852,12 @@
     "vesselCompanyOpr": "Hãng tàu/Hãng khai thác"
   },
   "EDISubmissionHistory": {
+    "search": "Tìm kiếm",
     "truyvan": "Truy vấn",
     "sendDate": "Ngày gửi",
     "ediFileName": "Tên file EDI",
     "carrier": "Hãng khai thác",
-    "containerStatus": "Tình trạng cont",
+    "containerStatus": "Thông tin  cont",
     "sendStatus": "Trạng thái gửi",
     "sendMethod": "Phương thức gửi",
     "filePath": "Địa chỉ tệp"

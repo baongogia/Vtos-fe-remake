@@ -3,7 +3,7 @@
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import LayoutContent from "@/components/layoutContent";
 import { getCheckValidContEmpty, getEmptyContainer } from "@/services/cd/api";
-import { Button, Col, Form, Row } from "antd";
+import { Button, Card, Col, Form, Row, Typography } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
@@ -79,7 +79,7 @@ function EmptyContainerReleaseChange() {
         console.log(error);
       }
     },
-    [form, t, count]
+    [form, t, mes, count]
   );
 
   // API get list cont
@@ -101,7 +101,7 @@ function EmptyContainerReleaseChange() {
         console.log(t("error" + error));
       }
     },
-    [formValid, t]
+    [formValid, t, mes]
   );
 
   const onFinish = (value: any) => {
@@ -123,378 +123,606 @@ function EmptyContainerReleaseChange() {
       showError(errorMessage);
       setIsValid(false);
     }
-  }, [formValid, t]);
+  }, [formValid, form, t]);
 
   return (
     <div className="containerDataChange-container">
       <LayoutContent
         layoutType={1}
         content1={
-          <Row gutter={24}>
-            {/* section left */}
+          <Row gutter={[16, 16]}>
+            {/* Left Section - Order Information */}
             <Col span={16}>
-              <Form
-                form={form}
-                name="validateOnly"
-                layout="vertical"
-                className="empty-container"
-                onFinish={onFinish}
+              <Card
+                title={
+                  <Typography.Title
+                    level={4}
+                    style={{
+                      margin: 0,
+                      color: "#1f2937",
+                      fontSize: "18px",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {t("orderInfo")}
+                  </Typography.Title>
+                }
+                style={{
+                  borderRadius: 12,
+                  boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
+                  border: "1px solid #e5e7eb",
+                  height: "100%",
+                  background:
+                    "linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)",
+                }}
+                bodyStyle={{ padding: "20px 24px" }}
+                headStyle={{
+                  borderBottom: "1px solid #e5e7eb",
+                  background:
+                    "linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%)",
+                  borderRadius: "12px 12px 0 0",
+                }}
               >
-                <Row gutter={12}>
-                  <Col className="gutter-row" span={12}>
-                    <Form.Item name="soLenh" style={{ margin: 0 }}>
-                      <CInputLabel label={t("commandNo")} />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row" span={12}>
-                    <Form.Item name="cntrNo" style={{ margin: 0 }}>
-                      <CInputLabel label={t("containerNo")} />
-                    </Form.Item>
-                  </Col>
-                </Row>
-                <h3
-                  style={{
-                    fontSize: "25px",
-                    marginTop: "12px",
-                    marginBottom: "12px",
-                  }}
+                <Form
+                  form={form}
+                  name="validateOnly"
+                  layout="vertical"
+                  className="empty-container"
+                  onFinish={onFinish}
                 >
-                  {t("orderInfo")}
-                </h3>
-                <Row gutter={12}>
-                  <Col className="gutter-row rows-gap" span={12}>
-                    <Form.Item name="oprCD" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("inspectionCompany")} />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row" span={12}>
-                    <Form.Item name="bookingNo" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("bookingNo")} />
-                    </Form.Item>
-                  </Col>
+                  <Row gutter={[12, 12]}>
+                    <Col span={12}>
+                      <Form.Item name="soLenh" style={{ marginBottom: 12 }}>
+                        <CInputLabel
+                          label={t("commandNo")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item name="cntrNo" style={{ marginBottom: 12 }}>
+                        <CInputLabel
+                          label={t("containerNo")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                  <Row gutter={[12, 12]}>
+                    <Col span={12}>
+                      <Form.Item name="oprCD" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("inspectionCompany")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item name="bookingNo" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("bookingNo")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  <Col className="gutter-row rows-gap" span={6}>
-                    <Form.Item name="localSztp" style={{ margin: 0 }}>
-                      <CInputLabel
-                        readOnly
-                        label={t("size")}
-                        style={{ width: "100%", height: "36px" }}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row" span={6}>
-                    <Form.Item name="isoSztp" style={{ margin: 0 }}>
-                      <CInputLabel
-                        readOnly
-                        label={t("iso")}
-                        style={{ width: "100%", height: "36px" }}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row" span={12}>
-                    <Form.Item name="cjModeCD" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("plan")} />
-                    </Form.Item>
-                  </Col>
+                    <Col span={6}>
+                      <Form.Item name="localSztp" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("size")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={6}>
+                      <Form.Item name="isoSztp" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("iso")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item name="cjModeCD" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("plan")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  {/* Thiếu cmStatus */}
-                  <Col className="gutter-row rows-gap" span={12}>
-                    <Form.Item name="cmStatus" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("status")} />
-                    </Form.Item>
-                  </Col>
+                    <Col span={12}>
+                      <Form.Item name="cmStatus" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("status")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  <Col className="gutter-row" span={12}>
-                    <Form.Item name="sealNo" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("seal")} />
-                    </Form.Item>
-                  </Col>
+                    <Col span={12}>
+                      <Form.Item name="sealNo" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("seal")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  <Col className="gutter-row rows-gap" span={12}>
-                    <Form.Item name="status" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("fE")} />
-                    </Form.Item>
-                  </Col>
+                    <Col span={12}>
+                      <Form.Item name="status" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("fE")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  <Col className="gutter-row" span={12}>
-                    <Form.Item name="truckNo" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("truckNo")} />
-                    </Form.Item>
-                  </Col>
+                    <Col span={12}>
+                      <Form.Item name="truckNo" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("truckNo")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  <Col className="gutter-row rows-gap" span={12}>
-                    <Form.Item name="viTriBai" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("yardLocation")} />
-                    </Form.Item>
-                  </Col>
+                    <Col span={12}>
+                      <Form.Item name="viTriBai" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("yardLocation")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  {/* Thiếu trường số remooc */}
-                  <Col className="gutter-row" span={12}>
-                    <Form.Item name="trailersNumber" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("remoocNo")} />
-                    </Form.Item>
-                  </Col>
+                    <Col span={12}>
+                      <Form.Item name="trailersNumber" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("remoocNo")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  {/* Thiếu trường trạng thái cont  */}
-                  <Col className="gutter-row rows-gap" span={12}>
-                    <Form.Item name="contCondition" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("containerCondition")} />
-                    </Form.Item>
-                  </Col>
+                    <Col span={12}>
+                      <Form.Item name="contCondition" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("containerCondition")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  <Col className="gutter-row" span={12}>
-                    <Form.Item name="expDate" style={{ margin: 0 }}>
-                      <CdatePicker
-                        style={{ width: "100%" }}
-                        disabled
-                        format={"YYYY-MM-DD HH:mm:ss"}
-                        label={t("orderExpiry")}
-                      />
-                    </Form.Item>
-                  </Col>
+                    <Col span={12}>
+                      <Form.Item name="expDate" style={{ margin: 0 }}>
+                        <CdatePicker
+                          style={{ width: "100%", height: 36, borderRadius: 6 }}
+                          disabled
+                          format={"YYYY-MM-DD HH:mm:ss"}
+                          label={t("orderExpiry")}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  {/* Thiếu trường ngày vào + ngày ra */}
-                  <Col className="gutter-row rows-gap" span={12}>
-                    <Form.Item name="timeIn" style={{ margin: 0 }}>
-                      <CdatePicker
-                        style={{ width: "100%" }}
-                        disabled
-                        format={"YYYY-MM-DD HH:mm:ss"}
-                        label={t("entryDate")}
-                      />
-                    </Form.Item>
-                  </Col>
+                    <Col span={12}>
+                      <Form.Item name="timeIn" style={{ margin: 0 }}>
+                        <CdatePicker
+                          style={{ width: "100%", height: 36, borderRadius: 6 }}
+                          disabled
+                          format={"YYYY-MM-DD HH:mm:ss"}
+                          label={t("entryDate")}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  <Col className="gutter-row" span={12}>
-                    <Form.Item name="timeOut" style={{ margin: 0 }}>
-                      <CdatePicker
-                        style={{ width: "100%" }}
-                        disabled
-                        format={"YYYY-MM-DD HH:mm:ss"}
-                        label={t("exitDate")}
-                      />
-                    </Form.Item>
-                  </Col>
+                    <Col span={12}>
+                      <Form.Item name="timeOut" style={{ margin: 0 }}>
+                        <CdatePicker
+                          style={{ width: "100%", height: 36, borderRadius: 6 }}
+                          disabled
+                          format={"YYYY-MM-DD HH:mm:ss"}
+                          label={t("exitDate")}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  <Col className="gutter-row rows-gap" span={24}>
-                    <Form.Item name="note" style={{ margin: 0 }}>
-                      <TextArea
-                        showCount
-                        maxLength={100}
-                        placeholder={t("notes")}
-                        style={{ height: 120, resize: "none" }}
-                      />
-                    </Form.Item>
-                  </Col>
+                    <Col span={24}>
+                      <Form.Item name="note" style={{ margin: 0 }}>
+                        <TextArea
+                          showCount
+                          maxLength={100}
+                          placeholder={t("notes")}
+                          style={{
+                            height: 120,
+                            resize: "none",
+                            borderRadius: 6,
+                            border: "1px solid #d9d9d9",
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
 
-                  <Col className="gutter-row rows-gap" span={24}>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                      }}
-                    >
-                      <div style={{ display: "flex" }}>
-                        <div className="changeBtn">
-                          <BiSkipNext
-                            color={currentIndex > 0 ? "black" : "gray"}
-                            size="25"
-                            onClick={() => {
-                              setCurrentIndex(0);
-                              fetchCntr(cntrNo, soLenh, 0);
-                            }}
-                            style={{ transform: "rotate(180deg)" }}
-                          />
-                        </div>
-                        <div className="changeBtn">
-                          <FaCaretRight
-                            color={currentIndex > 0 ? "black" : "gray"}
-                            onClick={() => {
-                              if (currentIndex > 0) {
-                                setCurrentIndex(currentIndex - 1); // Move to the previous index
-                                fetchCntr(cntrNo, soLenh, currentIndex - 1); // Fetch data for the previous index
-                              }
-                            }}
-                            size="20"
-                            style={{ transform: "rotate(180deg)" }}
-                          />
-                        </div>
-                      </div>
+                    <Col span={24}>
                       <div
                         style={{
-                          marginRight: "12px",
-                          fontSize: "20px ",
-                          fontWeight: "bold",
-                          color: "red",
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          gap: "12px",
+                          marginTop: "16px",
                         }}
                       >
-                        {currentIndex + 1}/{maxIndex + 1}
-                      </div>
-                      <div style={{ display: "flex" }}>
-                        <div className="changeBtn">
-                          <FaCaretRight
-                            size="20"
-                            color={currentIndex < maxIndex ? "black" : "gray"}
-                            onClick={() => {
-                              if (currentIndex < maxIndex) {
-                                setCurrentIndex(currentIndex + 1); // Move to the next index
-                                fetchCntr(cntrNo, soLenh, currentIndex + 1); // Fetch data for the next index
-                              }
-                            }}
-                          />
+                        <Button
+                          type="text"
+                          icon={
+                            <BiSkipNext
+                              style={{ transform: "rotate(180deg)" }}
+                            />
+                          }
+                          disabled={currentIndex <= 0}
+                          onClick={() => {
+                            setCurrentIndex(0);
+                            fetchCntr(cntrNo, soLenh, 0);
+                          }}
+                          style={{
+                            color: currentIndex > 0 ? "#1890ff" : "#d9d9d9",
+                            fontSize: 20,
+                            width: 40,
+                            height: 40,
+                            borderRadius: 8,
+                            border: "1px solid #e5e7eb",
+                            backgroundColor: "#ffffff",
+                            boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                            transition: "all 0.3s ease",
+                          }}
+                          onMouseEnter={(e) => {
+                            if (currentIndex > 0) {
+                              e.currentTarget.style.backgroundColor = "#f0f9ff";
+                              e.currentTarget.style.borderColor = "#1890ff";
+                            }
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = "#ffffff";
+                            e.currentTarget.style.borderColor = "#e5e7eb";
+                          }}
+                        />
+                        <Button
+                          type="text"
+                          icon={
+                            <FaCaretRight
+                              style={{ transform: "rotate(180deg)" }}
+                            />
+                          }
+                          disabled={currentIndex <= 0}
+                          onClick={() => {
+                            if (currentIndex > 0) {
+                              setCurrentIndex(currentIndex - 1);
+                              fetchCntr(cntrNo, soLenh, currentIndex - 1);
+                            }
+                          }}
+                          style={{
+                            color: currentIndex > 0 ? "#1890ff" : "#d9d9d9",
+                            fontSize: 16,
+                            width: 40,
+                            height: 40,
+                            borderRadius: 8,
+                            border: "1px solid #e5e7eb",
+                            backgroundColor: "#ffffff",
+                            boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                            transition: "all 0.3s ease",
+                          }}
+                          onMouseEnter={(e) => {
+                            if (currentIndex > 0) {
+                              e.currentTarget.style.backgroundColor = "#f0f9ff";
+                              e.currentTarget.style.borderColor = "#1890ff";
+                            }
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = "#ffffff";
+                            e.currentTarget.style.borderColor = "#e5e7eb";
+                          }}
+                        />
+
+                        <div
+                          style={{
+                            minWidth: 80,
+                            textAlign: "center",
+                            padding: "8px 16px",
+                            backgroundColor: "#f8fafc",
+                            borderRadius: 8,
+                            border: "1px solid #e5e7eb",
+                            boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                          }}
+                        >
+                          <Typography.Text
+                            strong
+                            style={{ fontSize: 16, color: "#1890ff" }}
+                          >
+                            {currentIndex + 1}/{maxIndex + 1}
+                          </Typography.Text>
                         </div>
-                        <div className="changeBtn">
-                          <BiSkipNext
-                            size="25"
-                            color={currentIndex < maxIndex ? "black" : "gray"}
-                            onClick={() => {
-                              setCurrentIndex(maxIndex);
-                              fetchCntr(cntrNo, soLenh, maxIndex);
-                            }}
-                          />
-                        </div>
+
+                        <Button
+                          type="text"
+                          icon={<FaCaretRight />}
+                          disabled={currentIndex >= maxIndex}
+                          onClick={() => {
+                            if (currentIndex < maxIndex) {
+                              setCurrentIndex(currentIndex + 1);
+                              fetchCntr(cntrNo, soLenh, currentIndex + 1);
+                            }
+                          }}
+                          style={{
+                            color:
+                              currentIndex < maxIndex ? "#1890ff" : "#d9d9d9",
+                            fontSize: 16,
+                            width: 40,
+                            height: 40,
+                            borderRadius: 8,
+                            border: "1px solid #e5e7eb",
+                            backgroundColor: "#ffffff",
+                            boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                            transition: "all 0.3s ease",
+                          }}
+                          onMouseEnter={(e) => {
+                            if (currentIndex < maxIndex) {
+                              e.currentTarget.style.backgroundColor = "#f0f9ff";
+                              e.currentTarget.style.borderColor = "#1890ff";
+                            }
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = "#ffffff";
+                            e.currentTarget.style.borderColor = "#e5e7eb";
+                          }}
+                        />
+                        <Button
+                          type="text"
+                          icon={<BiSkipNext />}
+                          disabled={currentIndex >= maxIndex}
+                          onClick={() => {
+                            setCurrentIndex(maxIndex);
+                            fetchCntr(cntrNo, soLenh, maxIndex);
+                          }}
+                          style={{
+                            color:
+                              currentIndex < maxIndex ? "#1890ff" : "#d9d9d9",
+                            fontSize: 20,
+                            width: 40,
+                            height: 40,
+                            borderRadius: 8,
+                            border: "1px solid #e5e7eb",
+                            backgroundColor: "#ffffff",
+                            boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                            transition: "all 0.3s ease",
+                          }}
+                          onMouseEnter={(e) => {
+                            if (currentIndex < maxIndex) {
+                              e.currentTarget.style.backgroundColor = "#f0f9ff";
+                              e.currentTarget.style.borderColor = "#1890ff";
+                            }
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = "#ffffff";
+                            e.currentTarget.style.borderColor = "#e5e7eb";
+                          }}
+                        />
                       </div>
-                    </div>
-                  </Col>
-                  <Form.Item style={{ display: "none" }}>
-                    <Button type="primary" htmlType="submit">
-                      submit
-                    </Button>
-                  </Form.Item>
-                </Row>
-              </Form>
+                    </Col>
+                    <Form.Item style={{ display: "none" }}>
+                      <Button type="primary" htmlType="submit">
+                        submit
+                      </Button>
+                    </Form.Item>
+                  </Row>
+                </Form>
+              </Card>
             </Col>
 
-            {/* section right  */}
+            {/* Right Section - New Container Information */}
             <Col span={8}>
-              <Form
-                form={formValid}
-                layout="vertical"
-                className="empty-container"
+              <Card
+                title={
+                  <Typography.Title
+                    level={4}
+                    style={{
+                      margin: 0,
+                      color: "#1f2937",
+                      fontSize: "18px",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {t("newContainerInfo")}
+                  </Typography.Title>
+                }
+                style={{
+                  borderRadius: 12,
+                  boxShadow: "0 4px 20px rgba(0, 0, 0, 0.08)",
+                  border: "1px solid #e5e7eb",
+                  height: "100%",
+                  background:
+                    "linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)",
+                }}
+                bodyStyle={{ padding: "20px 24px" }}
+                headStyle={{
+                  borderBottom: "1px solid #e5e7eb",
+                  background:
+                    "linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%)",
+                  borderRadius: "12px 12px 0 0",
+                }}
               >
-                <Row gutter={12}>
-                  <Col className="gutter-row" span={14}>
-                    <Form.Item name="cntrNo" style={{ margin: 0 }}>
-                      <CInputLabel
-                        label={t("newContainer")}
-                        onPressEnter={(e) => {
-                          if (e.key === "Enter") {
-                            const target = e.target as HTMLInputElement;
-                            fetchListCntr(target.value);
-                          }
-                        }}
-                      />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row" span={5}>
-                    <Button
-                      className="btn-check"
-                      type="default"
-                      onClick={checkValidCont}
-                      style={{
-                        padding: "17px",
-                        border: "1px solid #D83232",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        textAlign: "center",
-                        color: "#D83232",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                        width: "100%",
-                      }}
-                    >
-                      {t("check")}
-                    </Button>
-                  </Col>
-                  <Col className="gutter-row" span={5}>
-                    <Button
-                      className="save-btn"
-                      disabled={!isValid}
-                      style={{
-                        padding: "17px",
-                        border: "1px solid #12825F",
-                        borderRadius: "4px",
-                        fontWeight: "bold",
-                        backgroundColor: "white",
-                        textAlign: "center",
-                        color: "#12825F",
-                        whiteSpace: "nowrap",
-                        flexShrink: 0,
-                        width: "100%",
-                      }}
-                    >
-                      {t("saveChanges")}
-                    </Button>
-                  </Col>
-                </Row>
-                <h3
-                  style={{
-                    fontSize: "25px",
-                    marginTop: "12px",
-                    marginBottom: "12px",
-                  }}
+                <Form
+                  form={formValid}
+                  layout="vertical"
+                  className="empty-container"
                 >
-                  {t("newContainerInfo")}
-                </h3>
-                <Row gutter={12}>
-                  <Col className="gutter-row rows-gap" span={24}>
-                    <Form.Item name="oprCD" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("inspectionCompany")} />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row rows-gap" span={12}>
-                    <Form.Item name="localSztp" style={{ margin: 0 }}>
+                  <Row gutter={[12, 12]}>
+                    <Col span={14}>
+                      <Form.Item name="cntrNo" style={{ marginBottom: 12 }}>
+                        <CInputLabel
+                          label={t("newContainer")}
+                          style={{ height: 36, borderRadius: 6 }}
+                          onPressEnter={(e) => {
+                            if (e.key === "Enter") {
+                              const target = e.target as HTMLInputElement;
+                              fetchListCntr(target.value);
+                            }
+                          }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={5}>
+                      <Button
+                        className="btn-check"
+                        type="default"
+                        onClick={checkValidCont}
+                        style={{
+                          height: 36,
+                          border: "1px solid #D83232",
+                          borderRadius: 6,
+                          fontWeight: 600,
+                          backgroundColor: "white",
+                          color: "#D83232",
+                          width: "100%",
+                          boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                          transition: "all 0.3s ease",
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = "#fef2f2";
+                          e.currentTarget.style.borderColor = "#dc2626";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = "white";
+                          e.currentTarget.style.borderColor = "#D83232";
+                        }}
+                      >
+                        {t("check")}
+                      </Button>
+                    </Col>
+                    <Col span={5}>
+                      <Button
+                        className="save-btn"
+                        disabled={!isValid}
+                        style={{
+                          height: 36,
+                          border: "1px solid #12825F",
+                          borderRadius: 6,
+                          fontWeight: 600,
+                          backgroundColor: "white",
+                          color: "#12825F",
+                          width: "100%",
+                          boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                          transition: "all 0.3s ease",
+                        }}
+                        onMouseEnter={(e) => {
+                          if (!isValid) return;
+                          e.currentTarget.style.backgroundColor = "#f0fdf4";
+                          e.currentTarget.style.borderColor = "#16a34a";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = "white";
+                          e.currentTarget.style.borderColor = "#12825F";
+                        }}
+                      >
+                        {t("saveChanges")}
+                      </Button>
+                    </Col>
+                  </Row>
+                  <Row gutter={[12, 12]}>
+                    <Col span={24}>
+                      <Form.Item name="oprCD" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("inspectionCompany")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item name="localSztp" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("size")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item name="isoSztp" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("iso")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
                       <CInputLabel
                         readOnly
-                        label={t("size")}
-                        style={{ width: "100%", height: "36px" }}
+                        label={t("status")}
+                        style={{ height: 36, borderRadius: 6 }}
                       />
-                    </Form.Item>
-                  </Col>
-                  {/* Thiếu trường ISO */}
-                  <Col className="gutter-row" span={12}>
-                    <Form.Item name="isoSztp" style={{ margin: 0 }}>
-                      <CInputLabel
-                        readOnly
-                        label={t("iso")}
-                        style={{ width: "100%", height: "36px" }}
-                      />
-                    </Form.Item>
-                  </Col>
-                  {/* Thiếu trường trạng thái */}
-                  <Col className="gutter-row rows-gap" span={24}>
-                    <CInputLabel readOnly label={t("status")} />
-                  </Col>
-                  <Col className="gutter-row rows-gap" span={24}>
-                    <Form.Item name="status" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("fE")} />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row rows-gap" span={24}>
-                    <Form.Item name="viTriBai" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("yardLocation")} />
-                    </Form.Item>
-                  </Col>
-                  {/* Thiếu trường tình trạng vỏ cont */}
-                  <Col className="gutter-row rows-gap" span={24}>
-                    <Form.Item name="contCondition" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("containerCondition")} />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row rows-gap" span={24}>
-                    <Form.Item name="cjModeCD" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("plan")} />
-                    </Form.Item>
-                  </Col>
-                  <Col className="gutter-row rows-gap" span={24}>
-                    <Form.Item name="invNo" style={{ margin: 0 }}>
-                      <CInputLabel readOnly label={t("bookingNo")} />
-                    </Form.Item>
-                  </Col>
-                </Row>
-              </Form>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item name="status" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("fE")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item name="viTriBai" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("yardLocation")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item name="contCondition" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("containerCondition")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item name="cjModeCD" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("plan")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item name="invNo" style={{ margin: 0 }}>
+                        <CInputLabel
+                          readOnly
+                          label={t("bookingNo")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </Form>
+              </Card>
             </Col>
           </Row>
         }

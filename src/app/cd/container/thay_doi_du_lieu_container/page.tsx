@@ -4,7 +4,7 @@ import CcheckBox from "@/components/basicUI/CcheckBox";
 import CInputLabel from "@/components/basicUI/CInputLabel";
 import LayoutContent from "@/components/layoutContent";
 import { ExclamationCircleFilled, SaveOutlined } from "@ant-design/icons";
-import { Button, Col, Form, Modal, Row } from "antd";
+import { Button, Card, Col, Form, Modal, Row, Typography } from "antd";
 // import { CheckboxProps } from "antd/lib";
 import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
 import CBayRowTierSelect from "@/components/basicUI/CapiSelect/TierByBlockSelect";
@@ -37,6 +37,7 @@ import TeminalCodeSelect from "@/components/basicUI/CapiSelect/TeminalCode";
 import BayWithBlockSelect from "@/components/basicUI/CapiSelect/BayWithBlockSelect";
 import RowByBlockSelect from "@/components/basicUI/CapiSelect/RowbyBlockSelect";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+
 const ContainerDataChange = () => {
   const t = useTranslations("ContainerDataChange");
   const mes = useTranslations("HandleNotion");
@@ -73,19 +74,13 @@ const ContainerDataChange = () => {
     const changes = [];
     // Dynamic messages based on different conditions
     if (value.oprCD !== rowData?.oprCD) {
-      changes.push(
-        t("changeOprID")
-      );
+      changes.push(t("changeOprID"));
     }
     if (value.bookingNo !== rowData?.bookingNo) {
-      changes.push(
-        t("changeBooking")
-      );
+      changes.push(t("changeBooking"));
     }
     if (value.isoSztp !== rowData?.isoSztp) {
-      changes.push(
-        t("changeSize")
-      );
+      changes.push(t("changeSize"));
     }
     if (value.note !== rowData?.note) {
       changes.push(t("changeNote"));
@@ -225,242 +220,483 @@ const ContainerDataChange = () => {
     }
   };
   return (
-    <div className="containerDataChange-container">
-      <LayoutContent
-        layoutType={1}
-        content1={
-          <Form
-            form={form}
-            name="validateOnly"
-            layout="vertical"
-            className="antd-form"
-            onFinish={onFinish}
-          >
-            <section style={{ marginBottom: "24px" }}>
-              {/* <div className="filter-container"> */}
-              <Row gutter={24}>
-                <Form.Item required={false} name="id" hidden>
-                  <CInputLabel label="*****" />
+    <LayoutContent
+      layoutType={1}
+      content1={
+        <Form
+          form={form}
+          name="validateOnly"
+          layout="vertical"
+          className="antd-form"
+          onFinish={onFinish}
+        >
+          <section style={{ marginBottom: "12px" }}>
+            {/* <div className="filter-container"> */}
+            <Row gutter={[12, 16]}>
+              <Form.Item required={false} name="id" hidden>
+                <CInputLabel label="*****" />
+              </Form.Item>
+              <Col span={8}>
+                <Form.Item
+                  required={false}
+                  name="cntrNo"
+                  style={{ marginBottom: 12 }}
+                >
+                  <CInputLabel
+                    onPressEnter={(e) => {
+                      if (e.key === "Enter") {
+                        form.submit();
+                        setIsSubmitting(false);
+                      }
+                    }}
+                    label={t("containerNo")}
+                  />
                 </Form.Item>
-                <Col span={8}>
-                  <Form.Item required={false} name="cntrNo">
-                    <CInputLabel
-                      onPressEnter={(e) => {
-                        if (e.key === "Enter") {
-                          form.submit();
-                          setIsSubmitting(false);
-                        }
-                      }}
-                      label={t("containerNo")}
-                    />
-                  </Form.Item>
-                  {/* <Pagination defaultCurrent={1} total={2} /> */}
+                {/* <Pagination defaultCurrent={1} total={2} /> */}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    gap: "8px",
+                  }}
+                >
+                  <Button
+                    type="text"
+                    icon={
+                      <BiSkipNext style={{ transform: "rotate(180deg)" }} />
+                    }
+                    disabled={currentIndex <= 0}
+                    onClick={() => {
+                      setCurrentIndex(0);
+                      fetchCntr(cntrNo, 0);
+                    }}
+                    style={{
+                      color: currentIndex > 0 ? "#1890ff" : "#d9d9d9",
+                      fontSize: 20,
+                      width: 40,
+                      height: 40,
+                      borderRadius: 8,
+                      border: "1px solid #e5e7eb",
+                      backgroundColor: "#ffffff",
+                      boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                      transition: "all 0.3s ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (currentIndex > 0) {
+                        e.currentTarget.style.backgroundColor = "#f0f9ff";
+                        e.currentTarget.style.borderColor = "#1890ff";
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = "#ffffff";
+                      e.currentTarget.style.borderColor = "#e5e7eb";
+                    }}
+                  />
+                  <Button
+                    type="text"
+                    icon={
+                      <FaCaretRight style={{ transform: "rotate(180deg)" }} />
+                    }
+                    disabled={currentIndex <= 0}
+                    onClick={() => {
+                      if (currentIndex > 0) {
+                        setCurrentIndex(currentIndex - 1);
+                        fetchCntr(cntrNo, currentIndex - 1);
+                      }
+                    }}
+                    style={{
+                      color: currentIndex > 0 ? "#1890ff" : "#d9d9d9",
+                      fontSize: 16,
+                      width: 40,
+                      height: 40,
+                      borderRadius: 8,
+                      border: "1px solid #e5e7eb",
+                      backgroundColor: "#ffffff",
+                      boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                      transition: "all 0.3s ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (currentIndex > 0) {
+                        e.currentTarget.style.backgroundColor = "#f0f9ff";
+                        e.currentTarget.style.borderColor = "#1890ff";
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = "#ffffff";
+                      e.currentTarget.style.borderColor = "#e5e7eb";
+                    }}
+                  />
+
                   <div
                     style={{
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
+                      minWidth: 80,
+                      textAlign: "center",
+                      padding: "8px 16px",
+                      backgroundColor: "#f8fafc",
+                      borderRadius: 8,
+                      border: "1px solid #e5e7eb",
+                      boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
                     }}
                   >
-                    <div style={{ display: "flex" }}>
-                      <div className="changeBtn">
-                        <BiSkipNext
-                          color={currentIndex > 0 ? "black" : "gray"}
-                          size="25"
-                          onClick={() => {
-                            setCurrentIndex(0);
-                            fetchCntr(cntrNo, 0);
-                          }}
-                          style={{ transform: "rotate(180deg)" }}
-                        />
-                      </div>
-                      <div className="changeBtn">
-                        <FaCaretRight
-                          color={currentIndex > 0 ? "black" : "gray"}
-                          onClick={() => {
-                            if (currentIndex > 0) {
-                              setCurrentIndex(currentIndex - 1); // Move to the previous index
-                              fetchCntr(cntrNo, currentIndex - 1); // Fetch data for the previous index
-                            }
-                          }}
-                          size="20"
-                          style={{ transform: "rotate(180deg)" }}
-                        />
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        marginRight: "12px",
-                        fontSize: "20px ",
-                        fontWeight: "bold",
-                        color: "red",
-                      }}
+                    <Typography.Text
+                      strong
+                      style={{ fontSize: 16, color: "#1890ff" }}
                     >
                       {currentIndex + 1}/{maxIndex + 1}
-                    </div>
-                    <div style={{ display: "flex" }}>
-                      <div className="changeBtn">
-                        <FaCaretRight
-                          size="20"
-                          color={currentIndex < maxIndex ? "black" : "gray"}
-                          onClick={() => {
-                            if (currentIndex < maxIndex) {
-                              setCurrentIndex(currentIndex + 1); // Move to the next index
-                              fetchCntr(cntrNo, currentIndex + 1); // Fetch data for the next index
-                            }
-                          }}
-                        />
-                      </div>
-                      <div className="changeBtn">
-                        <BiSkipNext
-                          size="25"
-                          color={currentIndex < maxIndex ? "black" : "gray"}
-                          onClick={() => {
-                            setCurrentIndex(maxIndex);
-                            fetchCntr(cntrNo, maxIndex);
-                          }}
-                        />
-                      </div>
-                    </div>
+                    </Typography.Text>
                   </div>
-                </Col>
-                <Col span={8}>
-                  <div
-                    style={{
-                      height: "36px",
-                      display: "flex",
-                      alignItems: "center",
-                      marginBottom: "12px",
+
+                  <Button
+                    type="text"
+                    icon={<FaCaretRight />}
+                    disabled={currentIndex >= maxIndex}
+                    onClick={() => {
+                      if (currentIndex < maxIndex) {
+                        setCurrentIndex(currentIndex + 1);
+                        fetchCntr(cntrNo, currentIndex + 1);
+                      }
                     }}
-                  >
-                    <Form.Item name="changeData">
+                    style={{
+                      color: currentIndex < maxIndex ? "#1890ff" : "#d9d9d9",
+                      fontSize: 16,
+                      width: 40,
+                      height: 40,
+                      borderRadius: 8,
+                      border: "1px solid #e5e7eb",
+                      backgroundColor: "#ffffff",
+                      boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                      transition: "all 0.3s ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (currentIndex < maxIndex) {
+                        e.currentTarget.style.backgroundColor = "#f0f9ff";
+                        e.currentTarget.style.borderColor = "#1890ff";
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = "#ffffff";
+                      e.currentTarget.style.borderColor = "#e5e7eb";
+                    }}
+                  />
+                  <Button
+                    type="text"
+                    icon={<BiSkipNext />}
+                    disabled={currentIndex >= maxIndex}
+                    onClick={() => {
+                      setCurrentIndex(maxIndex);
+                      fetchCntr(cntrNo, maxIndex);
+                    }}
+                    style={{
+                      color: currentIndex < maxIndex ? "#1890ff" : "#d9d9d9",
+                      fontSize: 20,
+                      width: 40,
+                      height: 40,
+                      borderRadius: 8,
+                      border: "1px solid #e5e7eb",
+                      backgroundColor: "#ffffff",
+                      boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                      transition: "all 0.3s ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (currentIndex < maxIndex) {
+                        e.currentTarget.style.backgroundColor = "#f0f9ff";
+                        e.currentTarget.style.borderColor = "#1890ff";
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = "#ffffff";
+                      e.currentTarget.style.borderColor = "#e5e7eb";
+                    }}
+                  />
+                </div>
+              </Col>
+              <Col span={8}>
+                <div
+                  style={{
+                    height: "36px",
+                    display: "flex",
+                    alignItems: "center",
+                    marginBottom: "12px",
+                  }}
+                >
+                  <Form.Item name="changeData" style={{ margin: 0 }}>
+                    <div
+                      style={{
+                        padding: "8px 12px",
+                        backgroundColor: "#f8fafc",
+                        borderRadius: 8,
+                        border: "1px solid #e5e7eb",
+                        boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+                        transition: "all 0.3s ease",
+                      }}
+                    >
                       <CcheckBox
                         checked={isChecked}
                         onChange={handleCheckboxChange}
                       >
                         {t("changeContainerNum")}
                       </CcheckBox>
-                    </Form.Item>
-                  </div>
-
-                  <Form.Item
-                    required={false}
-                    id="containerNo"
-                    // label="Tên tàu"
-                    name="cntrNo"
-                  >
-                    <CInputLabel disabled={!isChecked} label={t("cntrNo")} />
+                    </div>
                   </Form.Item>
-                </Col>
-                <Col span={8}>
-                  <div
-                    className="checkfive"
-                    style={{
-                      height: "36px",
-                      display: "flex",
-                      alignItems: "center",
-                      width: "100%",
-                      marginBottom: "12px",
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    <Form.Item name="hasCompared" valuePropName="checked">
-                      <CcheckBox className="checkboxField">
-                        {t("contrast")}
-                      </CcheckBox>
-                    </Form.Item>
-                    <Form.Item name="stuffCHK" valuePropName="checked">
-                      <CcheckBox className="checkboxField">
-                        {t("stuff")}
-                      </CcheckBox>
-                    </Form.Item>
-                    <Form.Item name="unStuffCHK" valuePropName="checked">
-                      <CcheckBox className="checkboxField">
-                        {t("unStuff")}
-                      </CcheckBox>
-                    </Form.Item>
-                  </div>
-                  <div
-                    style={{
-                      height: "36px",
-                      display: "flex",
-                      alignItems: "center",
-                      width: "100%",
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    <Form.Item name="isCancelLKH" valuePropName="checked">
-                      <CcheckBox className="checkboxField">
-                        {t("back")}
-                      </CcheckBox>
-                    </Form.Item>
-                    <Form.Item name="bTraLai" valuePropName="checked">
-                      <CcheckBox className="checkboxField">
-                        {t("cancel")}
-                      </CcheckBox>
-                    </Form.Item>
+                </div>
 
-                    <div></div>
-                    <div></div>
-                  </div>
-                </Col>
-              </Row>
+                <Form.Item
+                  required={false}
+                  id="containerNo"
+                  name="cntrNo"
+                  style={{ margin: 0 }}
+                >
+                  <CInputLabel
+                    disabled={!isChecked}
+                    label={t("cntrNo")}
+                    style={{ height: 36, borderRadius: 6 }}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <div
+                  className="checkfive"
+                  style={{
+                    height: "36px",
+                    display: "flex",
+                    alignItems: "center",
+                    width: "100%",
+                    marginBottom: "12px",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <Form.Item
+                    name="hasCompared"
+                    valuePropName="checked"
+                    style={{ margin: 0 }}
+                  >
+                    <div
+                      style={{
+                        padding: "6px 10px",
+                        backgroundColor: "#f0f9ff",
+                        borderRadius: 6,
+                        border: "1px solid #bae6fd",
+                        boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                        transition: "all 0.3s ease",
+                      }}
+                    >
+                      <CcheckBox>{t("contrast")}</CcheckBox>
+                    </div>
+                  </Form.Item>
+                  <Form.Item
+                    name="stuffCHK"
+                    valuePropName="checked"
+                    style={{ margin: 0 }}
+                  >
+                    <div
+                      style={{
+                        padding: "6px 10px",
+                        backgroundColor: "#f0f9ff",
+                        borderRadius: 6,
+                        border: "1px solid #bae6fd",
+                        boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                        transition: "all 0.3s ease",
+                      }}
+                    >
+                      <CcheckBox>{t("stuff")}</CcheckBox>
+                    </div>
+                  </Form.Item>
+                  <Form.Item
+                    name="unStuffCHK"
+                    valuePropName="checked"
+                    style={{ margin: 0 }}
+                  >
+                    <div
+                      style={{
+                        padding: "6px 10px",
+                        backgroundColor: "#f0f9ff",
+                        borderRadius: 6,
+                        border: "1px solid #bae6fd",
+                        boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                        transition: "all 0.3s ease",
+                      }}
+                    >
+                      <CcheckBox>{t("unStuff")}</CcheckBox>
+                    </div>
+                  </Form.Item>
+                </div>
+                <div
+                  style={{
+                    height: "36px",
+                    display: "flex",
+                    alignItems: "center",
+                    width: "100%",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <Form.Item
+                    name="isCancelLKH"
+                    valuePropName="checked"
+                    style={{ margin: 0 }}
+                  >
+                    <div
+                      style={{
+                        padding: "6px 10px",
+                        backgroundColor: "#f0f9ff",
+                        borderRadius: 6,
+                        border: "1px solid #bae6fd",
+                        boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                        transition: "all 0.3s ease",
+                      }}
+                    >
+                      <CcheckBox>{t("back")}</CcheckBox>
+                    </div>
+                  </Form.Item>
+                  <Form.Item
+                    name="bTraLai"
+                    valuePropName="checked"
+                    style={{ margin: 0 }}
+                  >
+                    <div
+                      style={{
+                        padding: "6px 10px",
+                        backgroundColor: "#f0f9ff",
+                        borderRadius: 6,
+                        border: "1px solid #bae6fd",
+                        boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                        transition: "all 0.3s ease",
+                      }}
+                    >
+                      <CcheckBox>{t("cancel")}</CcheckBox>
+                    </div>
+                  </Form.Item>
 
-              {/* </div> */}
-            </section>
-            <section
-            // style={{display: "flex", justifyContent: "space-between", width: "100%"}}
+                  <div></div>
+                  <div></div>
+                </div>
+              </Col>
+            </Row>
+          </section>
+
+          <section>
+            <Row gutter={[12, 16]}>
+              <Col className="px-3" span={16}>
+                <Row gutter={[12, 12]} style={{ marginBottom: 12 }}>
+                  <Col span={4}>
+                    <Form.Item
+                      required={false}
+                      name="shipCD"
+                      style={{ margin: 0 }}
+                    >
+                      <CInputLabel
+                        label={t("shipName")}
+                        disabled
+                        style={{ height: 36, borderRadius: 6 }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={4}>
+                    <Form.Item
+                      required={false}
+                      name="shipYear"
+                      style={{ margin: 0 }}
+                    >
+                      <CInputLabel
+                        label={t("shipYear")}
+                        disabled
+                        style={{ height: 36, borderRadius: 6 }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={4}>
+                    <Form.Item
+                      required={false}
+                      name="shipVoy"
+                      style={{ margin: 0 }}
+                    >
+                      <CInputLabel
+                        label={t("shipVoy")}
+                        disabled
+                        style={{ height: 36, borderRadius: 6 }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={6}>
+                    <Form.Item
+                      required={false}
+                      name="imVoy"
+                      style={{ margin: 0 }}
+                    >
+                      <CInputLabel
+                        label={t("imVoy")}
+                        disabled
+                        style={{ height: 36, borderRadius: 6 }}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={6}>
+                    <Form.Item
+                      required={false}
+                      name="exVoy"
+                      style={{ margin: 0 }}
+                    >
+                      <CInputLabel
+                        label={t("exVoy")}
+                        disabled
+                        style={{ height: 36, borderRadius: 6 }}
+                      />
+                    </Form.Item>
+                  </Col>
+                </Row>
+              </Col>
+            </Row>
+          </section>
+
+          <section>
+            <Row
+              gutter={[12, 16]}
+              style={{ flexWrap: "nowrap", overflowX: "auto" }}
             >
-              <Row gutter={24}>
-                <Col className="px-3" span={16}>
-                  <Row gutter={25}>
-                    <Col span={4}>
-                      <Form.Item required={false} name="shipCD">
-                        <CInputLabel label={t("shipName")} disabled />
-                      </Form.Item>
-                    </Col>
-                    <Col span={4}>
-                      <Form.Item required={false} name="shipYear">
-                        <CInputLabel label={t("shipYear")} disabled />
-                      </Form.Item>
-                    </Col>
-                    <Col span={4}>
-                      <Form.Item required={false} name="shipVoy">
-                        <CInputLabel label={t("shipVoy")} disabled />
-                      </Form.Item>
-                    </Col>
-                    <Col span={6}>
-                      <Form.Item required={false} name="imVoy">
-                        <CInputLabel label={t("imVoy")} disabled />
-                      </Form.Item>
-                    </Col>
-                    <Col span={6}>
-                      <Form.Item required={false} name="exVoy">
-                        <CInputLabel label={t("exVoy")} disabled />
-                      </Form.Item>
-                    </Col>
-                  </Row>
-                </Col>
-              </Row>
-            </section>
-
-            <section>
-              <Row gutter={24}>
-                {/* section left 1 */}
-                <Col className="px-3" span={8}>
-                  <Row gutter={25}>
+              {/* section left 1 */}
+              <Col className="px-3" span={8} style={{ minWidth: "400px" }}>
+                <Card
+                  title={
+                    <Typography.Title
+                      level={5}
+                      style={{
+                        margin: 0,
+                        color: "#1f2937",
+                        fontSize: "16px",
+                        fontWeight: 600,
+                      }}
+                    >
+                      Chi tiết Container
+                    </Typography.Title>
+                  }
+                  style={{
+                    borderRadius: 8,
+                    border: "1px solid #e5e7eb",
+                    height: "100%",
+                    background:
+                      "linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)",
+                  }}
+                  bodyStyle={{ padding: "12px 16px" }}
+                  headStyle={{
+                    borderBottom: "1px solid #e5e7eb",
+                    background:
+                      "linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%)",
+                    borderRadius: "16px 16px 0 0",
+                  }}
+                >
+                  <Row gutter={[12, 12]}>
                     {/* First row */}
                     <Col xs={24} sm={12} md={8}>
                       <Form.Item
-                        //
                         required={false}
                         name="cntrClassCD"
+                        style={{ margin: 0 }}
                       >
                         <CntrClassSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 8,
+                            borderRadius: 6,
                           }}
                           label={t("ctnClass")}
                         />
@@ -471,12 +707,13 @@ const ContainerDataChange = () => {
                         //
                         required={false}
                         name="cmStatus"
+                        style={{ margin: 0 }}
                       >
                         <CStateModeSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 8,
+                            borderRadius: 6,
                           }}
                           label={t("status")}
                         />
@@ -487,13 +724,14 @@ const ContainerDataChange = () => {
                         //
                         required={false}
                         name="status"
+                        style={{ margin: 0 }}
                       >
                         <CFESelect
                           className="full-empty-select"
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 8,
+                            borderRadius: 6,
                           }}
                           label={t("fullEmpty")}
                         />
@@ -501,31 +739,44 @@ const ContainerDataChange = () => {
                     </Col>
 
                     <Col span={12}>
-                      <Form.Item required={false} name="localSztp">
+                      <Form.Item
+                        required={false}
+                        name="localSztp"
+                        style={{ margin: 0 }}
+                      >
                         <CInputLabel
                           onChange={(value) => {
                             setlocalSZTPValueChange(value.target.value);
                           }}
                           label={t("size")}
+                          style={{ height: 36, borderRadius: 6 }}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="isoSztp">
-                        <CInputLabel disabled label={t("size")} />
+                      <Form.Item
+                        required={false}
+                        name="isoSztp"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          disabled
+                          label={t("size")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col xs={24} sm={12} md={8}>
                       <Form.Item
-                        //
                         required={false}
                         name="oprCD"
+                        style={{ margin: 0 }}
                       >
                         <CoperatorSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 8,
+                            borderRadius: 6,
                           }}
                           label={t("operator")}
                         />
@@ -533,16 +784,16 @@ const ContainerDataChange = () => {
                     </Col>
                     <Col span={8}>
                       <Form.Item
-                        //
                         required={false}
                         id="weight"
                         name="dMethodCD"
+                        style={{ margin: 0 }}
                       >
                         <DeliveryMethodSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("deliveryMethod")}
                         />
@@ -550,16 +801,16 @@ const ContainerDataChange = () => {
                     </Col>
                     <Col span={8}>
                       <Form.Item
-                        //
                         required={false}
                         id="weight"
                         name="cjModeCD"
+                        style={{ margin: 0 }}
                       >
                         <CSolutionSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("solution")}
                         />
@@ -567,45 +818,62 @@ const ContainerDataChange = () => {
                     </Col>
 
                     <Col span={24}>
-                      <Form.Item required={false} name="portCD">
+                      <Form.Item
+                        required={false}
+                        name="portCD"
+                        style={{ margin: 0 }}
+                      >
                         <CPortSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 8,
+                            borderRadius: 6,
                           }}
                           label={t("loadingPort")}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} name="pod">
+                      <Form.Item
+                        required={false}
+                        name="pod"
+                        style={{ margin: 0 }}
+                      >
                         <CPodSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 8,
+                            borderRadius: 6,
                           }}
                           label={t("dischargePort")}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} name="fpol">
+                      <Form.Item
+                        required={false}
+                        name="fpol"
+                        style={{ margin: 0 }}
+                      >
                         <CportFpodSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 8,
+                            borderRadius: 6,
                           }}
                           label={t("destinationPort")}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} name="isLocal">
+                      <Form.Item
+                        required={false}
+                        name="isLocal"
+                        style={{ margin: 0 }}
+                      >
                         <Cselect
                           label={t("domesticOrForeign")}
+                          style={{ height: 36, borderRadius: 6 }}
                           options={[
                             { value: null, label: "*" },
                             { value: "L", label: t("domestic") },
@@ -619,12 +887,13 @@ const ContainerDataChange = () => {
                         //
                         required={false}
                         name="cargoTypeCD"
+                        style={{ margin: 0 }}
                       >
                         <CcargoTypeSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("cargo")}
                         />
@@ -635,12 +904,13 @@ const ContainerDataChange = () => {
                         //
                         required={false}
                         name="cusCD"
+                        style={{ margin: 0 }}
                       >
                         <CoperatorSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           isOwner
                           label={t("cargoOwner")}
@@ -648,18 +918,39 @@ const ContainerDataChange = () => {
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item required={false} name="sealNo">
-                        <CInputLabel label={t("seal")} />
+                      <Form.Item
+                        required={false}
+                        name="sealNo"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("seal")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item required={false} name="sealNo1">
-                        <CInputLabel label={t("seal1")} />
+                      <Form.Item
+                        required={false}
+                        name="sealNo1"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("seal1")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item required={false} name="sealNo2">
-                        <CInputLabel label={t("seal2")} />
+                      <Form.Item
+                        required={false}
+                        name="sealNo2"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("seal2")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
@@ -667,12 +958,13 @@ const ContainerDataChange = () => {
                         //
                         required={false}
                         name="transistCD"
+                        style={{ margin: 0 }}
                       >
                         <CTransferPortSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("transitMode")}
                         />
@@ -680,38 +972,80 @@ const ContainerDataChange = () => {
                     </Col>
 
                     <Col span={12}>
-                      <Form.Item required={false} name="dateIn">
+                      <Form.Item
+                        required={false}
+                        name="dateIn"
+                        style={{ margin: 0 }}
+                      >
                         <CdatePicker
                           format="YYYY-MM-DD HH:mm:ss"
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("enteredYardDate")}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="dateOut">
+                      <Form.Item
+                        required={false}
+                        name="dateOut"
+                        style={{ margin: 0 }}
+                      >
                         <CdatePicker
                           format="YYYY-MM-DD HH:mm:ss"
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("exitedYardDate")}
                         />
                       </Form.Item>
                     </Col>
                   </Row>
-                </Col>
+                </Card>
+              </Col>
 
-                <Col className="px-3" span={8}>
-                  <Row gutter={25}>
+              <Col className="px-3" span={8} style={{ minWidth: "400px" }}>
+                <Card
+                  title={
+                    <Typography.Title
+                      level={5}
+                      style={{
+                        margin: 0,
+                        color: "#1f2937",
+                        fontSize: "16px",
+                        fontWeight: 600,
+                      }}
+                    >
+                      Vị trí Bãi
+                    </Typography.Title>
+                  }
+                  style={{
+                    borderRadius: 8,
+                    border: "1px solid #e5e7eb",
+                    height: "100%",
+                    background:
+                      "linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)",
+                  }}
+                  bodyStyle={{ padding: "12px 16px" }}
+                  headStyle={{
+                    borderBottom: "1px solid #e5e7eb",
+                    background:
+                      "linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%)",
+                    borderRadius: "16px 16px 0 0",
+                  }}
+                >
+                  <Row gutter={[12, 12]}>
                     <Col span={12}>
-                      <Form.Item required={false} name="cBlock">
+                      <Form.Item
+                        required={false}
+                        name="cBlock"
+                        style={{ margin: 0 }}
+                      >
                         <CblockSelect
                           onChange={(value) => {
                             console.log(value);
@@ -720,7 +1054,7 @@ const ContainerDataChange = () => {
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label="Block"
                         />
@@ -728,9 +1062,9 @@ const ContainerDataChange = () => {
                     </Col>
                     <Col span={12}>
                       <Form.Item
-                        //
                         required={false}
                         name="cBay"
+                        style={{ margin: 0 }}
                       >
                         <BayWithBlockSelect
                           block={blockValueChange}
@@ -739,16 +1073,16 @@ const ContainerDataChange = () => {
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
                       <Form.Item
-                        //
                         required={false}
                         name="cRow"
+                        style={{ margin: 0 }}
                       >
                         <RowByBlockSelect
                           block={blockValueChange}
@@ -756,13 +1090,17 @@ const ContainerDataChange = () => {
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="cTier">
+                      <Form.Item
+                        required={false}
+                        name="cTier"
+                        style={{ margin: 0 }}
+                      >
                         <CBayRowTierSelect
                           blockProp={blockValueChange}
                           type="tier"
@@ -770,7 +1108,7 @@ const ContainerDataChange = () => {
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                         />
                       </Form.Item>
@@ -780,12 +1118,14 @@ const ContainerDataChange = () => {
                         //
                         required={false}
                         name="cArea"
+                        style={{ margin: 0 }}
                       >
                         <CareaSelect
                           style={{
                             height: "36px",
                             display: "flex",
                             alignItems: "center",
+                            borderRadius: 6,
                           }}
                           label={t("region")}
                         />
@@ -803,84 +1143,172 @@ const ContainerDataChange = () => {
                         className="VGM"
                         name="vgm"
                         valuePropName="checked"
+                        style={{ margin: 0 }}
                       >
-                        <CcheckBox>VGM</CcheckBox>
+                        <div
+                          style={{
+                            padding: "6px 10px",
+                            backgroundColor: "#f0f9ff",
+                            borderRadius: 6,
+                            border: "1px solid #bae6fd",
+                            boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                            transition: "all 0.3s ease",
+                          }}
+                        >
+                          <CcheckBox>VGM</CcheckBox>
+                        </div>
                       </Form.Item>
                     </Col>
 
                     <Col span={20}>
-                      <Form.Item required={false} name="cmdWeight">
-                        <CInputLabel label="GW" />
+                      <Form.Item
+                        required={false}
+                        name="cmdWeight"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label="GW"
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="class">
-                        <CInputLabel label={t("class")} />
+                      <Form.Item
+                        required={false}
+                        name="class"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("class")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="unno">
-                        <CInputLabel label={t("unNo")} />
+                      <Form.Item
+                        required={false}
+                        name="unno"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("unNo")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="oogTop">
-                        <CInputLabel label={t("oogTop")} />
+                      <Form.Item
+                        required={false}
+                        name="oogTop"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("oogTop")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="oogLeft">
-                        <CInputLabel label={t("oogLeft")} />
+                      <Form.Item
+                        required={false}
+                        name="oogLeft"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("oogLeft")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item required={false} name="oogRight">
-                        <CInputLabel label={t("oogRight")} />
+                      <Form.Item
+                        required={false}
+                        name="oogRight"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("oogRight")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item required={false} name="oogBack">
-                        <CInputLabel label={t("oogBack")} />
+                      <Form.Item
+                        required={false}
+                        name="oogBack"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("oogBack")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item required={false} name="oogFront">
-                        <CInputLabel label={t("oogFront")} />
+                      <Form.Item
+                        required={false}
+                        name="oogFront"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("oogFront")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} name="cjModeOutCD">
+                      <Form.Item
+                        required={false}
+                        name="cjModeOutCD"
+                        style={{ margin: 0 }}
+                      >
                         <CPhuongAnRaSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("outboundSolution")}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} name="dMethodOutCD">
+                      <Form.Item
+                        required={false}
+                        name="dMethodOutCD"
+                        style={{ margin: 0 }}
+                      >
                         <DeliveryMethodSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("outboundMethod")}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="vent">
-                        <CInputLabel label={t("ventilation")} />
+                      <Form.Item
+                        required={false}
+                        name="vent"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("ventilation")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="ventUnit">
+                      <Form.Item
+                        required={false}
+                        name="ventUnit"
+                        style={{ margin: 0 }}
+                      >
                         <Cselect
                           label={t("ventilationUnit")}
+                          style={{ height: 36, borderRadius: 6 }}
                           options={[
                             { value: null, label: "*" },
                             { value: "M3/H", label: "M3/H" },
@@ -902,129 +1330,254 @@ const ContainerDataChange = () => {
                       </Form.Item>
                     </Col> */}
                     <Col span={12}>
-                      <Form.Item required={false} name="issueDate">
+                      <Form.Item
+                        required={false}
+                        name="issueDate"
+                        style={{ margin: 0 }}
+                      >
                         <CdatePicker
                           format="YYYY-MM-DD HH:mm:ss"
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("orderDate")}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="expDate">
+                      <Form.Item
+                        required={false}
+                        name="expDate"
+                        style={{ margin: 0 }}
+                      >
                         <CdatePicker
                           format="YYYY-MM-DD HH:mm:ss"
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("expirationDate")}
                         />
                       </Form.Item>
                     </Col>
                   </Row>
-                </Col>
+                </Card>
+              </Col>
 
-                <Col className="px-3" span={8}>
-                  <Row gutter={25}>
+              <Col className="px-3" span={8} style={{ minWidth: "400px" }}>
+                <Card
+                  title={
+                    <Typography.Title
+                      level={5}
+                      style={{
+                        margin: 0,
+                        color: "#1f2937",
+                        fontSize: "16px",
+                        fontWeight: 600,
+                      }}
+                    >
+                      Thông tin Bổ sung
+                    </Typography.Title>
+                  }
+                  style={{
+                    borderRadius: 8,
+                    border: "1px solid #e5e7eb",
+                    height: "100%",
+                    background:
+                      "linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%)",
+                  }}
+                  bodyStyle={{ padding: "12px 16px" }}
+                  headStyle={{
+                    borderBottom: "1px solid #e5e7eb",
+                    background:
+                      "linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%)",
+                    borderRadius: "16px 16px 0 0",
+                  }}
+                >
+                  <Row gutter={[12, 12]}>
                     <Col span={24}>
-                      <Form.Item required={false} name="ssOderNo">
-                        <CInputLabel label={t("deliveryReceivingOrder")} />
+                      <Form.Item
+                        required={false}
+                        name="ssOderNo"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("deliveryReceivingOrder")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} name="eirNo">
-                        <CInputLabel label={t("serviceOrder")} />
+                      <Form.Item
+                        required={false}
+                        name="eirNo"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("serviceOrder")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="cTLHQ">
+                      <Form.Item
+                        required={false}
+                        name="cTLHQ"
+                        style={{ margin: 0 }}
+                      >
                         <TLHQSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("liquidationCustomDutiy")}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="temperature">
-                        <CInputLabel label={t("temperature")} />
+                      <Form.Item
+                        required={false}
+                        name="temperature"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("temperature")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="bookingNo">
-                        <CInputLabel label={t("bookingNumber")} />
+                      <Form.Item
+                        required={false}
+                        name="bookingNo"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("bookingNumber")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="blNo">
-                        <CInputLabel label={t("billOfLading")} />
+                      <Form.Item
+                        required={false}
+                        name="blNo"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("billOfLading")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item required={false} name="cXBay">
-                        <CInputLabel label="Bay" />
+                      <Form.Item
+                        required={false}
+                        name="cXBay"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label="Bay"
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item required={false} name="cXRow">
-                        <CInputLabel label="Row" />
+                      <Form.Item
+                        required={false}
+                        name="cXRow"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label="Row"
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
-                      <Form.Item required={false} name="cXTier">
-                        <CInputLabel label="Tier" />
+                      <Form.Item
+                        required={false}
+                        name="cXTier"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label="Tier"
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} name="contCondition">
+                      <Form.Item
+                        required={false}
+                        name="contCondition"
+                        style={{ margin: 0 }}
+                      >
                         <LoadConditionSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("shellStatus")}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item required={false} id="weight" name="weight">
-                        <CInputLabel label={t("manufactureYear")} />
+                      <Form.Item
+                        required={false}
+                        id="weight"
+                        name="weight"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("manufactureYear")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} name="terminalCD">
+                      <Form.Item
+                        required={false}
+                        name="terminalCD"
+                        style={{ margin: 0 }}
+                      >
                         <TeminalCodeSelect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("terminalCode")}
                         />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} name="dgCD">
-                        <CInputLabel label={t("dangerousCode")} />
+                      <Form.Item
+                        required={false}
+                        name="dgCD"
+                        style={{ margin: 0 }}
+                      >
+                        <CInputLabel
+                          label={t("dangerousCode")}
+                          style={{ height: 36, borderRadius: 6 }}
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} name="shipmentMode">
+                      <Form.Item
+                        required={false}
+                        name="shipmentMode"
+                        style={{ margin: 0 }}
+                      >
                         <Cselect
                           style={{
                             width: "100%",
                             height: 36,
-                            borderRadius: 12,
+                            borderRadius: 6,
                           }}
                           label={t("shipmentMode")}
                           options={[
@@ -1036,70 +1589,104 @@ const ContainerDataChange = () => {
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      <Form.Item required={false} name="note">
+                      <Form.Item
+                        required={false}
+                        name="note"
+                        style={{ margin: 0 }}
+                      >
                         <TextArea placeholder={t("manufactureYear")} />
                       </Form.Item>
                     </Col>
                     <Col span={24}>
-                      {" "}
                       <div className="antd-form__save">
-                        {/* <Button
-                          // className="!border-none !w-[103px] !h[40px] !text-white !font-semibold !text-lg"
-                          onClick={() => {
-                            form.submit();
-                            setIsSubmitting(true);
-                          }}
-                          // disabled={}
-                        >
-                          <span>
-                            <SaveOutlined />
-                          </span>
-                          Lưu
-                        </Button> */}
-                        <Button
-                          onClick={() => {
-                            form
-                              .validateFields()
-                              .then((values) => {
-                                setCurrentFormValues(values); // Lưu giá trị form tạm thời
-                                setIsConfirmModalVisible(true); // Hiển thị modal xác nhận
-                              })
-                              .catch((errorInfo) => {
-                                console.error("Validation failed:", errorInfo);
-                              });
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "flex-end",
                           }}
                         >
-                          <span>
-                            <SaveOutlined />
-                          </span>
-                          {t("save")}
-                        </Button>
+                          <Button
+                            type="primary"
+                            size="large"
+                            icon={<SaveOutlined />}
+                            onClick={() => {
+                              form
+                                .validateFields()
+                                .then((values) => {
+                                  setCurrentFormValues(values);
+                                  setIsConfirmModalVisible(true);
+                                })
+                                .catch((errorInfo) => {
+                                  console.error(
+                                    "Validation failed:",
+                                    errorInfo
+                                  );
+                                });
+                            }}
+                            style={{
+                              borderRadius: 8,
+                              height: 48,
+                              minWidth: 140,
+                              fontSize: 16,
+                              fontWeight: 600,
+                              boxShadow: "0 4px 12px rgba(24, 144, 255, 0.3)",
+                              transition: "all 0.3s ease",
+                            }}
+                          >
+                            {t("save")}
+                          </Button>
+                        </div>
                       </div>
                     </Col>
                   </Row>
-                </Col>
-              </Row>
-            </section>
-            <Modal
-              visible={isConfirmModalVisible}
-              title={t("confirm")}
-              onCancel={() => setIsConfirmModalVisible(false)}
-              onOk={() => {
-                // Gọi hàm xử lý lưu
-                form.submit();
-                setIsConfirmModalVisible(false);
-                setIsSubmitting(true);
-                handleSubmit(currentFormValues);
-              }}
-              okText={t("confirm")}
-              cancelText={t("cancel")}
-            >
-              <p>{t("confirmSave")}</p>
-            </Modal>
-          </Form>
-        }
-      />
-    </div>
+                </Card>
+              </Col>
+            </Row>
+          </section>
+
+          <Modal
+            open={isConfirmModalVisible}
+            title={
+              <Typography.Title
+                level={4}
+                style={{ margin: 0, color: "#1f2937" }}
+              >
+                {t("confirm")}
+              </Typography.Title>
+            }
+            onCancel={() => setIsConfirmModalVisible(false)}
+            onOk={() => {
+              form.submit();
+              setIsConfirmModalVisible(false);
+              setIsSubmitting(true);
+              handleSubmit(currentFormValues);
+            }}
+            okText={t("confirm")}
+            cancelText={t("cancel")}
+            centered
+            okButtonProps={{
+              style: {
+                borderRadius: 6,
+                height: 40,
+                fontWeight: 600,
+                boxShadow: "0 2px 8px rgba(24, 144, 255, 0.3)",
+              },
+            }}
+            cancelButtonProps={{
+              style: {
+                borderRadius: 6,
+                height: 40,
+              },
+            }}
+            style={{ borderRadius: 12 }}
+          >
+            <Typography.Text style={{ fontSize: 16, color: "#4b5563" }}>
+              {t("confirmSave")}
+            </Typography.Text>
+          </Modal>
+        </Form>
+      }
+    />
   );
 };
 

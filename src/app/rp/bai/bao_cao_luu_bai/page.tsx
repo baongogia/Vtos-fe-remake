@@ -20,7 +20,6 @@ import {
   Checkbox,
   Col,
   Form,
-  GetProp,
   Radio,
   Row,
   Tooltip,
@@ -31,6 +30,7 @@ import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import "./index.scss";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import dayjs from "dayjs";
+import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 
 interface FormValues {
   fromDate: string;
@@ -57,6 +57,8 @@ function YardStorageReport() {
   const [fullData, setFullData] = useState<any>(null);
   const t = useTranslations("YardStorageReport");
   const mes = useTranslations("HandleNotion");
+  const [params, setParams] = useState<string | undefined>(undefined);
+  const [quickFilter, setQuickFilter] = useState<any>({});
 
   const [form] = Form.useForm();
   const [startDate, setStartDate] = useState<dayjs.Dayjs | null>(
@@ -81,7 +83,8 @@ function YardStorageReport() {
     isTruckBarge?: string,
     transist?: string,
     terminal?: string,
-    cjModeCode?: string[]
+    cjModeCode?: string[],
+    params?: string,
   ) => {
     try {
       const searchFilter: any = [];
@@ -101,7 +104,8 @@ function YardStorageReport() {
         isTruckBarge,
         transist,
         terminal,
-        cjModeCode
+        cjModeCode,
+        params
       );
       const allData = res.data.data;
       setRowData(allData);
@@ -111,9 +115,8 @@ function YardStorageReport() {
       } else {
         showSuccess(mes("successs"));
       }
-
     } catch (error: any) {
-      showError(error.response.data);
+      showError(error?.response?.data || String(error));
     }
   };
 
@@ -129,14 +132,12 @@ function YardStorageReport() {
     }));
   };
 
-  const onChange: GetProp<typeof Checkbox.Group, "onChange"> = (
-    checkedValues
-  ) => {
+  const onChange = (checkedValues: any) => {
     console.log("checked = ", checkedValues);
   };
 
   const handleSelectShip = (selectedShip: any) => {
-    form.setFieldsValue({ shipKey: selectedShip.shipKey });
+    form.setFieldsValue({ shipKey: selectedShip?.shipKey });
   };
 
   const onFinish = (values: FormValues) => {
@@ -161,8 +162,28 @@ function YardStorageReport() {
       values.isTruckBarge,
       values.transist,
       values.terminal,
-      values.cjModeCode
+      values.cjModeCode,
+      params
     );
+
+    // setQuickFilter bây giờ nhận object
+    setQuickFilter({
+      fromDate,
+      toDate,
+      traLai,
+      contTinhLuuBai,
+      shipKey: values.shipKey,
+      trangThai: values.trangThai,
+      operationCode: values.operationCode,
+      cargoType: values.cargoType,
+      isoSize: values.isoSize,
+      fe: values.fe,
+      isLocal: values.isLocal,
+      isTruckBarge: values.isTruckBarge,
+      transist: values.transist,
+      terminal: values.terminal,
+      cjModeCode: values.cjModeCode,
+    });
   };
 
   const columnDefs: ColDef[] = useMemo(
@@ -247,12 +268,63 @@ function YardStorageReport() {
     [t]
   );
 
-  const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+  const handleQuicksearch = useCallback(
+    (
+      searchText: string | "",
+      selectedFilterColumns: any[],
+      filterValues: string | "",
+    ) => {
+      if (!searchText && !filterValues) {
+        setParams(undefined);
+        fetchDataCus(
+          quickFilter.fromDate,
+          quickFilter.toDate,
+          quickFilter.traLai,
+          quickFilter.contTinhLuuBai,
+          quickFilter.shipKey,
+          quickFilter.trangThai,
+          quickFilter.operationCode,
+          quickFilter.cargoType,
+          quickFilter.isoSize,
+          quickFilter.fe,
+          quickFilter.isLocal,
+          quickFilter.isTruckBarge,
+          quickFilter.transist,
+          quickFilter.terminal,
+          quickFilter.cjModeCode,
+          undefined
+        );
+        return;
+      }
+      const p = buildQuicksearchParams(
+        searchText,
+        selectedFilterColumns,
+        filterValues,
+        columnDefs
+      );
+      setParams(p);
+      fetchDataCus(
+        quickFilter.fromDate,
+        quickFilter.toDate,
+        quickFilter.traLai,
+        quickFilter.contTinhLuuBai,
+        quickFilter.shipKey,
+        quickFilter.trangThai,
+        quickFilter.operationCode,
+        quickFilter.cargoType,
+        quickFilter.isoSize,
+        quickFilter.fe,
+        quickFilter.isLocal,
+        quickFilter.isTruckBarge,
+        quickFilter.transist,
+        quickFilter.terminal,
+        quickFilter.cjModeCode,
+        p
+      );
+    },
+    // deps thêm filter, columnDefs, fetchDataCus
+    [quickFilter, columnDefs]
+  );
 
   useEffect(() => {
     if (gridRef.current) {
@@ -280,7 +352,7 @@ function YardStorageReport() {
               filterDateRange: [dayjs().startOf("day"), dayjs().endOf("day")],
               // traLai: false,
               // contTinhLuuBai: true,
-              trangThai: "Stacking"
+              trangThai: "Stacking",
             }}
           >
             {/* Filter */}
@@ -299,7 +371,7 @@ function YardStorageReport() {
                 >
                   {/* <h4>{t("statusInYard")}</h4> */}
                   <div className="radio-group" >
-                    <div className="radio-item" style={{width: "100%"}}>
+                    <div className="radio-item" style={{ width: "100%" }}>
                       <Form.Item name="traLai"
                         style={{
                           width: "100%",
@@ -578,8 +650,9 @@ function YardStorageReport() {
               inputSearchProps={{
                 id: "filter-text-box",
                 placeholder: t("search"),
-                onInput: onFilterTextBoxChanged,
+                // onInput: onFilterTextBoxChanged,
               }}
+              onQuicksearch={handleQuicksearch}
             />
             <ContReport
               fullData={fullData}

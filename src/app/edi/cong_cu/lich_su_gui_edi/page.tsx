@@ -1,113 +1,413 @@
 "use client";
-import ActionButtons from "@/components/action-button";
-import CdatePicker from "@/components/basicUI/CdatePicker";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { Button, Col, Row } from "antd";
+import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
-import React from "react";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { getApiLog } from "@/services/his/api";
+import { Button, Modal, Input } from "antd";
+import { IoMenu } from "react-icons/io5";
+//
+
+// Component để hiển thị button và modal cho container info
+const ContainerInfoRenderer = (props: {
+  value: string;
+  data: Record<string, unknown>;
+  node: { data: Record<string, unknown> };
+}) => {
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [containerDetails, setContainerDetails] = useState<Record<
+    string,
+    unknown
+  > | null>(null);
+  const [currentContainerNo, setCurrentContainerNo] = useState<string>("");
+  const [localSearch, setLocalSearch] = useState<string>("");
+
+  const handleClick = () => {
+    // Parse requestBody để lấy thông tin chi tiết container
+    const rowData = props.data;
+    const requestBodyRaw = (props.node?.data?.requestBodyRaw as string) || "";
+
+    try {
+      if (requestBodyRaw) {
+        const parsed = JSON.parse(requestBodyRaw);
+        const containers = parsed.containers || [];
+
+        // Parse container details từ cấu trúc thực tế: containers là array chứa object với key là container number
+        const containerList: Record<string, unknown>[] = [];
+
+        containers.forEach((containerObj: Record<string, unknown>) => {
+          // Mỗi item trong array là object với key là container number
+          Object.keys(containerObj).forEach((cntrNo) => {
+            const container = containerObj[cntrNo] as Record<string, unknown>;
+            // Lưu container number đầu tiên để hiển thị trong title
+            if (!currentContainerNo) {
+              setCurrentContainerNo(cntrNo);
+            }
+            containerList.push({
+              cntrNo: cntrNo, // Key chính là container number
+              id: container.id || "",
+              isoSztp: container.isoSztp || "",
+              status: container.status || "",
+              oprCD: container.oprCD || "",
+              isTruckBarge: container.isTruckBarge || "",
+              cntrClass: container.cntrClass || "",
+              portCd:
+                container.portCd === null ||
+                typeof container.portCd === "object"
+                  ? ""
+                  : container.portCd || "",
+              pod:
+                container.pod === null || typeof container.pod === "object"
+                  ? ""
+                  : container.pod || "",
+              wgt: container.wgt || "",
+              sealNo1: container.sealNo1 || "",
+              shipCd:
+                container.shipCd === null ||
+                typeof container.shipCd === "object"
+                  ? ""
+                  : container.shipCd || "",
+              exVoy: container.exVoy || "",
+              truckNo: container.truckNo || "",
+              cjModeCd: container.cjModeCd || "",
+              isInOut: container.isInOut || "",
+              cGateJob: container.cGateJob || "",
+              cusCD: container.cusCD || "",
+              blNo: container.blNo || "",
+              contCondition: container.contCondition || "",
+              vgm:
+                typeof container.vgm === "boolean"
+                  ? String(container.vgm)
+                  : container.vgm || "",
+              vslkey: container.vslkey || "",
+              gateTime:
+                typeof container.gateTime === "object"
+                  ? ""
+                  : container.gateTime || "",
+              inDateE:
+                typeof container.inDateE === "object"
+                  ? ""
+                  : container.inDateE || "",
+              outDateA:
+                typeof container.outDateA === "object"
+                  ? ""
+                  : container.outDateA || "",
+              masternote: container.masternote || "",
+            });
+          });
+        });
+
+        setContainerDetails({
+          containers: containerList,
+        });
+      } else {
+        setContainerDetails({
+          containerInfo:
+            (rowData.containerStatus as string) ||
+            "No container info available",
+        });
+      }
+    } catch {
+      setContainerDetails({
+        containerInfo:
+          (rowData.containerStatus as string) || "No container info available",
+      });
+    }
+
+    setIsModalVisible(true);
+  };
+
+  const handleClose = () => {
+    setIsModalVisible(false);
+    setContainerDetails(null);
+    setCurrentContainerNo("");
+  };
+
+  if (!props.value) {
+    return <span>-</span>;
+  }
+
+  return (
+    <>
+      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <span>{props.value}</span>
+        <Button type="link" size="small" onClick={handleClick}>
+          <IoMenu size={14} />
+        </Button>
+      </div>
+      <Modal
+        title={`Thông tin Container`}
+        open={isModalVisible}
+        centered
+        onOk={handleClose}
+        onCancel={handleClose}
+        width={1000}
+        footer={null}
+      >
+        {containerDetails && (
+          <div style={{ maxHeight: "500px", overflow: "auto" }}>
+            {containerDetails.containers ? (
+              <div>
+                <div
+                  style={{
+                    margin: "0 0 12px 0",
+                    display: "flex",
+                    justifyContent: "flex-end",
+                  }}
+                >
+                  <Input.Search
+                    allowClear
+                    placeholder="Tìm số cont..."
+                    style={{
+                      width: 280,
+                    }}
+                    value={localSearch}
+                    onChange={(e) => setLocalSearch(e.target.value)}
+                  />
+                </div>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns:
+                      "repeat(auto-fill, minmax(200px, 1fr))",
+                    gap: "12px",
+                    maxHeight: "400px",
+                    overflow: "auto",
+                    padding: "8px",
+                  }}
+                >
+                  {(
+                    (containerDetails.containers as Record<
+                      string,
+                      unknown
+                    >[]) || []
+                  )
+                    .filter((c) => {
+                      const record = c as Record<string, unknown>;
+                      const no = String(
+                        (record["cntrNo"] as string) || ""
+                      ).toLowerCase();
+                      return localSearch
+                        ? no.includes(localSearch.toLowerCase())
+                        : true;
+                    })
+                    .map(
+                      (container: Record<string, unknown>, index: number) => {
+                        const containerNo = String(
+                          container.cntrNo || `Container ${index + 1}`
+                        );
+
+                        return (
+                          <div
+                            key={index}
+                            style={{
+                              border: "2px solid #1890ff",
+                              borderRadius: "8px",
+                              padding: "16px",
+                              background:
+                                "linear-gradient(135deg, #f0f8ff 0%, #e6f7ff 100%)",
+                              textAlign: "center",
+                              transition: "all 0.3s ease",
+                              cursor: "default",
+                              position: "relative",
+                              overflow: "hidden",
+                            }}
+                          >
+                            {/* Container Number */}
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1890ff",
+                                marginBottom: "8px",
+                              }}
+                            >
+                              {containerNo}
+                            </div>
+
+                            {/* Badge */}
+                            <div
+                              style={{
+                                display: "inline-block",
+                                background: "#1890ff",
+                                color: "white",
+                                padding: "4px 12px",
+                                borderRadius: "12px",
+                                fontSize: "12px",
+                                fontWeight: "500",
+                              }}
+                            >
+                              Container
+                            </div>
+
+                            {/* Decorative corner */}
+                            <div
+                              style={{
+                                position: "absolute",
+                                top: "0",
+                                right: "0",
+                                width: "0",
+                                height: "0",
+                                borderLeft: "20px solid transparent",
+                                borderTop: "20px solid #1890ff",
+                                opacity: "0.1",
+                              }}
+                            />
+                          </div>
+                        );
+                      }
+                    )}
+                </div>
+              </div>
+            ) : (
+              <p>{String(containerDetails.containerInfo || "")}</p>
+            )}
+          </div>
+        )}
+      </Modal>
+    </>
+  );
+};
 
 function EDISubmissionHistory() {
   const t = useTranslations("EDISubmissionHistory");
-  const rowData = [
-    {
-      sendDate: "2024-11-25",
-      ediFileName: "file1.edi",
-      carrier: "Carrier A",
-      containerStatus: "Full",
-      sendStatus: "Success",
-      sendMethod: "FTP",
+  const gridRef = useRef<AgGridReact>(null);
+  const [rowData, setRowData] = useState<Array<Record<string, string>>>([]);
+  const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const defaultPageSize = 20;
+  const [pageSize, setPageSize] = useState(defaultPageSize);
+  const [total, setTotal] = useState(0);
+  const [searchKeyword, setSearchKeyword] = useState("");
+
+  const formatVN = (ts: string) => {
+    if (!ts) return "";
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return "";
+    const parts = new Intl.DateTimeFormat("vi-VN", {
+      timeZone: "Asia/Ho_Chi_Minh",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    }).formatToParts(d);
+    const v = (t: string) => parts.find((p) => p.type === t)?.value || "";
+    return `${v("day")}/${v("month")}/${v("year")} ${v("hour")}:${v(
+      "minute"
+    )}:${v("second")}`;
+  };
+
+  const fetchLogs = useCallback(
+    async (page: number, size: number, keyword?: string) => {
+      setLoading(true);
+      try {
+        const from = page <= 1 ? 0 : (page - 1) * size;
+        const finalKeyword = keyword !== undefined ? keyword : searchKeyword;
+        const res = await getApiLog(
+          from,
+          size,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          "send-file-edi",
+          undefined,
+          finalKeyword || undefined // Nếu rỗng thì gửi undefined để lấy tất cả
+        );
+        setTotal(res?.data?.total || 0);
+        const logs: Array<Record<string, unknown>> = res?.data?.logs || [];
+        const mapped = logs.map((log) => {
+          const anyLog = log as Record<string, unknown>;
+          const fields = (anyLog["fields"] as Record<string, unknown>) || {};
+          const metadata =
+            (fields["metadata"] as Record<string, unknown>) || {};
+
+          // Lấy timestamp từ @timestamp hoặc fields.timestamp
+          const timestamp =
+            (anyLog["@timestamp"] as string) ||
+            (fields["timestamp"] as string) ||
+            "";
+
+          // Lấy sendType từ message hoặc từ metadata
+          const message = (anyLog["message"] as string) || "";
+          const sendType = message.includes("FTP")
+            ? "FTP"
+            : (metadata["sendType"] as string) || "";
+
+          // Lấy status từ metadata.status
+          const status = (metadata["status"] as number) || 0;
+
+          // Parse requestBody để lấy filenames, container info và operatorCode
+          const requestBody = (metadata["requestBody"] as string) || "";
+          let filenames = "";
+          let containerInfo = "";
+          let operatorCode = "";
+
+          try {
+            if (requestBody) {
+              // Tìm filenames trong requestBody
+              const filenamesMatch = requestBody.match(
+                /"filenames":\s*\[([^\]]+)\]/
+              );
+              if (filenamesMatch) {
+                filenames = filenamesMatch[1]
+                  .replace(/"/g, "")
+                  .replace(/,/g, ", ");
+              }
+
+              // Tìm container info
+              const containerMatch = requestBody.match(
+                /"containers":\s*\[[^\]]*"cntrNo":\s*"([^"]+)"/
+              );
+              if (containerMatch) {
+                containerInfo = containerMatch[1];
+              }
+
+              // Tìm operatorCode trong requestBody
+              const operatorMatch = requestBody.match(
+                /"operatorCode":\s*"([^"]+)"/
+              );
+              if (operatorMatch) {
+                operatorCode = operatorMatch[1];
+              }
+            }
+          } catch {
+            // Ignore parsing errors
+          }
+
+          return {
+            sendDate: formatVN(timestamp),
+            ediFileName: filenames,
+            carrier: operatorCode,
+            containerStatus: containerInfo,
+            sendStatus:
+              status === 200
+                ? "Success"
+                : status === 400
+                ? "Failed"
+                : String(status),
+            sendMethod: sendType,
+            requestBodyRaw: requestBody, // Lưu raw requestBody để dùng trong modal
+          };
+        });
+        setRowData(mapped);
+      } catch {
+        setRowData([]);
+      } finally {
+        setLoading(false);
+      }
     },
-    {
-      sendDate: "2024-11-24",
-      ediFileName: "file2.edi",
-      carrier: "Carrier B",
-      containerStatus: "Empty",
-      sendStatus: "Pending",
-      sendMethod: "Email",
-    },
-    {
-      sendDate: "2024-11-23",
-      ediFileName: "file3.edi",
-      carrier: "Carrier C",
-      containerStatus: "Damaged",
-      sendStatus: "Failed",
-      sendMethod: "API",
-    },
-    {
-      sendDate: "2024-11-22",
-      ediFileName: "file4.edi",
-      carrier: "Carrier D",
-      containerStatus: "Full",
-      sendStatus: "Success",
-      sendMethod: "FTP",
-    },
-    {
-      sendDate: "2024-11-25",
-      ediFileName: "file1.edi",
-      carrier: "Carrier A",
-      containerStatus: "Full",
-      sendStatus: "Success",
-      sendMethod: "FTP",
-    },
-    {
-      sendDate: "2024-11-24",
-      ediFileName: "file2.edi",
-      carrier: "Carrier B",
-      containerStatus: "Empty",
-      sendStatus: "Pending",
-      sendMethod: "Email",
-    },
-    {
-      sendDate: "2024-11-23",
-      ediFileName: "file3.edi",
-      carrier: "Carrier C",
-      containerStatus: "Damaged",
-      sendStatus: "Failed",
-      sendMethod: "API",
-    },
-    {
-      sendDate: "2024-11-22",
-      ediFileName: "file4.edi",
-      carrier: "Carrier D",
-      containerStatus: "Full",
-      sendStatus: "Success",
-      sendMethod: "FTP",
-    },
-    {
-      sendDate: "2024-11-25",
-      ediFileName: "file1.edi",
-      carrier: "Carrier A",
-      containerStatus: "Full",
-      sendStatus: "Success",
-      sendMethod: "FTP",
-    },
-    {
-      sendDate: "2024-11-24",
-      ediFileName: "file2.edi",
-      carrier: "Carrier B",
-      containerStatus: "Empty",
-      sendStatus: "Pending",
-      sendMethod: "Email",
-    },
-    {
-      sendDate: "2024-11-23",
-      ediFileName: "file3.edi",
-      carrier: "Carrier C",
-      containerStatus: "Damaged",
-      sendStatus: "Failed",
-      sendMethod: "API",
-    },
-    {
-      sendDate: "2024-11-22",
-      ediFileName: "file4.edi",
-      carrier: "Carrier D",
-      containerStatus: "Full",
-      sendStatus: "Success",
-      sendMethod: "FTP",
-    },
-  ];
+    [searchKeyword]
+  );
+
+  useEffect(() => {
+    fetchLogs(currentPage, pageSize, searchKeyword);
+  }, [currentPage, pageSize, fetchLogs, searchKeyword]);
 
   const columnDefs = [
     {
@@ -116,6 +416,7 @@ function EDISubmissionHistory() {
       sortable: true,
       filter: true,
       flex: 1,
+      editable: false,
     },
     {
       headerName: t("ediFileName"),
@@ -123,6 +424,7 @@ function EDISubmissionHistory() {
       sortable: true,
       filter: true,
       flex: 1,
+      editable: false,
     },
     {
       headerName: t("carrier"),
@@ -130,6 +432,7 @@ function EDISubmissionHistory() {
       sortable: true,
       filter: true,
       flex: 1,
+      editable: false,
     },
     {
       headerName: t("containerStatus"),
@@ -137,6 +440,8 @@ function EDISubmissionHistory() {
       sortable: true,
       filter: true,
       flex: 1,
+      editable: false,
+      cellRenderer: ContainerInfoRenderer,
     },
     {
       headerName: t("sendStatus"),
@@ -144,6 +449,7 @@ function EDISubmissionHistory() {
       sortable: true,
       filter: true,
       flex: 1,
+      editable: false,
     },
     {
       headerName: t("sendMethod"),
@@ -151,64 +457,44 @@ function EDISubmissionHistory() {
       sortable: true,
       filter: true,
       flex: 1,
+      editable: false,
     },
   ];
+
+  const onFilterTextBoxChanged = useCallback(() => {
+    const keyword = (
+      document.getElementById("filter-text-box") as HTMLInputElement
+    ).value.trim();
+    setSearchKeyword(keyword);
+    setCurrentPage(1); // Reset về trang đầu khi search
+    fetchLogs(1, pageSize, keyword);
+  }, [pageSize, fetchLogs]);
 
   return (
     <LayoutContent
       layoutType={1}
       content1={
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div
-            style={{ display: "flex", justifyContent: "space-between" }}
-            className=""
-          >
-            <Col span={6}>
-              <CdatePicker style={{ width: "100%", height: 36 }} />
-            </Col>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 12,
-              }}
-            >
-              <Button
-                className="btn-query"
-                type="default"
-                style={{
-                  border: "1px solid #EFB008",
-                  borderRadius: "4px",
-                  padding: 12,
-                  height: 38,
-                  fontWeight: "bold",
-                  backgroundColor: "white",
-                  textAlign: "center",
-                  color: "#EFB008",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                }}
-              >
-                <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-              </Button>
-              <ActionButtons
-                onAdd={() => console.log("add")}
-                onDelete={() => console.log("delete")}
-                onSave={() => console.log("save")}
-              />
-            </div>
-          </div>
-
-          <Row style={{ fontWeight: "bold" }}>
-            {t("filePath")}: D:\EDI\LogSendEDII
-          </Row>
-
           <AgGridComponent
             rowData={rowData}
+            loading={loading}
+            showSearch={true}
+            inputSearchProps={{
+              id: "filter-text-box",
+              placeholder: t("search"),
+              onInput: onFilterTextBoxChanged,
+            }}
             columnDefs={columnDefs}
             maxRowsVisible={15}
             columnFlex={1}
-            gridRef={React.createRef()}
+            gridRef={gridRef}
+            pagination={true}
+            total={total}
+            paginationPageSize={pageSize}
+            onChangePage={(page, size) => {
+              setCurrentPage(page);
+              setPageSize(size);
+            }}
           />
         </div>
       }

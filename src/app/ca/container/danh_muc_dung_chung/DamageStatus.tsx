@@ -34,7 +34,12 @@ import {
 } from "@/utils/client/validationHelpers";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import { store } from "@/lib/store";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 
 const DamageStatus: React.FC = () => {
@@ -52,7 +57,8 @@ const DamageStatus: React.FC = () => {
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
 
-  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
   useEffect(() => {
     setRowData((prevRowData) =>
@@ -90,10 +96,12 @@ const DamageStatus: React.FC = () => {
   }, []);
   useEffect(() => {
     fetchDataCus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     fetchDataCus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const validateRowData = useCallback(
     (data: dtoDmgCode): boolean => {
@@ -110,7 +118,9 @@ const DamageStatus: React.FC = () => {
       ];
 
       requiredFields.forEach(({ field, label }) => {
-        if (!validateField(label, data[field], true, field, "string", itemId, mes)) {
+        if (
+          !validateField(label, data[field], true, field, "string", itemId, mes)
+        ) {
           isValid = false;
         }
       });
@@ -130,6 +140,7 @@ const DamageStatus: React.FC = () => {
 
       return isValid;
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [t]
   );
   useEffect(() => {
@@ -141,10 +152,11 @@ const DamageStatus: React.FC = () => {
   useEffect(() => {
     store.dispatch(clearAllItemErrors());
     if (rowData.length > 0) {
-      rowData.forEach(row => {
+      rowData.forEach((row) => {
         validateRowData(row);
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t, mes]);
   const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
 
@@ -154,7 +166,15 @@ const DamageStatus: React.FC = () => {
       const id = event.data.id; // Lấy id của dòng
       const itemId = getItemId(event.data);
       const fieldName: any = event.colDef.field; // Tên trường
-      validateField(fieldName, newValue, true, fieldName, "string", itemId, mes);
+      validateField(
+        fieldName,
+        newValue,
+        true,
+        fieldName,
+        "string",
+        itemId,
+        mes
+      );
       // Cập nhật mảng changedValues
       setChangedValues((prevChangedValues) => {
         if (!id) return prevChangedValues;
@@ -203,6 +223,7 @@ const DamageStatus: React.FC = () => {
         return updatedRows;
       });
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [rowData]
   );
   const columnDefs: ColDef[] = useMemo(
@@ -399,9 +420,7 @@ const DamageStatus: React.FC = () => {
               await addDmgCode(row);
             })
           );
-          showSuccess(
-            mes("success.rowsAdded", { count: newRows.length })
-          );
+          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
         }
 
         // Xử lý cập nhật các hàng đã có
@@ -441,6 +460,7 @@ const DamageStatus: React.FC = () => {
     } else {
       showInfo(mes("info.noChanges"));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     editedRows,
     mes,
@@ -510,6 +530,7 @@ const DamageStatus: React.FC = () => {
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowData, mes]);
   //tìm kiếm all col
   const onFilterTextBoxChanged = useCallback(() => {

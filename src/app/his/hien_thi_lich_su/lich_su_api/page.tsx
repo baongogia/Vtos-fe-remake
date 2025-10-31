@@ -203,12 +203,13 @@ const ApiHistory: React.FC = () => {
   const [tableEffectOptions, setTableEffectOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  // Function to format UTC timestamp to UTC+7
+  // Function to format UTC timestamp to UTC+7 (Asia/Ho_Chi_Minh) and display as DD/MM/YYYY HH:mm:ss
   const formatToUTC7 = (timestamp: string) => {
     if (!timestamp) return "";
     try {
       const date = new Date(timestamp);
-      return date.toLocaleString("vi-VN", {
+      if (isNaN(date.getTime())) return "";
+      const dtf = new Intl.DateTimeFormat("vi-VN", {
         timeZone: "Asia/Ho_Chi_Minh",
         year: "numeric",
         month: "2-digit",
@@ -218,9 +219,19 @@ const ApiHistory: React.FC = () => {
         second: "2-digit",
         hour12: false,
       });
+      const parts = dtf.formatToParts(date);
+      const get = (type: string) =>
+        parts.find((p) => p.type === type)?.value || "";
+      const day = get("day");
+      const month = get("month");
+      const year = get("year");
+      const hour = get("hour");
+      const minute = get("minute");
+      const second = get("second");
+      return `${day}/${month}/${year} ${hour}:${minute}:${second}`;
     } catch (error: any) {
       console.error("Error formatting date:", error);
-      return timestamp;
+      return "";
     }
   };
   const gridRef = useRef<AgGridReact>(null);
@@ -277,8 +288,9 @@ const ApiHistory: React.FC = () => {
     },
     {
       field: "responseTime",
-      headerName: t("responseTime"),
+      headerName: `${t("responseTime")} (ms)`,
       editable: false,
+      width: 235,
       valueFormatter: (params: any) => {
         const value = params.value;
         if (
@@ -294,7 +306,12 @@ const ApiHistory: React.FC = () => {
     },
     { field: "createdAt", headerName: t("createdAt"), editable: false },
     { field: "ipAddress", headerName: t("ipAddress"), editable: false },
-    { field: "userAgent", headerName: t("userAgent"), editable: false },
+    {
+      field: "userAgent",
+      headerName: t("userAgent"),
+      editable: false,
+      width: 235,
+    },
     {
       field: "requestHeaders",
       headerName: t("requestHeaders"),

@@ -120,6 +120,7 @@ const AllJob: React.FC = () => {
   };
   useEffect(() => {
     fetchDataCus(currentPage, pageSize);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const onSelectionChanged = useCallback(() => {
     // Cập nhật số lượng dòng được chọn
@@ -170,6 +171,7 @@ const AllJob: React.FC = () => {
       );
       return isValid;
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [t]
   );
   useEffect(() => {
@@ -271,6 +273,7 @@ const AllJob: React.FC = () => {
         validateRowData(row);
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t, mes]);
 
   useEffect(() => {
@@ -336,6 +339,7 @@ const AllJob: React.FC = () => {
         return updatedRows;
       });
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [rowData]
   );
   // !! Step 7
@@ -466,9 +470,7 @@ const AllJob: React.FC = () => {
               await addAllJob(row);
             })
           );
-          showSuccess(
-            mes("success.rowsAdded", { count: newRows.length })
-          );
+          showSuccess(mes("success.rowsAdded", { count: newRows.length }));
         }
 
         // Xử lý cập nhật các hàng đã có
@@ -508,6 +510,7 @@ const AllJob: React.FC = () => {
     } else {
       showInfo(mes("info.noChanges"));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     editedRows,
     mes,
@@ -581,6 +584,7 @@ const AllJob: React.FC = () => {
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowData, mes]);
   //tìm kiếm all col
   // const onFilterTextBoxChanged = useCallback(() => {
@@ -607,6 +611,7 @@ const AllJob: React.FC = () => {
       );
       fetchDataCus(currentPage, pageSize, params);
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [currentPage, pageSize]
   );
   if (!isClient) {

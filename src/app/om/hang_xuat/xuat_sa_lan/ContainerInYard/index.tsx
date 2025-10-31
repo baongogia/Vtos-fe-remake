@@ -1,10 +1,12 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import LayoutContent from "@/components/layoutContent";
-import React from "react";
+import React, { useState } from "react";
 import Filter from "./_components/Filter";
 import { useSelectData } from "@/hooks/useSelectData";
 import { ContainerInYardProps } from "./types/prop";
 import ContainerList from "./_components/ContainerList";
 import { FormValues } from "./_components/Filter/type";
+import { SumCont } from "@/model/rp/dtoSumCont";
 
 function ContainerInYard({ shipData }: ContainerInYardProps) {
   const selectOption = useSelectData({
@@ -13,6 +15,8 @@ function ContainerInYard({ shipData }: ContainerInYardProps) {
     fetchArea: true,
   });
   const [form, setForm] = React.useState<FormValues>();
+  const [fullData, setFullData] = useState<SumCont>({});
+  
   return (
     <LayoutContent
       layoutType={4}
@@ -25,12 +29,13 @@ function ContainerInYard({ shipData }: ContainerInYardProps) {
             onFilter={(value) => {
               setForm(value);
             }}
+            fullData={fullData}
           />
         </>
       }
       content2={
         <>
-          <ContainerList shipData={shipData} form={form} />
+          <ContainerList shipData={shipData} form={form} setFullData={setFullData}/>
         </>
       }
     />

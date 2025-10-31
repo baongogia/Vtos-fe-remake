@@ -40,7 +40,9 @@ const CSizeMultiSelect: React.FC<MySelectProps> = ({
   maxTagPlaceholder,
 }) => {
   const [isLabelFloating, setIsLabelFloating] = useState(false);
-  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(defaultValue || []);
+  const [selectedValues, setSelectedValues] = useState<(string | null)[]>(
+    defaultValue || []
+  );
   const [isFocused, setIsFocused] = useState(false);
   const t = useTranslations("MultiSelect");
 
@@ -67,12 +69,20 @@ const CSizeMultiSelect: React.FC<MySelectProps> = ({
   const handleChange = (selected: string | null | (string | null)[]) => {
     if (Array.isArray(selected)) {
       // Chế độ multiple
-      if (selected.includes(null)) {
-        // Nếu chọn '*', chỉ trả về null
+      const hasAll = selected.includes(null);
+      const hasOtherValues = selected.some((val) => val !== null);
+
+      if (hasAll && hasOtherValues) {
+        // Nếu đã chọn "Tất cả" và chọn thêm item khác, chỉ giữ lại item khác
+        const filteredValues = selected.filter((val) => val !== null);
+        setSelectedValues(filteredValues);
+        onChange?.(filteredValues, null);
+      } else if (hasAll && !hasOtherValues) {
+        // Nếu chỉ chọn "Tất cả"
         setSelectedValues([null]);
         onChange?.([null], null);
       } else {
-        // Nếu không chọn '*', xử lý các giá trị còn lại
+        // Nếu không chọn "Tất cả", xử lý các giá trị còn lại
         const filteredValues = selected.filter((val) => val !== null);
         setSelectedValues(filteredValues);
         onChange?.(filteredValues, null);
@@ -108,13 +118,53 @@ const CSizeMultiSelect: React.FC<MySelectProps> = ({
         }}
         placeholder={placeholder}
         disabled={disabled}
-        style={{ height: 36, ...style }}
+        style={{ height: 36, minWidth: "120px", ...style }}
         showSearch={showSearch}
         mode={mode}
         optionFilterProp="label"
         options={options}
-        maxTagCount={maxTagCount} // Thêm maxTagCount
-        maxTagPlaceholder={maxTagPlaceholder} // Thêm maxTagPlaceholder
+        maxTagCount={maxTagCount || 2} // Giới hạn hiển thị tối đa 2 tag
+        maxTagPlaceholder={
+          maxTagPlaceholder ||
+          ((omittedValues: any[]) => `+${omittedValues.length}`)
+        } // Hiển thị số lượng còn lại
+        tagRender={(props: any) => {
+          const { label, closable, onClose } = props;
+          // Xử lý hiển thị cho giá trị null (Tất cả)
+          const displayLabel = label === null ? t("all") : label;
+          return (
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                padding: "2px 6px",
+                margin: "1px",
+                backgroundColor: "#f0f0f0",
+                border: "1px solid #d9d9d9",
+                borderRadius: "4px",
+                fontSize: "12px",
+                maxWidth: "80px",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {displayLabel}
+              {closable && (
+                <span
+                  onClick={onClose}
+                  style={{
+                    marginLeft: "4px",
+                    cursor: "pointer",
+                    fontSize: "10px",
+                  }}
+                >
+                  ×
+                </span>
+              )}
+            </span>
+          );
+        }}
       />
     </div>
   );

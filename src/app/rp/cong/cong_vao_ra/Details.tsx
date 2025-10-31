@@ -27,7 +27,7 @@ function Detail({
   const [rowData, setRowData] = useState<any[]>([]);
   const gridRef = useRef<AgGridReact>(null);
   const [fullData, setFullData] = useState<SumCont>({}); // khởi tạo object rỗng ok
-  
+
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
@@ -151,6 +151,13 @@ function Detail({
     }
   }, [onSubmit, fetchData, activeTabKey]);
 
+  const onFilterTextBoxChanged = useCallback(() => {
+    gridRef.current!.api.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-boxx") as HTMLInputElement).value
+    );
+  }, []);
+
   useEffect(() => {
     if (gridRef.current) {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the language change
@@ -165,6 +172,8 @@ function Detail({
     return null; // Tránh render trên server
   }
 
+
+
   return (
     <>
       <ContReport
@@ -178,11 +187,11 @@ function Detail({
         columnFlex={0}
         gridRef={gridRef}
         showSearch={true}
-      // inputSearchProps={{
-      //   id: "filter-text-box",
-      //   placeholder: t("search"),
-      //   onInput: onFilterTextBoxChanged,
-      // }}
+        inputSearchProps={{
+          id: "filter-text-boxx",
+          placeholder: t("search"),
+          onInput: onFilterTextBoxChanged,
+        }}
       />
     </>
   );

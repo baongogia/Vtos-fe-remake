@@ -1257,7 +1257,6 @@ const GateOperationChange: React.FC = () => {
                 <Col className="gutter-row" span={2}>
                   <Button
                     htmlType="submit"
-                    className="btn-query"
                     type="default"
                     style={{
                       padding: "17px",

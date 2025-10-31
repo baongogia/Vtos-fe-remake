@@ -1,5 +1,8 @@
 import { useTranslations } from "next-intl";
 import React, { useState, useEffect } from "react";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+import { createPortal } from "react-dom";
 import Draggable from "react-draggable";
 
 interface FilterArrayModalProps {
@@ -25,6 +28,7 @@ const FilterArrayModal: React.FC<FilterArrayModalProps> = ({
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
   const [filterText, setFilterText] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [mounted, setMounted] = useState(false);
 
   // Initialize state when modal opens
   useEffect(() => {
@@ -33,6 +37,12 @@ const FilterArrayModal: React.FC<FilterArrayModalProps> = ({
       setFilterText(initialFilterValues);
     }
   }, [isOpen, initialSelectedColumns, initialFilterValues]);
+
+  // Handle mounting for portal
+  useEffect(() => {
+    setMounted(true);
+    return () => setMounted(false);
+  }, []);
 
   // Handle checkbox changes
   const handleColumnToggle = (field: string) => {
@@ -75,8 +85,8 @@ const FilterArrayModal: React.FC<FilterArrayModalProps> = ({
     column.headerName.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // If modal is not open, don't render anything
-  if (!isOpen) return null;
+  // If modal is not open or not mounted, don't render anything
+  if (!isOpen || !mounted) return null;
 
   const isDark = theme === "dark";
 
@@ -87,11 +97,12 @@ const FilterArrayModal: React.FC<FilterArrayModalProps> = ({
     left: 0,
     right: 0,
     bottom: 0,
-    // backgroundColor: "rgba(0, 0, 0, 0.5)",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    zIndex: 1000,
+    zIndex: 999999,
+    isolation: "isolate",
   };
 
   const modalContentStyle: React.CSSProperties = {
@@ -105,7 +116,8 @@ const FilterArrayModal: React.FC<FilterArrayModalProps> = ({
     flexDirection: "column",
     overflow: "hidden",
     color: isDark ? "#eee" : "#333",
-    position: "absolute", // Added for draggable positioning
+    position: "relative",
+    zIndex: 1000000,
   };
 
   const modalHeaderStyle: React.CSSProperties = {
@@ -220,9 +232,9 @@ const FilterArrayModal: React.FC<FilterArrayModalProps> = ({
     marginBottom: "10px",
   };
 
-  return (
+  const modalContent = (
     <div style={modalOverlayStyle}>
-      <Draggable handle=".modal-draggable-handle" bounds="parent">
+      <Draggable handle=".modal-draggable-handle" bounds="window">
         <div style={modalContentStyle} className="filter-array-modal">
           <div style={modalHeaderStyle} className="modal-draggable-handle">
             <h3 style={{ margin: 0, fontSize: "16px" }}>{t("FilterArray")}</h3>
@@ -358,6 +370,9 @@ const FilterArrayModal: React.FC<FilterArrayModalProps> = ({
       </Draggable>
     </div>
   );
+
+  // Render modal using portal to document.body to escape container constraints
+  return createPortal(modalContent, document.body);
 };
 
 export default FilterArrayModal;
