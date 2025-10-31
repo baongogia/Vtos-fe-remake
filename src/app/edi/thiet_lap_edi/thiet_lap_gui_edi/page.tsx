@@ -32,7 +32,7 @@ import {
 } from "antd";
 import Title from "antd/es/typography/Title";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FaPlay, FaStop } from "react-icons/fa";
 import { FaEllipsis, FaRegCircleCheck } from "react-icons/fa6";
 import "./custom.scss";
@@ -221,6 +221,17 @@ function EDISubmissionSetup() {
   const [codecoTransit, setCodecoTransit] = useState<
     "all" | "transist" | "none"
   >("all");
+
+  const [inOutFilters, setInOutFilters] = useState<
+    Record<string, "IO" | "I" | "O">
+  >({});
+  const getTabFilter = useCallback(
+    (tabKey: string): "IO" | "I" | "O" => inOutFilters[tabKey] || "IO",
+    [inOutFilters]
+  );
+  const setTabFilter = useCallback((tabKey: string, val: "IO" | "I" | "O") => {
+    setInOutFilters((prev) => ({ ...prev, [tabKey]: val }));
+  }, []);
 
   // Handle start/stop EDI auto
   const handleEdiAuto = async () => {
@@ -526,12 +537,60 @@ function EDISubmissionSetup() {
     return Object.values(groupedTemplates).flat() as any[];
   }, [groupedTemplates]);
 
+  const filterByInOut = useCallback(
+    (list: any[], tabKey: string) => {
+      const tabFilter = getTabFilter(tabKey);
+      if (tabFilter === "IO") return list;
+      return (list || []).filter((t: any) => {
+        const v = (t?.isInOut ?? "IO").toString();
+        return v.includes(tabFilter);
+      });
+    },
+    [getTabFilter]
+  );
+
+  const filteredGroupedTemplates = useMemo(() => {
+    const res: Record<string, any[]> = {};
+    Object.entries(groupedTemplates).forEach(([k, v]) => {
+      // Only apply filter to the currently active tab; others remain unfiltered
+      if (activeMessageType && activeMessageType === k) {
+        res[k] = filterByInOut(v as any[], k);
+      } else {
+        res[k] = v as any[];
+      }
+    });
+    return res;
+  }, [groupedTemplates, filterByInOut, activeMessageType]);
+
+  const filteredAllTemplates = useMemo(() => {
+    // Apply filter only if "All" tab is the active tab; otherwise show all
+    const isAllActive = activeMessageType === t("allTab");
+    if (!isAllActive) {
+      return Object.values(groupedTemplates).flat() as any[];
+    }
+    const allFilter = getTabFilter(t("allTab"));
+    if (allFilter === "IO") {
+      return Object.values(groupedTemplates).flat() as any[];
+    }
+    return (Object.values(groupedTemplates).flat() as any[]).filter(
+      (tpl: any) => {
+        const v = (tpl?.isInOut ?? "IO").toString();
+        return v.includes(allFilter);
+      }
+    );
+  }, [groupedTemplates, activeMessageType, t, getTabFilter]);
+
   const tabs = useMemo(() => {
-    const entries = Object.entries(groupedTemplates)
-      .filter(([, list]) => (list as any[]).length > 0)
-      .map(([key, list]) => ({ key, count: (list as any[]).length }));
-    return [{ key: t("allTab"), count: allTemplates.length }, ...entries];
-  }, [groupedTemplates, allTemplates, t]);
+    const messageTypes = Object.keys(groupedTemplates);
+    const entries = messageTypes.map((key) => ({
+      key,
+      count: (filteredGroupedTemplates[key] as any[])?.length || 0,
+    }));
+    return [
+      { key: t("allTab"), count: filteredAllTemplates.length },
+      ...entries,
+    ];
+  }, [groupedTemplates, filteredGroupedTemplates, filteredAllTemplates, t]);
 
   const activeTabIndex = useMemo(() => {
     if (!activeMessageType) return 0;
@@ -539,19 +598,28 @@ function EDISubmissionSetup() {
     return idx === -1 ? 0 : idx;
   }, [activeMessageType, tabs]);
 
+  const didInitRef = useRef(false);
   useEffect(() => {
-    if (tabs.length === 0) {
-      setActiveMessageType(null);
+    const availableTypes = Object.keys(groupedTemplates);
+
+    // First-time init only
+    if (!didInitRef.current) {
+      if (tabs.length > 0 && !activeMessageType) {
+        setActiveMessageType(t("allTab"));
+      }
+      didInitRef.current = true;
       return;
     }
-    if (!activeMessageType) {
+
+    // If selected type no longer exists at all, fallback to All
+    if (
+      activeMessageType &&
+      activeMessageType !== t("allTab") &&
+      !availableTypes.includes(activeMessageType)
+    ) {
       setActiveMessageType(t("allTab"));
-      return;
     }
-    if (activeMessageType && !tabs.some((t) => t.key === activeMessageType)) {
-      setActiveMessageType(t("allTab"));
-    }
-  }, [tabs, activeMessageType, t]);
+  }, [tabs, activeMessageType, t, groupedTemplates]);
 
   const showCodecoOptions = useMemo(() => {
     return (activeMessageType || "").toLowerCase() === "codeco";
@@ -565,8 +633,8 @@ function EDISubmissionSetup() {
     // Get current tab templates
     const currentTabTemplates =
       tabKey === t("allTab")
-        ? allTemplates
-        : (groupedTemplates[tabKey] as any[]) || [];
+        ? filteredAllTemplates
+        : (filteredGroupedTemplates[tabKey] as any[]) || [];
 
     const currentTabIds = currentTabTemplates.map((t) => t.id);
     const currentTabNames = currentTabTemplates.map((t) => t.templateName);
@@ -603,8 +671,8 @@ function EDISubmissionSetup() {
     // Get current tab templates
     const currentTabTemplates =
       tabKey === t("allTab")
-        ? allTemplates
-        : (groupedTemplates[tabKey] as any[]) || [];
+        ? filteredAllTemplates
+        : (filteredGroupedTemplates[tabKey] as any[]) || [];
 
     const currentTabIds = currentTabTemplates.map((t) => t.id);
     const selectedInCurrentTab = selectedTemplateIds.filter((id) =>
@@ -1238,12 +1306,14 @@ function EDISubmissionSetup() {
                 setActiveMessageType={setActiveMessageType}
                 isTabAllSelected={isTabAllSelected}
                 handleTemplateSelectAll={handleTemplateSelectAll}
-                groupedTemplates={groupedTemplates as any}
+                groupedTemplates={filteredGroupedTemplates as any}
                 selectedTemplateIds={selectedTemplateIds}
                 handleTemplateSelect={handleTemplateSelect}
                 activeTabIndex={activeTabIndex}
                 isAllTabSelected={isAllTabSelected}
-                allTemplates={allTemplates as any}
+                allTemplates={filteredAllTemplates as any}
+                inOutFilters={inOutFilters}
+                setTabInOutFilter={setTabFilter}
               />
               {/* Submission */}
               <div>

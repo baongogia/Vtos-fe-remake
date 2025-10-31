@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import React, { useCallback, useRef, useState, useEffect } from "react";
-import { Card, Typography } from "antd";
+import { Card, Typography, Tooltip } from "antd";
 import { useTranslations } from "next-intl";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { AgGridReact } from "@ag-grid-community/react";
@@ -58,16 +58,45 @@ const TemplateList: React.FC<TemplateListProps> = ({
       field: "templateName",
       editable: true,
       cellEditor: "agTextCellEditor",
+      flex: 1,
       cellStyle: (params: any) => {
+        const baseStyle = {
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+        } as React.CSSProperties;
         if (duplicateNames.includes(params.value)) {
-          return { border: "1px solid red", backgroundColor: "#ffe6e6" };
+          return {
+            ...baseStyle,
+            border: "1px solid red",
+            backgroundColor: "#ffe6e6",
+          } as React.CSSProperties;
         }
-        return {};
+        return baseStyle;
+      },
+      cellRenderer: (params: any) => {
+        const value: string = params.value ?? "";
+        return (
+          <Tooltip placement="top" title={value} mouseEnterDelay={0}>
+            <span
+              style={{
+                display: "inline-block",
+                maxWidth: "100%",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {value}
+            </span>
+          </Tooltip>
+        );
       },
     },
     {
       headerName: t("isInOut"),
       field: "isInOut",
+      width: 125,
       editable: true,
       cellEditor: AntdSelectCellEditor,
       cellEditorParams: {
@@ -317,7 +346,6 @@ const TemplateList: React.FC<TemplateListProps> = ({
           columnDefs={templateColumns as any}
           pagination={false}
           gridRef={gridRef}
-          columnFlex={1}
           showSearch
           inputSearchProps={{
             id: "filter-text-box",
