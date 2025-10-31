@@ -5098,6 +5098,7 @@
     "search": "Search",
     "messageId": "Message ID",
     "fromDate": "From Date",
+    "in/out": "In/Out",
     "toDate": "To Date",
     "template": "Template",
     "receiver": "Receiver",

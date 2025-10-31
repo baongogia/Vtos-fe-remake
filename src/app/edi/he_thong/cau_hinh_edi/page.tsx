@@ -32,6 +32,7 @@ interface EdiTemplateApiItem {
   templateName?: string;
   messageType?: string;
   queryContent?: string;
+  isInOut?: string;
   ediTemplateDtls?: Array<{
     id?: string | number;
     rowType?: string;
@@ -84,6 +85,7 @@ const CauHinhEDI: React.FC = () => {
           key: String(item?.id ?? index),
           id: item?.id ?? index + 1,
           templateName: item?.templateName || "",
+          isInOut: item?.isInOut || "",
         })
       );
       setTemplateData(mapped);
