@@ -169,7 +169,7 @@ function TemplateList(props: TemplateListProps) {
                                 lineHeight: "12px",
                                 textAlign: "center",
                                 fontWeight: 700,
-                                textTransform: "lowercase",
+                                textTransform: "uppercase",
                               }}
                             >
                               {inOutFilters[tab.key] === "I" ? "i" : "o"}
