@@ -4868,7 +4868,7 @@
     "isoSize": "Kích cỡ ISO",
     "status": "Trạng thái",
     "isTruckBarge": "Xe đầu kéo/Sà lan",
-    "containerClass": "Loại container",
+    "containerClass": "Hướng",
     "portCode": "Mã cảng",
     "pod": "POD",
     "weight": "Trọng lượng",
