@@ -5,7 +5,270 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { getApiLog } from "@/services/his/api";
+import { Button, Modal, Input } from "antd";
+import { IoMenu } from "react-icons/io5";
 //
+
+// Component để hiển thị button và modal cho container info
+const ContainerInfoRenderer = (props: {
+  value: string;
+  data: Record<string, unknown>;
+  node: { data: Record<string, unknown> };
+}) => {
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [containerDetails, setContainerDetails] = useState<Record<
+    string,
+    unknown
+  > | null>(null);
+  const [currentContainerNo, setCurrentContainerNo] = useState<string>("");
+  const [localSearch, setLocalSearch] = useState<string>("");
+
+  const handleClick = () => {
+    // Parse requestBody để lấy thông tin chi tiết container
+    const rowData = props.data;
+    const requestBodyRaw = (props.node?.data?.requestBodyRaw as string) || "";
+
+    try {
+      if (requestBodyRaw) {
+        const parsed = JSON.parse(requestBodyRaw);
+        const containers = parsed.containers || [];
+
+        // Parse container details từ cấu trúc thực tế: containers là array chứa object với key là container number
+        const containerList: Record<string, unknown>[] = [];
+
+        containers.forEach((containerObj: Record<string, unknown>) => {
+          // Mỗi item trong array là object với key là container number
+          Object.keys(containerObj).forEach((cntrNo) => {
+            const container = containerObj[cntrNo] as Record<string, unknown>;
+            // Lưu container number đầu tiên để hiển thị trong title
+            if (!currentContainerNo) {
+              setCurrentContainerNo(cntrNo);
+            }
+            containerList.push({
+              cntrNo: cntrNo, // Key chính là container number
+              id: container.id || "",
+              isoSztp: container.isoSztp || "",
+              status: container.status || "",
+              oprCD: container.oprCD || "",
+              isTruckBarge: container.isTruckBarge || "",
+              cntrClass: container.cntrClass || "",
+              portCd:
+                container.portCd === null ||
+                typeof container.portCd === "object"
+                  ? ""
+                  : container.portCd || "",
+              pod:
+                container.pod === null || typeof container.pod === "object"
+                  ? ""
+                  : container.pod || "",
+              wgt: container.wgt || "",
+              sealNo1: container.sealNo1 || "",
+              shipCd:
+                container.shipCd === null ||
+                typeof container.shipCd === "object"
+                  ? ""
+                  : container.shipCd || "",
+              exVoy: container.exVoy || "",
+              truckNo: container.truckNo || "",
+              cjModeCd: container.cjModeCd || "",
+              isInOut: container.isInOut || "",
+              cGateJob: container.cGateJob || "",
+              cusCD: container.cusCD || "",
+              blNo: container.blNo || "",
+              contCondition: container.contCondition || "",
+              vgm:
+                typeof container.vgm === "boolean"
+                  ? String(container.vgm)
+                  : container.vgm || "",
+              vslkey: container.vslkey || "",
+              gateTime:
+                typeof container.gateTime === "object"
+                  ? ""
+                  : container.gateTime || "",
+              inDateE:
+                typeof container.inDateE === "object"
+                  ? ""
+                  : container.inDateE || "",
+              outDateA:
+                typeof container.outDateA === "object"
+                  ? ""
+                  : container.outDateA || "",
+              masternote: container.masternote || "",
+            });
+          });
+        });
+
+        setContainerDetails({
+          containers: containerList,
+        });
+      } else {
+        setContainerDetails({
+          containerInfo:
+            (rowData.containerStatus as string) ||
+            "No container info available",
+        });
+      }
+    } catch {
+      setContainerDetails({
+        containerInfo:
+          (rowData.containerStatus as string) || "No container info available",
+      });
+    }
+
+    setIsModalVisible(true);
+  };
+
+  const handleClose = () => {
+    setIsModalVisible(false);
+    setContainerDetails(null);
+    setCurrentContainerNo("");
+  };
+
+  if (!props.value) {
+    return <span>-</span>;
+  }
+
+  return (
+    <>
+      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <span>{props.value}</span>
+        <Button type="link" size="small" onClick={handleClick}>
+          <IoMenu size={14} />
+        </Button>
+      </div>
+      <Modal
+        title={`Thông tin Container`}
+        open={isModalVisible}
+        centered
+        onOk={handleClose}
+        onCancel={handleClose}
+        width={1000}
+        footer={null}
+      >
+        {containerDetails && (
+          <div style={{ maxHeight: "500px", overflow: "auto" }}>
+            {containerDetails.containers ? (
+              <div>
+                <div
+                  style={{
+                    margin: "0 0 12px 0",
+                    display: "flex",
+                    justifyContent: "flex-end",
+                  }}
+                >
+                  <Input.Search
+                    allowClear
+                    placeholder="Tìm số cont..."
+                    style={{
+                      width: 280,
+                    }}
+                    value={localSearch}
+                    onChange={(e) => setLocalSearch(e.target.value)}
+                  />
+                </div>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns:
+                      "repeat(auto-fill, minmax(200px, 1fr))",
+                    gap: "12px",
+                    maxHeight: "400px",
+                    overflow: "auto",
+                    padding: "8px",
+                  }}
+                >
+                  {(
+                    (containerDetails.containers as Record<
+                      string,
+                      unknown
+                    >[]) || []
+                  )
+                    .filter((c) => {
+                      const record = c as Record<string, unknown>;
+                      const no = String(
+                        (record["cntrNo"] as string) || ""
+                      ).toLowerCase();
+                      return localSearch
+                        ? no.includes(localSearch.toLowerCase())
+                        : true;
+                    })
+                    .map(
+                      (container: Record<string, unknown>, index: number) => {
+                        const containerNo = String(
+                          container.cntrNo || `Container ${index + 1}`
+                        );
+
+                        return (
+                          <div
+                            key={index}
+                            style={{
+                              border: "2px solid #1890ff",
+                              borderRadius: "8px",
+                              padding: "16px",
+                              background:
+                                "linear-gradient(135deg, #f0f8ff 0%, #e6f7ff 100%)",
+                              textAlign: "center",
+                              transition: "all 0.3s ease",
+                              cursor: "default",
+                              position: "relative",
+                              overflow: "hidden",
+                            }}
+                          >
+                            {/* Container Number */}
+                            <div
+                              style={{
+                                fontSize: "16px",
+                                fontWeight: "600",
+                                color: "#1890ff",
+                                marginBottom: "8px",
+                              }}
+                            >
+                              {containerNo}
+                            </div>
+
+                            {/* Badge */}
+                            <div
+                              style={{
+                                display: "inline-block",
+                                background: "#1890ff",
+                                color: "white",
+                                padding: "4px 12px",
+                                borderRadius: "12px",
+                                fontSize: "12px",
+                                fontWeight: "500",
+                              }}
+                            >
+                              Container
+                            </div>
+
+                            {/* Decorative corner */}
+                            <div
+                              style={{
+                                position: "absolute",
+                                top: "0",
+                                right: "0",
+                                width: "0",
+                                height: "0",
+                                borderLeft: "20px solid transparent",
+                                borderTop: "20px solid #1890ff",
+                                opacity: "0.1",
+                              }}
+                            />
+                          </div>
+                        );
+                      }
+                    )}
+                </div>
+              </div>
+            ) : (
+              <p>{String(containerDetails.containerInfo || "")}</p>
+            )}
+          </div>
+        )}
+      </Modal>
+    </>
+  );
+};
 
 function EDISubmissionHistory() {
   const t = useTranslations("EDISubmissionHistory");
@@ -16,6 +279,7 @@ function EDISubmissionHistory() {
   const defaultPageSize = 20;
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [total, setTotal] = useState(0);
+  const [searchKeyword, setSearchKeyword] = useState("");
 
   const formatVN = (ts: string) => {
     if (!ts) return "";
@@ -37,11 +301,12 @@ function EDISubmissionHistory() {
     )}:${v("second")}`;
   };
 
-  useEffect(() => {
-    const fetchLogs = async (page: number, size: number) => {
+  const fetchLogs = useCallback(
+    async (page: number, size: number, keyword?: string) => {
       setLoading(true);
       try {
         const from = page <= 1 ? 0 : (page - 1) * size;
+        const finalKeyword = keyword !== undefined ? keyword : searchKeyword;
         const res = await getApiLog(
           from,
           size,
@@ -50,8 +315,9 @@ function EDISubmissionHistory() {
           undefined,
           undefined,
           undefined,
+          "send-file-edi",
           undefined,
-          "send-edi"
+          finalKeyword || undefined // Nếu rỗng thì gửi undefined để lấy tất cả
         );
         setTotal(res?.data?.total || 0);
         const logs: Array<Record<string, unknown>> = res?.data?.logs || [];
@@ -60,30 +326,73 @@ function EDISubmissionHistory() {
           const fields = (anyLog["fields"] as Record<string, unknown>) || {};
           const metadata =
             (fields["metadata"] as Record<string, unknown>) || {};
-          const trace = (metadata["trace"] as Record<string, unknown>) || null;
-          const src = (trace || metadata) as Record<string, unknown>;
-          const createdAt =
-            (src["createdAt"] as string) ||
+
+          // Lấy timestamp từ @timestamp hoặc fields.timestamp
+          const timestamp =
             (anyLog["@timestamp"] as string) ||
+            (fields["timestamp"] as string) ||
             "";
-          const status = src["status"] as number | undefined;
-          const severity = fields["severity"] as number | undefined;
-          const method = (src["method"] as string | undefined) || "";
+
+          // Lấy sendType từ message hoặc từ metadata
+          const message = (anyLog["message"] as string) || "";
+          const sendType = message.includes("FTP")
+            ? "FTP"
+            : (metadata["sendType"] as string) || "";
+
+          // Lấy status từ metadata.status
+          const status = (metadata["status"] as number) || 0;
+
+          // Parse requestBody để lấy filenames, container info và operatorCode
+          const requestBody = (metadata["requestBody"] as string) || "";
+          let filenames = "";
+          let containerInfo = "";
+          let operatorCode = "";
+
+          try {
+            if (requestBody) {
+              // Tìm filenames trong requestBody
+              const filenamesMatch = requestBody.match(
+                /"filenames":\s*\[([^\]]+)\]/
+              );
+              if (filenamesMatch) {
+                filenames = filenamesMatch[1]
+                  .replace(/"/g, "")
+                  .replace(/,/g, ", ");
+              }
+
+              // Tìm container info
+              const containerMatch = requestBody.match(
+                /"containers":\s*\[[^\]]*"cntrNo":\s*"([^"]+)"/
+              );
+              if (containerMatch) {
+                containerInfo = containerMatch[1];
+              }
+
+              // Tìm operatorCode trong requestBody
+              const operatorMatch = requestBody.match(
+                /"operatorCode":\s*"([^"]+)"/
+              );
+              if (operatorMatch) {
+                operatorCode = operatorMatch[1];
+              }
+            }
+          } catch {
+            // Ignore parsing errors
+          }
+
           return {
-            sendDate: formatVN(createdAt),
-            ediFileName:
-              (src["ediFileName"] as string) ||
-              (src["fileName"] as string) ||
-              "",
-            carrier: (src["carrier"] as string) || "",
-            containerStatus: (src["containerStatus"] as string) || "",
+            sendDate: formatVN(timestamp),
+            ediFileName: filenames,
+            carrier: operatorCode,
+            containerStatus: containerInfo,
             sendStatus:
-              (status || severity) === 200
+              status === 200
                 ? "Success"
-                : status
-                ? String(status)
-                : "",
-            sendMethod: method,
+                : status === 400
+                ? "Failed"
+                : String(status),
+            sendMethod: sendType,
+            requestBodyRaw: requestBody, // Lưu raw requestBody để dùng trong modal
           };
         });
         setRowData(mapped);
@@ -92,9 +401,13 @@ function EDISubmissionHistory() {
       } finally {
         setLoading(false);
       }
-    };
-    fetchLogs(currentPage, pageSize);
-  }, [currentPage, pageSize]);
+    },
+    [searchKeyword]
+  );
+
+  useEffect(() => {
+    fetchLogs(currentPage, pageSize, searchKeyword);
+  }, [currentPage, pageSize, fetchLogs, searchKeyword]);
 
   const columnDefs = [
     {
@@ -103,6 +416,7 @@ function EDISubmissionHistory() {
       sortable: true,
       filter: true,
       flex: 1,
+      editable: false,
     },
     {
       headerName: t("ediFileName"),
@@ -110,6 +424,7 @@ function EDISubmissionHistory() {
       sortable: true,
       filter: true,
       flex: 1,
+      editable: false,
     },
     {
       headerName: t("carrier"),
@@ -117,6 +432,7 @@ function EDISubmissionHistory() {
       sortable: true,
       filter: true,
       flex: 1,
+      editable: false,
     },
     {
       headerName: t("containerStatus"),
@@ -124,6 +440,8 @@ function EDISubmissionHistory() {
       sortable: true,
       filter: true,
       flex: 1,
+      editable: false,
+      cellRenderer: ContainerInfoRenderer,
     },
     {
       headerName: t("sendStatus"),
@@ -131,6 +449,7 @@ function EDISubmissionHistory() {
       sortable: true,
       filter: true,
       flex: 1,
+      editable: false,
     },
     {
       headerName: t("sendMethod"),
@@ -138,15 +457,18 @@ function EDISubmissionHistory() {
       sortable: true,
       filter: true,
       flex: 1,
+      editable: false,
     },
   ];
 
   const onFilterTextBoxChanged = useCallback(() => {
-    gridRef.current!.api.setGridOption(
-      "quickFilterText",
-      (document.getElementById("filter-text-box") as HTMLInputElement).value
-    );
-  }, []);
+    const keyword = (
+      document.getElementById("filter-text-box") as HTMLInputElement
+    ).value.trim();
+    setSearchKeyword(keyword);
+    setCurrentPage(1); // Reset về trang đầu khi search
+    fetchLogs(1, pageSize, keyword);
+  }, [pageSize, fetchLogs]);
 
   return (
     <LayoutContent

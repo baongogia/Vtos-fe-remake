@@ -5064,7 +5064,7 @@
     "sendDate": "Send Date",
     "ediFileName": "EDI File Name",
     "carrier": "Carrier",
-    "containerStatus": "Container Status",
+    "containerStatus": "Container Information",
     "sendStatus": "Send Status",
     "sendMethod": "Send Method",
     "filePath": "File Path"
