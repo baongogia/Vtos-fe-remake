@@ -32,6 +32,7 @@ function ExportEDIByContainer() {
   >([]);
   const [operationCode, setOperationCode] = useState<string>("");
   const [selectedTemplateName, setSelectedTemplateName] = useState<string>("");
+  const [selectedInOut, setSelectedInOut] = useState<string>("");
   const [fromDate, setFromDate] = useState<dayjs.Dayjs>(dayjs().startOf("day"));
   const [toDate, setToDate] = useState<dayjs.Dayjs>(dayjs().endOf("day"));
   const gridRef = React.useRef<AgGridReact>(null);
@@ -52,6 +53,7 @@ function ExportEDIByContainer() {
     setSelectedMessageId("");
     setTemplateOptions([]);
     setSelectedTemplateName("");
+    setSelectedInOut("");
     setOperationCode("");
     setFromDate(dayjs().startOf("day"));
     setToDate(dayjs().endOf("day"));
@@ -117,14 +119,30 @@ function ExportEDIByContainer() {
   };
 
   const fetchTemplates = useCallback(
-    async (selectedMessageId: string) => {
+    async (selectedMessageId: string, inOutFilter?: string) => {
       try {
         const res = await getEdiSystemConfig(
           ["messageType"],
           [selectedMessageId]
         );
         const list = res.data.data;
-        const mapped = list
+
+        // Filter templates based on isInOut field if filter is selected
+        let filteredList = list;
+        if (inOutFilter && inOutFilter !== "IO") {
+          filteredList = list.filter(
+            (item: {
+              isInOut?: string;
+              ediTemplate?: { templateName?: string };
+              templateName?: string;
+            }) => {
+              const templateInOut = item?.isInOut;
+              return templateInOut === inOutFilter;
+            }
+          );
+        }
+
+        const mapped = filteredList
           .map(
             (item: {
               ediTemplate?: { templateName?: string };
@@ -147,12 +165,12 @@ function ExportEDIByContainer() {
         setSelectedTemplateName("");
       }
     },
-    [selectedMessageId, selectedTemplateName]
+    [selectedTemplateName]
   );
 
   useEffect(() => {
-    if (selectedMessageId) fetchTemplates(selectedMessageId);
-  }, [selectedMessageId]);
+    if (selectedMessageId) fetchTemplates(selectedMessageId, selectedInOut);
+  }, [selectedMessageId, selectedInOut, fetchTemplates]);
 
   const columnDefs = [
     {
@@ -356,7 +374,6 @@ function ExportEDIByContainer() {
               onChange={(value) => setSelectedMessageId(value)}
             />
           </Col>
-
           <Col span={3}>
             <CoperatorSelect
               isOpr
@@ -369,6 +386,20 @@ function ExportEDIByContainer() {
               }
               value={operationCode || undefined}
               onChange={(value) => setOperationCode(value)}
+            />
+          </Col>
+          <Col span={2}>
+            <Cselect
+              style={{ width: "100%", height: 36 }}
+              label={t("in/out")}
+              allowClear
+              options={[
+                { value: "I", label: "VÀO" },
+                { value: "O", label: "RA" },
+                { value: "IO", label: "ALL" },
+              ]}
+              value={selectedInOut || undefined}
+              onChange={(value) => setSelectedInOut(value || "")}
             />
           </Col>
           <Col span={4}>
@@ -408,7 +439,7 @@ function ExportEDIByContainer() {
               }}
             />
           </Col>
-          <Col span={9}>
+          <Col span={7}>
             <div
               style={{
                 display: "flex",

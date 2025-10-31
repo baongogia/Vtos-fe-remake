@@ -1,11 +1,13 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { AgGridReact } from "@ag-grid-community/react";
+import { ColDef } from "@ag-grid-community/core";
 import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { getApiLog } from "@/services/his/api";
-import { Button, Modal, Input } from "antd";
+import { Button, Modal, Tooltip } from "antd";
 import { IoMenu } from "react-icons/io5";
 //
 
@@ -21,7 +23,153 @@ const ContainerInfoRenderer = (props: {
     unknown
   > | null>(null);
   const [currentContainerNo, setCurrentContainerNo] = useState<string>("");
-  const [localSearch, setLocalSearch] = useState<string>("");
+  const containerGridRef = useRef<AgGridReact>(null);
+  const t = useTranslations("EDISubmissionHistory");
+
+  const containerColumns: ColDef[] = [
+    {
+      headerName: t("cntrNo"),
+      field: "cntrNo",
+      editable: false,
+      pinned: "left",
+    },
+    {
+      headerName: t("isoSize"),
+      field: "isoSztp",
+      editable: false,
+    },
+    {
+      headerName: t("status"),
+      field: "status",
+      editable: false,
+    },
+    {
+      headerName: t("carrier"),
+      field: "oprCD",
+      editable: false,
+    },
+    {
+      headerName: t("isTruckBarge"),
+      field: "isTruckBarge",
+      editable: false,
+    },
+    {
+      headerName: t("containerClass"),
+      field: "cntrClass",
+      editable: false,
+    },
+    {
+      headerName: t("portCode"),
+      field: "portCd",
+      editable: false,
+    },
+    {
+      headerName: t("pod"),
+      field: "pod",
+      editable: false,
+    },
+    {
+      headerName: t("weight"),
+      field: "wgt",
+      editable: false,
+      valueFormatter: (p) => (p.value ? `${p.value} kg` : ""),
+    },
+    {
+      headerName: t("sealNo"),
+      field: "sealNo1",
+      editable: false,
+    },
+    {
+      headerName: t("shipCode"),
+      field: "shipCd",
+      editable: false,
+    },
+    {
+      headerName: t("exportVoyage"),
+      field: "exVoy",
+      editable: false,
+    },
+    {
+      headerName: t("truckNo"),
+      field: "truckNo",
+      editable: false,
+    },
+    {
+      headerName: t("cjMode"),
+      field: "cjModeCd",
+      editable: false,
+    },
+    {
+      headerName: t("inOut"),
+      field: "isInOut",
+      editable: false,
+    },
+    {
+      headerName: t("gateJob"),
+      field: "cGateJob",
+      editable: false,
+    },
+    {
+      headerName: t("customer"),
+      field: "cusCD",
+      editable: false,
+    },
+    {
+      headerName: t("blNo"),
+      field: "blNo",
+      editable: false,
+    },
+    {
+      headerName: t("condition"),
+      field: "contCondition",
+      editable: false,
+    },
+    {
+      headerName: t("vgm"),
+      field: "vgm",
+      editable: false,
+      valueFormatter: (p) => String(p.value ?? ""),
+    },
+    {
+      headerName: t("vesselKey"),
+      field: "vslkey",
+      editable: false,
+    },
+    {
+      headerName: t("gateTime"),
+      field: "gateTime",
+      editable: false,
+      valueFormatter: (p) => {
+        if (!p.value || typeof p.value === "object") return "";
+        return p.value;
+      },
+    },
+    {
+      headerName: t("inDate"),
+      field: "inDateE",
+      editable: false,
+      valueFormatter: (p) => {
+        if (!p.value || typeof p.value === "object") return "";
+        return p.value;
+      },
+    },
+    {
+      headerName: t("outDate"),
+      field: "outDateA",
+      editable: false,
+      valueFormatter: (p) => {
+        if (!p.value || typeof p.value === "object") return "";
+        return p.value;
+      },
+    },
+    {
+      headerName: t("note"),
+      field: "masternote",
+      editable: false,
+      wrapText: true,
+      autoHeight: true,
+    },
+  ];
 
   const handleClick = () => {
     // Parse requestBody để lấy thông tin chi tiết container
@@ -62,7 +210,8 @@ const ContainerInfoRenderer = (props: {
                   ? ""
                   : container.pod || "",
               wgt: container.wgt || "",
-              sealNo1: container.sealNo1 || "",
+              sealNo: container.sealNo || "",
+              sealNo1: container.sealNo1 || container.sealNo || "",
               shipCd:
                 container.shipCd === null ||
                 typeof container.shipCd === "object"
@@ -89,6 +238,10 @@ const ContainerInfoRenderer = (props: {
                 typeof container.inDateE === "object"
                   ? ""
                   : container.inDateE || "",
+              outDateE:
+                typeof container.outDateE === "object"
+                  ? ""
+                  : container.outDateE || "",
               outDateA:
                 typeof container.outDateA === "object"
                   ? ""
@@ -124,142 +277,89 @@ const ContainerInfoRenderer = (props: {
     setCurrentContainerNo("");
   };
 
+  const onContainerSearchChange = useCallback(() => {
+    if (containerGridRef.current) {
+      containerGridRef.current.api.setGridOption(
+        "quickFilterText",
+        (document.getElementById("container-search-box") as HTMLInputElement)
+          .value
+      );
+    }
+  }, []);
+
   if (!props.value) {
     return <span>-</span>;
   }
 
   return (
     <>
-      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-        <span>{props.value}</span>
-        <Button type="link" size="small" onClick={handleClick}>
-          <IoMenu size={14} />
-        </Button>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          width: "100%",
+        }}
+      >
+        <span
+          style={{
+            flex: 1,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            minWidth: 0,
+          }}
+          title={props.value}
+        >
+          {props.value}
+        </span>
+        <Tooltip title={t("containerStatusDetail")}>
+          <Button
+            type="link"
+            size="small"
+            onClick={handleClick}
+            style={{ padding: 3, backgroundColor: "#0F75E0", flexShrink: 0 }}
+          >
+            <IoMenu size={14} color="white" />
+          </Button>
+        </Tooltip>
       </div>
       <Modal
-        title={`Thông tin Container`}
+        title={t("containerStatusDetail")}
         open={isModalVisible}
         centered
         onOk={handleClose}
         onCancel={handleClose}
-        width={1000}
+        width={1200}
         footer={null}
+        styles={{
+          body: {
+            maxHeight: "70vh",
+            overflow: "auto",
+            padding: "16px",
+          },
+        }}
       >
         {containerDetails && (
-          <div style={{ maxHeight: "500px", overflow: "auto" }}>
+          <div style={{ height: "100%" }}>
             {containerDetails.containers ? (
-              <div>
-                <div
-                  style={{
-                    margin: "0 0 12px 0",
-                    display: "flex",
-                    justifyContent: "flex-end",
-                  }}
-                >
-                  <Input.Search
-                    allowClear
-                    placeholder="Tìm số cont..."
-                    style={{
-                      width: 280,
-                    }}
-                    value={localSearch}
-                    onChange={(e) => setLocalSearch(e.target.value)}
-                  />
-                </div>
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns:
-                      "repeat(auto-fill, minmax(200px, 1fr))",
-                    gap: "12px",
-                    maxHeight: "400px",
-                    overflow: "auto",
-                    padding: "8px",
-                  }}
-                >
-                  {(
-                    (containerDetails.containers as Record<
-                      string,
-                      unknown
-                    >[]) || []
-                  )
-                    .filter((c) => {
-                      const record = c as Record<string, unknown>;
-                      const no = String(
-                        (record["cntrNo"] as string) || ""
-                      ).toLowerCase();
-                      return localSearch
-                        ? no.includes(localSearch.toLowerCase())
-                        : true;
-                    })
-                    .map(
-                      (container: Record<string, unknown>, index: number) => {
-                        const containerNo = String(
-                          container.cntrNo || `Container ${index + 1}`
-                        );
-
-                        return (
-                          <div
-                            key={index}
-                            style={{
-                              border: "2px solid #1890ff",
-                              borderRadius: "8px",
-                              padding: "16px",
-                              background:
-                                "linear-gradient(135deg, #f0f8ff 0%, #e6f7ff 100%)",
-                              textAlign: "center",
-                              transition: "all 0.3s ease",
-                              cursor: "default",
-                              position: "relative",
-                              overflow: "hidden",
-                            }}
-                          >
-                            {/* Container Number */}
-                            <div
-                              style={{
-                                fontSize: "16px",
-                                fontWeight: "600",
-                                color: "#1890ff",
-                                marginBottom: "8px",
-                              }}
-                            >
-                              {containerNo}
-                            </div>
-
-                            {/* Badge */}
-                            <div
-                              style={{
-                                display: "inline-block",
-                                background: "#1890ff",
-                                color: "white",
-                                padding: "4px 12px",
-                                borderRadius: "12px",
-                                fontSize: "12px",
-                                fontWeight: "500",
-                              }}
-                            >
-                              Container
-                            </div>
-
-                            {/* Decorative corner */}
-                            <div
-                              style={{
-                                position: "absolute",
-                                top: "0",
-                                right: "0",
-                                width: "0",
-                                height: "0",
-                                borderLeft: "20px solid transparent",
-                                borderTop: "20px solid #1890ff",
-                                opacity: "0.1",
-                              }}
-                            />
-                          </div>
-                        );
-                      }
-                    )}
-                </div>
-              </div>
+              <AgGridComponent
+                rowData={(
+                  (containerDetails.containers as Record<string, unknown>[]) ||
+                  []
+                ).map((c) => c as Record<string, unknown>)}
+                columnDefs={containerColumns}
+                gridRef={containerGridRef}
+                maxRowsVisible={12}
+                columnFlex={0}
+                showSearch={true}
+                inputSearchProps={{
+                  id: "container-search-box",
+                  placeholder: t("search"),
+                  onInput: onContainerSearchChange,
+                }}
+                rowSelection="multiple"
+              />
             ) : (
               <p>{String(containerDetails.containerInfo || "")}</p>
             )}
@@ -415,7 +515,7 @@ function EDISubmissionHistory() {
       field: "sendDate",
       sortable: true,
       filter: true,
-      flex: 1,
+      width: 160,
       editable: false,
     },
     {
@@ -431,7 +531,7 @@ function EDISubmissionHistory() {
       field: "carrier",
       sortable: true,
       filter: true,
-      flex: 1,
+      width: 180,
       editable: false,
     },
     {
@@ -439,7 +539,7 @@ function EDISubmissionHistory() {
       field: "containerStatus",
       sortable: true,
       filter: true,
-      flex: 1,
+      width: 460,
       editable: false,
       cellRenderer: ContainerInfoRenderer,
     },
@@ -448,7 +548,7 @@ function EDISubmissionHistory() {
       field: "sendStatus",
       sortable: true,
       filter: true,
-      flex: 1,
+      width: 170,
       editable: false,
     },
     {
@@ -456,7 +556,7 @@ function EDISubmissionHistory() {
       field: "sendMethod",
       sortable: true,
       filter: true,
-      flex: 1,
+      width: 190,
       editable: false,
     },
   ];
@@ -486,7 +586,6 @@ function EDISubmissionHistory() {
             }}
             columnDefs={columnDefs}
             maxRowsVisible={15}
-            columnFlex={1}
             gridRef={gridRef}
             pagination={true}
             total={total}

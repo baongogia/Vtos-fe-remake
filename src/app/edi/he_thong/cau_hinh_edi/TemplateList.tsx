@@ -13,6 +13,7 @@ import {
   updateEdiSystemConfig,
   deteleEdiSystemConfig,
 } from "@/services/edi/api";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 
 const { Title } = Typography;
 
@@ -20,6 +21,7 @@ interface TemplateData {
   key?: string;
   id?: number;
   templateName: string;
+  isInOut?: string;
 }
 
 interface TemplateListProps {
@@ -63,6 +65,26 @@ const TemplateList: React.FC<TemplateListProps> = ({
         return {};
       },
     },
+    {
+      headerName: t("isInOut"),
+      field: "isInOut",
+      editable: true,
+      cellEditor: AntdSelectCellEditor,
+      cellEditorParams: {
+        values: [
+          { label: "IN", value: "I" },
+          { label: "OUT", value: "O" },
+          { label: "ALL", value: "IO" },
+        ],
+      },
+      valueFormatter: (params: any) => {
+        if (params.value === "I") return "IN";
+        if (params.value === "O") return "OUT";
+        if (params.value === "IO") return "ALL";
+        if (params.value === undefined || params.value === null) return "";
+        return params.value || "";
+      },
+    },
   ];
 
   // Phát hiện trùng lặp tên template
@@ -96,6 +118,7 @@ const TemplateList: React.FC<TemplateListProps> = ({
           newRows.push({
             key: `${Date.now()}_${i}`,
             templateName: "",
+            isInOut: "",
           });
         }
 
@@ -186,11 +209,16 @@ const TemplateList: React.FC<TemplateListProps> = ({
           templateName: dataToSave.templateName.trim(),
           messageType: messageType,
           queryContent: normalizedQueryContent,
+          isInOut: dataToSave.isInOut || "",
         };
 
         if (dataToSave.id) {
-          // Update existing record
-          await updateEdiSystemConfig(payload);
+          // Update existing record - thêm ediTemplateId cho update
+          const updatePayload = {
+            ...payload,
+            ediTemplateId: Number(dataToSave.id),
+          };
+          await updateEdiSystemConfig(updatePayload);
           showSuccess(t("templateUpdated"));
           if (onDataChanged) onDataChanged();
         } else {
