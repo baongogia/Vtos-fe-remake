@@ -1,289 +1,348 @@
-export function getTableContainerInYardColumns() {
+/* eslint-disable @typescript-eslint/no-explicit-any */
+export function getTableContainerInYardColumns(t: any) {
+
   return [
     {
-      headerName: "Tên Tàu",
+      headerName: t("shipName"),
       field: "shipName",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Chuyến xuất",
-      field: "exVoy",
+      headerName: t("exVoy"),
+      field: "exVoy", 
       filter: false,
       editable: false,
     },
     {
-      headerName: "Đối chiếu",
+      headerName: t("hasComparedSaLan"),
       field: "hasComparedSaLan",
+      width: 120,
+      cellStyle: { display: "flex", justifyContent: "center" },
       filter: false,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      editable: (params: any) => {
+        const row = params.data;
+        if (!row) return false;
+        // If cmStatus = O -> không cho sửa bất kì cột nào
+        if (row.cmStatus === "O") return false;
+        // Nếu eirNo hoặc ssOderNo hoặc dateOut có dữ liệu -> không cho điều chỉnh
+        if (row.eirNo || row.ssOderNo || row.dateOut) return false;
+        // Ngược lại và cmStatus = S -> cho điều chỉnh
+        if (row.cmStatus === "S") return true;
+        return false;
+      },
     },
     {
-      headerName: "Số công văn",
+      headerName: t("soCongVan"),
       field: "soCongVan",
-      filter: true,
+      editable: (params: any) => {
+        const row = params.data;
+        if (!row) return false;
+        // If cmStatus = O -> không cho sửa bất kì cột nào
+        if (row.cmStatus === "O") return false;
+        return true;
+      },
     },
     {
-      headerName: "Số CV nội bộ",
+      headerName: t("soCongVanNoiBo"),
       field: "soCongVanNoiBo",
-      filter: true,
+      editable: (params: any) => {
+        const row = params.data;
+        if (!row) return false;
+        // If cmStatus = O -> không cho sửa bất kì cột nào
+        if (row.cmStatus === "O") return false;
+        return true;
+      },
     },
     {
-      headerName: "Số Container",
+      headerName: t("cntrNo"),
       field: "cntrNo",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Kích cỡ",
+      headerName: t("localSztp"),
       field: "localSztp",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Số niêm chì",
+      headerName: t("sealNo"),
       field: "sealNo",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Số niêm chì 1",
+      headerName: t("sealNo1"),
       field: "sealNo1",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Số niêm chì 2",
+      headerName: t("sealNo2"),
       field: "sealNo2",
       filter: false,
       editable: false,
     },
     {
-      headerName: "TLHQ",
+      headerName: t("cTLHQ"),
       field: "cTLHQ",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Get In CAS",
+      headerName: t("getInCAS"),
       field: "getInCAS",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Get Out CAS",
+      headerName: t("getOutCAS"),
       field: "getOutCAS",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Tờ khai HQ",
+      headerName: t("tkhxNo"),
       field: "tkhxNo",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Sà lan",
+      headerName: t("bargeCD"),
       field: "bargeCD",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Chuyến sà lan",
+      headerName: t("bargeExVoy"),
       field: "bargeExVoy",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Xuất Neo",
+      headerName: t("isXuatNeo"),
       field: "isXuatNeo",
       filter: false,
       type: "boolean",
-      editable: false,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      editable: (params: any) => {
+        const row = params.data;
+        if (!row) return false;
+        // If cmStatus = O -> không cho sửa bất kì cột nào
+        if (row.cmStatus === "O") return false;
+        // Nếu chưa có dateOut -> cho phép chỉnh sửa
+        if (!row.dateOut) return true;
+        return false;
+      },
     },
     {
-      headerName: "EDI Xuất Neo",
+      headerName: t("isEDIXuatNeo"),
       field: "isEDIXuatNeo",
       filter: false,
       type: "boolean",
-      editable: false,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      editable: (params: any) => {
+        const row = params.data;
+        if (!row) return false;
+        // If cmStatus = O -> không cho sửa bất kì cột nào
+        if (row.cmStatus === "O") return false;
+        // Nếu dateOut có dữ liệu và isXuatNeo true -> cho sửa
+        if (row.dateOut && row.isXuatNeo === true) return true;
+        return false;
+      },
     },
     {
-      headerName: "Transit CD",
+      headerName: t("transistCD"),
       field: "transistCD",
-      filter: true,
+      editable: (params: any) => {
+        const row = params.data;
+        if (!row) return false;
+        // If cmStatus = O -> không cho sửa bất kì cột nào
+        if (row.cmStatus === "O") return false;
+        return true;
+      },
     },
     {
-      headerName: "Chủ hàng",
+      headerName: t("cusCD"),
       field: "cusCD",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Cảng giao nhận",
+      headerName: t("terminalCD"),
       field: "terminalCD",
       filter: false,
+      editable: false,
     },
     {
-      headerName: "Cảng chuyển tải",
+      headerName: t("pod"),
       field: "pod",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Ghi chú",
+      headerName: t("note"),
       field: "note",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Ghi chú đặc biệt",
+      headerName: t("specialWarnMsg"),
       field: "specialWarnMsg",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Hãng khai thác",
+      headerName: t("oprCD"),
       field: "oprCD",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Hàng nội/ngoại",
+      headerName: t("isLocal"),
       field: "isLocal",
       filter: false,
-      type: "boolean",
       editable: false,
+      type: "boolean",
     },
     {
-      headerName: "Cảng xếp",
+      headerName: t("portCD"),
       field: "portCD",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Phương án",
+      headerName: t("cjModeCD"),
       field: "cjModeCD",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Hàng/rỗng",
+      headerName: t("status"),
       field: "status",
       filter: false,
       editable: false,
     },
     {
-      headerName: "TL hàng (tấn)",
-      field: "cmdWeight",
+      headerName: t("cmStatus"),
+      field: "cmStatus",
       filter: false,
-      type: "number",
       editable: false,
     },
     {
-      headerName: "Trọng lượng List",
+      headerName: t("cmdWeight"),
+      field: "cmdWeight",
+      filter: false,
+      editable: false,
+      type: "number",
+    },
+    {
+      headerName: t("trongLuongList"),
       field: "trongLuongList",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Max Gross Weight",
+      headerName: t("maxGrossWeight"),
       field: "maxGrossWeight",
       filter: false,
-      type: "number",
       editable: false,
+      type: "number",
     },
     {
-      headerName: "Số Booking",
+      headerName: t("bookingNo"),
       field: "bookingNo",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Hàng hóa",
+      headerName: t("cmdCD"),
       field: "cmdCD",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Loại hàng hóa",
+      headerName: t("cargoTypeCD"),
       field: "cargoTypeCD",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Nhiệt độ",
+      headerName: t("temperature"),
       field: "temperature",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Thông gió",
+      headerName: t("vent"),
       field: "vent",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Đơn vị thông gió",
+      headerName: t("ventUnit"),
       field: "ventUnit",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Class",
+      headerName: t("class"),
       field: "class",
       filter: false,
       editable: false,
     },
     {
-      headerName: "UNNO",
+      headerName: t("unno"),
       field: "unno",
       filter: false,
       editable: false,
     },
     {
-      headerName: "Ngày vào bãi",
+      headerName: t("dateIn"),
       field: "dateIn",
       filter: false,
-      typeColumn: "Date",
       editable: false,
+      typeColumn: "Date",
     },
     {
-      headerName: "Ngày ra bãi",
+      headerName: t("dateOut"),
       field: "dateOut",
       filter: false,
-      typeColumn: "Date",
       editable: false,
+      typeColumn: "Date",
     },
     {
-      headerName: "Vị trí bãi",
+      headerName: t("yardPosition"),
       field: "yardPosition",
       filter: false,
       editable: false,
     },
     {
-      headerName: "PTVC Đường bộ",
+      headerName: t("truckNo"),
       field: "truckNo",
       filter: false,
       editable: false,
     },
     {
-      headerName: "EIR No",
+      headerName: t("eirNo"),
       field: "eirNo",
       filter: false,
       editable: false,
     },
     {
-      headerName: "SS Order No",
+      headerName: t("ssOderNo"),
       field: "ssOderNo",
       filter: false,
       editable: false,
     },
     {
-      headerName: "EDI Xuất Phao",
+      headerName: t("isEDIXuatPhao"),
       field: "isEDIXuatPhao",
       filter: false,
-      type: "boolean",
       editable: false,
+      type: "boolean",
     },
   ];
 }
