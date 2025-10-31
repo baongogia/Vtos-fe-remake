@@ -4750,6 +4750,9 @@
   },
   "EDISubmissionSetup": {
     "template": "Mẫu",
+    "all": "Tất cả",
+    "in": "Vào",
+    "out": "Ra",
     "partner": "Hãng khai thác",
     "chooseTemplate": "Chọn mẫu",
     "chooseOPR": "Hãng khai thác",

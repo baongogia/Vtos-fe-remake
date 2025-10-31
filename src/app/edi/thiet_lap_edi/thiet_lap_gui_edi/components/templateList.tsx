@@ -120,9 +120,9 @@ function TemplateList(props: TemplateListProps) {
                     <Dropdown
                       menu={{
                         items: [
-                          { key: "IO", label: "All (IO)" },
-                          { key: "I", label: "In (I)" },
-                          { key: "O", label: "Out (O)" },
+                          { key: "IO", label: t("all") },
+                          { key: "I", label: t("in") },
+                          { key: "O", label: t("out") },
                         ],
                         onClick: ({ key }) => {
                           setTabInOutFilter(tab.key, key as "IO" | "I" | "O");

@@ -4957,6 +4957,9 @@
   },
   "EDISubmissionSetup": {
     "template": "Template",
+    "all": "All",
+    "in": "In",
+    "out": "Out",
     "autoSendEDIOff": "Auto send EDI off",
     "confirmChange": "Are you sure you want to save these changes before switching to another row?",
     "chooseTemplate": "Choose template",
