@@ -110,7 +110,7 @@ const ContainerInfoRenderer = (props: {
     },
     {
       headerName: t("customer"),
-      field: "cusCD",
+      field: "cusCd",
       editable: false,
     },
     {
@@ -221,7 +221,7 @@ const ContainerInfoRenderer = (props: {
               cjModeCd: container.cjModeCd || "",
               isInOut: container.isInOut || "",
               cGateJob: container.cGateJob || "",
-              cusCD: container.cusCD || "",
+              cusCd: container.cusCd || "",
               blNo: container.blNo || "",
               contCondition: container.contCondition || "",
               vgm:
