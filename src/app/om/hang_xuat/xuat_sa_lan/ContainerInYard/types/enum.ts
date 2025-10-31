@@ -17,7 +17,7 @@ export const methodOpiton = [
 export const tlhqOption = [
   { value: "*", label: "Tất cả" },
   { value: "0", label: "Chưa thanh lý" },
-  { value: "XGTH", label: "Đã thanh lý" },
+  { value: "1", label: "Đã thanh lý" },
 ];
 
 export const htvcOption = [

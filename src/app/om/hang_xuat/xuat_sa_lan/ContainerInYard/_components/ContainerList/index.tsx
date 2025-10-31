@@ -13,6 +13,7 @@ import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { useSelector } from "react-redux";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { getItemId } from "@/utils/client/validationHelpers";
+import { notification } from "antd";
 
 function ContainerList({ shipData, form, setFullData }: ContainerListProps) {
   const gridRef = useRef<AgGridReact>(null);
@@ -20,41 +21,80 @@ function ContainerList({ shipData, form, setFullData }: ContainerListProps) {
   const mes = useTranslations("HandleNotion");
   const [rowSelected, setRowSelected] = useState<number>(0);
   const originalDataRef = useRef<any[]>([]);
+  const t = useTranslations("ContainerShippingList");
 
-  const fetchData = useCallback(async (
-    shipKey: string,
-    contSize?: string[],
-    cargoType?: string[],
-    cntrNoFilter?: string[],
-  ) => {
-    try {
-      const searchFilter: any = [];
-      const res = await getContainerYard(
-        searchFilter,
-        shipKey,
-        contSize,
-        cargoType,
-        cntrNoFilter
-      );
-      const data = res.data?.data?.data;
-      setRowData(data);
-      setFullData(res.data.sumCont);
-      originalDataRef.current = data.map((d: any) => ({ ...d }));
+  const fetchData = useCallback(
+    async (
+      shipKey: string,
+      contSize?: string[],
+      cargoType?: string[],
+      blockList?: string[],
+      areaList?: string[],
+      cntrNoFilter?: string[],
+      cjModeCD?: string,
+      oprCD?: string,
+      bargeCD?: string,
+      isLocal?: string,
+      cTLHQ?: string,
+      cmStatus?: string,
+      soCongVan?: string,
+      isTruckBarge?: string
+    ) => {
+      try {
+        const searchFilter: any = [];
 
-      if (data.length === 0) {
-        showWarning(mes("nofind"));
-      } else {
-        showSuccess(mes("successs"));
+        const res = await getContainerYard(
+          searchFilter,
+          shipKey,
+          contSize,
+          cargoType,
+          blockList,
+          areaList,
+          cntrNoFilter,
+          cjModeCD,
+          oprCD,
+          bargeCD,
+          isLocal,
+          cTLHQ,
+          cmStatus,
+          soCongVan,
+          isTruckBarge
+        );
+        const data = res.data?.data?.data || [];
+        setRowData(data);
+        setFullData(res.data?.sumCont || {});
+        originalDataRef.current = data.map((d: any) => ({ ...d }));
+
+        if (data.length === 0) {
+          showWarning(mes("nofind"));
+        } else {
+          showSuccess(mes("successs"));
+        }
+      } catch (error: any) {
+        showError(error.message);
       }
-    } catch (error: any) {
-      showError(error.message);
-    }
-  }, [mes]);
+    },
+    [mes, setFullData]
+  );
 
   useEffect(() => {
-    fetchData(shipData?.shipKey, form?.localSize, form?.cargoType)
-  }, [form])
-
+    fetchData(
+      shipData?.shipKey,
+      form?.localSize,
+      form?.cargoType,
+      form?.blockList,
+      form?.areaList,
+      form?.cntrNoFilter,
+      form?.cjModeCD,
+      form?.oprCD,
+      form?.bargeCD,
+      form?.isLocal,
+      form?.cTLHQ,
+      form?.cmStatus,
+      form?.soCongVan,
+      form?.isTruckBarge
+    );
+  }, [form, fetchData, shipData?.shipKey]);
 
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
 
@@ -78,86 +118,143 @@ function ContainerList({ shipData, form, setFullData }: ContainerListProps) {
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
   const columnDefs: ColDef[] = useMemo(
-    () => getTableContainerInYardColumns(),
-    []
+    () => getTableContainerInYardColumns(t),
+    [t]
   );
 
+  const handleCellValueChanged = useCallback((params: any) => {
+    const updated = params.data;
+    setRowData((prev) =>
+      prev.map((r) => {
+        const id = String(r.cntrDetailId ?? r.id ?? "");
+        const updId = String(updated.cntrDetailId ?? updated.id ?? "");
+        return id === updId ? updated : r;
+      })
+    );
+  }, []);
+
   const onSelectionChanged = useCallback(() => {
-    // Cập nhật số lượng dòng được chọn
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
     setRowSelected(selectedNodes ? selectedNodes.length : 0);
   }, []);
 
-  const buildPayloadFromRow = (rowData: any) => {
+  // --- helper: lấy object chỉ gồm các field được phép cập nhật (dùng để so sánh & payload)
+  const pickAllowedFields = (row: any, terminalValue?: string) => {
+    const idRaw = row?.cntrDetailId ?? row?.id ?? undefined;
+    const idVal =
+      typeof idRaw === "number" ? idRaw : idRaw != null ? Number(idRaw) : undefined;
+
     return {
-      cntrDetailId: Number(rowData.cntrDetailId ?? rowData.id ?? 0),
-      soCongVan: rowData.soCongVan ?? rowData.soCV ?? "",
-      soCongVanNoiBo: rowData.soCongVanNoiBo ?? rowData.soCongVanNoiBo ?? "",
-      isXuatNeo: Boolean(rowData.isXuatNeo ?? rowData.xuatNeo ?? false),
-      hasComparedSaLan: Boolean(rowData.hasComparedSaLan ?? rowData.hasComparedSaLan ?? false),
-      terminalCD: rowData.terminalCD ?? rowData.terminal ?? "",
-      transistCD: rowData.transistCD ?? rowData.transitCD ?? rowData.transist ?? "",
+      // luôn là number
+      cntrDetailId: idVal,
+      soCongVan: row?.soCongVan ?? null,
+      soCongVanNoiBo: row?.soCongVanNoiBo ?? null,
+      isXuatNeo: typeof row?.isXuatNeo !== "undefined" ? row.isXuatNeo : null,
+      hasComparedSaLan:
+        typeof row?.hasComparedSaLan !== "undefined" ? row.hasComparedSaLan : null,
+      terminalCD:
+        typeof terminalValue !== "undefined"
+          ? terminalValue
+          : row?.terminalCD ?? row?.terminal ?? null,
+      transistCD: row?.transistCD ?? null,
     };
   };
+
   const onSave = useCallback(async () => {
+    // 0) commit tất cả edit đang mở để đảm bảo node.data đã cập nhật
     try {
-      // so sánh 2 object bằng stringify sau khi loại bỏ các trường trạng thái không quan trọng
-      const stripMeta = (r: any) => {
-        if (!r) return r;
-        const {
-          ...rest
-        } = r;
-        return rest;
-      };
+      gridRef.current?.api?.stopEditing();
+    } catch (err) {
+      // không fatal
+      // eslint-disable-next-line no-console
+      console.warn("stopEditing error:", err);
+    }
 
-      // Lấy current rows từ state rowData
-      const currentRows = rowData ?? [];
+    // 1) Lấy tất cả rows hiện tại từ grid (sau khi stopEditing)
+    const currentRows: any[] = [];
+    gridRef.current?.api.forEachNode((node) => {
+      if (node.data) currentRows.push(node.data);
+    });
 
-      // Lấy original từ ref
-      const originalRows = originalDataRef.current ?? [];
+    // 2) Lấy original để so sánh
+    const originalRows = originalDataRef.current ?? [];
 
-      // build a map original by id (cntrDetailId hoặc id)
-      const origMap = new Map<string, any>();
-      originalRows.forEach((o: any) => {
-        const key = String(o.cntrDetailId ?? o.id ?? "");
-        origMap.set(key, stripMeta(o));
-      });
+    // 3) Map original (pick allowed fields) - dùng để so sánh diff (KHÔNG resolve terminal từ form)
+    const origMap = new Map<string, any>();
+    originalRows.forEach((o: any) => {
+      const key = String(o.cntrDetailId ?? o.id ?? "");
+      origMap.set(key, pickAllowedFields(o));
+    });
 
-      // tìm các row đã thay đổi: so sánh stripped current vs stripped original
-      const rowsToSave: any[] = [];
-      currentRows.forEach((cur) => {
-        const key = String(cur.cntrDetailId ?? cur.id ?? "");
-        const orig = origMap.get(key);
-        const strippedCur = stripMeta(cur);
+    // 4) Tìm rows thực sự thay đổi — so sánh chỉ dựa trên giá trị trên row hiện tại
+    const rowsToSave: any[] = [];
+    for (const cur of currentRows) {
+      const key = String(cur.cntrDetailId ?? cur.id ?? "");
+      const origPicked = origMap.get(key);
+      const curPickedForDiff = pickAllowedFields(cur);
+      const isDifferent =
+        !origPicked || JSON.stringify(origPicked) !== JSON.stringify(curPickedForDiff);
+      if (isDifferent) rowsToSave.push(cur);
+    }
 
-        // nếu không có bản gốc => coi là mới/đã sửa (nếu muốn ignore new rows, thêm logic)
-        const isDifferent =
-          !orig || JSON.stringify(orig) !== JSON.stringify(strippedCur);
+    // 5) Nếu không có rows thay đổi -> thoát
+    if (!rowsToSave || rowsToSave.length === 0) return;
 
-        if (isDifferent) {
-          rowsToSave.push(cur);
-        }
-      });
+    // 6) Terminal từ Filter (Filter gửi xuống parent via prop 'form')
+    const terminalFromFilter = form?.terminalCD ?? undefined;
 
-      // Nếu không có dòng nào thay đổi => return (không show message theo yêu cầu)
-      if (!rowsToSave || rowsToSave.length === 0) {
+    // 7) Build payload chỉ cho rowsToSave, áp rule terminal: nếu row không có dateOut -> lấy từ form (nếu cần)
+    const rowsPayloadReady: any[] = [];
+    for (const row of rowsToSave) {
+      const hasDateOut =
+        !!row?.dateOut ||
+        !!row?.date_out ||
+        !!row?.dateOutAt ||
+        !!row?.date_out_at ||
+        !!row?.dateOutTime;
+
+      const terminalFromRow = row?.terminalCD ?? row?.terminal ?? null;
+      const terminalResolved = hasDateOut
+        ? terminalFromRow
+        : (terminalFromFilter ?? terminalFromRow ?? null);
+
+      // Nếu row không có dateOut và terminal vẫn trống -> báo lỗi và abort
+      if (!hasDateOut && (!terminalResolved || String(terminalResolved).trim() === "")) {
+        notification.error({
+          message: "Lỗi",
+          description:
+            "Vui lòng cung cấp Cảng giao nhận (terminalCD) trong filter cho các hàng chưa có dateOut trước khi lưu.",
+          duration: 4,
+        });
         return;
       }
 
-      // Build payload theo spec cho mỗi dòng đã thay đổi
-      const payload = rowsToSave.map((r: any) => buildPayloadFromRow(r));
+      // build payload item (lưu các field cho backend) -- đảm bảo cntrDetailId là number
+      const picked = pickAllowedFields(row, terminalResolved);
+      rowsPayloadReady.push({
+        ...picked,
+      });
+    }
 
-      // Gọi API update
-      const erro = await updateContainerYard(payload);
+    // 8) Gọi API
+    try {
+      const erro = await updateContainerYard(rowsPayloadReady);
 
-      // xử lý response giống như trước: nếu không lỗi => success + refresh
       if (!erro?.data || erro.data.length <= 0) {
         showSuccess(mes("success.updateInfor"));
-        fetchData(shipData?.shipKey, form?.localSize, form?.cargoType);
+        // refresh data sau khi update thành công
+        fetchData(
+          shipData?.shipKey,
+          form?.localSize,
+          form?.cargoType,
+          form?.blockList,
+          form?.areaList,
+          form?.cntrNoFilter
+        );
         return;
       }
 
-      // nếu có lỗi: cập nhật rowData để hiển thị errorMessages theo response
+      // xử lý lỗi: gán messages cho hàng tương ứng
       const updateErrorCount = erro.data.length;
       setRowData((prevRowData) =>
         prevRowData.map((row) => {
@@ -169,17 +266,17 @@ function ContainerList({ shipData, form, setFullData }: ContainerListProps) {
 
           return errorItem
             ? {
-              ...row,
-              isError: true,
-              isSaved: false,
-              errorMessages: errorItem.message ?? errorItem.messages ?? errorItem,
-            }
+                ...row,
+                isError: true,
+                isSaved: false,
+                message: errorItem.message ?? errorItem.messages ?? errorItem,
+              }
             : {
-              ...row,
-              isError: false,
-              isSaved: true,
-              errorMessages: [],
-            };
+                ...row,
+                isError: false,
+                isSaved: true,
+                message: [],
+              };
         })
       );
 
@@ -191,7 +288,7 @@ function ContainerList({ shipData, form, setFullData }: ContainerListProps) {
         })
       );
     }
-  }, [mes, form, shipData, fetchData, rowData]);
+  }, [mes, form, shipData, fetchData]);
 
   return (
     <div>
@@ -199,6 +296,7 @@ function ContainerList({ shipData, form, setFullData }: ContainerListProps) {
         rowData={rowData}
         columnDefs={columnDefs}
         onSelectionChanged={onSelectionChanged}
+        onCellValueChanged={handleCellValueChanged}
         maxRowsVisible={15}
         columnFlex={0}
         gridRef={gridRef}
