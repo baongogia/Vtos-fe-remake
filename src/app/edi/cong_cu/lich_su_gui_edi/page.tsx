@@ -45,7 +45,7 @@ const ContainerInfoRenderer = (props: {
     },
     {
       headerName: t("carrier"),
-      field: "oprCD",
+      field: "oprCd",
       editable: false,
     },
     {
@@ -69,10 +69,9 @@ const ContainerInfoRenderer = (props: {
       editable: false,
     },
     {
-      headerName: t("weight"),
+      headerName: `${t("weight")} (kg)`,
       field: "wgt",
       editable: false,
-      valueFormatter: (p) => (p.value ? `${p.value} kg` : ""),
     },
     {
       headerName: t("sealNo"),
@@ -197,7 +196,7 @@ const ContainerInfoRenderer = (props: {
               id: container.id || "",
               isoSztp: container.isoSztp || "",
               status: container.status || "",
-              oprCD: container.oprCD || "",
+              oprCd: container.oprCd || "",
               isTruckBarge: container.isTruckBarge || "",
               cntrClass: container.cntrClass || "",
               portCd:
