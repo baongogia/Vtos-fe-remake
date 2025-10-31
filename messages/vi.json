@@ -4885,6 +4885,8 @@
     "vgm": "VGM",
     "vesselKey": "Mã tàu",
     "gateTime": "Thời gian cổng",
+    "inDatecontainer": "Thời gian vào cổng",
+    "outDatecontainer": "Thời gian ra cổng",
     "inDate": "Ngày vào",
     "outDate": "Ngày ra",
     "note": "Ghi chú",

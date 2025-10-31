@@ -135,7 +135,15 @@ const ContainerInfoRenderer = (props: {
       editable: false,
     },
     {
-      headerName: t("gateTime"),
+      headerValueGetter: (p) => {
+        try {
+          const firstRow = p.api.getDisplayedRowAtIndex(0);
+          const isInOut = (firstRow?.data?.isInOut as string) || "";
+          if (isInOut === "I") return t("inDatecontainer");
+          if (isInOut === "O") return t("outDatecontainer");
+        } catch {}
+        return t("gateTime");
+      },
       field: "gateTime",
       editable: false,
       valueFormatter: (p) => {

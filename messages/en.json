@@ -5065,6 +5065,8 @@
     "search": "Search",
     "truyvan": "Query",
     "sendDate": "Send Date",
+    "inDatecontainer": "In Date Container",
+    "outDatecontainer": "Out Date Container",
     "ediFileName": "EDI File Name",
     "carrier": "Carrier",
     "containerStatus": "Container Information",
