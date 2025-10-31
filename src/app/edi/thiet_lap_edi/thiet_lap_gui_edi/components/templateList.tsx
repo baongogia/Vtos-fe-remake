@@ -1,7 +1,8 @@
 import React from "react";
 import Title from "antd/es/typography/Title";
-import { Row, Col, Radio, Tooltip } from "antd";
+import { Row, Col, Radio, Tooltip, Dropdown } from "antd";
 import { FaCheck, FaFileAlt } from "react-icons/fa";
+import { FaFilter } from "react-icons/fa6";
 
 type TemplateItem = {
   id: string;
@@ -27,6 +28,8 @@ interface TemplateListProps {
   activeTabIndex: number;
   isAllTabSelected: boolean;
   allTemplates: TemplateItem[];
+  inOutFilters: Record<string, "IO" | "I" | "O">;
+  setTabInOutFilter: (tabKey: string, val: "IO" | "I" | "O") => void;
 }
 
 function TemplateList(props: TemplateListProps) {
@@ -46,6 +49,8 @@ function TemplateList(props: TemplateListProps) {
     activeTabIndex,
     isAllTabSelected,
     allTemplates,
+    inOutFilters,
+    setTabInOutFilter,
   } = props;
 
   return (
@@ -97,46 +102,111 @@ function TemplateList(props: TemplateListProps) {
                   className={`tab ${
                     activeMessageType === tab.key ? "active" : ""
                   }`}
-                  onClick={() =>
-                    setActiveMessageType((prev) =>
-                      prev === tab.key ? null : tab.key
-                    )
-                  }
+                  onClick={() => setActiveMessageType(tab.key)}
                 >
                   <span className="tab-label">{tab.key}</span>
                   <span className="tab-count">{tab.count}</span>
-                  <Tooltip title="Chọn tất cả">
-                    <div
-                      className="tab-select-all"
-                      style={{
-                        position: "absolute",
-                        right: "8px",
-                        top: "50%",
-                        transform: "translateY(-50%)",
-                        cursor: "pointer",
-                        padding: "4px",
-                        border: "1px solid #666",
-                        borderRadius: "50%",
-                        backgroundColor: isTabAllSelected(tab.key)
-                          ? "#1890ff"
-                          : "transparent",
-                        color: isTabAllSelected(tab.key) ? "white" : "#666",
-                        transition: "all 0.2s ease",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: "20px",
-                        height: "20px",
-                        fontSize: "12px",
+                  <div
+                    style={{
+                      position: "absolute",
+                      right: "8px",
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      display: "flex",
+                      gap: "6px",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Dropdown
+                      menu={{
+                        items: [
+                          { key: "IO", label: "All (IO)" },
+                          { key: "I", label: "In (I)" },
+                          { key: "O", label: "Out (O)" },
+                        ],
+                        onClick: ({ key }) => {
+                          setTabInOutFilter(tab.key, key as "IO" | "I" | "O");
+                        },
                       }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleTemplateSelectAll(tab.key);
-                      }}
+                      trigger={["click"]}
                     >
-                      <FaCheck />
-                    </div>
-                  </Tooltip>
+                      <Tooltip
+                        title={`Filter: ${inOutFilters[tab.key] || "IO"}`}
+                      >
+                        <div
+                          className="tab-filter"
+                          style={{
+                            cursor: "pointer",
+                            padding: "4px",
+                            border: "1px solid #666",
+                            borderRadius: "50%",
+                            backgroundColor: "transparent",
+                            color: "#666",
+                            transition: "all 0.2s ease",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            width: "20px",
+                            height: "20px",
+                            fontSize: "12px",
+                            position: "relative",
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <FaFilter />
+                          {(inOutFilters[tab.key] || "IO") !== "IO" && (
+                            <span
+                              style={{
+                                position: "absolute",
+                                right: -2,
+                                top: -2,
+                                width: 12,
+                                height: 12,
+                                borderRadius: "50%",
+                                background: "#1890ff",
+                                color: "#fff",
+                                fontSize: 9,
+                                lineHeight: "12px",
+                                textAlign: "center",
+                                fontWeight: 700,
+                                textTransform: "lowercase",
+                              }}
+                            >
+                              {inOutFilters[tab.key] === "I" ? "i" : "o"}
+                            </span>
+                          )}
+                        </div>
+                      </Tooltip>
+                    </Dropdown>
+                    <Tooltip title="Chọn tất cả">
+                      <div
+                        className="tab-select-all"
+                        style={{
+                          cursor: "pointer",
+                          padding: "4px",
+                          border: "1px solid #666",
+                          borderRadius: "50%",
+                          backgroundColor: isTabAllSelected(tab.key)
+                            ? "#1890ff"
+                            : "transparent",
+                          color: isTabAllSelected(tab.key) ? "white" : "#666",
+                          transition: "all 0.2s ease",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "20px",
+                          height: "20px",
+                          fontSize: "12px",
+                        }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleTemplateSelectAll(tab.key);
+                        }}
+                      >
+                        <FaCheck />
+                      </div>
+                    </Tooltip>
+                  </div>
                 </button>
 
                 {activeMessageType === null && (
