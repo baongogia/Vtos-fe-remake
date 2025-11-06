@@ -283,9 +283,10 @@ const GateOperationChange: React.FC = () => {
       console.error("Error fetching data:", error);
     }
   }, []);
+
   useEffect(() => {
-    fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
-  }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
+    fetchOptions(selectedValue);
+  }, [selectedValue, fetchOptions]);
 
   useEffect(() => {
     fetchAllOptions();
@@ -327,12 +328,17 @@ const GateOperationChange: React.FC = () => {
         cellEditor: SearchableSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
-            // Dừng chế độ chỉnh sửa khi giá trị được chọn
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
+          onValueChange: async (newValue: string) => {
+            // Cập nhật ngay options cho localSztp theo hãng vừa chọn
+            setSelectedValue(newValue);
+            try {
+              await fetchOptions(newValue);
+            } finally {
+              // Dừng chế độ chỉnh sửa khi giá trị được chọn
+              const focusedCell = gridRef.current?.api.getFocusedCell();
+              if (focusedCell) {
+                gridRef.current?.api.stopEditing();
+              }
             }
           },
         },

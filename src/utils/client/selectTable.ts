@@ -6,12 +6,18 @@ export class SearchableSelectCellEditor {
 
   init(params: any): void {
     this.eGui = document.createElement("div");
+    this.eGui.style.width = "100%";
+    this.eGui.style.height = "100%";
 
     // Tạo dropdown (select)
     this.select = document.createElement("select");
     this.select.style.width = "100%";
     this.select.style.height = "100%";
-    this.select.style.padding = "18px";
+    this.select.style.padding = "0 8px";
+    this.select.style.boxSizing = "border-box";
+    this.select.style.border = "none";
+    this.select.style.outline = "none";
+    this.select.style.background = "transparent";
 
     // Kiểm tra kiểu dữ liệu của values
     const isObjectArray =
@@ -72,7 +78,8 @@ export class SearchableSelectCellEditor {
     this.input.type = "text";
     this.input.style.width = "100%";
     this.input.style.height = "100%";
-    this.input.style.padding = "18px";
+    this.input.style.padding = "0 8px";
+    this.input.style.boxSizing = "border-box";
     this.input.placeholder = "Nhập giá trị ...";
     this.eGui.appendChild(this.input);
 
