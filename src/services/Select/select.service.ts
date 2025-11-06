@@ -43,4 +43,27 @@ export const SelectServices = {
     const queryString = filterQueryString(searchFilter);
     return api.get(`/v1/om/area${queryString}`);
   },
+  // OM / Xuất sà lan 
+  selectSoCongVan: (
+    searchFilter: SearchFilter[] = [],
+    shipKey: string
+  ) => {
+    const queryString = filterQueryString(searchFilter);
+    return api.get(
+      `/v1/om/dropdown-so-cong-van${queryString}&shipKey=${shipKey}`
+    );
+  },
+  selectBarge: (searchFilter: SearchFilter[] = []) => {
+    const queryString = filterQueryString(searchFilter);
+    return api.get(`/v1/om/dropdown-barge${queryString}`);
+  },
+  selectOprManifest: (
+    searchFilter: SearchFilter[] = [],
+    shipKey: string
+  ) => {
+    const queryString = filterQueryString(searchFilter);
+    return api.get(
+      `/v1/om/dropdown-opr${queryString}&shipKey=${shipKey}`
+    );
+  },
 };

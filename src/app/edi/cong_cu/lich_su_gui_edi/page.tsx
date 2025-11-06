@@ -45,7 +45,7 @@ const ContainerInfoRenderer = (props: {
     },
     {
       headerName: t("carrier"),
-      field: "oprCD",
+      field: "oprCd",
       editable: false,
     },
     {
@@ -69,10 +69,9 @@ const ContainerInfoRenderer = (props: {
       editable: false,
     },
     {
-      headerName: t("weight"),
+      headerName: `${t("weight")} (kg)`,
       field: "wgt",
       editable: false,
-      valueFormatter: (p) => (p.value ? `${p.value} kg` : ""),
     },
     {
       headerName: t("sealNo"),
@@ -111,7 +110,7 @@ const ContainerInfoRenderer = (props: {
     },
     {
       headerName: t("customer"),
-      field: "cusCD",
+      field: "cusCd",
       editable: false,
     },
     {
@@ -136,7 +135,15 @@ const ContainerInfoRenderer = (props: {
       editable: false,
     },
     {
-      headerName: t("gateTime"),
+      headerValueGetter: (p) => {
+        try {
+          const firstRow = p.api.getDisplayedRowAtIndex(0);
+          const isInOut = (firstRow?.data?.isInOut as string) || "";
+          if (isInOut === "I") return t("inDatecontainer");
+          if (isInOut === "O") return t("outDatecontainer");
+        } catch {}
+        return t("gateTime");
+      },
       field: "gateTime",
       editable: false,
       valueFormatter: (p) => {
@@ -197,7 +204,7 @@ const ContainerInfoRenderer = (props: {
               id: container.id || "",
               isoSztp: container.isoSztp || "",
               status: container.status || "",
-              oprCD: container.oprCD || "",
+              oprCd: container.oprCd || "",
               isTruckBarge: container.isTruckBarge || "",
               cntrClass: container.cntrClass || "",
               portCd:
@@ -222,7 +229,7 @@ const ContainerInfoRenderer = (props: {
               cjModeCd: container.cjModeCd || "",
               isInOut: container.isInOut || "",
               cGateJob: container.cGateJob || "",
-              cusCD: container.cusCD || "",
+              cusCd: container.cusCd || "",
               blNo: container.blNo || "",
               contCondition: container.contCondition || "",
               vgm:

@@ -461,7 +461,9 @@ export const getModalVessel2 = (
   shipYear?: string
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/list-vessel-selected${queryString}&isVessel=${!isBarge? true : false}`;
+  let url = `/v1/om/list-vessel-selected${queryString}&isVessel=${
+    !isBarge ? true : false
+  }`;
   if (isBeforeArrive !== undefined) {
     url += `&isBeforeArrive=${isBeforeArrive}`;
   }
@@ -873,27 +875,66 @@ export const getPtiRF = (
   return api.get(url);
 };
 
-
 // Xuất sà lan
 export const getContainerYard = (
   searchFilter: [],
   shipKey: string,
   contSize?: string[],
   cargoType?: string[],
+  blockList?: string[],
+  areaList?: string[],
   cntrNoFilter?: string[],
-      params?: string,
+  cjModeCD?: string,
+  oprCD?: string,
+  bargeCD?: string,
+  isLocal?: string,
+  cTLHQ?: string,
+  cmStatus?: string,
+  soCongVan?: string,
+  isTruckBarge?: string,
+params?: Record<string, string | number | boolean>
 ) => {
   const queryString = filterQueryString(searchFilter);
-  let url = `/v1/om/container-in-yard?${queryString}&shipKey=${shipKey}`;
-  
+  let url = `/v1/om/container-in-yard${queryString}&shipKey=${shipKey}`;
+
   if (contSize) {
     url += `&contSize=${contSize}`;
   }
   if (cargoType) {
     url += `&cargoType=${cargoType}`;
   }
-   if (cntrNoFilter) {
+  if (blockList) {
+    url += `&blockList=${blockList}`;
+  }
+  if (areaList) {
+    url += `&areaList=${areaList}`;
+  }
+  if (cntrNoFilter) {
     url += `&cntrNoFilter=${cntrNoFilter}`;
+  }
+  if (cjModeCD) {
+    url += `&cjModeCD=${cjModeCD}`;
+  }
+  if (oprCD) {
+    url += `&oprCD=${oprCD}`;
+  }
+  if (bargeCD) {
+    url += `&bargeCD=${bargeCD}`;
+  }
+  if (isLocal) {
+    url += `&isLocal=${isLocal}`;
+  }
+  if (cTLHQ) {
+    url += `&cTLHQ=${cTLHQ}`;
+  }
+  if (cmStatus) {
+    url += `&cmStatus=${cmStatus}`;
+  }
+  if (soCongVan) {
+    url += `&soCongVan=${soCongVan}`;
+  }
+  if (isTruckBarge) {
+    url += `&isTruckBarge=${isTruckBarge}`;
   }
   if (params !== undefined) {
     url += `&${params}`;

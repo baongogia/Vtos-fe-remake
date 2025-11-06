@@ -7,12 +7,18 @@ export interface FormValues {
   shipKey?: string;
   localSize?: string[];
   cargoType?: string[];
-  block?: string[];
-  area?: string[];
-  method?: string;
-  oprCd?: string;
-  brage?: string;
+  cntrNoFilter?: string[];
+  blockList?: string[],
+  areaList?: string[],
+  cjModeCD?: string;
+  oprCD?: string;
+  bargeCD?: string;
   isLocal?: string;
+  cTLHQ?: string;
+  cmStatus?: string;
+  soCongVan?: string;
+  isTruckBarge?: string;
+  terminalCD?: string;
 }
 
 export interface FilterProps {

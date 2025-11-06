@@ -3,38 +3,27 @@
 import CcheckBox from "@/components/basicUI/CcheckBox";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import CInputLabel from "@/components/basicUI/CInputLabel";
+import Cselect from "@/components/basicUI/Cselect";
 import InputBarge from "@/components/chooseBarge";
+import InputPayer from "@/components/choosePayer";
+import { showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
+import { PayerData } from "@/model/billing/payerData";
 import { getContainerData } from "@/services/billing/api";
-import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import {
-  Button,
-  Card,
-  Col,
-  Divider,
-  Form,
-  Modal,
-  Radio,
-  Row,
-  Tooltip,
-} from "antd";
+  getEmptyReturnLocation,
+  getTransshipment,
+} from "@/services/selectTableApi";
+import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { Button, Card, Col, Divider, Form, Modal, Radio, Row } from "antd";
 import { CheckboxChangeEvent } from "antd/lib";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
 import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { IoSearchOutline } from "react-icons/io5";
-import { MdSwapHorizontalCircle } from "react-icons/md";
+import { getPayerType } from "../_utils/utils";
 import ContainerGrid from "./ContainerInFo";
 import { FilterProps, FilterRef } from "./indexProp";
-import Cselect from "@/components/basicUI/Cselect";
-import {
-  getEmptyReturnLocation,
-  getTransshipment,
-} from "@/services/selectTableApi";
-import { showWarning } from "@/hooks/useNotification";
-import InputPayer from "@/components/choosePayer";
-import { PayerData } from "@/model/billing/payerData";
-import { getPayerType } from "../_utils/utils";
 
 const Filter = forwardRef<FilterRef, FilterProps>(
   (
@@ -130,7 +119,18 @@ const Filter = forwardRef<FilterRef, FilterProps>(
     const handleExportContainerChange = () => {
       setIsExportContainer((prev) => !prev);
       form.setFieldsValue({ billOfLading: "" });
-      form.setFieldsValue({ bookingNumber: "" });
+      form.setFieldsValue({ soCongVan: "" });
+      const currentBarge = !!form.getFieldValue("barge");
+      const newBarge = !currentBarge;
+      form.setFieldsValue({
+        barge: newBarge,
+        bargeInfo: "",
+        bargeCd: "",
+        bargeName: "",
+        bargeYear: "",
+        bargeTrip: "",
+      });
+      setShowBargeInput(newBarge);
     };
 
     const handleSearchContainer = () => {
@@ -144,8 +144,8 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       }
     };
     const handleBookingEnter = () => {
-      const bookingNumber = form.getFieldValue("bookingNumber");
-      if (bookingNumber?.trim()) {
+      const soCongVan = form.getFieldValue("soCongVan");
+      if (soCongVan?.trim()) {
         setIsContainerModalVisible(true);
       }
     };
@@ -200,7 +200,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
       resetForm: () => {
         form.resetFields();
         form.setFieldsValue({ billOfLading: "" });
-        form.setFieldsValue({ bookingNumber: "" });
+        form.setFieldsValue({ soCongVan: "" });
         setShowBargeInput(false);
         setIsExportContainer(false);
         setShowEmptyReturnFields(false);
@@ -364,24 +364,36 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                       <CInputLabel label={t("deliveryOrder")} />
                     </Form.Item>
                   </Col>
+                  <Col span={12}>
+                    <Form.Item
+                      name="isExportContainersByBarge"
+                      valuePropName="checked"
+                    >
+                      <CcheckBox onChange={handleExportContainerChange}>
+                        <span style={{ color: "orange", fontWeight: "bold" }}>
+                          {t("Deliveryofexportcontainersbybarge")}
+                        </span>
+                      </CcheckBox>
+                    </Form.Item>
+                  </Col>
                   {!isExportContainer && (
                     <>
                       <Col span={12}>
                         <Form.Item name="billOfLading">
                           <CInputLabel
                             label={t("billOfLading")}
-                            placeholder="Nhập sau đó nhấn Enter"
+                            // placeholder="Nhập sau đó nhấn Enter"
                             onPressEnter={handleBillOfLadingEnter}
-                            suffix={
-                              <Tooltip title="Chuyển đổi sang số booking">
-                                <MdSwapHorizontalCircle
-                                  color="orange"
-                                  style={{ cursor: "pointer" }}
-                                  size={20}
-                                  onClick={handleExportContainerChange}
-                                />
-                              </Tooltip>
-                            }
+                            // suffix={
+                            //   <Tooltip title="Chuyển đổi sang số booking">
+                            //     <MdSwapHorizontalCircle
+                            //       color="orange"
+                            //       style={{ cursor: "pointer" }}
+                            //       size={20}
+                            //       onClick={handleExportContainerChange}
+                            //     />
+                            //   </Tooltip>
+                            // }
                           />
                         </Form.Item>
                       </Col>
@@ -390,35 +402,35 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                   {isExportContainer && (
                     <>
                       <Col span={12}>
-                        <Form.Item name="bookingNumber">
+                        <Form.Item name="soCongVan">
                           <CInputLabel
-                            label={t("bookingNumber")}
-                            placeholder="Nhập sau đó nhấn Enter"
+                            label={t("soCongVan")}
+                            // placeholder="Nhập sau đó nhấn Enter"
                             onPressEnter={handleBookingEnter}
-                            suffix={
-                              <Tooltip title="Chuyển đổi sang số vận đơn">
-                                <MdSwapHorizontalCircle
-                                  color="orange"
-                                  style={{
-                                    cursor: "pointer",
-                                    boxShadow:
-                                      "0 2px 8px rgba(255, 165, 0, 0.4)",
-                                    borderRadius: "50%",
-                                    backgroundColor: "#fffbe6",
-                                    padding: 2,
-                                    transition: "box-shadow 0.2s",
-                                  }}
-                                  size={20}
-                                  onClick={handleExportContainerChange}
-                                />
-                              </Tooltip>
-                            }
+                            // suffix={
+                            //   <Tooltip title="Chuyển đổi sang số vận đơn">
+                            //     <MdSwapHorizontalCircle
+                            //       color="orange"
+                            //       style={{
+                            //         cursor: "pointer",
+                            //         boxShadow:
+                            //           "0 2px 8px rgba(255, 165, 0, 0.4)",
+                            //         borderRadius: "50%",
+                            //         backgroundColor: "#fffbe6",
+                            //         padding: 2,
+                            //         transition: "box-shadow 0.2s",
+                            //       }}
+                            //       size={20}
+                            //       onClick={handleExportContainerChange}
+                            //     />
+                            //   </Tooltip>
+                            // }
                           />
                         </Form.Item>
                       </Col>
                     </>
                   )}
-                  <Col span={12}>
+                  <Col span={24}>
                     <Form.Item name="containerNumber">
                       <CInputLabel
                         label={t("containerNumber")}
@@ -751,7 +763,7 @@ const Filter = forwardRef<FilterRef, FilterProps>(
             excludedIds={excludedIds}
             blBk={
               isExportContainer
-                ? form.getFieldValue("bookingNumber")
+                ? form.getFieldValue("soCongVan")
                 : form.getFieldValue("billOfLading")
             }
             giaoContHangXuat={isExportContainer}

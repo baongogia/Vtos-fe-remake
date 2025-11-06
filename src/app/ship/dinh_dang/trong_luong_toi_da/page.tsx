@@ -5,15 +5,19 @@ import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
 import { store } from "@/lib/store";
 import { selectShipData } from "@/lib/store/slices/shipDataSlice";
-import { clearAllItemErrors, selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import {
+  clearAllItemErrors,
+  selectAllItemErrors,
+} from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { maxWeight } from "@/model/ship/ship-definition/maxWeight";
-import {
-  getWeightMax,
-  updateWeightMax,
-} from "@/services/ship-planning/api";
+import { getWeightMax, updateWeightMax } from "@/services/ship-planning/api";
 import usePasteHandler from "@/utils/client/usePasteHandler";
-import { getItemId, useHasItemFieldError, useItemErrorCellStyle } from "@/utils/client/validationHelpers";
+import {
+  getItemId,
+  useHasItemFieldError,
+  useItemErrorCellStyle,
+} from "@/utils/client/validationHelpers";
 // import { validateField } from "@/utils/client/validateTable/validateField ";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
@@ -22,7 +26,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import "./index.scss";
-import { showError, showInfo, showSuccess} from "@/hooks/useNotification";
+import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
 
 function WeightMax() {
   const mes = useTranslations("HandleNotion");
@@ -38,7 +42,8 @@ function WeightMax() {
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-  const collectErrorMessagesForItem = useCollectErrorMessagesForItem(itemErrorsFromRedux);
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
 
   useEffect(() => {
     // Update the rowData to include error messages for tooltips
@@ -62,6 +67,14 @@ function WeightMax() {
   const fetchDataCus = useCallback(async () => {
     try {
       const searchFilter: any = [];
+      if (shipData.shipData?.shipKey) {
+        searchFilter.push({
+          key: "shipKey",
+          type: "ilike",
+          value: shipData.shipData?.shipKey,
+        });
+      }
+
       const res = await getWeightMax(searchFilter);
       const data = res.data.data;
       const filteredData = data.filter(
@@ -179,16 +192,18 @@ function WeightMax() {
               await updateWeightMax(row.id, updateData);
             })
           );
-          showSuccess(mes("success.customersUpdated", { count: changedValues.length }));
+          showSuccess(
+            mes("success.customersUpdated", { count: changedValues.length })
+          );
         }
         // Reset states và refresh data
         setEditedRows([]);
         setChangedValues([]);
         fetchDataCus();
         store.dispatch(clearAllItemErrors());
-
       } catch (error: any) {
-        const errorMessage = error.response?.data?.message || error.message || "Unknown error";
+        const errorMessage =
+          error.response?.data?.message || error.message || "Unknown error";
         showError(mes("error.processingRows", { error: errorMessage }));
       }
     } else {

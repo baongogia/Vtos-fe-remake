@@ -12,7 +12,6 @@ import ContainerInYard from "./ContainerInYard";
 
 function Page() {
   const t = useTranslations("ContainerShippingList");
-
   const [shipData, setShipData] = useState<any>(null);
   const handleSelectShip = (selectedShip: any) => {
     setShipData(selectedShip);
