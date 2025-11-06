@@ -28,8 +28,8 @@ import {
   getPODTable,
   getPORTCDTable,
 } from "@/services/selectTableApi";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
-import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -283,9 +283,10 @@ const GateOperationChange: React.FC = () => {
       console.error("Error fetching data:", error);
     }
   }, []);
+
   useEffect(() => {
-    fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
-  }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
+    fetchOptions(selectedValue);
+  }, [selectedValue, fetchOptions]);
 
   useEffect(() => {
     fetchAllOptions();
@@ -324,15 +325,20 @@ const GateOperationChange: React.FC = () => {
         field: "oprCD",
         headerName: t("operator"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
-          onValueChange: (newValue: string) => {
-            setSelectedValue(newValue); // Lưu giá trị mới vào state
-            // Dừng chế độ chỉnh sửa khi giá trị được chọn
-            const focusedCell = gridRef.current?.api.getFocusedCell();
-            if (focusedCell) {
-              gridRef.current?.api.stopEditing();
+          onValueChange: async (newValue: string) => {
+            // Cập nhật ngay options cho localSztp theo hãng vừa chọn
+            setSelectedValue(newValue);
+            try {
+              await fetchOptions(newValue);
+            } finally {
+              // Dừng chế độ chỉnh sửa khi giá trị được chọn
+              const focusedCell = gridRef.current?.api.getFocusedCell();
+              if (focusedCell) {
+                gridRef.current?.api.stopEditing();
+              }
             }
           },
         },
@@ -341,7 +347,7 @@ const GateOperationChange: React.FC = () => {
         field: "localSztp",
         headerName: t("localSztp"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: localSZPTOptions,
         },
@@ -408,9 +414,9 @@ const GateOperationChange: React.FC = () => {
         field: "isLocal",
         headerName: t("domesticOrForeign"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: hangNoiNgoaiOptions.map((item) => item.value),
+          values: hangNoiNgoaiOptions,
         },
         valueFormatter: (params) => {
           const found = hangNoiNgoaiOptions.find(

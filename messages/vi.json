@@ -2709,6 +2709,8 @@
   },
   "GateOperationChange": {
     "team": "Nhóm",
+    "domestic": "Nội",
+    "foreign": "Ngoại",
     "localSztp": "Kích cỡ nội bộ",
     "containerNumber": "Số container",
     "operator": "Hãng khai thác",
