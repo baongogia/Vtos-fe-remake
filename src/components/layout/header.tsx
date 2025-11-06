@@ -803,6 +803,12 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: berth("berth_register"),
       },
       {
+        menu: "/berth/ke_hoach/quan_li_cau_ben",
+        moduleName: t("berthPlanning"),
+        category: berth("title_group_2"),
+        subCategoryName: berth("quan_li_cau_ben"),
+      },
+      {
         menu: "/berth/ke_hoach/dich_vu_tau",
         moduleName: t("berthPlanning"),
         category: berth("title_group_2"),

@@ -87,6 +87,10 @@ export default function SiderBerth() {
       icon: <BsJournalBookmark />,
       title: t("log_follow_up"),
     },
+    quan_li_cau_ben: {
+      icon: <GiCargoCrane />,
+      title: t("quan_li_cau_ben"),
+    },
   };
   const groupMapping: GroupMapping = {
     dinh_nghia: {

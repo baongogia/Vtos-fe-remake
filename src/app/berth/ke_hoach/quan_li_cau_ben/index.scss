@@ -1,0 +1,276 @@
+// Header
+.berthing-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #d9d9d9;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .icon {
+      font-size: 18px;
+      color: #1890ff;
+    }
+
+    .week-picker {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+
+      .week-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        font-weight: bold;
+        color: #595959;
+        letter-spacing: 1px;
+        margin-bottom: 2px;
+      }
+
+      .week-picker-input {
+        width: 150px;
+        border: none !important;
+        .ant-picker-input input {
+          font-size: 16px;
+          font-weight: bold;
+          color: #003366;
+        }
+      }
+    }
+  }
+
+  .header-filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .filter-label {
+      font-weight: 500;
+      color: #595959;
+    }
+
+    .radio-group {
+      .ant-radio-button-wrapper {
+        padding: 4px 12px;
+      }
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+  }
+}
+// Title
+.berthing-title {
+  padding: 16px;
+  background: rgba($color: #008bf624, $alpha: 0.2);
+  text-align: center;
+  &_title {
+    font-size: 18px;
+    font-weight: bold;
+  }
+}
+// Schedule
+.berthing-content {
+  padding: 12px;
+
+  .week-row {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+
+  .day-column {
+    flex: 1;
+    text-align: center;
+    border-right: 1px solid #d9d9d9;
+
+    .day-name {
+      font-weight: bold;
+      font-size: 14px;
+      color: #000;
+    }
+
+    .day-date {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .hour-grid {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 4px;
+
+      .hour {
+        font-size: 10px;
+        color: #888;
+      }
+    }
+  }
+}
+// Grid
+.berthing-grid {
+  display: flex;
+  transform: translate(-18px, -20px);
+  width: 100vw;
+  border-right: 1px solid #d9d9d9;
+  .grid-container {
+    display: flex;
+  }
+  .time-column {
+    display: flex;
+    align-items: start;
+    justify-content: space-around;
+    padding: 0px 4px;
+    gap: 4px;
+
+    .time-text {
+      font-size: 12px;
+      color: #333;
+      text-align: center;
+      display: flex;
+      gap: 8px;
+      flex-direction: column;
+      align-items: center;
+      line-height: 12px;
+    }
+
+    .time-group {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      margin-left: 25px;
+      gap: 4px;
+
+      &:not(:last-child) {
+        margin-bottom: 12px;
+      }
+
+      .dot {
+        width: 12px;
+        height: 12px;
+        background-color: #007bff;
+        border-radius: 50%;
+      }
+
+      .dot:first-child::before {
+        content: "";
+        width: 35px;
+        height: 1px;
+        background-color: #473f3fb9;
+        opacity: 0.2;
+        position: absolute;
+        top: 0.6%;
+        left: 43%;
+      }
+
+      .label {
+        font-size: 12px;
+        font-weight: bold;
+        color: #333;
+        text-align: center;
+        margin-top: 2px;
+      }
+    }
+  }
+
+  .grid {
+    display: grid;
+    width: 100vw;
+    flex-wrap: wrap;
+    overflow: hidden;
+    border-bottom: 1px solid #d9d9d9;
+    grid-template-columns: repeat(1000, 0fr);
+    grid-template-rows: repeat(60, 12px);
+
+    .grid-cell {
+      background-color: white;
+      width: 32px;
+      height: 15px;
+      border: 0.5px solid #ccc;
+    }
+  }
+}
+// Ship
+.ship-block {
+  position: absolute;
+  background-color: #002b5b;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  border-radius: 4px;
+  padding: 8px;
+  text-align: center;
+
+  .block-full {
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 4px;
+    padding: 8px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: var(--block-width);
+    height: var(--block-height);
+  }
+
+  .block-full::before {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--triangle-height, 30px));
+    left: 50%;
+    transform: translate(-50%, 1px);
+    width: 0;
+    height: 0;
+    border-left: calc(var(--block-width) / 2) solid transparent;
+    border-right: calc(var(--block-width) / 2) solid transparent;
+    border-bottom: var(--triangle-height, 30px) solid #002b5b;
+  }
+
+  .ship-side {
+    background: #020518;
+    padding: 4px;
+    border-radius: 2px;
+    font-size: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: var(--block-width);
+    text-align: left;
+  }
+
+  .ship-name {
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .ship-vessel {
+    font-size: 12px;
+  }
+
+  .ship-code {
+    font-size: 12px;
+  }
+
+  .ship-time {
+    font-size: 10px;
+  }
+}
