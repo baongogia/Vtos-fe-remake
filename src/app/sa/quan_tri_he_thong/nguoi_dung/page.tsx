@@ -24,7 +24,12 @@ import { Form, Modal } from "antd";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChangedValue } from "@/model/dtoUpdate";
-import { showError, showInfo, showSuccess, showWarning } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 
 function User() {
   const t = useTranslations("User");
@@ -281,15 +286,22 @@ function User() {
           return ""; // Trả về chuỗi rỗng nếu không có nhóm
         },
         valueSetter: (params) => {
-          if (params.data.groups && params.data.groups[0]) {
-            const selectedRole = roleOption.find(
-              (role) => role.roleName === params.newValue
-            );
-            if (selectedRole) {
-              params.data.groups[0].id = selectedRole.id;
-              params.data.groups[0].name = selectedRole.roleName;
-              return true;
-            }
+          // Ensure groups array exists for rows that might not have it yet
+          if (!params.data.groups || !params.data.groups[0]) {
+            params.data.groups = [
+              {
+                id: "",
+                name: "",
+              },
+            ];
+          }
+          const selectedRole = roleOption.find(
+            (role) => role.roleName === params.newValue
+          );
+          if (selectedRole) {
+            params.data.groups[0].id = selectedRole.id;
+            params.data.groups[0].name = selectedRole.roleName;
+            return true;
           }
           return false;
         },
@@ -479,9 +491,7 @@ function User() {
                 }
               })
             );
-            showSuccess(
-              t("success.newUsersAdded", { count: newRows.length })
-            );
+            showSuccess(t("success.newUsersAdded", { count: newRows.length }));
           }
 
           // Xử lý cập nhật dòng
