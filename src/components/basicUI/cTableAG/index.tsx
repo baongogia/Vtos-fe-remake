@@ -97,6 +97,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   onLoadMore,
   hasMore = false,
   infiniteScrollThreshold = 100,
+  // Drag-to-copy control
+  disableDragCopy = false,
 }) => {
   const t = useTranslations("AgGridComponent");
   const gridWrapperRef = useRef<HTMLDivElement>(null);
@@ -696,6 +698,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Hàm xử lý sự kiện Grid Ready
   // Hàm xử lý sự kiện chuột được nhấn xuống trên ô
   const handleMouseDown = (event: any) => {
+    if (disableDragCopy) return;
     // Kiểm tra xem sự kiện có chứa thông tin về rowIndex và colField hay không
     if (event.rowIndex != null && event.colDef?.field) {
       // Track click start time
@@ -758,6 +761,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
   // Hàm xử lý khi chuột di chuyển qua các ô trong khi đang chọn
   const handleMouseOver = (event: any) => {
+    if (disableDragCopy) return;
     // Nếu đang drag fill handle - xử lý fill drag
     if (isDraggingFill) {
       handleFillDrag(event);
@@ -950,6 +954,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Hàm hiển thị fill handle khi có ô được chọn
   const showFillHandle = useCallback(
     (event: any) => {
+      if (disableDragCopy) return;
       // Kiểm tra nếu đang trong trạng thái drag fill thì không xử lý
       if (isDraggingFill || isDraggingFillRef.current) {
         return;
@@ -995,11 +1000,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         }
       }
     },
-    [isDraggingFill, selectedCells]
+    [isDraggingFill, selectedCells, disableDragCopy]
   );
 
   // Hàm xử lý khi bắt đầu drag fill handle
   const handleFillMouseDown = (event: React.MouseEvent) => {
+    if (disableDragCopy) return;
     event.preventDefault();
     event.stopPropagation();
 
@@ -1051,6 +1057,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Hàm xử lý auto-scroll khi drag fill handle
   const handleAutoScroll = useCallback(
     (direction: "up" | "down" | "left" | "right") => {
+      if (disableDragCopy) return;
       if (!gridWrapperRef.current || (!isDraggingFill && !isSelecting)) {
         return;
       }
@@ -1153,7 +1160,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
 
       setAutoScrollInterval(interval);
     },
-    [isDraggingFill, isSelecting, autoScrollInterval]
+    [isDraggingFill, isSelecting, autoScrollInterval, disableDragCopy]
   );
 
   // Hàm dừng auto-scroll
@@ -1171,6 +1178,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Hàm xử lý auto-scroll dựa trên vị trí chuột
   const handleAutoScrollByMousePosition = useCallback(
     (mouseX: number, mouseY: number) => {
+      if (disableDragCopy) return;
       if (!gridWrapperRef.current || (!isDraggingFill && !isSelecting)) {
         return;
       }
@@ -1206,12 +1214,14 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       handleAutoScroll,
       stopAutoScroll,
       autoScrollInterval,
+      disableDragCopy,
     ]
   );
 
   // Hàm tính toán fill target cells dựa trên vị trí chuột
   const calculateFillTargetCells = useCallback(
     (mouseX: number, mouseY: number) => {
+      if (disableDragCopy) return;
       if (!isDraggingFill || !gridWrapperRef.current) return;
 
       // Throttle để tránh tính toán quá nhiều lần (giảm để mượt hơn)
@@ -1397,12 +1407,14 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       multiSelectionPattern,
       fillSourceCell,
       getColumnOrder,
+      disableDragCopy,
     ]
   );
 
   // Global mouse move handler cho auto-scroll và fill handle drag
   const handleGlobalMouseMove = useCallback(
     (event: MouseEvent) => {
+      if (disableDragCopy) return;
       if (isDraggingFill || isSelecting) {
         handleAutoScrollByMousePosition(event.clientX, event.clientY);
 
@@ -1417,11 +1429,13 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       isSelecting,
       handleAutoScrollByMousePosition,
       calculateFillTargetCells,
+      disableDragCopy,
     ]
   );
 
   // Hàm xử lý khi drag fill handle qua các cell
   const handleFillDrag = (event: any) => {
+    if (disableDragCopy) return;
     if (!isDraggingFill) return;
 
     // Xử lý auto-scroll dựa trên vị trí chuột
@@ -2867,7 +2881,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         )}
 
         {/* Fill Handle */}
-        {fillHandleVisible &&
+        {!disableDragCopy &&
+          fillHandleVisible &&
           fillHandlePosition.top !== undefined &&
           fillHandlePosition.left !== undefined && (
             <div
