@@ -254,7 +254,6 @@ const GateOperationChange: React.FC = () => {
           showSuccess(mes("successs"));
         }
         setRowData(data);
-        fetchAllOptions();
       } catch (error: any) {
         showError(error.response?.data || "Error fetching data");
       }
@@ -287,6 +286,10 @@ const GateOperationChange: React.FC = () => {
   useEffect(() => {
     fetchOptions(selectedValue); // Gọi lại hàm fetchOptions khi selectedValue thay đổi
   }, [selectedValue, fetchOptions]); // Đặt fetchOptions và selectedValue làm dependencies
+
+  useEffect(() => {
+    fetchAllOptions();
+  }, [fetchAllOptions]);
 
   const handleSelectShip = (selectedShip: any) => {
     form.setFieldsValue({ shipKey: selectedShip.shipKey });
