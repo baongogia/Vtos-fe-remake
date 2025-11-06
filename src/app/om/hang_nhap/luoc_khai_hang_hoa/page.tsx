@@ -22,6 +22,7 @@ import {
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
+import { fe, hangNoiNgoaiOptions } from "@/model/enumDropdown";
 import { MesError } from "@/model/error";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { getCntrSztpMap } from "@/services/ca/api";
@@ -40,7 +41,6 @@ import {
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
 import { ImportExcel } from "@/utils/client/importExport/importUtils";
 import usePasteHandler from "@/utils/client/usePasteHandler";
@@ -66,6 +66,9 @@ import React, {
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
 import "./index.scss";
+import { useSelectData } from "@/hooks/useSelectData";
+import { SelectOption } from "@/model/select";
+import { SelectServices } from "@/services/Select/select.service";
 
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
@@ -77,6 +80,29 @@ const ProductManifest: React.FC = () => {
   const t = useTranslations("ProductManifest");
   const gridRef = useRef<AgGridReact>(null);
   const isActionRef = useRef("");
+  const {
+    cargoOptions,
+    commodityOptions,
+    deliveryMethodOptions,
+    ownerOptions,
+    terminalOptions,
+    transitModeOptions,
+  } = useSelectData({
+    fetchCargoType: true,
+    fetchCMD: true,
+    fetchDeliveryMethod: true,
+    fetchOwner: true,
+    fetchTeminal: true,
+    fetchTransitMode: true,
+  });
+  // console.log({
+  //   cargoOptions,
+  //   commodityOptions,
+  //   deliveryMethodOptions,
+  //   ownerOptions,
+  //   terminalOptions,
+  //   transitModeOptions,
+  // });
 
   // State
   const [isClient, setIsClient] = useState(false);
@@ -98,15 +124,6 @@ const ProductManifest: React.FC = () => {
   const [localSztpOptions, setLocalSztpOptions] = useState<
     { oprCD: string; localSztp: string }[]
   >([]); // Lưu toàn bộ danh sách localSztp
-
-  const [fe] = useState([
-    { label: "Full", value: "F" },
-    { label: "Empty", value: "E" },
-  ]);
-  const [hangNoiNgoaiOptions] = useState([
-    { value: "L", label: t("domestic") },
-    { value: "F", label: t("foreign") },
-  ]);
   const [modeOptions] = useState([
     { value: "NTAU", label: t("inboundVoyage") },
     { value: "NGTH", label: t("directImport") },
@@ -127,109 +144,7 @@ const ProductManifest: React.FC = () => {
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
   const [podOptions, setPodOptions] = useState<string[]>([]);
   const [fPodOptions, setFPodOptions] = useState<string[]>([]);
-  const [dmgOptions, setTerminalOptions] = useState<
-    { label: string; value: string }[]
-  >([]); //Cảng giao nhận
-  const [cargoOptions, setCargoOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [methodOptions, setMethodOptions] = useState<
-    { label: string; value: string }[]
-  >([]); //Phương án giao nhận
-  const [transitMode, setTransitModeOptions] = useState<
-    { label: string; value: string }[]
-  >([]); //Phương án giao nhận
-  const [commodity, setCommodityOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const [ownerOptions, setOwnerOptions] = useState<
-    { label: string; value: string }[]
-  >([]);
-  const offsetRef = useRef<number>(0); // Add a ref to track offset between renders
 
-  // load dữ liệu khóa ngoại lên table
-  const fetchAllOptions = useCallback(async () => {
-    try {
-      await fetchAllDropdownOptions(
-        {
-          setOwnerOptions,
-          setCargoOptions,
-          setMethodOptions,
-          setTransitModeOptions,
-          setTerminalOptions,
-          setCommodityOptions,
-        },
-        offsetRef,
-        {
-          owner: true,
-          cargo: true,
-          method: true,
-          transit: true,
-          terminal: true,
-          commodity: true,
-        }
-      );
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  }, []);
-
-  const boardCastQuickSearch =
-    useBroadcastChannel<BoardCastChannelNew>("quickSearch");
-
-  const {
-    data: ownerOptionsData,
-    isLoading: isLoadingOwnerOptions,
-    handleScroll: handleOwnerScroll,
-  } = useSearchWithInfiniteScroll<
-    { label: string; value: string },
-    BoardCastChannelNew
-  >({
-    getData: async (offset, searchTerm) => {
-      const searchOwnweFilter: any = [
-        { key: "limit", type: "=", value: 15 },
-        { key: "offset", type: "=", value: offset },
-      ];
-
-      try {
-        const response = await getDropdownShipper(
-          searchOwnweFilter,
-          searchTerm && searchTerm.trim() !== "" ? searchTerm : undefined
-        );
-        return response.data.data;
-      } catch (error) {
-        console.error("Error fetching owners:", error);
-        return [];
-      }
-    },
-    broadcastChannel: {
-      message: boardCastQuickSearch.message ?? undefined,
-      searchTermExtractor: (message) => {
-        if (message?.quickSearch) {
-          return message.quickSearch;
-        }
-        return undefined;
-      },
-    },
-  });
-
-  useEffect(() => {
-    if (ownerOptionsData.length > 0) {
-      setOwnerOptions(ownerOptionsData);
-      offsetRef.current = ownerOptionsData.length;
-    }
-  }, [ownerOptionsData]);
-
-  useEffect(() => {
-    document.body.style.overflowX = "hidden";
-    document.documentElement.style.overflowX = "hidden";
-
-    return () => {
-      document.body.style.overflowX = "auto";
-      document.documentElement.style.overflowX = "auto";
-    };
-  }, []);
-  // Fetch data
   const fetchDataCus = useCallback(
     async (
       currentPage: number,
@@ -651,8 +566,6 @@ const ProductManifest: React.FC = () => {
         console.error("Error fetching initial localSztp data:", error);
       }
     };
-
-    fetchAllOptions();
     fetchInitialLocalSztp();
   }, []); // Chỉ gọi một lần khi component được mount
 
@@ -866,10 +779,13 @@ const ProductManifest: React.FC = () => {
       });
     },
     [
+      mes,
+      validateRowData,
       fetchFilteredLocalSZPTOptions,
-      rowData,
       updateRowDataAndTrackChanges,
+      t,
       isJustSaved,
+      rowData,
     ]
   );
 
@@ -1123,10 +1039,10 @@ const ProductManifest: React.FC = () => {
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: methodOptions,
+          values: deliveryMethodOptions,
         },
         valueFormatter: (params) => {
-          const found = methodOptions.find(
+          const found = deliveryMethodOptions.find(
             (item) => item.value === params.value
           );
           return found ? found.label : params.value;
@@ -1142,19 +1058,13 @@ const ProductManifest: React.FC = () => {
         headerName: t("CusID"),
         editable: true,
         cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: ownerOptions,
-          onScroll: (itemIndex: number) =>
-            handleOwnerScroll(itemIndex, ownerOptions.length),
-          isLoading: isLoadingOwnerOptions,
-        },
-        valueFormatter: (params) => {
-          const found = ownerOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
         type: "string",
+        typeColumn: "Select",
+        selectOptions: ownerOptions,
+        cellStyle: (params) => {
+          const itemId = params.data ? getItemId(params.data) : "";
+          return itemErrorCellStyle(itemId, "cusCD", params);
+        },
       },
       {
         field: "cargoTypeCD",
@@ -1184,11 +1094,13 @@ const ProductManifest: React.FC = () => {
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: commodity,
+          values: commodityOptions,
           allowAddOption: true, // Cho phép thêm option mới
         },
         valueFormatter: (params) => {
-          const found = commodity.find((item) => item.value === params.value);
+          const found = commodityOptions.find(
+            (item) => item.value === params.value
+          );
           return found ? found.label : params.value;
         },
       },
@@ -1322,10 +1234,12 @@ const ProductManifest: React.FC = () => {
         headerClass: "header-with-asterisk",
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: transitMode,
+          values: transitModeOptions,
         },
         valueFormatter: (params) => {
-          const found = transitMode.find((item) => item.value === params.value);
+          const found = transitModeOptions.find(
+            (item) => item.value === params.value
+          );
           return found ? found.label : params.value;
         },
         headerName: t("transistCD"),
@@ -1342,39 +1256,37 @@ const ProductManifest: React.FC = () => {
         editable: true,
         cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: dmgOptions,
+          values: terminalOptions,
         },
         valueFormatter: (params) => {
-          const found = dmgOptions.find((item) => item.value === params.value);
+          const found = terminalOptions.find(
+            (item) => item.value === params.value
+          );
           return found ? found.label : params.value;
         },
       },
     ],
     [
       t,
-      ownerOptions,
-      hangNoiNgoaiOptions,
-      podOptions,
-      commodity,
-      dmgOptions,
-      portCDOptions,
-      fPodOptions,
-      duplicateCusIDs,
-      cargoOptions,
-      transitMode,
-      modeOptions,
-      methodOptions,
-      fe,
       oprOptions,
-      cntrClassOptions,
-      rowOptions,
-      handleOwnerScroll,
-      isLoadingOwnerOptions,
-      itemErrorCellStyle,
+      portCDOptions,
+      podOptions,
+      fPodOptions,
+      modeOptions,
+      deliveryMethodOptions,
+      selectedShipKey,
+      cargoOptions,
+      commodityOptions,
       reeferDangerousCargo,
       dangerousCargo,
+      cntrClassOptions,
       oogCargo,
       odCargo,
+      transitModeOptions,
+      terminalOptions,
+      itemErrorCellStyle,
+      duplicateCusIDs,
+      rowOptions,
     ]
   );
 
@@ -1916,7 +1828,7 @@ const ProductManifest: React.FC = () => {
     },
     {
       field: "dMethodCD",
-      options: methodOptions,
+      options: deliveryMethodOptions,
     },
     {
       field: "cargoTypeCD",
@@ -1924,7 +1836,7 @@ const ProductManifest: React.FC = () => {
     },
     {
       field: "cmdCD",
-      options: commodity,
+      options: commodityOptions,
     },
     {
       field: "cntrClass",
@@ -1936,11 +1848,11 @@ const ProductManifest: React.FC = () => {
     },
     {
       field: "transistCD",
-      options: transitMode,
+      options: transitModeOptions,
     },
     {
       field: "terminalCD",
-      options: dmgOptions,
+      options: terminalOptions,
     },
   ];
   const handleGenerateTemplate = () => {

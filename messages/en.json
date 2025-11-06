@@ -8143,7 +8143,9 @@
       "tacNghiep": "Operation",
       "total": "Total"
     },
-    "shipInFo": "Ship/Voy"
+    "shipInFo": "Ship/Voy",
+    "soCongVan": "Dispatch Number",
+    "Deliveryofexportcontainersbybarge": "Delivery of export containers by barge"
   },
   "SiderBilling": {
     "billing": "Billing",

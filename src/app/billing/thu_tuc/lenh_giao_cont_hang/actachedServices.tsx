@@ -120,7 +120,7 @@ export default function ActachedServices({
         cjModeName: "Lấy nguyên",
         dMethodCD: hasBargeInfo ? "BAI-SALAN" : "BAI-XE",
         blNo: filterFormValues.billOfLading || "",
-        bookingNo: filterFormValues.bookingNumber || "",
+        soCongVan: filterFormValues.soCongVan || "",
         issueDate: dayjs().toISOString(),
         expDate: filterFormValues.cutoffTime.toISOString() || "",
         oprExpDate: filterFormValues.freeTimeForContainer.toISOString() || "",
