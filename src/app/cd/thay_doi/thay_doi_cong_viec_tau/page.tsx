@@ -414,9 +414,9 @@ const GateOperationChange: React.FC = () => {
         field: "isLocal",
         headerName: t("domesticOrForeign"),
         editable: true,
-        cellEditor: "agSelectCellEditor",
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
-          values: hangNoiNgoaiOptions.map((item) => item.value),
+          values: hangNoiNgoaiOptions,
         },
         valueFormatter: (params) => {
           const found = hangNoiNgoaiOptions.find(
