@@ -28,8 +28,8 @@ import {
   getPODTable,
   getPORTCDTable,
 } from "@/services/selectTableApi";
+import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
-import { SearchableSelectCellEditor } from "@/utils/client/selectTable";
 import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -325,7 +325,7 @@ const GateOperationChange: React.FC = () => {
         field: "oprCD",
         headerName: t("operator"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: oprOptions,
           onValueChange: async (newValue: string) => {
@@ -347,7 +347,7 @@ const GateOperationChange: React.FC = () => {
         field: "localSztp",
         headerName: t("localSztp"),
         editable: true,
-        cellEditor: SearchableSelectCellEditor,
+        cellEditor: AntdSelectCellEditor,
         cellEditorParams: {
           values: localSZPTOptions,
         },
