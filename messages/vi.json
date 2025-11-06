@@ -593,13 +593,12 @@
     "class": "Class",
     "unno": "UNNO",
     "dateIn": "Ngày vào bãi",
-    "dateOut": "Ngày ra bãi", 
+    "dateOut": "Ngày ra bãi",
     "yardPosition": "Vị trí bãi",
     "truckNo": "PTVC Đường bộ",
     "eirNo": "EIR No",
     "ssOderNo": "SS Order No",
     "isEDIXuatPhao": "EDI Xuất Phao"
-  
   },
   "TemporaryLoadList": {
     "size": "Kích cỡ nội bộ",
@@ -7762,7 +7761,7 @@
     "billOfLading": "Số vận đơn",
     "bookingNumber": "Số booking",
     "containerNumber": "Số container",
-    "containerNumberPlaceholder": "Nhấn enter để nạp data vào bảng",
+    "containerNumberPlaceholder": "Nhấn enter để nạp dữ liệu vào bảng",
     "cargoOwner": "Chủ hàng",
     "cargoOwnerRequired": "Chủ hàng là bắt buộc",
     "idNumber": "Số CCCD/SDT",
@@ -7948,7 +7947,9 @@
       "tacNghiep": "Tác Nghiệp",
       "total": "Tổng"
     },
-    "shipInFo": "Tàu/Chuyến"
+    "shipInFo": "Tàu/Chuyến",
+    "soCongVan": "Số công văn",
+    "Deliveryofexportcontainersbybarge": "Giao container xuất sà lan"
   },
   "SiderBilling": {
     "billing": "Thanh toán",
