@@ -75,4 +75,6 @@ export interface AgGridComponentProps {
   onLoadMore?: (currentPage: number, pageSize: number) => void; // Callback khi cần load thêm dữ liệu
   hasMore?: boolean; // Có còn dữ liệu để load thêm hay không
   infiniteScrollThreshold?: number; // Khoảng cách từ cuối để trigger load more (default: 100px)
+  // Drag-to-copy (fill handle) control
+  disableDragCopy?: boolean; // Vô hiệu hóa tính năng kéo để copy
 }

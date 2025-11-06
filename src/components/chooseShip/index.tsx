@@ -260,6 +260,7 @@ const InputShip: React.FC<InputShipProps> = ({
               gridRef={gridRef}
               maxRowsVisible={11}
               rowSelection="single"
+              disableDragCopy={true}
               onRowDoubleClicked={handleDoubleClick}
               loading={loading}
             />
@@ -278,6 +279,7 @@ const InputShip: React.FC<InputShipProps> = ({
               columnDefs={columnDefs}
               gridRef={gridRef}
               maxRowsVisible={11}
+              disableDragCopy={true}
               rowSelection="single"
               onRowDoubleClicked={handleDoubleClick}
               loading={loading}
@@ -384,7 +386,7 @@ const InputShip: React.FC<InputShipProps> = ({
         )}
       </div>
       <Modal
-        title={!isBarge? t("selectShip") : t("selectBarge") }
+        title={!isBarge ? t("selectShip") : t("selectBarge")}
         open={isModalOpen}
         width={1000}
         onOk={handleOk}
