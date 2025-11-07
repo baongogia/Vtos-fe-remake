@@ -724,12 +724,12 @@ function SanLuongXepDoPage() {
                     yAxisId="right"
                     type="monotone"
                     dataKey="road"
-                    stroke="#82ca9d"
+                    stroke="#2e7d32"
                     strokeWidth={2}
                     name="Đường bộ"
-                    dot={{ fill: "#82ca9d", r: 4 }}
+                    dot={{ fill: "#2e7d32", r: 4 }}
                   >
-                    <LabelList content={createRoundedLabel("#28b487")} />
+                    <LabelList content={createRoundedLabel("#2e7d32")} />
                   </Line>
                 </ComposedChart>
               </ResponsiveContainer>
@@ -781,12 +781,12 @@ function SanLuongXepDoPage() {
                     yAxisId="right"
                     type="monotone"
                     dataKey="importCargo"
-                    stroke="#82ca9d"
+                    stroke="#2e7d32"
                     strokeWidth={2}
                     name="Hàng nhập"
-                    dot={{ fill: "#82ca9d", r: 4 }}
+                    dot={{ fill: "#2e7d32", r: 4 }}
                   >
-                    <LabelList content={createRoundedLabel("#28b487")} />
+                    <LabelList content={createRoundedLabel("#2e7d32")} />
                   </Line>
                 </ComposedChart>
               </ResponsiveContainer>
