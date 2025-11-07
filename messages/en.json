@@ -4285,6 +4285,7 @@
   "SiderBerth": {
     "terminals_list": "Terminals List",
     "bitt_list": "Bitt List",
+    "quan_li_cau_ben": "Berth Management",
     "train_schedule": "Train Schedule",
     "berth_register": "Register for Berth",
     "ship_arrival_information": "Ship arrival information",

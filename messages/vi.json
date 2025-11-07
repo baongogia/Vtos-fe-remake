@@ -2709,6 +2709,8 @@
   },
   "GateOperationChange": {
     "team": "Nhóm",
+    "domestic": "Nội",
+    "foreign": "Ngoại",
     "localSztp": "Kích cỡ nội bộ",
     "containerNumber": "Số container",
     "operator": "Hãng khai thác",
@@ -4165,6 +4167,7 @@
   },
   "SiderBerth": {
     "terminals_list": "Danh sách bến",
+    "quan_li_cau_ben": "Quản lý cầu bến",
     "bitt_list": "Danh sách Bitt",
     "train_schedule": "Lịch trình tàu",
     "berth_register": "Đăng ký cầu bến",
