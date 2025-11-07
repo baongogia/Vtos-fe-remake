@@ -3976,8 +3976,8 @@
     "successAllocation": "Phân bổ thành công!",
     "failedAllocation": "Phân bổ thất bại!",
     "noRowsSelected": "Không có hàng nào được chọn!",
-    "inbound": "Vào trong",
-    "outbound": "Ra ngoài"
+    "inbound": "inbound",
+    "outbound": "outbound"
   },
   "Unallocation": {
     "shiftNo": "Mã ca",
@@ -3986,8 +3986,8 @@
     "successUnallocation": "Hủy phân bổ thành công!",
     "failedUnallocation": "Hủy phân bổ thất bại!",
     "noRowsSelected": "Không có hàng nào được chọn!",
-    "inbound": "Vào trong",
-    "outbound": "Ra ngoài"
+    "inbound": "inbound",
+    "outbound": "outbound"
   },
   "ContainerLoadingPlan": {
     "weight": "Trọng lượng (Tấn)",
@@ -7238,11 +7238,11 @@
       "truckNo": "Số xe",
       "tldk": "TLDK",
       "ttcpDk": "TTCP DK",
-      "remoocNumber": "Số Remooc",
-      "remoocWeight": "TL Remooc",
-      "ttcpRemooc": "TTCP Remooc",
+      "remoocNumber": "Số Romooc",
+      "remoocWeight": "TL Romooc",
+      "ttcpRemooc": "TTCP Romooc",
       "tractorRegistrationDeadline": "Hạn ĐK Đầu kéo",
-      "remoocRegistrationDeadline": "Hạn ĐK Remooc",
+      "remoocRegistrationDeadline": "Hạn ĐK Romooc",
       "containerReturnLocation": "Nơi trả vỏ"
     },
     "checkInfo": {

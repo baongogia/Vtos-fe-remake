@@ -301,7 +301,6 @@ function ContainerDeliveryProgressReport() {
                   <Form.Item name="port" style={{ marginBottom: 0 }}>
                     <CDeliveryPortSelect
                       label="Chọn cảng"
-                      placeholder="Chọn cảng"
                       style={{ width: "100%" }}
                     />
                   </Form.Item>
@@ -310,25 +309,19 @@ function ContainerDeliveryProgressReport() {
                   <Form.Item name="operator" style={{ marginBottom: 0 }}>
                     <CoperatorSelect
                       label="Chủ khai thác"
-                      placeholder="Chọn chủ khai thác"
                       style={{ width: "100%" }}
                     />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
                   <Form.Item name="area" style={{ marginBottom: 0 }}>
-                    <CareaSelect
-                      label="Khu vực"
-                      placeholder="Chọn khu vực"
-                      style={{ width: "100%" }}
-                    />
+                    <CareaSelect label="Khu vực" style={{ width: "100%" }} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
                   <Form.Item name="yard" style={{ marginBottom: 0 }}>
                     <CYardSelect
                       label="Bãi chức năng"
-                      placeholder="Chọn bãi chức năng"
                       style={{ width: "100%" }}
                     />
                   </Form.Item>
@@ -503,7 +496,7 @@ function ContainerDeliveryProgressReport() {
               <h3 className="chart-title">
                 Biến động sản lượng giao nhận Container
               </h3>
-              <ResponsiveContainer width="100%" height={300}>
+              <ResponsiveContainer width="100%" height={350}>
                 <BarChart
                   data={monthlyData}
                   margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
@@ -528,7 +521,7 @@ function ContainerDeliveryProgressReport() {
             {/* Horizontal Bar Chart */}
             <div className="chart-container" style={{ marginTop: 16 }}>
               <h3 className="chart-title">Sản lượng theo chủ khai thác</h3>
-              <ResponsiveContainer width="100%" height={300}>
+              <ResponsiveContainer width="100%" height={355}>
                 <BarChart
                   data={horizontalBarData}
                   layout="vertical"

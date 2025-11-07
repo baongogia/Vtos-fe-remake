@@ -1106,6 +1106,7 @@ export default function Page() {
         >
           {t("selectGate")}
         </div>
+        
         <Modal
           title={
             <div
@@ -1158,7 +1159,8 @@ export default function Page() {
                 style={{
                   width: "40px",
                   height: "40px",
-                  background: "linear-gradient(135deg, #015c92, #00c4ff)",
+                  // background: "linear-gradient(135deg, #015c92, #00c4ff)",
+                  background: '#015c92',
                   borderRadius: "50%",
                   display: "flex",
                   alignItems: "center",
@@ -1197,7 +1199,8 @@ export default function Page() {
                     key={gate}
                     className="gate-item gate-item-in"
                     style={{
-                      background: "linear-gradient(135deg, #015c92, #00c4ff)",
+                      // background: "linear-gradient(135deg, #015c92, #00c4ff)",
+                      background:  '#015c92',
                       color: "#fff",
                       padding: "16px 20px",
                       borderRadius: "8px",
@@ -1223,7 +1226,7 @@ export default function Page() {
                         left: "0",
                         right: "0",
                         height: "3px",
-                        background: "linear-gradient(90deg, #fff, #e3f2fd)",
+                        // background: "linear-gradient(90deg, #fff, #e3f2fd)",
                       }}
                     />
                     {gate}
@@ -1252,7 +1255,8 @@ export default function Page() {
                 style={{
                   width: "40px",
                   height: "40px",
-                  background: "linear-gradient(135deg, #ff9800, #ffb74d)",
+                  // background: "linear-gradient(135deg, #ff9800, #ffb74d)",
+                  background: '#ff9800',
                   borderRadius: "50%",
                   display: "flex",
                   alignItems: "center",
@@ -1291,7 +1295,8 @@ export default function Page() {
                     key={gate}
                     className="gate-item gate-item-out"
                     style={{
-                      background: "linear-gradient(135deg, #ff9800, #ffb74d)",
+                      // background: "linear-gradient(135deg, #ff9800, #ffb74d)",
+                      background: '#ff9800',
                       color: "#fff",
                       padding: "16px 20px",
                       borderRadius: "8px",
@@ -1317,7 +1322,7 @@ export default function Page() {
                         left: "0",
                         right: "0",
                         height: "3px",
-                        background: "linear-gradient(90deg, #fff, #fff3e0)",
+                        // background: "linear-gradient(90deg, #fff, #fff3e0)",
                       }}
                     />
                     {gate}
@@ -1383,7 +1388,7 @@ export default function Page() {
               <AiOutlineReload
                 style={{ width: 14, height: 14, color: "#1565c0" }}
               />
-              {t("refresh")}
+              {/* {t("refresh")} */}
             </Button>
           </Tooltip>
           <ReprintModal />
@@ -1598,7 +1603,7 @@ export default function Page() {
             <Card className="card container-list-card">
               <Row>
                 <Col span={24}>
-                  <div
+                  {/* <div
                     style={{
                       display: "flex",
                       justifyContent: "flex-end",
@@ -1620,7 +1625,7 @@ export default function Page() {
                         ? t("hideContainerList")
                         : t("showContainerList")}
                     </Button>
-                  </div>
+                  </div> */}
                   {showContainerList && (
                     <AgGridComponent
                       rowData={rowDataContainerInOutInfo}

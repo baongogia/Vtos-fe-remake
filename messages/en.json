@@ -7404,11 +7404,11 @@
       "truckNo": "Truck No",
       "tldk": "TLDK",
       "ttcpDk": "TTCP DK",
-      "remoocNumber": "Remooc Number",
-      "remoocWeight": "Remooc Weight",
-      "ttcpRemooc": "TTCP Remooc",
+      "remoocNumber": "Romooc Number",
+      "remoocWeight": "Romooc Weight",
+      "ttcpRemooc": "TTCP Romooc",
       "tractorRegistrationDeadline": "Tractor Registration Deadline",
-      "remoocRegistrationDeadline": "Remooc Registration Deadline",
+      "remoocRegistrationDeadline": "Romooc Registration Deadline",
       "containerReturnLocation": "Container return location"
     },
     "checkInfo": {
