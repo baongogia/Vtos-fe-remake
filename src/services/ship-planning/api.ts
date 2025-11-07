@@ -116,7 +116,7 @@ export const addShipDesign = (shipCD: string, data: BayData) => {
 // Lấy số lượng bay tối đa
 export const getWeightMax = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/ship-planning/bay-slot?${queryString}`);
+  return api.get(`/v1/ship-planning/bay-slot${queryString}`);
 };
 
 export const addWeightMax = (data: any) => {

@@ -3,7 +3,7 @@
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { showWarning } from "@/hooks/useNotification";
 import { ContainerData } from "@/model/billing/containerData";
-import { getContainerData } from "@/services/billing/api";
+import { getContainerData, getContainerWithSoCv } from "@/services/billing/api";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
@@ -50,17 +50,24 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
       const searchFilter: any = [];
 
       searchFilter.push({
-        key: giaoContHangXuat ? "bookingNo" : "blNo",
+        key: giaoContHangXuat ? "soCongVan" : "blNo",
         type: FilterOperationType.EqString,
-        value: blBk.trim(),
+        value: String(blBk?.trim()),
       });
+      let res;
+      if (giaoContHangXuat) {
+        res = await getContainerWithSoCv(searchFilter, giaoContHangXuat);
+      } else {
+        res = await getContainerData(searchFilter, giaoContHangXuat);
+      }
 
-      const res = await getContainerData(searchFilter, giaoContHangXuat);
       if (res.data.data.length === 0) {
         setServices([]);
         showWarning(
           giaoContHangXuat
-            ? `Số booking [${blBk?.trim() ?? ""}] không đủ điều kiện làm lệnh!`
+            ? `Số số công văn [${
+                blBk?.trim() ?? ""
+              }] không đủ điều kiện làm lệnh!`
             : `Số vận đơn [${blBk?.trim() ?? ""}] không đủ điều kiện làm lệnh!`
         );
         return;
@@ -74,7 +81,7 @@ const ContainerGrid: React.FC<ContainerGridProps> = ({
           setServices([]);
           showWarning(
             giaoContHangXuat
-              ? `Toàn bộ container thuộc booking [${
+              ? `Toàn bộ container thuộc số công văn [${
                   blBk?.trim() ?? ""
                 }] đang bị giữ tại Cảng!`
               : `Toàn bộ container thuộc số vận đơn [${
