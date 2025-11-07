@@ -1064,6 +1064,26 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         subCategoryName: rp("chassis_productivity"),
       },
       {
+        menu: "/rp/bai/tien_do_giao_nhan_container",
+        moduleName: t("statisticalReport"),
+        category: rp("title_group_1"),
+        subCategoryName: rp("container_handover_record"),
+      },
+      {
+        menu: "/rp/tau/nhap_xuat_container_theo_chu_tau",
+        moduleName: t("statisticalReport"),
+        category: rp("title_group_4"),
+        subCategoryName: rp("container_import_export_list_owner_vessel"),
+      },
+      {
+        menu: "/rp/tau/san_luong_xep_do",
+        moduleName: t("statisticalReport"),
+        category: rp("title_group_4"),
+        subCategoryName: rp(
+          "container_loading_unloading_productivity_report_vessel"
+        ),
+      },
+      {
         menu: "/rp/thiet_bi/san_luong_co_gioi",
         moduleName: t("statisticalReport"),
         category: rp("title_group_2"),

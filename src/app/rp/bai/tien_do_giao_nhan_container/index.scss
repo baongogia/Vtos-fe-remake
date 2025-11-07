@@ -1,0 +1,279 @@
+.container-delivery-progress-report {
+  width: 100%;
+  padding: 12px;
+  background-color: transparent;
+
+  // KPI Cards Section
+  .kpi-cards-section {
+    margin-bottom: 16px;
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      height: 100%;
+
+      &:hover {
+        box-shadow: 0 4px 12px rgba(93, 201, 239, 0.15);
+        transform: translateY(-2px);
+      }
+
+      .kpi-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+
+        .kpi-info {
+          flex: 1;
+
+          .kpi-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            margin: 0 0 12px 0;
+            line-height: 1.4;
+          }
+
+          .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+            line-height: 1.2;
+          }
+
+          .kpi-change {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            font-weight: 600;
+
+            .change-icon {
+              font-size: 16px;
+            }
+
+            &.positive {
+              color: #52c41a;
+            }
+
+            &.negative {
+              color: #ff7a00;
+            }
+          }
+        }
+
+        .kpi-icon {
+          flex-shrink: 0;
+
+          .icon-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #5dc9ef 0%, #4ab8d8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+
+            &::after {
+              content: "";
+              position: absolute;
+              width: 24px;
+              height: 24px;
+              border-radius: 50%;
+              background: rgba(255, 255, 255, 0.3);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Filter Section
+  .filter-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+
+    .filter-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin: 0 0 8px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #5dc9ef;
+    }
+
+    .checkbox-group {
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      padding: 12px;
+      background: #fafafa;
+
+      .checkbox-label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      .checkbox-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+    }
+
+    .btn-query {
+      margin-top: 8px;
+    }
+
+    .pie-chart-container {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      margin-top: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+
+      .chart-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        margin: 0 0 16px 0;
+        text-align: center;
+      }
+    }
+  }
+
+  // Charts Section
+  .charts-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+
+    .chart-container {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+
+      .chart-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        margin: 0 0 16px 0;
+        text-align: center;
+      }
+    }
+  }
+
+  // Custom Checkbox Styling
+  :global {
+    .custom-checkbox {
+      .ant-checkbox-inner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #5dc9ef;
+        border-radius: 6px;
+        background-color: #e6f7ff;
+        transition: all 0.3s;
+      }
+
+      .ant-checkbox-inner:hover {
+        border-color: #1890ff;
+      }
+
+      .ant-checkbox-checked .ant-checkbox-inner {
+        background-color: #5dc9ef;
+        border-color: #40a9ff;
+      }
+
+      .ant-checkbox-checked::after {
+        border: none;
+      }
+    }
+  }
+
+  // Ensure LayoutContent sections have equal height
+  :global {
+    section[style*="display: flex"][style*="gap"] {
+      align-items: stretch !important;
+    }
+
+    .content1[style*="flex"],
+    .content2[style*="flex"] {
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100% !important;
+      min-height: 100% !important;
+    }
+  }
+}
+.btn-query {
+  margin-left: 0 !important;
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .container-delivery-progress-report {
+    .kpi-cards-section {
+      .kpi-card {
+        .kpi-content {
+          flex-direction: column;
+          align-items: flex-start;
+
+          .kpi-icon {
+            align-self: flex-end;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Dark mode support (if needed)
+html.dark {
+  .container-delivery-progress-report {
+    .kpi-card,
+    .chart-container,
+    .pie-chart-container {
+      background-color: var(--bg-card, #1f1f1f);
+      border-color: var(--border-color, #333);
+      color: var(--text-primary, #fff);
+    }
+
+    .kpi-title {
+      color: var(--text-secondary, #999);
+    }
+
+    .kpi-value {
+      color: var(--text-primary, #fff);
+    }
+
+    .filter-title {
+      color: var(--text-primary, #fff);
+    }
+
+    .chart-title {
+      color: var(--text-primary, #fff);
+    }
+  }
+}

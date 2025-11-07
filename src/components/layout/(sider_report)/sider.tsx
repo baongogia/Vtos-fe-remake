@@ -15,12 +15,7 @@ import {
   AiOutlineSwap,
   AiOutlineTool,
 } from "react-icons/ai";
-import {
-  FaChartBar,
-  FaShip,
-  FaTools,
-  FaWarehouse,
-} from "react-icons/fa";
+import { FaChartBar, FaShip, FaTools, FaWarehouse } from "react-icons/fa";
 import { FiMap } from "react-icons/fi";
 import {
   GiCargoCrane,
@@ -192,6 +187,18 @@ export default function NewSiderRP() {
     danh_sach_cont_nhap_xuat_tau: {
       icon: <FaShip />,
       title: t("container_import_export_list_vessel"),
+    },
+    nhap_xuat_container_theo_chu_tau: {
+      icon: <PiStackLight />,
+      title: t("container_import_export_list_owner_vessel"),
+    },
+    san_luong_xep_do: {
+      icon: <RiExchangeLine />,
+      title: t("container_loading_unloading_productivity_report_vessel"),
+    },
+    tien_do_giao_nhan_container: {
+      icon: <AiOutlineFileSearch />,
+      title: t("container_handover_record"),
     },
   };
   const groupMapping: GroupMapping = {

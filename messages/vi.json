@@ -5338,6 +5338,9 @@
   "SiderReport": {
     "yard_inventory_statistics": "Thống kê tồn bãi",
     "container_import_export_list_vessel": "Danh sách container nhập / xuất tàu",
+    "container_import_export_list_owner_vessel": "Danh sách container nhập / xuất theo chủ tàu",
+    "container_loading_unloading_productivity_report_vessel": "Báo cáo sản lượng xếp dỡ container theo tàu",
+    "container_handover_record": "Tiến độ giao nhận container",
     "report_template_design": "Thiết kế mẫu báo cáo",
     "container_services": "Dịch vụ container",
     "yard_transfer_operations": "Đảo chuyển bãi",
