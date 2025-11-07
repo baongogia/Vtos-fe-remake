@@ -27,6 +27,7 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
+  LabelList,
 } from "recharts";
 import "./index.scss";
 
@@ -150,42 +151,42 @@ function SanLuongXepDoPage() {
         {
           period: "T12",
           waterway: 23,
-          road: 23,
+          road: 18,
           exportCargo: 0,
           importCargo: 0,
         },
         {
           period: "T01",
           waterway: 42,
-          road: 42,
+          road: 22,
           exportCargo: 0,
           importCargo: 0,
         },
         {
           period: "T02",
           waterway: 35,
-          road: 35,
+          road: 26,
           exportCargo: 0,
           importCargo: 0,
         },
         {
           period: "T03",
           waterway: 27,
-          road: 27,
+          road: 22,
           exportCargo: 0,
           importCargo: 0,
         },
         {
           period: "T04",
           waterway: 43,
-          road: 43,
+          road: 38,
           exportCargo: 0,
           importCargo: 0,
         },
         {
           period: "T05",
           waterway: 22,
-          road: 22,
+          road: 12,
           exportCargo: 0,
           importCargo: 0,
         },
@@ -199,42 +200,42 @@ function SanLuongXepDoPage() {
           waterway: 0,
           road: 0,
           exportCargo: 35,
-          importCargo: 35,
+          importCargo: 25,
         },
         {
           period: "T01",
           waterway: 0,
           road: 0,
           exportCargo: 50,
-          importCargo: 50,
+          importCargo: 40,
         },
         {
           period: "T02",
           waterway: 0,
           road: 0,
           exportCargo: 28,
-          importCargo: 28,
+          importCargo: 18,
         },
         {
           period: "T03",
           waterway: 0,
           road: 0,
           exportCargo: 39,
-          importCargo: 39,
+          importCargo: 29,
         },
         {
           period: "T04",
           waterway: 0,
           road: 0,
           exportCargo: 41,
-          importCargo: 41,
+          importCargo: 31,
         },
         {
           period: "T05",
           waterway: 0,
           road: 0,
           exportCargo: 33,
-          importCargo: 33,
+          importCargo: 23,
         },
       ];
       setChartData2(mockChartData2);
@@ -474,9 +475,33 @@ function SanLuongXepDoPage() {
                     cy="50%"
                     outerRadius={90}
                     innerRadius={0}
-                    label={({ name, value }) =>
-                      `${name}: ${value.toLocaleString("vi-VN")}`
-                    }
+                    label={({
+                      cx,
+                      cy,
+                      midAngle,
+                      innerRadius,
+                      outerRadius,
+                      value,
+                    }) => {
+                      const RADIAN = Math.PI / 180;
+                      const radius =
+                        innerRadius + (outerRadius - innerRadius) * 0.5;
+                      const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                      const y = cy + radius * Math.sin(-midAngle * RADIAN);
+                      return (
+                        <text
+                          x={x}
+                          y={y}
+                          fill="white"
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fontSize={14}
+                          fontWeight="bold"
+                        >
+                          {value.toLocaleString("vi-VN")}
+                        </text>
+                      );
+                    }}
                   >
                     {innerRingData.map((entry, index) => (
                       <Cell
@@ -602,7 +627,13 @@ function SanLuongXepDoPage() {
                     dataKey="waterway"
                     fill="#5DC9EF"
                     name="Đường Thuỷ"
-                  />
+                  >
+                    <LabelList
+                      dataKey="waterway"
+                      position="top"
+                      style={{ fontSize: 12, fill: "#666", fontWeight: "bold" }}
+                    />
+                  </Bar>
                   <Line
                     yAxisId="right"
                     type="monotone"
@@ -611,6 +642,12 @@ function SanLuongXepDoPage() {
                     strokeWidth={2}
                     name="Đường bộ"
                     dot={{ fill: "#82ca9d", r: 4 }}
+                    label={{
+                      position: "top",
+                      fill: "#666",
+                      fontSize: 12,
+                      fontWeight: "bold",
+                    }}
                   />
                 </ComposedChart>
               </ResponsiveContainer>
@@ -643,7 +680,13 @@ function SanLuongXepDoPage() {
                     dataKey="exportCargo"
                     fill="#5DC9EF"
                     name="Hàng xuất"
-                  />
+                  >
+                    <LabelList
+                      dataKey="exportCargo"
+                      position="top"
+                      style={{ fontSize: 12, fill: "#666", fontWeight: "bold" }}
+                    />
+                  </Bar>
                   <Line
                     yAxisId="right"
                     type="monotone"
@@ -652,6 +695,12 @@ function SanLuongXepDoPage() {
                     strokeWidth={2}
                     name="Hàng nhập"
                     dot={{ fill: "#82ca9d", r: 4 }}
+                    label={{
+                      position: "top",
+                      fill: "#666",
+                      fontSize: 12,
+                      fontWeight: "bold",
+                    }}
                   />
                 </ComposedChart>
               </ResponsiveContainer>

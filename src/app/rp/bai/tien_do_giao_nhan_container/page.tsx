@@ -25,6 +25,7 @@ import {
   PieChart,
   Pie,
   Cell,
+  LabelList,
 } from "recharts";
 import "./index.scss";
 
@@ -512,7 +513,14 @@ function ContainerDeliveryProgressReport() {
                   <YAxis />
                   <Tooltip />
                   <Legend />
-                  <Bar dataKey="value" fill="#5DC9EF" name="Sản lượng (%)" />
+                  <Bar dataKey="value" fill="#5DC9EF" name="Sản lượng (%)">
+                    <LabelList
+                      dataKey="value"
+                      position="top"
+                      formatter={(value: number) => `${value}%`}
+                      style={{ fontSize: 12, fill: "#666" }}
+                    />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -531,18 +539,20 @@ function ContainerDeliveryProgressReport() {
                   <YAxis dataKey="name" type="category" width={80} />
                   <Tooltip />
                   <Legend />
-                  <Bar
-                    dataKey="value1"
-                    stackId="a"
-                    fill="#5DC9EF"
-                    name="Giao"
-                  />
-                  <Bar
-                    dataKey="value2"
-                    stackId="a"
-                    fill="#82ca9d"
-                    name="Nhận"
-                  />
+                  <Bar dataKey="value1" stackId="a" fill="#5DC9EF" name="Giao">
+                    <LabelList
+                      dataKey="value1"
+                      position="center"
+                      style={{ fontSize: 12, fill: "#fff", fontWeight: "bold" }}
+                    />
+                  </Bar>
+                  <Bar dataKey="value2" stackId="a" fill="#82ca9d" name="Nhận">
+                    <LabelList
+                      dataKey="value2"
+                      position="center"
+                      style={{ fontSize: 12, fill: "#fff", fontWeight: "bold" }}
+                    />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>

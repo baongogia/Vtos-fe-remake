@@ -169,6 +169,7 @@ export default function EquipmetDefine() {
         bayDirection: data.bayDirection,
         rowDirection: data.rowDirection,
         passTier: Number(data.passTier),
+        equType1: data.equipmentGroup,
       };
 
       if (selectedEquipId) {
