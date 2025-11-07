@@ -375,7 +375,7 @@ function SanLuongXepDoPage() {
       {
         headerName: "Loại",
         field: "category",
-        width: 150,
+        width: 110,
         pinned: "left",
         cellStyle: { fontWeight: "bold" },
       },
@@ -399,7 +399,7 @@ function SanLuongXepDoPage() {
           {
             headerName: "Teu",
             field: "roadTeu",
-            width: 120,
+            width: 110,
             valueFormatter: (params: any) =>
               params.value ? params.value.toLocaleString("vi-VN") : "",
             cellStyle: (params: any): CellStyle => {
@@ -431,7 +431,7 @@ function SanLuongXepDoPage() {
           {
             headerName: "Teu",
             field: "waterwayTeu",
-            width: 120,
+            width: 110,
             valueFormatter: (params: any) =>
               params.value ? params.value.toLocaleString("vi-VN") : "",
             cellStyle: (params: any): CellStyle => {
@@ -523,7 +523,7 @@ function SanLuongXepDoPage() {
 
             {/* Donut Chart Section */}
             <div className="donut-chart-section">
-              <h3 className="chart-title">Sản lượng vận chuyển vòng ngoài</h3>
+              <h3 className="chart-title">Sản lượng vận chuyển</h3>
               <ResponsiveContainer width="100%" height={420}>
                 <PieChart>
                   <Pie
@@ -681,7 +681,7 @@ function SanLuongXepDoPage() {
             {/* Chart 1: Sản lượng theo phương án */}
             <div className="chart-container">
               <h3 className="chart-title">Sản lượng theo phương án</h3>
-              <ResponsiveContainer width="100%" height={400}>
+              <ResponsiveContainer width="100%" height={480}>
                 <ComposedChart
                   data={chartData1}
                   margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
@@ -738,7 +738,7 @@ function SanLuongXepDoPage() {
             {/* Chart 2: Sản lượng theo loại nhập xuất */}
             <div className="chart-container" style={{ marginTop: 16 }}>
               <h3 className="chart-title">Sản lượng theo loại nhập xuất</h3>
-              <ResponsiveContainer width="100%" height={400}>
+              <ResponsiveContainer width="100%" height={480}>
                 <ComposedChart
                   data={chartData2}
                   margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
