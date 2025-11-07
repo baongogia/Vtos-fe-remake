@@ -141,7 +141,7 @@ function SanLuongXepDoPage() {
 
       // Donut Chart - Inner Ring Data
       const mockInnerRing: DonutData[] = [
-        { name: "Đường bộ", value: 5768, fill: "#82ca9d" },
+        { name: "Đường bộ", value: 5768, fill: "#2e7d32" },
         { name: "Đường thủy", value: 119727 - 5768, fill: "#5DC9EF" },
       ];
       setInnerRingData(mockInnerRing);
@@ -469,7 +469,7 @@ function SanLuongXepDoPage() {
     "#1a79a5",
     "#0d6894",
   ];
-  const INNER_RING_COLORS = ["#82ca9d", "#5DC9EF"];
+  const INNER_RING_COLORS = ["#2e7d32", "#5DC9EF"];
 
   if (!isClient) {
     return null;
@@ -605,7 +605,7 @@ function SanLuongXepDoPage() {
                 <div className="legend-item">
                   <span
                     className="legend-color"
-                    style={{ backgroundColor: "#82ca9d" }}
+                    style={{ backgroundColor: "#2e7d32" }}
                   ></span>
                   <span>Đường bộ</span>
                 </div>
