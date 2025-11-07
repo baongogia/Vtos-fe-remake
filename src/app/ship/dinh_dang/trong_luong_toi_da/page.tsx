@@ -67,11 +67,11 @@ function WeightMax() {
   const fetchDataCus = useCallback(async () => {
     try {
       const searchFilter: any = [];
-      if (shipData.shipData?.shipKey) {
+      if (shipData.shipData?.shipCD) {
         searchFilter.push({
-          key: "shipKey",
+          key: "shipCD",
           type: "ilike",
-          value: shipData.shipData?.shipKey,
+          value: shipData.shipData?.shipCD,
         });
       }
 

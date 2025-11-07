@@ -35,6 +35,18 @@ export const getContainerData = (
   }
   return api.get(url);
 };
+export const getContainerWithSoCv = (
+  searchFilter: SearchFilter[] = [],
+  nhapXuat: boolean = false,
+  params?: string
+) => {
+  const queryString = filterQueryString(searchFilter);
+  let url = `/v1/billing/thu-tuc/lenh-giao-cont-hang/cntr-with-socv${queryString}&giaoContHangXuat=${nhapXuat}`;
+  if (params !== undefined) {
+    url += `&${params}`;
+  }
+  return api.get(url);
+};
 export const getContainerDataBooking = (
   searchFilter: SearchFilter[] = [],
   params?: string

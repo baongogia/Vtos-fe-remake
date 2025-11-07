@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useRef, useCallback } from "react";
 import AgGridComponent from "../basicUI/cTableAG";
@@ -31,7 +32,13 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
   const [isAnimating, setIsAnimating] = useState(false); // Animation state
   const t = useTranslations("searchCont");
 
-  const columnDefs = [{ headerName: t("cntrNo"), field: "cntrNo", cellEditorParams: { maxLength: 11 } }];
+  const columnDefs = [
+    {
+      headerName: t("cntrNo"),
+      field: "cntrNo",
+      cellEditorParams: { maxLength: 11 },
+    },
+  ];
   const handleSubmit = () => {
     const containerList = rowData.map((row) => row.cntrNo).filter(Boolean); // Ensure non-empty strings
     onSubmit(containerList); // Pass string[] to onSubmit
@@ -42,12 +49,15 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
       alert(t("valid"));
       return;
     }
-    const newRows = Array.from({ length: numRows }, (_, i) => ({
-      containerNumber: `Container ${rowData.length + i + 1}`,
-    }));
-    setRowData((prev) => [...prev, ...newRows]);
+    // Use state updater to base numbering on current length
+    setRowData((prev) => {
+      const newRows = Array.from({ length: numRows }, (_, i) => ({
+        cntrNo: "",
+      }));
+      return [...prev, ...newRows];
+    });
     setInputValue("");
-  }, [inputValue, rowData]);
+  }, [inputValue, t]);
 
   const deleteSelectedRows = useCallback(() => {
     const selectedNodes = gridRef.current?.api.getSelectedNodes();
@@ -64,7 +74,7 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
     } else {
       showWarning(t("delete"));
     }
-  }, [rowData]);
+  }, [rowData, t]);
 
   const clearContent = () => {
     setRowData([]);
@@ -83,16 +93,56 @@ const SearchContainer: React.FC<SearchContainerProps> = ({
       onClose();
     }, 300); // Match with CSS animation duration (0.3s)
   };
-  const handlePaste = useCallback((event: ClipboardEvent) => {
-    const clipboardData = event.clipboardData;
-    if (!clipboardData) return;
+  const handlePaste = useCallback(
+    (event: ClipboardEvent) => {
+      const clipboardData = event.clipboardData;
+      if (!clipboardData) return;
+      // Prevent default browser handling if available
+      if (typeof event.preventDefault === "function") event.preventDefault();
 
-    const pastedData = clipboardData.getData("Text");
-    const rows = pastedData.split("\n").map((row) => ({
-      cntrNo: row.trim(),
-    }));
-    setRowData((prev) => [...prev, ...rows.filter((r) => r.cntrNo)]);
-  }, []);
+      // Split pasted text into non-empty trimmed lines
+      const pastedText = clipboardData.getData("Text");
+      const pastedItems = pastedText
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (pastedItems.length === 0) return;
+
+      setRowData((prev) => {
+        // Work on a shallow copy
+        const next = [...prev];
+
+        // Find selected nodes in the grid and their rowIndexes
+        const selectedNodes = gridRef.current?.api.getSelectedNodes() || [];
+        // Collect indexes of selected rows which have empty or falsy cntrNo
+        const emptySelectedIndexes = selectedNodes
+          .filter((node) => !node.data?.cntrNo && node.rowIndex != null)
+          .map((node) => node.rowIndex as number)
+          .sort((a, b) => a - b);
+
+        let pasteIdx = 0;
+
+        // Fill empty selected rows first
+        for (const rowIndex of emptySelectedIndexes) {
+          if (pasteIdx >= pastedItems.length) break;
+          if (rowIndex >= 0 && rowIndex < next.length) {
+            next[rowIndex] = {
+              ...next[rowIndex],
+              cntrNo: pastedItems[pasteIdx++],
+            };
+          }
+        }
+
+        // Append any remaining pasted items as new rows
+        while (pasteIdx < pastedItems.length) {
+          next.push({ cntrNo: pastedItems[pasteIdx++] });
+        }
+
+        return next;
+      });
+    },
+    [gridRef]
+  );
 
   React.useEffect(() => {
     const handlePasteGlobal = (event: ClipboardEvent) => {
