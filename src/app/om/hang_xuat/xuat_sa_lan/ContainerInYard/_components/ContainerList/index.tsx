@@ -77,25 +77,6 @@ function ContainerList({ shipData, form, setFullData }: ContainerListProps) {
     [mes, setFullData]
   );
 
-  useEffect(() => {
-    fetchData(
-      shipData?.shipKey,
-      form?.localSize,
-      form?.cargoType,
-      form?.blockList,
-      form?.areaList,
-      form?.cntrNoFilter,
-      form?.cjModeCD,
-      form?.oprCD,
-      form?.bargeCD,
-      form?.isLocal,
-      form?.cTLHQ,
-      form?.cmStatus,
-      form?.soCongVan,
-      form?.isTruckBarge
-    );
-  }, [form, fetchData, shipData?.shipKey]);
-
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
 
   const collectErrorMessagesForItem =
@@ -142,7 +123,11 @@ function ContainerList({ shipData, form, setFullData }: ContainerListProps) {
   const pickAllowedFields = (row: any, terminalValue?: string) => {
     const idRaw = row?.cntrDetailId ?? row?.id ?? undefined;
     const idVal =
-      typeof idRaw === "number" ? idRaw : idRaw != null ? Number(idRaw) : undefined;
+      typeof idRaw === "number"
+        ? idRaw
+        : idRaw != null
+        ? Number(idRaw)
+        : undefined;
 
     return {
       // luôn là number
@@ -151,7 +136,9 @@ function ContainerList({ shipData, form, setFullData }: ContainerListProps) {
       soCongVanNoiBo: row?.soCongVanNoiBo ?? null,
       isXuatNeo: typeof row?.isXuatNeo !== "undefined" ? row.isXuatNeo : null,
       hasComparedSaLan:
-        typeof row?.hasComparedSaLan !== "undefined" ? row.hasComparedSaLan : null,
+        typeof row?.hasComparedSaLan !== "undefined"
+          ? row.hasComparedSaLan
+          : null,
       terminalCD:
         typeof terminalValue !== "undefined"
           ? terminalValue
@@ -193,7 +180,8 @@ function ContainerList({ shipData, form, setFullData }: ContainerListProps) {
       const origPicked = origMap.get(key);
       const curPickedForDiff = pickAllowedFields(cur);
       const isDifferent =
-        !origPicked || JSON.stringify(origPicked) !== JSON.stringify(curPickedForDiff);
+        !origPicked ||
+        JSON.stringify(origPicked) !== JSON.stringify(curPickedForDiff);
       if (isDifferent) rowsToSave.push(cur);
     }
 
@@ -216,10 +204,13 @@ function ContainerList({ shipData, form, setFullData }: ContainerListProps) {
       const terminalFromRow = row?.terminalCD ?? row?.terminal ?? null;
       const terminalResolved = hasDateOut
         ? terminalFromRow
-        : (terminalFromFilter ?? terminalFromRow ?? null);
+        : terminalFromFilter ?? terminalFromRow ?? null;
 
       // Nếu row không có dateOut và terminal vẫn trống -> báo lỗi và abort
-      if (!hasDateOut && (!terminalResolved || String(terminalResolved).trim() === "")) {
+      if (
+        !hasDateOut &&
+        (!terminalResolved || String(terminalResolved).trim() === "")
+      ) {
         notification.error({
           message: "Lỗi",
           description:

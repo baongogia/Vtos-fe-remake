@@ -27,6 +27,7 @@ import {
   Tooltip,
   Legend,
   ResponsiveContainer,
+  LabelList,
 } from "recharts";
 import "./index.scss";
 
@@ -140,7 +141,7 @@ function SanLuongXepDoPage() {
 
       // Donut Chart - Inner Ring Data
       const mockInnerRing: DonutData[] = [
-        { name: "Đường bộ", value: 5768, fill: "#82ca9d" },
+        { name: "Đường bộ", value: 5768, fill: "#2e7d32" },
         { name: "Đường thủy", value: 119727 - 5768, fill: "#5DC9EF" },
       ];
       setInnerRingData(mockInnerRing);
@@ -150,42 +151,42 @@ function SanLuongXepDoPage() {
         {
           period: "T12",
           waterway: 23,
-          road: 23,
+          road: 18,
           exportCargo: 0,
           importCargo: 0,
         },
         {
           period: "T01",
           waterway: 42,
-          road: 42,
+          road: 22,
           exportCargo: 0,
           importCargo: 0,
         },
         {
           period: "T02",
           waterway: 35,
-          road: 35,
+          road: 26,
           exportCargo: 0,
           importCargo: 0,
         },
         {
           period: "T03",
           waterway: 27,
-          road: 27,
+          road: 22,
           exportCargo: 0,
           importCargo: 0,
         },
         {
           period: "T04",
           waterway: 43,
-          road: 43,
+          road: 38,
           exportCargo: 0,
           importCargo: 0,
         },
         {
           period: "T05",
           waterway: 22,
-          road: 22,
+          road: 12,
           exportCargo: 0,
           importCargo: 0,
         },
@@ -199,42 +200,42 @@ function SanLuongXepDoPage() {
           waterway: 0,
           road: 0,
           exportCargo: 35,
-          importCargo: 35,
+          importCargo: 25,
         },
         {
           period: "T01",
           waterway: 0,
           road: 0,
           exportCargo: 50,
-          importCargo: 50,
+          importCargo: 40,
         },
         {
           period: "T02",
           waterway: 0,
           road: 0,
           exportCargo: 28,
-          importCargo: 28,
+          importCargo: 18,
         },
         {
           period: "T03",
           waterway: 0,
           road: 0,
           exportCargo: 39,
-          importCargo: 39,
+          importCargo: 29,
         },
         {
           period: "T04",
           waterway: 0,
           road: 0,
           exportCargo: 41,
-          importCargo: 41,
+          importCargo: 31,
         },
         {
           period: "T05",
           waterway: 0,
           road: 0,
           exportCargo: 33,
-          importCargo: 33,
+          importCargo: 23,
         },
       ];
       setChartData2(mockChartData2);
@@ -278,6 +279,86 @@ function SanLuongXepDoPage() {
       setWaterRoadRatio(96.3);
     }
   }, [isClient]);
+
+  // Generate ticks for custom left TEU axis
+  const generateNiceTicks = useCallback(
+    (values: number[], steps = 4): number[] => {
+      const maxValue = Math.max(0, ...values);
+      if (maxValue === 0) return [0];
+      // round up to a nice number
+      const magnitude = Math.pow(
+        10,
+        Math.max(0, Math.floor(Math.log10(maxValue)))
+      );
+      const normalized = Math.ceil(maxValue / magnitude);
+      const niceNormalized = normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
+      const niceMax = niceNormalized * magnitude;
+      const step = niceMax / steps;
+      const ticks: number[] = [];
+      for (let i = 0; i <= steps; i++) {
+        ticks.push(Math.round(i * step));
+      }
+      return ticks;
+    },
+    []
+  );
+
+  const ticksChart1 = useMemo(() => {
+    return generateNiceTicks(chartData1.map((d) => d.waterway));
+  }, [chartData1, generateNiceTicks]);
+
+  const ticksChart2 = useMemo(() => {
+    return generateNiceTicks(chartData2.map((d) => d.exportCargo));
+  }, [chartData2, generateNiceTicks]);
+
+  // Custom SVG label with rounded background for line values
+  const createRoundedLabel = useCallback(
+    (bgColor: string, textColor = "#fff") => {
+      const LabelWithBg = (props: any) => {
+        const { x, y, value } = props;
+        if (x == null || y == null || value == null) return null;
+        const label = Number(value).toLocaleString("vi-VN");
+        const paddingX = 6;
+        const paddingY = 4;
+        const charWidth = 7; // approximate character width
+        const textWidth = label.length * charWidth;
+        const width = textWidth + paddingX * 2;
+        const height = 12 + paddingY * 2;
+        const rectX = x - width / 2;
+        const rectY = y - height - 8; // place above the point
+        return (
+          <g>
+            <rect
+              x={rectX}
+              y={rectY}
+              width={width}
+              height={height}
+              rx={6}
+              ry={6}
+              fill={bgColor}
+              stroke="#ffffff"
+              strokeWidth={1.2}
+              opacity={0.95}
+            />
+            <text
+              x={x}
+              y={rectY + height / 2}
+              fill={textColor}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize={12}
+              fontWeight="700"
+            >
+              {label}
+            </text>
+          </g>
+        );
+      };
+      (LabelWithBg as any).displayName = "LabelWithBg";
+      return LabelWithBg;
+    },
+    []
+  );
 
   const onFilterTextBoxChanged = useCallback(() => {
     const searchValue =
@@ -388,7 +469,7 @@ function SanLuongXepDoPage() {
     "#1a79a5",
     "#0d6894",
   ];
-  const INNER_RING_COLORS = ["#82ca9d", "#5DC9EF"];
+  const INNER_RING_COLORS = ["#2e7d32", "#5DC9EF"];
 
   if (!isClient) {
     return null;
@@ -443,7 +524,7 @@ function SanLuongXepDoPage() {
             {/* Donut Chart Section */}
             <div className="donut-chart-section">
               <h3 className="chart-title">Sản lượng vận chuyển vòng ngoài</h3>
-              <ResponsiveContainer width="100%" height={350}>
+              <ResponsiveContainer width="100%" height={420}>
                 <PieChart>
                   <Pie
                     data={outerRingData}
@@ -474,9 +555,33 @@ function SanLuongXepDoPage() {
                     cy="50%"
                     outerRadius={90}
                     innerRadius={0}
-                    label={({ name, value }) =>
-                      `${name}: ${value.toLocaleString("vi-VN")}`
-                    }
+                    label={({
+                      cx,
+                      cy,
+                      midAngle,
+                      innerRadius,
+                      outerRadius,
+                      value,
+                    }) => {
+                      const RADIAN = Math.PI / 180;
+                      const radius =
+                        innerRadius + (outerRadius - innerRadius) * 0.5;
+                      const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                      const y = cy + radius * Math.sin(-midAngle * RADIAN);
+                      return (
+                        <text
+                          x={x}
+                          y={y}
+                          fill="white"
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fontSize={14}
+                          fontWeight="bold"
+                        >
+                          {value.toLocaleString("vi-VN")}
+                        </text>
+                      );
+                    }}
                   >
                     {innerRingData.map((entry, index) => (
                       <Cell
@@ -500,7 +605,7 @@ function SanLuongXepDoPage() {
                 <div className="legend-item">
                   <span
                     className="legend-color"
-                    style={{ backgroundColor: "#82ca9d" }}
+                    style={{ backgroundColor: "#2e7d32" }}
                   ></span>
                   <span>Đường bộ</span>
                 </div>
@@ -567,9 +672,7 @@ function SanLuongXepDoPage() {
               </div>
 
               {/* Footer */}
-              <div className="table-footer">
-                <span>Số dòng: {tableData.length}</span>
-              </div>
+              <div className="table-footer"></div>
             </div>
           </div>
         }
@@ -587,6 +690,10 @@ function SanLuongXepDoPage() {
                   <XAxis dataKey="period" />
                   <YAxis
                     yAxisId="left"
+                    ticks={ticksChart1}
+                    domain={[0, ticksChart1[ticksChart1.length - 1] || 0]}
+                    axisLine={{ stroke: "#e0e0e0" }}
+                    tick={{ fill: "#8c8c8c", fontSize: 12 }}
                     label={{ value: "TEU", angle: -90, position: "insideLeft" }}
                   />
                   <YAxis
@@ -602,16 +709,28 @@ function SanLuongXepDoPage() {
                     dataKey="waterway"
                     fill="#5DC9EF"
                     name="Đường Thuỷ"
-                  />
+                  >
+                    <LabelList
+                      dataKey="waterway"
+                      position="top"
+                      style={{
+                        fontSize: 12,
+                        fill: "#666",
+                        fontWeight: "bold",
+                      }}
+                    />
+                  </Bar>
                   <Line
                     yAxisId="right"
                     type="monotone"
                     dataKey="road"
-                    stroke="#82ca9d"
+                    stroke="#2e7d32"
                     strokeWidth={2}
                     name="Đường bộ"
-                    dot={{ fill: "#82ca9d", r: 4 }}
-                  />
+                    dot={{ fill: "#2e7d32", r: 4 }}
+                  >
+                    <LabelList content={createRoundedLabel("#2e7d32")} />
+                  </Line>
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -628,6 +747,10 @@ function SanLuongXepDoPage() {
                   <XAxis dataKey="period" />
                   <YAxis
                     yAxisId="left"
+                    ticks={ticksChart2}
+                    domain={[0, ticksChart2[ticksChart2.length - 1] || 0]}
+                    axisLine={{ stroke: "#e0e0e0" }}
+                    tick={{ fill: "#8c8c8c", fontSize: 12 }}
                     label={{ value: "TEU", angle: -90, position: "insideLeft" }}
                   />
                   <YAxis
@@ -643,16 +766,28 @@ function SanLuongXepDoPage() {
                     dataKey="exportCargo"
                     fill="#5DC9EF"
                     name="Hàng xuất"
-                  />
+                  >
+                    <LabelList
+                      dataKey="exportCargo"
+                      position="top"
+                      style={{
+                        fontSize: 12,
+                        fill: "#666",
+                        fontWeight: "bold",
+                      }}
+                    />
+                  </Bar>
                   <Line
                     yAxisId="right"
                     type="monotone"
                     dataKey="importCargo"
-                    stroke="#82ca9d"
+                    stroke="#2e7d32"
                     strokeWidth={2}
                     name="Hàng nhập"
-                    dot={{ fill: "#82ca9d", r: 4 }}
-                  />
+                    dot={{ fill: "#2e7d32", r: 4 }}
+                  >
+                    <LabelList content={createRoundedLabel("#2e7d32")} />
+                  </Line>
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
