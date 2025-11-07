@@ -444,7 +444,7 @@ function SanLuongXepDoPage() {
             {/* Donut Chart Section */}
             <div className="donut-chart-section">
               <h3 className="chart-title">Sản lượng vận chuyển vòng ngoài</h3>
-              <ResponsiveContainer width="100%" height={350}>
+              <ResponsiveContainer width="100%" height={420}>
                 <PieChart>
                   <Pie
                     data={outerRingData}

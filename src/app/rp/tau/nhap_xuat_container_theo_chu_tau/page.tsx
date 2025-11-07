@@ -462,7 +462,7 @@ function ContainerImportExportChartPage() {
         }
         content2={
           <div className="chart-section">
-            <ResponsiveContainer width="100%" height={450}>
+            <ResponsiveContainer width="100%" height={340}>
               <BarChart
                 data={chartData}
                 margin={{
