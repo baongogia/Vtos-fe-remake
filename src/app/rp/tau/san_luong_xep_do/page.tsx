@@ -280,6 +280,86 @@ function SanLuongXepDoPage() {
     }
   }, [isClient]);
 
+  // Generate ticks for custom left TEU axis
+  const generateNiceTicks = useCallback(
+    (values: number[], steps = 4): number[] => {
+      const maxValue = Math.max(0, ...values);
+      if (maxValue === 0) return [0];
+      // round up to a nice number
+      const magnitude = Math.pow(
+        10,
+        Math.max(0, Math.floor(Math.log10(maxValue)))
+      );
+      const normalized = Math.ceil(maxValue / magnitude);
+      const niceNormalized = normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
+      const niceMax = niceNormalized * magnitude;
+      const step = niceMax / steps;
+      const ticks: number[] = [];
+      for (let i = 0; i <= steps; i++) {
+        ticks.push(Math.round(i * step));
+      }
+      return ticks;
+    },
+    []
+  );
+
+  const ticksChart1 = useMemo(() => {
+    return generateNiceTicks(chartData1.map((d) => d.waterway));
+  }, [chartData1, generateNiceTicks]);
+
+  const ticksChart2 = useMemo(() => {
+    return generateNiceTicks(chartData2.map((d) => d.exportCargo));
+  }, [chartData2, generateNiceTicks]);
+
+  // Custom SVG label with rounded background for line values
+  const createRoundedLabel = useCallback(
+    (bgColor: string, textColor = "#fff") => {
+      const LabelWithBg = (props: any) => {
+        const { x, y, value } = props;
+        if (x == null || y == null || value == null) return null;
+        const label = Number(value).toLocaleString("vi-VN");
+        const paddingX = 6;
+        const paddingY = 4;
+        const charWidth = 7; // approximate character width
+        const textWidth = label.length * charWidth;
+        const width = textWidth + paddingX * 2;
+        const height = 12 + paddingY * 2;
+        const rectX = x - width / 2;
+        const rectY = y - height - 8; // place above the point
+        return (
+          <g>
+            <rect
+              x={rectX}
+              y={rectY}
+              width={width}
+              height={height}
+              rx={6}
+              ry={6}
+              fill={bgColor}
+              stroke="#ffffff"
+              strokeWidth={1.2}
+              opacity={0.95}
+            />
+            <text
+              x={x}
+              y={rectY + height / 2}
+              fill={textColor}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize={12}
+              fontWeight="700"
+            >
+              {label}
+            </text>
+          </g>
+        );
+      };
+      (LabelWithBg as any).displayName = "LabelWithBg";
+      return LabelWithBg;
+    },
+    []
+  );
+
   const onFilterTextBoxChanged = useCallback(() => {
     const searchValue =
       (document.getElementById("filter-text-box") as HTMLInputElement)?.value ||
@@ -592,9 +672,7 @@ function SanLuongXepDoPage() {
               </div>
 
               {/* Footer */}
-              <div className="table-footer">
-                <span>Số dòng: {tableData.length}</span>
-              </div>
+              <div className="table-footer"></div>
             </div>
           </div>
         }
@@ -612,6 +690,10 @@ function SanLuongXepDoPage() {
                   <XAxis dataKey="period" />
                   <YAxis
                     yAxisId="left"
+                    ticks={ticksChart1}
+                    domain={[0, ticksChart1[ticksChart1.length - 1] || 0]}
+                    axisLine={{ stroke: "#e0e0e0" }}
+                    tick={{ fill: "#8c8c8c", fontSize: 12 }}
                     label={{ value: "TEU", angle: -90, position: "insideLeft" }}
                   />
                   <YAxis
@@ -631,7 +713,11 @@ function SanLuongXepDoPage() {
                     <LabelList
                       dataKey="waterway"
                       position="top"
-                      style={{ fontSize: 12, fill: "#666", fontWeight: "bold" }}
+                      style={{
+                        fontSize: 12,
+                        fill: "#666",
+                        fontWeight: "bold",
+                      }}
                     />
                   </Bar>
                   <Line
@@ -642,13 +728,9 @@ function SanLuongXepDoPage() {
                     strokeWidth={2}
                     name="Đường bộ"
                     dot={{ fill: "#82ca9d", r: 4 }}
-                    label={{
-                      position: "top",
-                      fill: "#666",
-                      fontSize: 12,
-                      fontWeight: "bold",
-                    }}
-                  />
+                  >
+                    <LabelList content={createRoundedLabel("#28b487")} />
+                  </Line>
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -665,6 +747,10 @@ function SanLuongXepDoPage() {
                   <XAxis dataKey="period" />
                   <YAxis
                     yAxisId="left"
+                    ticks={ticksChart2}
+                    domain={[0, ticksChart2[ticksChart2.length - 1] || 0]}
+                    axisLine={{ stroke: "#e0e0e0" }}
+                    tick={{ fill: "#8c8c8c", fontSize: 12 }}
                     label={{ value: "TEU", angle: -90, position: "insideLeft" }}
                   />
                   <YAxis
@@ -684,7 +770,11 @@ function SanLuongXepDoPage() {
                     <LabelList
                       dataKey="exportCargo"
                       position="top"
-                      style={{ fontSize: 12, fill: "#666", fontWeight: "bold" }}
+                      style={{
+                        fontSize: 12,
+                        fill: "#666",
+                        fontWeight: "bold",
+                      }}
                     />
                   </Bar>
                   <Line
@@ -695,13 +785,9 @@ function SanLuongXepDoPage() {
                     strokeWidth={2}
                     name="Hàng nhập"
                     dot={{ fill: "#82ca9d", r: 4 }}
-                    label={{
-                      position: "top",
-                      fill: "#666",
-                      fontSize: 12,
-                      fontWeight: "bold",
-                    }}
-                  />
+                  >
+                    <LabelList content={createRoundedLabel("#28b487")} />
+                  </Line>
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
