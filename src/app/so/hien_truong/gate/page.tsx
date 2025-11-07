@@ -5,10 +5,18 @@ import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import useSocket from "@/hooks/useSocket";
 import { RootState } from "@/lib/store";
 import { ContainerInfoDetail } from "@/model/so/gate/containerInfo";
 import {
+  getBayByBlock,
+  getRowByBlock,
+  getTierByBlock,
+} from "@/services/selectTableApi";
+import {
+  checkGatePos,
   getALlGateList,
+  getArea,
   getEquPosition,
   getEquipmentByBlock,
   getGateInOutInformation,
@@ -17,38 +25,29 @@ import {
   saveGateIn,
   saveGateInContSao,
   saveGateOut,
-  getArea,
 } from "@/services/so/api";
-import {
-  getBayByBlock,
-  getRowByBlock,
-  getTierByBlock,
-} from "@/services/selectTableApi";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Button, Card, Col, Modal, Row, Tabs, Tooltip } from "antd";
-import { useTranslations } from "next-intl";
-import React, { useCallback, useEffect, useRef, useState } from "react";
 import dayjs from "dayjs";
 import timezone from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
+import { useTranslations } from "next-intl";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineReload } from "react-icons/ai";
-import ReprintModal from "./components/ReprintModal";
-import ContainerInfoModal from "./components/ContainerInfoModal";
-import BlacklistModal from "./components/BlacklistModal";
-import { EyeOutlined, EyeInvisibleOutlined } from "@ant-design/icons";
 import { CgArrowRightR } from "react-icons/cg";
 import { useSelector } from "react-redux";
-import { printLocationSlip } from "./locationSlipUtils";
-import { checkGatePos } from "@/services/so/api";
 import { useReactToPrint } from "react-to-print";
-import "./style.scss";
-import { PrintAllTemplates } from "./components/printEirTemplate";
-import useSocket from "@/hooks/useSocket";
-import CommandInfoCard from "./components/CommandInfoCard";
-import VehicleInfoCard from "./components/VehicleInfoCard";
+import BlacklistModal from "./components/BlacklistModal";
 import CheckInfoCard from "./components/CheckInfoCard";
+import CommandInfoCard from "./components/CommandInfoCard";
+import ContainerInfoModal from "./components/ContainerInfoModal";
+import { PrintAllTemplates } from "./components/printEirTemplate";
+import ReprintModal from "./components/ReprintModal";
+import VehicleInfoCard from "./components/VehicleInfoCard";
+import { printLocationSlip } from "./locationSlipUtils";
+import "./style.scss";
 
 type ContainerInOutInfo = {
   id: string;
@@ -173,7 +172,7 @@ export default function Page() {
   const [openModal, setOpenModal] = useState(true);
   const [lastProcessedContainer, setLastProcessedContainer] =
     useState<string>("");
-  const [showContainerList, setShowContainerList] = useState(true);
+  const [showContainerList] = useState(true);
 
   const updateInputFieldsFromContainer = (
     containerDetail: ContainerInfoDetail,
@@ -1106,7 +1105,7 @@ export default function Page() {
         >
           {t("selectGate")}
         </div>
-        
+
         <Modal
           title={
             <div
@@ -1160,7 +1159,7 @@ export default function Page() {
                   width: "40px",
                   height: "40px",
                   // background: "linear-gradient(135deg, #015c92, #00c4ff)",
-                  background: '#015c92',
+                  background: "#015c92",
                   borderRadius: "50%",
                   display: "flex",
                   alignItems: "center",
@@ -1200,7 +1199,7 @@ export default function Page() {
                     className="gate-item gate-item-in"
                     style={{
                       // background: "linear-gradient(135deg, #015c92, #00c4ff)",
-                      background:  '#015c92',
+                      background: "#015c92",
                       color: "#fff",
                       padding: "16px 20px",
                       borderRadius: "8px",
@@ -1256,7 +1255,7 @@ export default function Page() {
                   width: "40px",
                   height: "40px",
                   // background: "linear-gradient(135deg, #ff9800, #ffb74d)",
-                  background: '#ff9800',
+                  background: "#ff9800",
                   borderRadius: "50%",
                   display: "flex",
                   alignItems: "center",
@@ -1296,7 +1295,7 @@ export default function Page() {
                     className="gate-item gate-item-out"
                     style={{
                       // background: "linear-gradient(135deg, #ff9800, #ffb74d)",
-                      background: '#ff9800',
+                      background: "#ff9800",
                       color: "#fff",
                       padding: "16px 20px",
                       borderRadius: "8px",
