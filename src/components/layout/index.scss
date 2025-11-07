@@ -363,8 +363,12 @@ $blueQueen: rgba(69, 105, 144, 1);
   border-radius: 1.6vh;
   width: 100%;
   height: 82vh;
+  max-height: 82vh;
   box-shadow: -1vw 0 2.5vw rgba(0, 0, 0, 0.2);
   background-color: rgba(255, 255, 255, 1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .profile-header {
@@ -384,7 +388,32 @@ $blueQueen: rgba(69, 105, 144, 1);
   padding: 1.45vh 1vw;
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   position: relative;
+  min-height: 0;
+  max-height: calc(82vh - 8vh); // Subtract header height
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 2vh; // Add bottom padding to ensure content is visible
+
+  // Custom scrollbar
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 3px;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.5);
+    }
+  }
 }
 
 .profile-content input {
@@ -444,10 +473,12 @@ $blueQueen: rgba(69, 105, 144, 1);
   gap: 1vh;
   border-radius: 1.6vh;
   font-size: 1.8vmin;
-  height: 100%;
+  min-height: auto;
+  flex-shrink: 0;
   transition: all 0.3s ease;
   align-items: center;
   text-align: center;
+  padding-bottom: 1vh;
 }
 
 .profile-avatar {
@@ -563,6 +594,9 @@ $blueQueen: rgba(69, 105, 144, 1);
   display: flex;
   transition: all 0.3s ease;
   justify-content: center;
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: 1vh;
 }
 
 .reset-flip-card {
@@ -710,6 +744,124 @@ $blueQueen: rgba(69, 105, 144, 1);
   font-size: 1.7vmin;
   width: 100%;
   transition: background-color 0.3s ease;
+}
+
+// Dark mode styles for profile
+html.dark {
+  .boat-cont {
+    background-color: #1f1f1f !important;
+    box-shadow: -1vw 0 2.5vw rgba(0, 0, 0, 0.5) !important;
+    border-radius: 1.6vh 1.6vh 1.6vh 1.6vh !important; // Ensure bottom corners are rounded
+  }
+
+  .profile-content {
+    background-color: #1f1f1f !important;
+    color: #e4e6eb !important;
+    box-shadow: 0 0 10px 0 rgba(255, 255, 255, 0.5) !important;
+
+    // Custom scrollbar for dark mode
+    &::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05) !important;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(93, 201, 239, 0.3) !important;
+
+      &:hover {
+        background: rgba(93, 201, 239, 0.5) !important;
+      }
+    }
+
+    input {
+      background-color: #2a2a2a !important;
+      border-color: #404040 !important;
+      color: #ffffff !important;
+
+      &::placeholder {
+        color: #888888 !important;
+      }
+
+      &:focus {
+        border-color: #5dc9ef !important;
+        box-shadow: 0 0 0 2px rgba(93, 201, 239, 0.2) !important;
+      }
+    }
+  }
+
+  .profile-info {
+    color: #e4e6eb !important;
+
+    span[style*="color: black"] {
+      color: #e4e6eb !important;
+    }
+  }
+
+  .card-role {
+    color: #b0b3b8 !important;
+  }
+
+  .profile-fields p {
+    background-color: #2a2a2a !important;
+    border-left-color: #5dc9ef !important;
+    color: #e4e6eb !important;
+
+    &:hover {
+      background-color: #3a3b3c !important;
+    }
+
+    strong {
+      color: #e4e6eb !important;
+
+      svg {
+        color: #5dc9ef !important;
+      }
+    }
+
+    span {
+      color: #b0b3b8 !important;
+    }
+  }
+
+  .flip-btn {
+    background-color: #5dc9ef !important;
+    color: #ffffff !important;
+
+    &:hover {
+      background-color: #4ab8d8 !important;
+    }
+
+    &.back {
+      background-color: #555 !important;
+
+      &:hover {
+        background-color: #666 !important;
+      }
+    }
+  }
+
+  .reset-btn {
+    background-color: #5dc9ef !important;
+    color: #ffffff !important;
+
+    &:hover {
+      background-color: #4ab8d8 !important;
+    }
+  }
+
+  .cancel-btn {
+    background-color: #555 !important;
+    color: #ffffff !important;
+
+    &:hover {
+      background-color: #666 !important;
+    }
+  }
+
+  .reset-flip-front,
+  .reset-flip-back {
+    background: #2a2a2a !important;
+    color: #e4e6eb !important;
+  }
 }
 
 // Breadcrumb responsive styles

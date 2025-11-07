@@ -9,6 +9,7 @@ import { IoIosFiling, IoIosList } from "react-icons/io";
 import { FiAnchor } from "react-icons/fi";
 import {
   MdOutlineConfirmationNumber,
+  MdOutlineFindInPage,
   MdOutlineHomeRepairService,
   MdOutlinePreview,
   MdTrolley,
@@ -88,7 +89,7 @@ export default function SiderBerth() {
       title: t("log_follow_up"),
     },
     quan_li_cau_ben: {
-      icon: <GiCargoCrane />,
+      icon: <MdOutlineFindInPage />,
       title: t("quan_li_cau_ben"),
     },
   };

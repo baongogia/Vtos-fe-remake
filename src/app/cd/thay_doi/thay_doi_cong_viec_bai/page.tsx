@@ -532,8 +532,8 @@ const YardOperationChange: React.FC = () => {
             <Col span={3}>
               <Cbutton
                 origin={{
-                  bgcolor: "#FFF",
-                  color: "#5DC9EF",
+                  bgcolor: "",
+                  color: "#fff",
                   hoverBgColor: "#5DC9EF",
                   hoverColor: "#fff",
                   border: "1px solid gray",

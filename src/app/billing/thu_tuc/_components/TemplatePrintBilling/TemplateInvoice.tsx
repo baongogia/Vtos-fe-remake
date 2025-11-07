@@ -79,15 +79,16 @@ const TemplateInvoice = React.forwardRef<HTMLDivElement, TemplateInvoiceProps>(
       <div ref={ref} className="invoice-container">
         <div className="invoice-header">
           <div className="company-logo">
-            <img src="/assets/logo/logo CEH.png" alt="Company Logo" />
-
+            <img src="/assets/logo/logo-ceh-new.png" alt="Company Logo" />
           </div>
-          
+
           <div className="invoice-title">
             <h1>HÓA ĐƠN GIÁ TRỊ GIA TĂNG</h1>
             <h2>(VAT INVOICE)</h2>
             <p>Bản thể hiện của hóa đơn điện tử</p>
-            <p><em>(Electronic invoice display)</em></p>
+            <p>
+              <em>(Electronic invoice display)</em>
+            </p>
             <div className="date-authority">
               <div>Ngày(Date) {dateOfIssue}</div>
               <div>Mã cơ quan thuế (Code of Tax Authority): {taxAuthority}</div>
@@ -95,31 +96,47 @@ const TemplateInvoice = React.forwardRef<HTMLDivElement, TemplateInvoiceProps>(
           </div>
 
           <div className="invoice-number">
-            <div>Ký hiệu: <em>(Serial):</em> <strong>{serialNumber}</strong></div>
-            <div>Số: <em>(No.):</em> <strong>{invoiceNumber}</strong></div>
+            <div>
+              Ký hiệu: <em>(Serial):</em> <strong>{serialNumber}</strong>
+            </div>
+            <div>
+              Số: <em>(No.):</em> <strong>{invoiceNumber}</strong>
+            </div>
           </div>
         </div>
 
         {/* Seller Info */}
         <div className="seller-section">
           <div className="section-row">
-            <span className="label">ĐƠN VỊ BÁN HÀNG <em>(Seller):</em></span>
+            <span className="label">
+              ĐƠN VỊ BÁN HÀNG <em>(Seller):</em>
+            </span>
             <span className="value">{sellerName}</span>
-            <span className="label right">Số điện thoại <em>(Tel):</em></span>
+            <span className="label right">
+              Số điện thoại <em>(Tel):</em>
+            </span>
             <span className="value right">{sellerPhone}</span>
           </div>
           <div className="section-row">
-            <span className="label">MÃ SỐ THUẾ <em>(Tax code):</em></span>
+            <span className="label">
+              MÃ SỐ THUẾ <em>(Tax code):</em>
+            </span>
             <span className="value">{sellerTaxCode}</span>
-            <span className="label right">NGÂN HÀNG<em>(Bank name):</em></span>
+            <span className="label right">
+              NGÂN HÀNG<em>(Bank name):</em>
+            </span>
             <span className="value right">{sellerBank}</span>
           </div>
           <div className="section-row">
-            <span className="label">ĐỊA CHỈ <em>(Address):</em></span>
+            <span className="label">
+              ĐỊA CHỈ <em>(Address):</em>
+            </span>
             <span className="value">{sellerAddress}</span>
           </div>
           <div className="section-row">
-            <span className="label">TÀI KHOẢN <em>(Payment method):</em></span>
+            <span className="label">
+              TÀI KHOẢN <em>(Payment method):</em>
+            </span>
             <span className="value">{sellerPhone}</span>
           </div>
         </div>
@@ -127,15 +144,21 @@ const TemplateInvoice = React.forwardRef<HTMLDivElement, TemplateInvoiceProps>(
         {/* Buyer Info */}
         <div className="buyer-section">
           <div className="section-row">
-            <span className="label">TÊN ĐẠI LÝ/TÊN KHÁCH HÀNG <em>(Agent/Customer):</em></span>
+            <span className="label">
+              TÊN ĐẠI LÝ/TÊN KHÁCH HÀNG <em>(Agent/Customer):</em>
+            </span>
             <span className="value">{buyerAgentName}</span>
           </div>
           <div className="section-row">
-            <span className="label">MÃ SỐ THUẾ KHÁCH HÀNG <em>(Tax code):</em></span>
+            <span className="label">
+              MÃ SỐ THUẾ KHÁCH HÀNG <em>(Tax code):</em>
+            </span>
             <span className="value">{buyerTaxCode}</span>
           </div>
           <div className="section-row">
-            <span className="label">ĐỊA CHỈ <em>(Buyer Address):</em></span>
+            <span className="label">
+              ĐỊA CHỈ <em>(Buyer Address):</em>
+            </span>
             <span className="value">{buyerAddress}</span>
           </div>
         </div>
@@ -144,49 +167,69 @@ const TemplateInvoice = React.forwardRef<HTMLDivElement, TemplateInvoiceProps>(
         <div className="vessel-section">
           <div className="vessel-row">
             <div className="vessel-col">
-              <span className="label">TÊN TÀU <em>(Name of vessel):</em></span>
+              <span className="label">
+                TÊN TÀU <em>(Name of vessel):</em>
+              </span>
               <span className="value">{vesselName}</span>
             </div>
             <div className="vessel-col">
-              <span className="label">QUỐC TỊCH <em>(Flag):</em></span>
+              <span className="label">
+                QUỐC TỊCH <em>(Flag):</em>
+              </span>
               <span className="value">{flagCountry}</span>
             </div>
             <div className="vessel-col">
-              <span className="label">TRỌNG TẢI <em>(Gross tonnage):</em></span>
+              <span className="label">
+                TRỌNG TẢI <em>(Gross tonnage):</em>
+              </span>
               <span className="value">{grossTonnage}</span>
             </div>
           </div>
           <div className="vessel-row">
             <div className="vessel-col">
-              <span className="label">NGÀY ĐẾN <em>(Arrival):</em></span>
+              <span className="label">
+                NGÀY ĐẾN <em>(Arrival):</em>
+              </span>
               <span className="value">{arrivalDate}</span>
             </div>
             <div className="vessel-col">
-              <span className="label">NGÀY ĐI <em>(Departure):</em></span>
+              <span className="label">
+                NGÀY ĐI <em>(Departure):</em>
+              </span>
               <span className="value">15/08/2025 16:00</span>
             </div>
             <div className="vessel-col">
-              <span className="label">NƠI ĐẬU <em>(Berth):</em></span>
+              <span className="label">
+                NƠI ĐẬU <em>(Berth):</em>
+              </span>
               <span className="value">BERTH 01-02</span>
             </div>
           </div>
           <div className="vessel-row">
             <div className="vessel-col">
-              <span className="label">CĂN CỨ <em>(Based on):</em></span>
+              <span className="label">
+                CĂN CỨ <em>(Based on):</em>
+              </span>
               <span className="value">TOS25082061544</span>
             </div>
             <div className="vessel-col">
-              <span className="label">LOẠI HÀNG <em>(Kinds of goods):</em></span>
+              <span className="label">
+                LOẠI HÀNG <em>(Kinds of goods):</em>
+              </span>
               <span className="value">CONTAINER</span>
             </div>
             <div className="vessel-col">
-              <span className="label">TỶ GIÁ <em>(Exchange rate):</em></span>
+              <span className="label">
+                TỶ GIÁ <em>(Exchange rate):</em>
+              </span>
               <span className="value">1</span>
             </div>
           </div>
           <div className="vessel-row">
             <div className="vessel-col">
-              <span className="label">HÌNH THỨC THANH TOÁN <em>(Payment method):</em></span>
+              <span className="label">
+                HÌNH THỨC THANH TOÁN <em>(Payment method):</em>
+              </span>
               <span className="value">CK</span>
             </div>
             <div className="vessel-col">
@@ -194,7 +237,9 @@ const TemplateInvoice = React.forwardRef<HTMLDivElement, TemplateInvoiceProps>(
               <span className="value"></span>
             </div>
             <div className="vessel-col">
-              <span className="label">Loại tiền <em>(Currency):</em></span>
+              <span className="label">
+                Loại tiền <em>(Currency):</em>
+              </span>
               <span className="value">VND</span>
             </div>
           </div>
@@ -204,15 +249,52 @@ const TemplateInvoice = React.forwardRef<HTMLDivElement, TemplateInvoiceProps>(
         <table className="invoice-table">
           <thead>
             <tr>
-              <th>STT<br/><em>No.</em></th>
-              <th>Tên hàng hóa, dịch vụ<br/><em>Description</em></th>
-              <th>ĐVT<br/><em>Unit</em></th>
-              <th>Số lượng<br/><em>Quantity</em></th>
-              <th>Đơn giá<br/><em>Unit price</em></th>
-              <th>Tiền chưa thuế<br/><em>Exclude VAT</em></th>
-              <th>Thuế GTGT<br/><em>(VAT)</em><br/>%</th>
-              <th>Số tiền<br/><em>Amount</em></th>
-              <th>Thành tiền<br/><em>Total amount</em></th>
+              <th>
+                STT
+                <br />
+                <em>No.</em>
+              </th>
+              <th>
+                Tên hàng hóa, dịch vụ
+                <br />
+                <em>Description</em>
+              </th>
+              <th>
+                ĐVT
+                <br />
+                <em>Unit</em>
+              </th>
+              <th>
+                Số lượng
+                <br />
+                <em>Quantity</em>
+              </th>
+              <th>
+                Đơn giá
+                <br />
+                <em>Unit price</em>
+              </th>
+              <th>
+                Tiền chưa thuế
+                <br />
+                <em>Exclude VAT</em>
+              </th>
+              <th>
+                Thuế GTGT
+                <br />
+                <em>(VAT)</em>
+                <br />%
+              </th>
+              <th>
+                Số tiền
+                <br />
+                <em>Amount</em>
+              </th>
+              <th>
+                Thành tiền
+                <br />
+                <em>Total amount</em>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -266,13 +348,33 @@ const TemplateInvoice = React.forwardRef<HTMLDivElement, TemplateInvoiceProps>(
         {/* Summary Section */}
         <div className="summary-section">
           <div className="summary-row">
-            <span className="summary-label">Tổng cộng<br/><em>(In summary)</em></span>
-            <span className="summary-label">Thuế suất<br/><em>(VAT rate)</em></span>
-            <span className="summary-label">Tiền tiền chưa thuế GTGT<br/><em>(Amount excluding VAT)</em></span>
-            <span className="summary-label">Tiền tiền thuế GTGT<br/><em>(VAT amount)</em></span>
-            <span className="summary-label">Tổng tiền thanh toán<br/><em>(Amount including VAT)</em></span>
+            <span className="summary-label">
+              Tổng cộng
+              <br />
+              <em>(In summary)</em>
+            </span>
+            <span className="summary-label">
+              Thuế suất
+              <br />
+              <em>(VAT rate)</em>
+            </span>
+            <span className="summary-label">
+              Tiền tiền chưa thuế GTGT
+              <br />
+              <em>(Amount excluding VAT)</em>
+            </span>
+            <span className="summary-label">
+              Tiền tiền thuế GTGT
+              <br />
+              <em>(VAT amount)</em>
+            </span>
+            <span className="summary-label">
+              Tổng tiền thanh toán
+              <br />
+              <em>(Amount including VAT)</em>
+            </span>
           </div>
-          
+
           <div className="vat-rows">
             <div className="vat-row">
               <span className="vat-label">Không chịu thuế GTGT</span>
@@ -310,11 +412,19 @@ const TemplateInvoice = React.forwardRef<HTMLDivElement, TemplateInvoiceProps>(
               <span className="vat-amount"></span>
             </div>
             <div className="vat-row total-row">
-              <span className="vat-label"><strong>Tổng cộng tiền thanh toán (Total of payment):</strong></span>
+              <span className="vat-label">
+                <strong>Tổng cộng tiền thanh toán (Total of payment):</strong>
+              </span>
               <span className="vat-value"></span>
-              <span className="vat-amount"><strong>{amount.toLocaleString()}</strong></span>
-              <span className="vat-amount"><strong>{vatAmount.toLocaleString()}</strong></span>
-              <span className="vat-amount"><strong>{totalAmount.toLocaleString()}</strong></span>
+              <span className="vat-amount">
+                <strong>{amount.toLocaleString()}</strong>
+              </span>
+              <span className="vat-amount">
+                <strong>{vatAmount.toLocaleString()}</strong>
+              </span>
+              <span className="vat-amount">
+                <strong>{totalAmount.toLocaleString()}</strong>
+              </span>
             </div>
           </div>
 
@@ -332,17 +442,23 @@ const TemplateInvoice = React.forwardRef<HTMLDivElement, TemplateInvoiceProps>(
           <div className="signature-col">
             <div className="signature-title">ĐẠI LÝ, KHÁCH HÀNG</div>
             <div className="signature-note">Ký, ghi rõ họ tên</div>
-            <div className="signature-note-en"><em>(Signature & full name)</em></div>
+            <div className="signature-note-en">
+              <em>(Signature & full name)</em>
+            </div>
           </div>
           <div className="signature-col">
             <div className="signature-title">NGƯỜI LẬP HÓA ĐƠN</div>
             <div className="signature-note">Ký, ghi rõ họ tên</div>
-            <div className="signature-note-en"><em>(Signature & full name)</em></div>
+            <div className="signature-note-en">
+              <em>(Signature & full name)</em>
+            </div>
           </div>
           <div className="signature-col">
             <div className="signature-title">GIÁM ĐỐC</div>
             <div className="signature-note">Ký, đóng dấu, ghi rõ họ tên</div>
-            <div className="signature-note-en"><em>(Signature, stamp & full name)</em></div>
+            <div className="signature-note-en">
+              <em>(Signature, stamp & full name)</em>
+            </div>
           </div>
         </div>
       </div>

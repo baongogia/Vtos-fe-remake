@@ -1502,3 +1502,114 @@ html
     margin-top: 0 !important;
   }
 }
+
+// Dark mode styles for chooseCategory
+html.dark {
+  .category {
+    .category__name {
+      background: rgba(42, 42, 42, 0.3) !important;
+      border-color: rgba(93, 201, 239, 0.4) !important;
+
+      &:hover {
+        background: linear-gradient(
+          135deg,
+          rgba(42, 42, 42, 0.4) 0%,
+          rgba(31, 31, 31, 0.3) 50%,
+          rgba(93, 201, 239, 0.08) 100%
+        ) !important;
+        border-color: rgba(93, 201, 239, 0.8) !important;
+      }
+
+      .category__name-text {
+        color: #e4e6eb !important;
+      }
+
+      .category__name-quarter-circle {
+        border-color: rgba(93, 201, 239, 0.3) !important;
+
+        &::before {
+          background: linear-gradient(135deg, #5dc9ef, #4ab8d8) !important;
+        }
+      }
+    }
+
+    .category__name--active {
+      background: rgba(93, 201, 239, 0.15) !important;
+      border-color: #5dc9ef !important;
+
+      .category__name-text {
+        color: #e4e6eb !important;
+      }
+    }
+
+    .module-divider__title {
+      background: #2a2a2a !important;
+      border-color: rgba(93, 201, 239, 0.4) !important;
+      color: #e4e6eb !important;
+    }
+
+    .module-divider__line {
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(93, 201, 239, 0.3) 20%,
+        rgba(93, 201, 239, 0.6) 50%,
+        rgba(93, 201, 239, 0.3) 80%,
+        transparent 100%
+      ) !important;
+    }
+
+    .logout-button {
+      background: linear-gradient(
+        135deg,
+        rgb(255, 123, 67) 0%,
+        rgba(220, 53, 20, 0.9) 50%,
+        rgba(200, 35, 0, 0.85) 100%
+      ) !important;
+      color: #ffffff !important;
+
+      &:hover {
+        background: linear-gradient(
+          135deg,
+          rgb(255, 150, 90) 0%,
+          rgba(230, 70, 25, 0.95) 50%,
+          rgba(210, 45, 10, 0.9) 100%
+        ) !important;
+      }
+    }
+  }
+
+  .ant-modal.category-modal {
+    .ant-modal-content {
+      background-color: #1f1f1f !important;
+      border-color: #404040 !important;
+    }
+
+    .ant-modal-header {
+      background-color: #2a2a2a !important;
+      border-bottom-color: rgba(93, 201, 239, 0.2) !important;
+
+      .ant-modal-title {
+        color: #5dc9ef !important;
+      }
+    }
+
+    .ant-modal-body {
+      background-color: #1f1f1f !important;
+      color: #e4e6eb !important;
+    }
+
+    .ant-modal-close {
+      background: rgba(42, 42, 42, 0.3) !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
+
+      &:hover {
+        background: rgba(42, 42, 42, 0.5) !important;
+      }
+
+      .anticon {
+        color: #5dc9ef !important;
+      }
+    }
+  }
+}

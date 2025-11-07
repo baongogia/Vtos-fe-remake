@@ -175,26 +175,109 @@ const usePasteHandler = (
         return;
       }
 
+      // Helper function to check if a column is boolean type
+      const isBooleanColumn = (colDef: any): boolean => {
+        if (!colDef) return false;
+        // Check if it uses checkbox renderer
+        if (
+          colDef.cellRenderer === "agCheckboxCellRenderer" ||
+          colDef.cellRenderer?.name === "CheckboxCellEditor"
+        ) {
+          return true;
+        }
+        // Check if field name suggests boolean (enabled, disabled, checked, etc.)
+        const booleanFieldNames = [
+          "enabled",
+          "disabled",
+          "checked",
+          "active",
+          "isActive",
+          "isNew",
+          "isError",
+          "isSaved",
+        ];
+        if (
+          colDef.field &&
+          booleanFieldNames.includes(colDef.field.toLowerCase())
+        ) {
+          return true;
+        }
+        return false;
+      };
+
       pastedData.forEach((row, pastedRowIndex) => {
         const targetRowIndex = startRowIndex + pastedRowIndex;
 
-        if (targetRowIndex < updatedRowData.length) {
-          const rowId = getItemId(updatedRowData[targetRowIndex]);
+        // Support pasting to newly added rows - check both displayed rows and all row data
+        const displayedRowCount =
+          gridRef.current?.api.getDisplayedRowCount() || updatedRowData.length;
+        const maxRowIndex = Math.max(displayedRowCount, updatedRowData.length);
 
+        if (targetRowIndex < maxRowIndex) {
+          // Get the actual row data - try displayed row first, then fallback to rowData
+          let targetRow: any;
+          const displayedNode =
+            gridRef.current?.api.getDisplayedRowAtIndex(targetRowIndex);
+          if (displayedNode && displayedNode.data) {
+            targetRow = displayedNode.data;
+            // Find the index in updatedRowData
+            const rowId = getItemId(targetRow);
+            const dataIndex = updatedRowData.findIndex(
+              (r) => getItemId(r) === rowId
+            );
+            if (dataIndex !== -1) {
+              targetRow = updatedRowData[dataIndex];
+            }
+          } else if (targetRowIndex < updatedRowData.length) {
+            targetRow = updatedRowData[targetRowIndex];
+          } else {
+            // Row doesn't exist yet, skip
+            return;
+          }
+
+          const rowId = getItemId(targetRow);
           const changedData: Record<string, any> = {};
 
           row.forEach((cellValue, pastedColIndex) => {
             const targetColIndex = currentColIndex + pastedColIndex;
             if (targetColIndex < columnOrder.length) {
               const targetField = columnOrder[targetColIndex];
-              if (updatedRowData[targetRowIndex].hasOwnProperty(targetField)) {
-                const colDef = fieldToColDef.get(targetField);
+              const colDef = fieldToColDef.get(targetField);
+
+              // Skip if column definition doesn't exist
+              if (!colDef) {
+                return;
+              }
+
+              // Skip boolean columns - prevent pasting into them
+              if (isBooleanColumn(colDef)) {
+                return; // Skip this cell
+              }
+
+              // Check if field exists (including nested fields like "groups.name")
+              // For nested fields, we check if the column has a valueSetter
+              const hasField =
+                targetRow.hasOwnProperty(targetField) ||
+                colDef.valueSetter !== undefined ||
+                colDef.field?.includes(".");
+
+              if (hasField) {
                 const raw = cellValue;
                 const isNonEmpty =
                   raw !== undefined &&
                   raw !== null &&
                   String(raw).trim() !== "";
-                if (isNonEmpty) {
+
+                // Use valueSetter if available (for nested fields or special handling)
+                if (colDef.valueSetter) {
+                  const params = buildAgParams(targetRowIndex, colDef);
+                  params.newValue = raw;
+                  const setResult = colDef.valueSetter(params);
+                  if (setResult) {
+                    // Value was set successfully via valueSetter
+                    changedData[targetField] = raw;
+                  }
+                } else if (isNonEmpty) {
                   const { isSelect, allowed, stored } = resolveSelectValue(
                     raw,
                     colDef,
@@ -202,10 +285,35 @@ const usePasteHandler = (
                   );
                   if (isSelect) {
                     if (allowed) {
-                      updatedRowData[targetRowIndex][targetField] = stored;
+                      // For nested fields, set the value properly
+                      if (targetField.includes(".")) {
+                        const parts = targetField.split(".");
+                        let obj = targetRow;
+                        for (let i = 0; i < parts.length - 1; i++) {
+                          if (!obj[parts[i]]) {
+                            obj[parts[i]] = {};
+                          }
+                          obj = obj[parts[i]];
+                        }
+                        obj[parts[parts.length - 1]] = stored;
+                      } else {
+                        targetRow[targetField] = stored;
+                      }
                       changedData[targetField] = stored;
                     } else {
-                      updatedRowData[targetRowIndex][targetField] = "";
+                      if (targetField.includes(".")) {
+                        const parts = targetField.split(".");
+                        let obj = targetRow;
+                        for (let i = 0; i < parts.length - 1; i++) {
+                          if (!obj[parts[i]]) {
+                            obj[parts[i]] = {};
+                          }
+                          obj = obj[parts[i]];
+                        }
+                        obj[parts[parts.length - 1]] = "";
+                      } else {
+                        targetRow[targetField] = "";
+                      }
                       changedData[targetField] = "";
                     }
                   } else {
@@ -214,25 +322,51 @@ const usePasteHandler = (
                     if (targetField === "orderNo") {
                       const numValue = parseFloat(normalized);
                       if (!isNaN(numValue)) {
-                        updatedRowData[targetRowIndex][targetField] = numValue;
+                        targetRow[targetField] = numValue;
                         changedData[targetField] = numValue;
                       } else {
                         // If not a valid number, set to 0
-                        updatedRowData[targetRowIndex][targetField] = 0;
+                        targetRow[targetField] = 0;
                         changedData[targetField] = 0;
                       }
                     } else {
-                      updatedRowData[targetRowIndex][targetField] = normalized;
+                      // For nested fields, set the value properly
+                      if (targetField.includes(".")) {
+                        const parts = targetField.split(".");
+                        let obj = targetRow;
+                        for (let i = 0; i < parts.length - 1; i++) {
+                          if (!obj[parts[i]]) {
+                            obj[parts[i]] = {};
+                          }
+                          obj = obj[parts[i]];
+                        }
+                        obj[parts[parts.length - 1]] = normalized;
+                      } else {
+                        targetRow[targetField] = normalized;
+                      }
                       changedData[targetField] = normalized;
                     }
                   }
                 } else {
                   // Nếu người dùng paste rỗng, coi như xóa giá trị
                   if (targetField === "orderNo") {
-                    updatedRowData[targetRowIndex][targetField] = 0;
+                    targetRow[targetField] = 0;
                     changedData[targetField] = 0;
                   } else {
-                    updatedRowData[targetRowIndex][targetField] = "";
+                    // For nested fields, set empty value properly
+                    if (targetField.includes(".")) {
+                      const parts = targetField.split(".");
+                      let obj = targetRow;
+                      for (let i = 0; i < parts.length - 1; i++) {
+                        if (!obj[parts[i]]) {
+                          obj[parts[i]] = {};
+                        }
+                        obj = obj[parts[i]];
+                      }
+                      obj[parts[parts.length - 1]] = "";
+                    } else {
+                      targetRow[targetField] = "";
+                    }
                     changedData[targetField] = "";
                   }
                 }
@@ -250,6 +384,35 @@ const usePasteHandler = (
 
       if (changes.length > 0) {
         onValuesChanged(changes);
+
+        // Trigger cell value changed events immediately to register changes
+        // This fixes the issue where pasting doesn't register until focus out
+        setTimeout(() => {
+          if (gridRef.current?.api) {
+            changes.forEach(({ id, data }) => {
+              const rowIndex = updatedRowData.findIndex(
+                (row) => getItemId(row) === id
+              );
+              if (rowIndex !== -1) {
+                const node =
+                  gridRef.current.api.getDisplayedRowAtIndex(rowIndex);
+                if (node) {
+                  Object.keys(data).forEach((field) => {
+                    // Trigger cell value changed event
+                    const column = gridRef.current.api.getColumn(field);
+                    if (column) {
+                      gridRef.current.api.refreshCells({
+                        rowNodes: [node],
+                        columns: [field],
+                        force: true,
+                      });
+                    }
+                  });
+                }
+              }
+            });
+          }
+        }, 0);
       }
     });
   }, [getRowData, setRowData, gridRef, onValuesChanged, disablePaste]);

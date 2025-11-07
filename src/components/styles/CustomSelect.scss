@@ -117,27 +117,57 @@
 }
 
 html.dark .custom-select-container {
+  .ant-picker,
+  .custom-select {
+    background-color: #2a2a2a !important;
+    border-color: #404040 !important;
+    color: var(--text-primary) !important;
+
+    input {
+      background-color: transparent !important;
+      color: var(--text-primary) !important;
+
+      &::placeholder {
+        color: rgba(255, 255, 255, 0.45) !important;
+      }
+    }
+
+    &:hover {
+      border-color: #5dc9ef !important;
+    }
+
+    &:focus,
+    &.ant-picker-focused {
+      border-color: #5dc9ef !important;
+      box-shadow: 0 0 0 2px rgba(93, 201, 239, 0.2) !important;
+    }
+  }
+
   .floating-label {
-    color: var(--text-primary) !important;
-    background-color: var(--bg-card) !important;
+    color: rgba(255, 255, 255, 0.65) !important;
+    background-color: #2a2a2a !important;
   }
+
   &.focused .floating-label {
-    background-color: var(--bg-card) !important;
-    color: var(--text-primary) !important;
+    background-color: #2a2a2a !important;
+    color: #5dc9ef !important;
   }
+
   &.disabled {
     .floating-label {
-      color: var(--text-primary) !important;
+      color: rgba(255, 255, 255, 0.25) !important;
       background-color: inherit !important;
     }
     .ant-select-selector {
-      color: var(--text-primary) !important;
-      background-color: var(--bg-hover) !important;
+      color: rgba(255, 255, 255, 0.25) !important;
+      background-color: rgba(42, 42, 42, 0.5) !important;
     }
-    .custom-select {
-      background-color: var(--bg-hover) !important;
+    .custom-select,
+    .ant-picker {
+      background-color: rgba(42, 42, 42, 0.5) !important;
       cursor: not-allowed;
-      border-color: var(--bg-hover) !important;
+      border-color: #404040 !important;
+      color: rgba(255, 255, 255, 0.25) !important;
     }
   }
 }

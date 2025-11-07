@@ -30,6 +30,9 @@ import {
   showSuccess,
   showWarning,
 } from "@/hooks/useNotification";
+import { DatepickerCellEditor } from "@/utils/client/EditorDateTable";
+import { CheckboxCellEditor } from "@/utils/client/customCheckBox";
+import dayjs from "dayjs";
 
 function User() {
   const t = useTranslations("User");
@@ -369,7 +372,20 @@ function User() {
         valueFormatter: () => "*****",
         width: 230,
       },
-      { field: "dob", headerName: t("dob"), editable: true },
+      {
+        field: "dob",
+        headerName: t("dob"),
+        editable: true,
+        cellEditor: DatepickerCellEditor,
+        cellEditorParams: {
+          format: "DD/MM/YYYY",
+        },
+        valueFormatter: (params) => {
+          if (!params.value) return "";
+          const date = dayjs(params.value);
+          return date.isValid() ? date.format("DD/MM/YYYY") : "";
+        },
+      },
       {
         field: "email",
         headerName:
@@ -386,6 +402,18 @@ function User() {
         field: "enabled",
         headerName: t("status"),
         editable: true,
+        cellRenderer: "agCheckboxCellRenderer",
+        cellEditor: CheckboxCellEditor,
+        valueGetter: (params) => !!params.data.enabled,
+        valueSetter: (params) => {
+          params.data.enabled = params.newValue;
+          return true;
+        },
+        cellStyle: {
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        },
         headerClass: "header-with-asterisk",
       },
     ],

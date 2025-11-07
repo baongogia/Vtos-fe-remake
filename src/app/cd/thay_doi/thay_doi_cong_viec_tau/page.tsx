@@ -1273,7 +1273,6 @@ const GateOperationChange: React.FC = () => {
                       borderRadius: "4px",
                       width: "100%",
                       fontWeight: "bold",
-                      backgroundColor: "white",
                       textAlign: "center",
                       color: "#EFB008",
                       whiteSpace: "nowrap",

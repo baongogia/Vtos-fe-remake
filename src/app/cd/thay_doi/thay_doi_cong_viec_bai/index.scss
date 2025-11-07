@@ -61,3 +61,58 @@
     top: 9px;
   }
 }
+
+// Dark mode styles
+html.dark {
+  .btn-query {
+    background-color: #efb008 !important;
+    color: white !important;
+    border-color: #efb008 !important;
+
+    &:hover {
+      background-color: #d99f07 !important;
+      border-color: #d99f07 !important;
+      color: white !important;
+    }
+  }
+
+  .from-quey {
+    .ant-input,
+    .ant-input-affix-wrapper,
+    .ant-select-selector,
+    .ant-picker {
+      background-color: #2a2a2a !important;
+      border-color: #404040 !important;
+      color: #ffffff !important;
+
+      &::placeholder {
+        color: #888888 !important;
+      }
+
+      &:hover {
+        border-color: #5dc9ef !important;
+      }
+
+      &:focus,
+      &.ant-input-focused,
+      &.ant-select-focused .ant-select-selector {
+        border-color: #5dc9ef !important;
+        box-shadow: 0 0 0 2px rgba(93, 201, 239, 0.2) !important;
+      }
+    }
+
+    .ant-checkbox-wrapper {
+      color: #ffffff !important;
+
+      .ant-checkbox-inner {
+        background-color: #2a2a2a !important;
+        border-color: #5dc9ef !important;
+      }
+
+      .ant-checkbox-checked .ant-checkbox-inner {
+        background-color: #5dc9ef !important;
+        border-color: #5dc9ef !important;
+      }
+    }
+  }
+}

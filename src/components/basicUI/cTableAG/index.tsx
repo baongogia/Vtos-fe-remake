@@ -221,7 +221,49 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       // Note: Không cần setRowData vì rowData là prop từ parent
     },
     gridRef,
-    () => {}, // onValuesChanged sẽ được xử lý bởi onFillChanges prop
+    (changes) => {
+      // Trigger onCellValueChanged for each changed cell to register changes immediately
+      // This fixes the issue where pasting doesn't register until focus out
+      if (onCellValueChanged && gridRef.current?.api) {
+        const api = gridRef.current.api;
+        changes.forEach(({ id, data }) => {
+          const currentData = isFiltered ? filteredData : rowData;
+          // Find row by ID using getItemId helper
+          const rowIndex = currentData.findIndex(
+            (row: any) => getItemId(row) === id
+          );
+          if (rowIndex !== -1) {
+            const node = api.getDisplayedRowAtIndex(rowIndex);
+            if (node) {
+              Object.keys(data).forEach((field) => {
+                const column = api.getColumn(field);
+                if (column && node.data) {
+                  // Create a synthetic CellValueChangedEvent
+                  const syntheticEvent = {
+                    type: "cellValueChanged",
+                    api: api,
+                    columnApi: (gridRef.current as any)?.columnApi || undefined,
+                    context: undefined,
+                    data: node.data,
+                    node: node,
+                    colDef: column.getColDef(),
+                    column: column,
+                    oldValue: node.data[field],
+                    newValue: data[field],
+                    source: "paste",
+                  } as any;
+                  onCellValueChanged(syntheticEvent);
+                }
+              });
+            }
+          }
+        });
+      }
+      // Also call onFillChanges if provided
+      if (onFillChanges) {
+        onFillChanges(changes);
+      }
+    },
     onFillChanges, // Kết nối với onFillChanges prop
     disablePaste // Truyền prop disablePaste
   );
