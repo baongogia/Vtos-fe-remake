@@ -71,3 +71,249 @@
     margin-left: 4px;
   }
 }
+
+// Dark mode styles
+html.dark {
+  .custom-select-container {
+    .ant-picker {
+      background-color: #2a2a2a !important;
+      border-color: #404040 !important;
+      color: #ffffff !important;
+
+      input {
+        color: #ffffff !important;
+
+        &::placeholder {
+          color: rgba(255, 255, 255, 0.45) !important;
+        }
+      }
+
+      .ant-picker-suffix,
+      .ant-picker-clear {
+        color: rgba(255, 255, 255, 0.45) !important;
+
+        &:hover {
+          color: rgba(255, 255, 255, 0.85) !important;
+        }
+      }
+
+      .ant-picker-separator {
+        color: rgba(255, 255, 255, 0.65) !important;
+      }
+
+      &:hover {
+        border-color: #5dc9ef !important;
+      }
+
+      &:focus,
+      &.ant-picker-focused {
+        border-color: #5dc9ef !important;
+        box-shadow: 0 0 0 2px rgba(93, 201, 239, 0.2) !important;
+      }
+
+      &.ant-picker-disabled {
+        background-color: rgba(42, 42, 42, 0.5) !important;
+        border-color: #404040 !important;
+        color: rgba(255, 255, 255, 0.25) !important;
+        cursor: not-allowed;
+
+        input {
+          color: rgba(255, 255, 255, 0.25) !important;
+          cursor: not-allowed;
+        }
+      }
+    }
+
+    .dual-floating-label {
+      color: rgba(255, 255, 255, 0.65) !important;
+    }
+
+    &.focused .dual-floating-label {
+      background: #2a2a2a !important;
+      color: #5dc9ef !important;
+    }
+
+    &.disabled .dual-floating-label {
+      color: rgba(255, 255, 255, 0.25) !important;
+    }
+
+    .range-side-labels .side-label {
+      color: rgba(255, 255, 255, 0.88) !important;
+
+      &.disabled {
+        color: rgba(255, 255, 255, 0.45) !important;
+      }
+    }
+  }
+
+  .ant-picker-dropdown {
+    background-color: #2a2a2a !important;
+    box-shadow: 0 6px 16px 0 rgba(0, 0, 0, 0.48) !important;
+
+    .ant-picker-panel {
+      background-color: #2a2a2a !important;
+      border-color: #404040 !important;
+    }
+
+    .ant-picker-panel-container {
+      background-color: #2a2a2a !important;
+    }
+
+    .ant-picker-header {
+      border-bottom-color: #404040 !important;
+      color: #ffffff !important;
+
+      button {
+        color: rgba(255, 255, 255, 0.85) !important;
+
+        &:hover {
+          color: #5dc9ef !important;
+        }
+      }
+    }
+
+    .ant-picker-prev-icon::before,
+    .ant-picker-next-icon::before,
+    .ant-picker-super-prev-icon::before,
+    .ant-picker-super-next-icon::before {
+      border-color: rgba(255, 255, 255, 0.85) !important;
+    }
+
+    .ant-picker-content {
+      th {
+        color: rgba(255, 255, 255, 0.85) !important;
+      }
+
+      td {
+        color: #ffffff !important;
+      }
+    }
+
+    .ant-picker-cell {
+      color: #ffffff !important;
+
+      &:hover:not(.ant-picker-cell-disabled):not(.ant-picker-cell-in-range):not(.ant-picker-cell-range-start):not(.ant-picker-cell-range-end) .ant-picker-cell-inner {
+        background-color: #3a3b3c !important;
+      }
+
+      &.ant-picker-cell-in-range {
+        background-color: rgba(93, 201, 239, 0.15) !important;
+
+        &::before {
+          background-color: rgba(93, 201, 239, 0.15) !important;
+        }
+      }
+
+      &.ant-picker-cell-range-start:not(.ant-picker-cell-range-end) .ant-picker-cell-inner,
+      &.ant-picker-cell-range-end:not(.ant-picker-cell-range-start) .ant-picker-cell-inner {
+        background-color: #5dc9ef !important;
+        color: #ffffff !important;
+      }
+
+      &.ant-picker-cell-range-start.ant-picker-cell-range-end .ant-picker-cell-inner {
+        background-color: #5dc9ef !important;
+        color: #ffffff !important;
+      }
+
+      &.ant-picker-cell-selected .ant-picker-cell-inner {
+        background-color: #5dc9ef !important;
+        color: #ffffff !important;
+      }
+
+      &.ant-picker-cell-today .ant-picker-cell-inner {
+        border-color: #5dc9ef !important;
+      }
+
+      &.ant-picker-cell-disabled {
+        color: rgba(255, 255, 255, 0.25) !important;
+        cursor: not-allowed;
+
+        .ant-picker-cell-inner {
+          background: transparent !important;
+        }
+      }
+    }
+
+    // Time picker panel
+    .ant-picker-time-panel {
+      background-color: #2a2a2a !important;
+      border-color: #404040 !important;
+
+      .ant-picker-time-panel-column {
+        & > li {
+          color: #ffffff !important;
+
+          &.ant-picker-time-panel-cell-selected {
+            background-color: rgba(93, 201, 239, 0.2) !important;
+            color: #5dc9ef !important;
+          }
+
+          &:hover {
+            background-color: #3a3b3c !important;
+          }
+
+          &.ant-picker-time-panel-cell-disabled {
+            color: rgba(255, 255, 255, 0.25) !important;
+          }
+        }
+      }
+    }
+
+    // Month/Year/Decade panels
+    .ant-picker-month-panel,
+    .ant-picker-year-panel,
+    .ant-picker-decade-panel,
+    .ant-picker-quarter-panel {
+      .ant-picker-cell {
+        color: #ffffff !important;
+
+        &:hover:not(.ant-picker-cell-disabled) .ant-picker-cell-inner {
+          background-color: #3a3b3c !important;
+        }
+
+        &.ant-picker-cell-selected .ant-picker-cell-inner {
+          background-color: #5dc9ef !important;
+          color: #ffffff !important;
+        }
+
+        &.ant-picker-cell-disabled {
+          color: rgba(255, 255, 255, 0.25) !important;
+        }
+      }
+    }
+
+    // Range picker specific styles
+    .ant-picker-range {
+      .ant-picker-active-bar {
+        background-color: #5dc9ef !important;
+      }
+    }
+
+    // Footer buttons
+    .ant-picker-footer {
+      border-top-color: #404040 !important;
+
+      .ant-picker-now-btn,
+      .ant-picker-today-btn {
+        color: #5dc9ef !important;
+
+        &:hover {
+          color: #40a9ff !important;
+        }
+      }
+    }
+
+    // OK button
+    .ant-picker-ok {
+      .ant-btn-primary {
+        background-color: #5dc9ef !important;
+        border-color: #5dc9ef !important;
+
+        &:hover {
+          background-color: #40a9ff !important;
+          border-color: #40a9ff !important;
+        }
+      }
+    }
+  }
+}

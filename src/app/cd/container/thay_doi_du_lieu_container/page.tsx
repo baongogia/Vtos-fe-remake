@@ -65,6 +65,103 @@ const ContainerDataChange = () => {
       document.documentElement.style.overflowX = "auto";
     };
   }, []);
+
+  // Override Card inline styles for dark mode
+  useEffect(() => {
+    const checkAndOverride = () => {
+      const isDarkMode = document.documentElement.classList.contains("dark");
+
+      if (isDarkMode) {
+        const overrideCardStyles = () => {
+          const cards = document.querySelectorAll(
+            ".containerDataChange-container .ant-card"
+          );
+          cards.forEach((card) => {
+            const cardElement = card as HTMLElement;
+            // Override card background - always apply in dark mode
+            cardElement.style.background = "#1f1f1f";
+            cardElement.style.backgroundImage = "none";
+            cardElement.style.backgroundColor = "#1f1f1f";
+
+            // Override card head background
+            const cardHead = cardElement.querySelector(
+              ".ant-card-head"
+            ) as HTMLElement;
+            if (cardHead) {
+              cardHead.style.background = "#2a2a2a";
+              cardHead.style.backgroundImage = "none";
+              cardHead.style.backgroundColor = "#2a2a2a";
+            }
+
+            // Override card body background
+            const cardBody = cardElement.querySelector(
+              ".ant-card-body"
+            ) as HTMLElement;
+            if (cardBody) {
+              cardBody.style.background = "#1f1f1f";
+              cardBody.style.backgroundImage = "none";
+              cardBody.style.backgroundColor = "#1f1f1f";
+            }
+          });
+        };
+
+        // Run immediately
+        overrideCardStyles();
+
+        // Watch for DOM changes and style attribute changes
+        const observer = new MutationObserver((mutations) => {
+          let shouldOverride = false;
+          mutations.forEach((mutation) => {
+            if (
+              mutation.type === "attributes" &&
+              mutation.attributeName === "style"
+            ) {
+              shouldOverride = true;
+            }
+            if (mutation.type === "childList") {
+              shouldOverride = true;
+            }
+          });
+          if (shouldOverride) {
+            setTimeout(overrideCardStyles, 0);
+          }
+        });
+
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["style"],
+        });
+
+        // Also run periodically to catch any missed updates
+        const intervalId = setInterval(overrideCardStyles, 500);
+
+        return () => {
+          observer.disconnect();
+          clearInterval(intervalId);
+        };
+      }
+    };
+
+    // Initial check
+    const cleanup = checkAndOverride();
+
+    // Watch for dark mode class changes
+    const darkModeObserver = new MutationObserver(() => {
+      checkAndOverride();
+    });
+
+    darkModeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
+    return () => {
+      darkModeObserver.disconnect();
+      if (cleanup) cleanup();
+    };
+  }, []);
   const showConfirm = (
     value: ChangeListDataContainer,
     rowData?: ChangeListDataContainer
@@ -432,6 +529,7 @@ const ContainerDataChange = () => {
                       }}
                     >
                       <CcheckBox
+                        className="checkboxText"
                         checked={isChecked}
                         onChange={handleCheckboxChange}
                       >
@@ -481,7 +579,9 @@ const ContainerDataChange = () => {
                         transition: "all 0.3s ease",
                       }}
                     >
-                      <CcheckBox>{t("contrast")}</CcheckBox>
+                      <CcheckBox className="checkboxText">
+                        {t("contrast")}
+                      </CcheckBox>
                     </div>
                   </Form.Item>
                   <Form.Item
@@ -499,7 +599,9 @@ const ContainerDataChange = () => {
                         transition: "all 0.3s ease",
                       }}
                     >
-                      <CcheckBox>{t("stuff")}</CcheckBox>
+                      <CcheckBox className="checkboxText">
+                        {t("stuff")}
+                      </CcheckBox>
                     </div>
                   </Form.Item>
                   <Form.Item
@@ -517,7 +619,9 @@ const ContainerDataChange = () => {
                         transition: "all 0.3s ease",
                       }}
                     >
-                      <CcheckBox>{t("unStuff")}</CcheckBox>
+                      <CcheckBox className="checkboxText">
+                        {t("unStuff")}
+                      </CcheckBox>
                     </div>
                   </Form.Item>
                 </div>
@@ -545,7 +649,9 @@ const ContainerDataChange = () => {
                         transition: "all 0.3s ease",
                       }}
                     >
-                      <CcheckBox>{t("back")}</CcheckBox>
+                      <CcheckBox className="checkboxText">
+                        {t("back")}
+                      </CcheckBox>
                     </div>
                   </Form.Item>
                   <Form.Item
@@ -563,7 +669,9 @@ const ContainerDataChange = () => {
                         transition: "all 0.3s ease",
                       }}
                     >
-                      <CcheckBox>{t("cancel")}</CcheckBox>
+                      <CcheckBox className="checkboxText">
+                        {t("cancel")}
+                      </CcheckBox>
                     </div>
                   </Form.Item>
 
@@ -1155,7 +1263,7 @@ const ContainerDataChange = () => {
                             transition: "all 0.3s ease",
                           }}
                         >
-                          <CcheckBox>VGM</CcheckBox>
+                          <CcheckBox className="checkboxText">VGM</CcheckBox>
                         </div>
                       </Form.Item>
                     </Col>

@@ -51,3 +51,264 @@
     }
   }
 }
+
+// Dark mode styles
+html.dark {
+  .checkboxText {
+    color: black !important;
+  }
+
+  .containerDataChange-container {
+    background-color: var(--bg-dark) !important;
+    color: var(--text-primary) !important;
+
+    // Typography colors
+    .ant-typography {
+      color: var(--text-primary) !important;
+    }
+
+    // Card styles - Override inline styles with maximum specificity
+    .ant-card {
+      background: #1f1f1f !important;
+      background-image: none !important;
+      border-color: #404040 !important;
+      color: var(--text-primary) !important;
+
+      // Force override any inline background styles
+      &,
+      &[style] {
+        background: #1f1f1f !important;
+        background-image: none !important;
+        background-color: #1f1f1f !important;
+      }
+
+      .ant-card-head {
+        background: #2a2a2a !important;
+        background-image: none !important;
+        background-color: #2a2a2a !important;
+        border-bottom-color: #404040 !important;
+
+        // Force override headStyle inline styles
+        &,
+        &[style] {
+          background: #2a2a2a !important;
+          background-image: none !important;
+          background-color: #2a2a2a !important;
+        }
+
+        .ant-card-head-title {
+          color: var(--text-primary) !important;
+        }
+      }
+
+      .ant-card-body {
+        background: #1f1f1f !important;
+        background-image: none !important;
+        background-color: #1f1f1f !important;
+        color: var(--text-primary) !important;
+
+        // Force override bodyStyle inline styles
+        &,
+        &[style] {
+          background: #1f1f1f !important;
+          background-image: none !important;
+          background-color: #1f1f1f !important;
+        }
+      }
+    }
+
+    // Additional specific overrides for gradient backgrounds
+    .containerDataChange-container .ant-card,
+    .ant-card[style*="linear-gradient"],
+    .ant-card[style*="background"] {
+      background: #1f1f1f !important;
+      background-image: none !important;
+      background-color: #1f1f1f !important;
+    }
+
+    .containerDataChange-container .ant-card-head,
+    .ant-card-head[style*="linear-gradient"],
+    .ant-card-head[style*="background"] {
+      background: #2a2a2a !important;
+      background-image: none !important;
+      background-color: #2a2a2a !important;
+    }
+
+    .containerDataChange-container .ant-card-body,
+    .ant-card-body[style*="background"] {
+      background: #1f1f1f !important;
+      background-image: none !important;
+      background-color: #1f1f1f !important;
+    }
+
+    // Form elements - Target all input types
+    .ant-input,
+    .ant-input-affix-wrapper,
+    .ant-select-selector,
+    .ant-picker,
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="datetime-local"],
+    .input-field,
+    .custom-select {
+      background-color: #2a2a2a !important;
+      border-color: #404040 !important;
+      color: var(--text-primary) !important;
+
+      &::placeholder {
+        color: rgba(255, 255, 255, 0.45) !important;
+      }
+
+      input {
+        background-color: transparent !important;
+        color: var(--text-primary) !important;
+
+        &::placeholder {
+          color: rgba(255, 255, 255, 0.45) !important;
+        }
+      }
+    }
+
+    // CInputLabel component
+    .input-with-label {
+      .input-field {
+        background-color: #2a2a2a !important;
+        border-color: #404040 !important;
+        color: var(--text-primary) !important;
+      }
+    }
+
+    // CdatePicker component
+    .custom-select-container {
+      .ant-picker {
+        background-color: #2a2a2a !important;
+        border-color: #404040 !important;
+        color: var(--text-primary) !important;
+
+        input {
+          background-color: transparent !important;
+          color: var(--text-primary) !important;
+        }
+      }
+    }
+
+    .ant-select-selection-item {
+      color: var(--text-primary) !important;
+    }
+
+    // Textarea
+    textarea.ant-input {
+      background-color: #2a2a2a !important;
+      border-color: #404040 !important;
+      color: var(--text-primary) !important;
+    }
+
+    // Checkbox styles
+    .ant-checkbox-wrapper {
+      color: var(--text-primary) !important;
+
+      .ant-checkbox-inner {
+        background-color: #2a2a2a !important;
+        border-color: #404040 !important;
+      }
+
+      .ant-checkbox-checked .ant-checkbox-inner {
+        background-color: #5dc9ef !important;
+        border-color: #5dc9ef !important;
+      }
+    }
+
+    // Button styles
+    .ant-btn {
+      &[style*="background-color: white"],
+      &[style*="background: white"] {
+        background-color: #2a2a2a !important;
+        border-color: #404040 !important;
+        color: var(--text-primary) !important;
+
+        &:hover {
+          background-color: #3a3b3c !important;
+          border-color: #5dc9ef !important;
+        }
+      }
+
+      &[style*="color: #1890ff"] {
+        color: #5dc9ef !important;
+
+        &:hover {
+          color: #40a9ff !important;
+        }
+      }
+    }
+
+    // Pagination
+    .ant-pagination-item-link {
+      border-color: #404040 !important;
+      background-color: #2a2a2a !important;
+      color: var(--text-primary) !important;
+    }
+
+    // Change button
+    .changeBtn {
+      border-color: #404040 !important;
+      background-color: #2a2a2a !important;
+      color: var(--text-primary) !important;
+    }
+
+    // Text colors
+    span[style*="color: #1f2937"],
+    div[style*="color: #1f2937"],
+    div[style*="color: #4b5563"] {
+      color: var(--text-primary) !important;
+    }
+
+    // Background colors
+    div[style*="background-color: white"],
+    div[style*="background: white"],
+    div[style*="background-color: #ffffff"],
+    div[style*="background: #ffffff"],
+    div[style*="background-color: #f8fafc"],
+    div[style*="background: #f8fafc"],
+    div[style*="background-color: #f0f9ff"],
+    div[style*="background: #f0f9ff"] {
+      background-color: #1f1f1f !important;
+    }
+
+    // Gradient backgrounds
+    div[style*="linear-gradient(135deg, #ffffff"],
+    div[style*="linear-gradient(135deg, #f0f9ff"] {
+      background: linear-gradient(135deg, #1f1f1f 0%, #2a2a2a 100%) !important;
+    }
+
+    // Border colors
+    div[style*="border: 1px solid #e5e7eb"],
+    div[style*="border-color: #e5e7eb"],
+    div[style*="border: 1px solid #d9d9d9"],
+    div[style*="border-color: #d9d9d9"] {
+      border-color: #404040 !important;
+    }
+
+    // Modal styles
+    .ant-modal {
+      .ant-modal-content {
+        background-color: #1f1f1f !important;
+        border-color: #404040 !important;
+      }
+
+      .ant-modal-header {
+        background-color: #2a2a2a !important;
+        border-bottom-color: #404040 !important;
+
+        .ant-modal-title {
+          color: var(--text-primary) !important;
+        }
+      }
+
+      .ant-modal-body {
+        background-color: #1f1f1f !important;
+        color: var(--text-primary) !important;
+      }
+    }
+  }
+}

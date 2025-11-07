@@ -11,6 +11,10 @@ interface ShipBlockProps {
   size: { width: number; height: number };
   position: { left: number; top: number };
   rotate?: boolean;
+  altColor?: boolean;
+  reloading?: boolean;
+  onVesselClick?: (e: React.MouseEvent) => void;
+  onCodeClick?: (e: React.MouseEvent) => void;
 }
 
 const ShipBlock: React.FC<ShipBlockProps> = ({
@@ -22,10 +26,16 @@ const ShipBlock: React.FC<ShipBlockProps> = ({
   size,
   position,
   rotate,
+  altColor,
+  reloading,
+  onVesselClick,
+  onCodeClick,
 }) => {
   return (
     <div
-      className={`ship-block ${side.toLowerCase()}`}
+      className={`ship-block ${side.toLowerCase()} ${altColor ? "alt" : ""} ${
+        reloading ? "reloading" : ""
+      }`}
       style={{
         width: size.width,
         height: size.height,
@@ -34,6 +44,11 @@ const ShipBlock: React.FC<ShipBlockProps> = ({
         transform: rotate ? "rotate(180deg)" : "none",
       }}
     >
+      {/* Drag handles - chỉ ở vùng cạnh */}
+      <div className="ship-drag-handle ship-drag-handle-top" />
+      <div className="ship-drag-handle ship-drag-handle-bottom" />
+      <div className="ship-drag-handle ship-drag-handle-left" />
+      <div className="ship-drag-handle ship-drag-handle-right" />
       <div
         style={
           {
@@ -55,16 +70,20 @@ const ShipBlock: React.FC<ShipBlockProps> = ({
         <div
           style={{
             transform: rotate ? "rotate(180deg) " : "none",
+            cursor: onVesselClick ? "pointer" : "default",
           }}
           className="ship-vessel"
+          onClick={onVesselClick}
         >
           {vessel}
         </div>
         <div
           style={{
             transform: rotate ? "rotate(180deg) " : "none",
+            cursor: onCodeClick ? "pointer" : "default",
           }}
           className="ship-code"
+          onClick={onCodeClick}
         >
           {code}
         </div>

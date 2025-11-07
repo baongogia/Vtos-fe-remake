@@ -24,7 +24,7 @@ const TemporaryReceipt = React.forwardRef<
       <div className="order-header">
         <div className="company-logo">
           <img
-            src="/assets/logo/logo CEH.png"
+            src="/assets/logo/logo-ceh-new.png"
             alt="CEH Logo"
             className="logo-img"
           />

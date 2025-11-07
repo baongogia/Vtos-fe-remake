@@ -121,3 +121,46 @@
   gap: 12px;
   justify-content: end;
 }
+
+// Dark mode styles
+html.dark {
+  .input-container {
+    background-color: #2a2a2a !important;
+    border-color: #404040 !important;
+    color: #ffffff !important;
+
+    &::placeholder {
+      color: #888888 !important;
+    }
+
+    &:hover {
+      border-color: #5dc9ef !important;
+      box-shadow: 0 0 0 2px rgba(93, 201, 239, 0.1) !important;
+    }
+
+    &:focus {
+      border-color: #5dc9ef !important;
+      box-shadow: 0 0 0 2px rgba(93, 201, 239, 0.2) !important;
+    }
+  }
+
+  .ship-info-input {
+    background: linear-gradient(135deg, #2a2a2a 0%, #1f1f1f 100%) !important;
+    border-color: #404040 !important;
+    color: #ffffff !important;
+
+    &:hover {
+      border-color: #5dc9ef !important;
+      box-shadow: 0 0 0 2px rgba(93, 201, 239, 0.1) !important;
+      background: linear-gradient(135deg, #1f1f1f 0%, #2a2a2a 100%) !important;
+    }
+
+    .ship-primary {
+      color: #e4e6eb !important;
+    }
+
+    .detail-text {
+      color: #b0b3b8 !important;
+    }
+  }
+}
