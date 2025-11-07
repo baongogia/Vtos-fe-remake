@@ -90,7 +90,7 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
                 width: "40px",
                 height: "40px",
                 // background: "linear-gradient(135deg, #015c92, #00c4ff)",
-                background: '#015c92',
+                background: "#015c92",
                 borderRadius: "50%",
                 display: "flex",
                 alignItems: "center",
@@ -103,7 +103,14 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
             >
               IN
             </div>
-            <h3 style={{ margin: 0, color: "#015c92", fontSize: "1.4rem", fontWeight: "bold" }}>
+            <h3
+              style={{
+                margin: 0,
+                color: "#015c92",
+                fontSize: "1.4rem",
+                fontWeight: "bold",
+              }}
+            >
               Cổng Nhập (Gate IN)
             </h3>
           </div>
@@ -123,7 +130,7 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
                   className="gate-item gate-item-in"
                   style={{
                     // background: "linear-gradient(135deg, #015c92, #00c4ff)",
-                    background: '#015c92',
+                    background: "#015c92",
                     color: "#fff",
                     padding: "16px 20px",
                     borderRadius: "8px",
@@ -179,7 +186,7 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
                 width: "40px",
                 height: "40px",
                 //background: "linear-gradient(135deg, #ff9800, #ffb74d)",
-                background: '#ff9800',
+                background: "#ff9800",
                 borderRadius: "50%",
                 display: "flex",
                 alignItems: "center",
@@ -192,7 +199,14 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
             >
               OUT
             </div>
-            <h3 style={{ margin: 0, color: "#ff9800", fontSize: "1.4rem", fontWeight: "bold" }}>
+            <h3
+              style={{
+                margin: 0,
+                color: "#ff9800",
+                fontSize: "1.4rem",
+                fontWeight: "bold",
+              }}
+            >
               Cổng Xuất (Gate OUT)
             </h3>
           </div>
@@ -212,7 +226,6 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
                   className="gate-item gate-item-out"
                   style={{
                     background: "linear-gradient(135deg, #ff9800, #ffb74d)",
-                    background: '#ff9800',
                     color: "#fff",
                     padding: "16px 20px",
                     borderRadius: "8px",
@@ -252,5 +265,3 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
 };
 
 export default SelectGateModal;
-
-
