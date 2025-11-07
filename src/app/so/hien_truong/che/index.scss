@@ -423,7 +423,7 @@ $section-header-bg: linear-gradient(
       }
 
       .suffix {
-        font-size: 16px;
+        font-size: 20px;
         font-weight: 600;
         color: #1890ff;
         letter-spacing: 1px;
@@ -458,7 +458,7 @@ $section-header-bg: linear-gradient(
         width: 100%;
 
         .detail-value {
-          font-size: 12px;
+          font-size: clamp(14px, 1vw, 16px);
           font-weight: 500;
           color: #262626;
           position: relative;
@@ -638,7 +638,7 @@ $section-header-bg: linear-gradient(
       cursor: pointer;
 
       &:active {
-        transform: scale(0.95);
+        transform: scale(0.5);
         transition: transform 0.1s ease;
       }
     }

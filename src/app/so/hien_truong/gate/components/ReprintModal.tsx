@@ -268,7 +268,7 @@ const ReprintModal: React.FC = () => {
           <BsPrinter
             style={{ width: 14, height: 14, color: open ? "white" : "#f57c00" }}
           />
-          {t("reprint")}
+          {/* {t("reprint")} */}
         </Button>
       </Tooltip>
 

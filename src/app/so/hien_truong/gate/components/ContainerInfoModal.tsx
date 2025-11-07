@@ -104,7 +104,7 @@ const ContainerInfoModal: React.FC = () => {
           }}
         >
           <BsSearch style={{ width: 14, height: 14, color: open ? "white" : "#388e3c" }} />
-          {t("queryContainerInfo")}
+          {/* {t("queryContainerInfo")} */}
         </Button>
       </Tooltip>
 

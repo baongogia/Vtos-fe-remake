@@ -89,7 +89,8 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
               style={{
                 width: "40px",
                 height: "40px",
-                background: "linear-gradient(135deg, #015c92, #00c4ff)",
+                // background: "linear-gradient(135deg, #015c92, #00c4ff)",
+                background: '#015c92',
                 borderRadius: "50%",
                 display: "flex",
                 alignItems: "center",
@@ -121,7 +122,8 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
                   key={gate}
                   className="gate-item gate-item-in"
                   style={{
-                    background: "linear-gradient(135deg, #015c92, #00c4ff)",
+                    // background: "linear-gradient(135deg, #015c92, #00c4ff)",
+                    background: '#015c92',
                     color: "#fff",
                     padding: "16px 20px",
                     borderRadius: "8px",
@@ -147,7 +149,7 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
                       left: 0,
                       right: 0,
                       height: 3,
-                      background: "linear-gradient(90deg, #fff, #e3f2fd)",
+                      // background: "linear-gradient(90deg, #fff, #e3f2fd)",
                     }}
                   />
                   {gate}
@@ -176,7 +178,8 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
               style={{
                 width: "40px",
                 height: "40px",
-                background: "linear-gradient(135deg, #ff9800, #ffb74d)",
+                //background: "linear-gradient(135deg, #ff9800, #ffb74d)",
+                background: '#ff9800',
                 borderRadius: "50%",
                 display: "flex",
                 alignItems: "center",
@@ -209,6 +212,7 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
                   className="gate-item gate-item-out"
                   style={{
                     background: "linear-gradient(135deg, #ff9800, #ffb74d)",
+                    background: '#ff9800',
                     color: "#fff",
                     padding: "16px 20px",
                     borderRadius: "8px",
@@ -234,7 +238,7 @@ const SelectGateModal: React.FC<Props> = ({ gateList, onSelectGate }) => {
                       left: 0,
                       right: 0,
                       height: 3,
-                      background: "linear-gradient(90deg, #fff, #fff3e0)",
+                      // background: "linear-gradient(90deg, #fff, #fff3e0)",
                     }}
                   />
                   {gate}

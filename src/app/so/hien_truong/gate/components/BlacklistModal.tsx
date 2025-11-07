@@ -46,7 +46,7 @@ const BlacklistModal: React.FC = () => {
           }}
         >
           <BsShieldExclamation style={{ width: 14, height: 14, color: open ? "white" : "#d32f2f" }} />
-          {t("addBlacklist")}
+          {/* {t("addBlacklist")} */}
         </Button>
       </Tooltip>
 
