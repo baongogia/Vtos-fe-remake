@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Cselect from "@/components/basicUI/Cselect";
 import { hangNoiNgoaiAllOptions } from "@/model/enumDropdown";
@@ -33,7 +34,6 @@ const parseNumber = (value: any): number => {
   return 0;
 };
 
-
 function Filter({
   selectOption,
   shipData,
@@ -41,7 +41,8 @@ function Filter({
   fullData,
   onOpenSearch,
   cntrNoList: cntrNoListProp,
-}: FilterProps & { onOpenSearch?: () => void; cntrNoList?: string[] }) {  const t = useTranslations("ContainerListChange");
+}: FilterProps & { onOpenSearch?: () => void; cntrNoList?: string[] }) {
+  const t = useTranslations("ContainerListChange");
   const [form] = Form.useForm<FormValues>();
   const [soCongVanOptions, setSoCongVanOptions] = useState<
     { label: string; value: string }[]
@@ -52,23 +53,24 @@ function Filter({
   const [operatorOptions, setOperatorOptions] = useState<
     { label: string; value: string }[]
   >([]);
-const [localCntrNoCount, setLocalCntrNoCount] = useState<number>(
+  const [localCntrNoCount, setLocalCntrNoCount] = useState<number>(
     (cntrNoListProp && cntrNoListProp.length) || 0
   );
   const [createdAtCheck, setDateChecks] = useState({
-        createdAt: false,
-      });
+    createdAt: false,
+  });
 
   const toggleModal = () => {
     if (onOpenSearch) onOpenSearch();
   };
 
-  const fetchFilter = useCallback(async (
-    shipKey: string,
-  ) => {
+  const fetchFilter = useCallback(async (shipKey: string) => {
     const searchFilter: any = [];
     try {
-      const resSoCongVan = await SelectServices.selectSoCongVan(searchFilter, shipKey);
+      const resSoCongVan = await SelectServices.selectSoCongVan(
+        searchFilter,
+        shipKey
+      );
       const soCongVanData = resSoCongVan.data.map((item: any) => ({
         label: item,
         value: item,
@@ -82,12 +84,15 @@ const [localCntrNoCount, setLocalCntrNoCount] = useState<number>(
       }));
       setBargeOptions(bargeData);
 
-      const resOperator = await SelectServices.selectOprManifest(searchFilter, shipKey);
+      const resOperator = await SelectServices.selectOprManifest(
+        searchFilter,
+        shipKey
+      );
       const operatorData = resOperator?.data?.data.map((item: any) => ({
         label: item.label,
         value: item.value,
       }));
-      setOperatorOptions(operatorData)
+      setOperatorOptions(operatorData);
     } catch (error) {
       console.log("Error fetching filter data:", error);
     }
@@ -100,7 +105,8 @@ const [localCntrNoCount, setLocalCntrNoCount] = useState<number>(
   const onFinish = (values: FormValues) => {
     const payload = {
       ...values,
-      cntrNoFilter: (cntrNoListProp && cntrNoListProp.length) ? cntrNoListProp : undefined,
+      cntrNoFilter:
+        cntrNoListProp && cntrNoListProp.length ? cntrNoListProp : undefined,
     };
     onFilter?.(payload);
   };
@@ -108,8 +114,7 @@ const [localCntrNoCount, setLocalCntrNoCount] = useState<number>(
     form.resetFields();
   }, [form, shipData]);
 
-  
-    useEffect(() => {
+  useEffect(() => {
     const list = cntrNoListProp || [];
     setLocalCntrNoCount(list.length);
     // set field ẩn
@@ -124,23 +129,21 @@ const [localCntrNoCount, setLocalCntrNoCount] = useState<number>(
 
   const normalizedFullData = fullData
     ? {
-      ...fullData,
-      totalWeight: parseNumber((fullData as any).totalWeight),
-    }
+        ...fullData,
+        totalWeight: parseNumber((fullData as any).totalWeight),
+      }
     : fullData;
 
-   
-    
-      const handleDateChange = (key: keyof typeof createdAtCheck) => {
-        if (key === "createdAt") {
-          const allSelected = !createdAtCheck.createdAt;
-          setDateChecks({
-            createdAt: allSelected,
-          });
-        }
-      };
+  const handleDateChange = (key: keyof typeof createdAtCheck) => {
+    if (key === "createdAt") {
+      const allSelected = !createdAtCheck.createdAt;
+      setDateChecks({
+        createdAt: allSelected,
+      });
+    }
+  };
 
-        useEffect(() => {
+  useEffect(() => {
     if (!createdAtCheck.createdAt) {
       form.setFieldsValue({ terminalCD: undefined });
     }
@@ -197,8 +200,11 @@ const [localCntrNoCount, setLocalCntrNoCount] = useState<number>(
           </Col>
           <Col span={6}>
             <Form.Item name="oprCD" style={{ margin: 0 }}>
-              <Cselect label="Hãng khai thác" options={operatorOptions} allowClear />
-
+              <Cselect
+                label="Hãng khai thác"
+                options={operatorOptions}
+                allowClear
+              />
             </Form.Item>
           </Col>
           <Col span={6}>
@@ -235,19 +241,28 @@ const [localCntrNoCount, setLocalCntrNoCount] = useState<number>(
               <Cselect label="Hình thức vận chuyển" options={htvcOption} />
             </Form.Item>
           </Col>
-          <Col span={6} style={{display: "flex", gap: "12px"}}>
+          <Col span={6} style={{ display: "flex", gap: "12px" }}>
             <Form.Item name="terminalCD" style={{ margin: 0, width: "100%" }}>
-              <CInputLabel label="Cảng giao nhận" disabled={!createdAtCheck.createdAt}/>
+              <CInputLabel
+                label="Cảng giao nhận"
+                disabled={!createdAtCheck.createdAt}
+              />
             </Form.Item>
 
-           <CcheckBox
+            <CcheckBox
               checked={createdAtCheck.createdAt}
               onChange={() => handleDateChange("createdAt")}
             >
               {/* {t("unberthToBuoy")} */}
             </CcheckBox>
           </Col>
-          <div style={{ width: "100%", display: "flex", justifyContent: "space-between" }}>
+          <div
+            style={{
+              width: "100%",
+              display: "flex",
+              justifyContent: "space-between",
+            }}
+          >
             <Col>
               <ContReport
                 fullData={normalizedFullData}
@@ -307,7 +322,6 @@ const [localCntrNoCount, setLocalCntrNoCount] = useState<number>(
           </div>
         </Row>
       </Form>
-      
     </div>
   );
 }
