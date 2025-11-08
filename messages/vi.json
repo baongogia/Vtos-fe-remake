@@ -2533,6 +2533,7 @@
   },
   "HandleNotion": {
     "search": "Tìm kiếm ...",
+    "pleaseSelectShip": "Vui lòng chọn tàu!",
     "importFull": "Hàng nhập (Container hàng)",
     "importEmpty": "Hàng nhập (Container rỗng)",
     "exportFull": "Hàng xuất (Container hàng)",

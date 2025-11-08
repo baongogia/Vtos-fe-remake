@@ -14,8 +14,6 @@ function Page() {
   const t = useTranslations("ContainerShippingList");
   const [shipData, setShipData] = useState<any>(null);
   const handleSelectShip = (selectedShip: any) => {
-    console.log("ship", selectedShip);
-
     setShipData(selectedShip);
   };
   const items: TabsProps["items"] = [

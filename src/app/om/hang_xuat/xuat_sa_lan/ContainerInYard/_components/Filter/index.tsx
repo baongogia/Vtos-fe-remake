@@ -1,8 +1,15 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import Cbutton from "@/components/basicUI/Cbutton";
+import CInputLabel from "@/components/basicUI/CInputLabel";
 import Cselect from "@/components/basicUI/Cselect";
+import ContReport from "@/components/report/ContReport";
 import { hangNoiNgoaiAllOptions } from "@/model/enumDropdown";
+import { SelectServices } from "@/services/Select/select.service";
 import { Button, Col, Form, Row } from "antd";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
+import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import {
   htvcOption,
   localSizeOption,
@@ -10,16 +17,8 @@ import {
   statusOption,
   tlhqOption,
 } from "../../types/enum";
-import { FilterProps, FormValues } from "./type";
-import { useCallback, useEffect, useState } from "react";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import ContReport from "@/components/report/ContReport";
 import "./index.scss";
-import Cbutton from "@/components/basicUI/Cbutton";
-import { useTranslations } from "next-intl";
-import { SelectServices } from "@/services/Select/select.service";
-import CcheckBox from "@/components/basicUI/CcheckBox";
+import { FilterProps, FormValues } from "./type";
 
 const parseNumber = (value: any): number => {
   if (value === null || value === undefined || value === "") return 0;
@@ -41,6 +40,7 @@ function Filter({
   fullData,
   onOpenSearch,
   cntrNoList: cntrNoListProp,
+  listRef,
 }: FilterProps & { onOpenSearch?: () => void; cntrNoList?: string[] }) {
   const t = useTranslations("ContainerListChange");
   const [form] = Form.useForm<FormValues>();
@@ -56,9 +56,9 @@ function Filter({
   const [localCntrNoCount, setLocalCntrNoCount] = useState<number>(
     (cntrNoListProp && cntrNoListProp.length) || 0
   );
-  const [createdAtCheck, setDateChecks] = useState({
-    createdAt: false,
-  });
+  // const [createdAtCheck, setDateChecks] = useState({
+  //   createdAt: false,
+  // });
 
   const toggleModal = () => {
     if (onOpenSearch) onOpenSearch();
@@ -66,6 +66,7 @@ function Filter({
 
   const fetchFilter = useCallback(async (shipKey: string) => {
     const searchFilter: any = [];
+    if (!shipKey) return;
     try {
       const resSoCongVan = await SelectServices.selectSoCongVan(
         searchFilter,
@@ -108,6 +109,7 @@ function Filter({
       cntrNoFilter:
         cntrNoListProp && cntrNoListProp.length ? cntrNoListProp : undefined,
     };
+    listRef.current?.onQuery?.(shipData?.shipKey || "", payload);
     onFilter?.(payload);
   };
   useEffect(() => {
@@ -117,14 +119,7 @@ function Filter({
   useEffect(() => {
     const list = cntrNoListProp || [];
     setLocalCntrNoCount(list.length);
-    // set field ẩn
     form.setFieldsValue({ cntrNoFilter: list });
-    // submit form nếu có container (hoặc tuỳ bạn muốn submit luôn kể cả rỗng)
-    // chỉ submit khimounted và khi parent thực sự thay đổi list
-    if (form) {
-      form.submit();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cntrNoListProp]);
 
   const normalizedFullData = fullData
@@ -134,24 +129,31 @@ function Filter({
       }
     : fullData;
 
-  const handleDateChange = (key: keyof typeof createdAtCheck) => {
-    if (key === "createdAt") {
-      const allSelected = !createdAtCheck.createdAt;
-      setDateChecks({
-        createdAt: allSelected,
-      });
-    }
-  };
+  // const handleDateChange = (key: keyof typeof createdAtCheck) => {
+  //   if (key === "createdAt") {
+  //     const allSelected = !createdAtCheck.createdAt;
+  //     setDateChecks({
+  //       createdAt: allSelected,
+  //     });
+  //   }
+  // };
 
-  useEffect(() => {
-    if (!createdAtCheck.createdAt) {
-      form.setFieldsValue({ terminalCD: undefined });
-    }
-  }, [createdAtCheck.createdAt, form]);
+  // useEffect(() => {
+  //   if (!createdAtCheck.createdAt) {
+  //     form.setFieldsValue({ terminalCD: undefined });
+  //   }
+  // }, [createdAtCheck.createdAt, form]);
 
   return (
     <div className="filter-container">
-      <Form form={form} onFinish={onFinish} className="from-quey">
+      <Form
+        form={form}
+        onFinish={onFinish}
+        className="from-quey"
+        initialValues={{
+          terminalCD: shipData?.terminalCD,
+        }}
+      >
         <Row gutter={[12, 12]}>
           <Col span={6}>
             <Form.Item name="localSize" style={{ margin: 0 }}>
@@ -245,16 +247,15 @@ function Filter({
             <Form.Item name="terminalCD" style={{ margin: 0, width: "100%" }}>
               <CInputLabel
                 label="Cảng giao nhận"
-                disabled={!createdAtCheck.createdAt}
+                // disabled={!createdAtCheck.createdAt}
+                disabled={true}
               />
             </Form.Item>
 
-            <CcheckBox
+            {/* <CcheckBox
               checked={createdAtCheck.createdAt}
               onChange={() => handleDateChange("createdAt")}
-            >
-              {/* {t("unberthToBuoy")} */}
-            </CcheckBox>
+            ></CcheckBox> */}
           </Col>
           <div
             style={{

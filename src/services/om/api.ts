@@ -879,65 +879,24 @@ export const getPtiRF = (
 export const getContainerYard = (
   searchFilter: [],
   shipKey: string,
-  contSize?: string[],
-  cargoType?: string[],
-  blockList?: string[],
-  areaList?: string[],
-  cntrNoFilter?: string[],
-  cjModeCD?: string,
-  oprCD?: string,
-  bargeCD?: string,
-  isLocal?: string,
-  cTLHQ?: string,
-  cmStatus?: string,
-  soCongVan?: string,
-  isTruckBarge?: string,
-params?: Record<string, string | number | boolean>
+  params?: Record<string, string | number | boolean | string[]>
 ) => {
   const queryString = filterQueryString(searchFilter);
+  const searchParams = new URLSearchParams();
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        if (value.length > 0) {
+          searchParams.append(key, value.join(","));
+        }
+      } else {
+        searchParams.append(key, value.toString());
+      }
+    });
+  }
   let url = `/v1/om/container-in-yard${queryString}&shipKey=${shipKey}`;
-
-  if (contSize) {
-    url += `&contSize=${contSize}`;
-  }
-  if (cargoType) {
-    url += `&cargoType=${cargoType}`;
-  }
-  if (blockList) {
-    url += `&blockList=${blockList}`;
-  }
-  if (areaList) {
-    url += `&areaList=${areaList}`;
-  }
-  if (cntrNoFilter) {
-    url += `&cntrNoFilter=${cntrNoFilter}`;
-  }
-  if (cjModeCD) {
-    url += `&cjModeCD=${cjModeCD}`;
-  }
-  if (oprCD) {
-    url += `&oprCD=${oprCD}`;
-  }
-  if (bargeCD) {
-    url += `&bargeCD=${bargeCD}`;
-  }
-  if (isLocal) {
-    url += `&isLocal=${isLocal}`;
-  }
-  if (cTLHQ) {
-    url += `&cTLHQ=${cTLHQ}`;
-  }
-  if (cmStatus) {
-    url += `&cmStatus=${cmStatus}`;
-  }
-  if (soCongVan) {
-    url += `&soCongVan=${soCongVan}`;
-  }
-  if (isTruckBarge) {
-    url += `&isTruckBarge=${isTruckBarge}`;
-  }
-  if (params !== undefined) {
-    url += `&${params}`;
+  if (searchParams !== undefined) {
+    url += `&${searchParams}`;
   }
   return api.get(url);
 };
