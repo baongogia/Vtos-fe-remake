@@ -2538,6 +2538,7 @@
   },
   "HandleNotion": {
     "search": "Search...",
+    "pleaseSelectShip": "Please select a vessel!",
     "importFull": "Inbound Cargo (Full Container)",
     "importEmpty": "Inbound Cargo (Empty Container)",
     "exportFull": "Outbound Cargo (Full Container)",

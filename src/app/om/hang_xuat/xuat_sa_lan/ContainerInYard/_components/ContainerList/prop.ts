@@ -7,3 +7,7 @@ export interface ContainerListProps {
   form?: FormValues;
   setFullData: (data: SumCont) => void;
 }
+
+export interface ContainerInYardRef {
+  onQuery?: (shipKey?: string, form?: FormValues) => void;
+}

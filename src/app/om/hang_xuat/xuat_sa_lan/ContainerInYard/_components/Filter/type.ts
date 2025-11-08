@@ -8,8 +8,8 @@ export interface FormValues {
   localSize?: string[];
   cargoType?: string[];
   cntrNoFilter?: string[];
-  blockList?: string[],
-  areaList?: string[],
+  blockList?: string[];
+  areaList?: string[];
   cjModeCD?: string;
   oprCD?: string;
   bargeCD?: string;
@@ -30,4 +30,5 @@ export interface FilterProps {
   };
   onFilter?: (values: any) => void;
   fullData: SumCont;
+  listRef: any;
 }

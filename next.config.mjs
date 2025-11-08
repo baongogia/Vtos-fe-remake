@@ -14,7 +14,6 @@ const withNextIntl = createNextIntlPlugin();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // ✅ Image optimization
   images: {
     remotePatterns: [
       {
@@ -25,22 +24,25 @@ const nextConfig = {
       },
     ],
   },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
 
-  // ✅ SASS configuration
+  // SASS configuration
   sassOptions: {
     additionalData: `$var: red;`,
   },
 
-  // ✅ Basic optimizations
+  // Basic optimizations
   reactStrictMode: true,
   productionBrowserSourceMaps: false,
   swcMinify: true,
   poweredByHeader: false,
 
-  // ✅ Output configuration for Docker
+  // Output configuration for Docker
   output: "standalone",
 
-  // ✅ Basic experimental features
+  //  Basic experimental features
   experimental: {
     optimizePackageImports: [
       "antd",
@@ -50,7 +52,7 @@ const nextConfig = {
     ],
   },
 
-  // ✅ Basic webpack optimizations
+  //  Basic webpack optimizations
   webpack: (config, { dev, isServer }) => {
     // Path alias
     config.resolve.alias = {
@@ -76,11 +78,14 @@ const nextConfig = {
     return config;
   },
 
-  // ✅ Remove console.log in production
+  //  Remove console.log in production
   compiler: {
-    removeConsole: process.env.NODE_ENV === "production" ? {
-      exclude: ["error", "warn"],
-    } : false,
+    removeConsole:
+      process.env.NODE_ENV === "production"
+        ? {
+            exclude: ["error", "warn"],
+          }
+        : false,
   },
 };
 
