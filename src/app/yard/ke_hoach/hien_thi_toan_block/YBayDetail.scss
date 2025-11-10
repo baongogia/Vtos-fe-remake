@@ -167,23 +167,22 @@ html.dark {
     width: 100%;
     height: 100%;
     border-radius: 8px;
-    background: url("https://www.shutterstock.com/image-photo/striped-blue-wave-steel-metal-600nw-1751386379.jpg")
+    background: url("https://media.istockphoto.com/id/1333735001/photo/striped-wave-silver-steel-metal-sheet-industry-or-construction-site-wall-texture-pattern-for.jpg?s=612x612&w=0&k=20&c=3aqTR_kv0eBVzoJvoG4euAzONeayt84Sl8qgP2aw4QY=")
       no-repeat center center / cover;
-    background-color: rgba(255, 255, 255, 0.6);
-    filter: brightness(50%);
+    background-color: rgb(255, 255, 255);
     z-index: -1;
   }
   &-header {
-    background-color: rgba(0, 58, 145, 0.5);
+    background-color: rgba(2, 63, 154, 0.8);
     text-transform: uppercase;
     text-align: center;
     padding: 8px;
-    color: rgb(200, 10, 133);
+    color: white;
     font-weight: bold;
     border-radius: 8px 8px 0 0;
   }
   &-content {
-    color: white;
+    color: black;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
@@ -245,7 +244,7 @@ html.dark {
 }
 
 .grid-cell.delete-hover::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
