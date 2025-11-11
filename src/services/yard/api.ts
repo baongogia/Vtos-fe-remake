@@ -50,9 +50,7 @@ export const deleteColorSetting = (id: string) => {
 
 export const getSelectVessel = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(
-    `/v1/yard-planning/select-vessel${queryString}`
-  );
+  return api.get(`/v1/yard-planning/select-vessel${queryString}`);
 };
 
 // Dinh nghia thiet bi
@@ -90,7 +88,7 @@ export const deleteAreaYard = (id: string) => {
 
 // Nhom trong luong
 export const getWeightGrouping = () => {
-  return api.get(`/v1/yard-planning/vessel-voy`);
+  return api.get(`/v1/yard-planning/weight-group`);
 };
 // Ke hoach containe theo vung
 export const getContainerListByArea = (cArea: string) => {
@@ -103,7 +101,7 @@ export const getWeightGroup = (
   is20: boolean,
   shipCD?: string
 ) => {
-  let url = `/v1/yard-planning/weight?laneCD=${laneCD}&is20=${is20}`;
+  let url = `/v1/yard-planning/weight-group?laneCD=${laneCD}&is20=${is20}`;
   if (shipCD !== "*") {
     url += `&shipCD=${shipCD}`;
   }
@@ -164,9 +162,10 @@ export const getDeletePlan = (
 };
 
 export const getListVessel = (beforeDeparture: boolean) => {
-  return api.get(`/v1/yard-planning/list-vessel?beforeDeparture=${beforeDeparture}`);
+  return api.get(
+    `/v1/yard-planning/list-vessel?beforeDeparture=${beforeDeparture}`
+  );
 };
-
 
 export const deletePlan = (id: string) => {
   return api.delete(`/v1/yard-planning/delete-plan/${id}`);
@@ -575,6 +574,6 @@ export const createPlanning = (data: dtoPreplaning[]) => {
   return api.post(`/v1/yard-planning/hien-thi-toan-block/plan`, data);
 };
 
-export const deletePlanning =  (data: dtoPreplaning[]) => {
-  return api.delete(`/v1/yard-planning/hien-thi-toan-block/plan`, {data});
+export const deletePlanning = (data: dtoPreplaning[]) => {
+  return api.delete(`/v1/yard-planning/hien-thi-toan-block/plan`, { data });
 };

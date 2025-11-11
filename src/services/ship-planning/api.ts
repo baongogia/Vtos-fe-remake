@@ -26,6 +26,10 @@ export const updateShipRule = (id: string, data: dtoSetting) => {
   return api.put(`/v1/ship-planning/ship-rule/${id}`, data);
 };
 
+export const deleteShipRule = (id: string) => {
+  return api.delete(`/v1/ship-planning/ship-rule/${id}`);
+};
+
 export const getShipInfor = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
   return api.get(`/v1/om/vessel-name?${queryString}`);
