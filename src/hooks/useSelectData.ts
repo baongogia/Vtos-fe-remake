@@ -83,12 +83,7 @@ export const useSelectData = (options: UseSelectDataOptions = {}) => {
         }
         if (mergedOptions.fetchArea !== false) {
           const area = await SelectServices.selectArea();
-          setAreaOptions(
-            area.data.data.map((item: any) => ({
-              value: item.area,
-              label: item.area,
-            }))
-          );
+          setAreaOptions(area.data.data);
         }
       } catch (error) {
         console.log(error);

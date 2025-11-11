@@ -41,13 +41,10 @@ export const SelectServices = {
   },
   selectArea: (searchFilter: SearchFilter[] = []) => {
     const queryString = filterQueryString(searchFilter);
-    return api.get(`/v1/om/area${queryString}`);
+    return api.get(`/v1/dropdown/area${queryString}`);
   },
-  // OM / Xuất sà lan 
-  selectSoCongVan: (
-    searchFilter: SearchFilter[] = [],
-    shipKey: string
-  ) => {
+  // OM / Xuất sà lan
+  selectSoCongVan: (searchFilter: SearchFilter[] = [], shipKey: string) => {
     const queryString = filterQueryString(searchFilter);
     return api.get(
       `/v1/om/dropdown-so-cong-van${queryString}&shipKey=${shipKey}`
@@ -57,13 +54,8 @@ export const SelectServices = {
     const queryString = filterQueryString(searchFilter);
     return api.get(`/v1/om/dropdown-barge${queryString}`);
   },
-  selectOprManifest: (
-    searchFilter: SearchFilter[] = [],
-    shipKey: string
-  ) => {
+  selectOprManifest: (searchFilter: SearchFilter[] = [], shipKey: string) => {
     const queryString = filterQueryString(searchFilter);
-    return api.get(
-      `/v1/om/dropdown-opr${queryString}&shipKey=${shipKey}`
-    );
+    return api.get(`/v1/om/dropdown-opr${queryString}&shipKey=${shipKey}`);
   },
 };
