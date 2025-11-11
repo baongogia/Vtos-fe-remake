@@ -36,6 +36,7 @@ export type ActionButtonsProps = {
   // Updated type to accept both ReactNode and objects with return property
   buttonProps?: React.ReactNode | { return: React.ReactNode } | any;
   saveButtonContent?: React.ReactNode; // add this line
+  saveButtonDelete?: React.ReactNode;
   haveQuery?: boolean;
   onQuery?: () => void;
 };
@@ -58,6 +59,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
     onModalCancel,
     buttonProps, // Add buttonProps to destructuring
     saveButtonContent, // add this line
+    saveButtonDelete,
     haveQuery = false,
     onQuery,
   }) => {
@@ -250,7 +252,11 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
                 display: hideDelete ? "none" : "",
               }}
             >
-              <GoTrash size={19} /> {t("delete")}
+              {saveButtonDelete ?? (
+                <>
+                  <GoTrash size={19} /> {t("delete")}
+                </>
+              )}
             </Button>
           </Popconfirm>
 

@@ -25,19 +25,19 @@ import React, {
 } from "react";
 import "./index.scss";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
-import DraggableBayMap from "./components/DraggableBayMap";
+import DraggableBayMap from "./_components/DraggableBayMap";
 import { getBayMap } from "@/services/so/api";
-import YardEditModal from "./components/YardEditModal";
+import YardEditModal from "./_components/YardEditModal";
 // Toolbar and grid extracted to separate components
-import YardJobToolbar from "./components/YardJobToolbar";
-import YardJobGrid from "./components/YardJobGrid";
+import YardJobToolbar from "./_components/YardJobToolbar";
+import YardJobGrid from "./_components/YardJobGrid";
 import dayjs from "dayjs";
 import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { useSelector } from "react-redux";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { getItemId } from "@/utils/client/validationHelpers";
 import useSocket from "@/hooks/useSocket";
-import useYardJobSocket from "./hooks/useYardJobSocket";
+import useYardJobSocket from "./_hooks/useYardJobSocket";
 
 const YardJob: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
@@ -319,7 +319,6 @@ const YardJob: React.FC = () => {
     const selectedRows = gridRef.current?.api.getSelectedRows();
 
     if (!selectedRows || selectedRows.length === 0) {
-      // showWarning(mes("warning.noRowsSelect"));
       return;
     }
     const rowData = selectedRows[0];

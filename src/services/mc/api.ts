@@ -277,22 +277,6 @@ export const getUnloadingCargoDetail = (
   return api.get(url);
 };
 
-// cong viec cong
-export const getGateJob = (
-  searchFilter = [],
-  eirNo?: string,
-  cntrNo?: string,
-  cGateJob?: string
-) => {
-  const queryString = filterQueryString(searchFilter);
-  const params = new URLSearchParams(queryString);
-  if (eirNo) params.append("eirNo", eirNo);
-  if (cntrNo) params.append("cntrNo", cntrNo);
-  if (cGateJob) params.append("cGateJob", cGateJob);
-  const url = `/v1/mc/cong-viec-cong?${params.toString()}`;
-  return api.get(url);
-};
-
 // Quan ly thiet bi
 export const getTruck = () => {
   return api.get(`/v1/mc/truck`);

@@ -481,7 +481,10 @@ const Filter = forwardRef<FilterRef, FilterProps>(
                     </Form.Item>
                   </Col>
                   <Col span={12}>
-                    <Form.Item name="email">
+                    <Form.Item
+                      name="email"
+                      rules={[{ type: "email", message: t("emailInvalid") }]}
+                    >
                       <CInputLabel label={t("email")} />
                     </Form.Item>
                   </Col>

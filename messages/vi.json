@@ -7961,7 +7961,8 @@
     },
     "shipInFo": "Tàu/Chuyến",
     "soCongVan": "Số công văn",
-    "Deliveryofexportcontainersbybarge": "Giao container xuất sà lan"
+    "Deliveryofexportcontainersbybarge": "Giao container xuất sà lan",
+    "emailInvalid": "Vui lòng nhập email hợp lệ"
   },
   "SiderBilling": {
     "billing": "Thanh toán",

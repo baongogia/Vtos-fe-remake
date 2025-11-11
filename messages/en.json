@@ -8155,7 +8155,8 @@
     },
     "shipInFo": "Ship/Voy",
     "soCongVan": "Dispatch Number",
-    "Deliveryofexportcontainersbybarge": "Delivery of export containers by barge"
+    "Deliveryofexportcontainersbybarge": "Delivery of export containers by barge",
+    "emailInvalid": "Email Invalid"
   },
   "SiderBilling": {
     "billing": "Billing",
