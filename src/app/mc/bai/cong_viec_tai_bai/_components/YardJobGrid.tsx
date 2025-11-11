@@ -10,7 +10,6 @@ type Props = {
   columnDefs: ColDef[];
   gridRef: React.RefObject<AgGridReact>;
   onRowSelect: () => void;
-  onFilterTextBoxChanged: () => void;
   t?: (k: string) => string;
 };
 
@@ -19,8 +18,6 @@ const YardJobGrid: React.FC<Props> = ({
   columnDefs,
   gridRef,
   onRowSelect,
-  onFilterTextBoxChanged,
-  t,
 }) => {
   return (
     <>
@@ -31,12 +28,11 @@ const YardJobGrid: React.FC<Props> = ({
         maxRowsVisible={14}
         columnFlex={0}
         rowSelection="multiple"
+        disableDragCopy
         onSelectionChanged={onRowSelect}
         showSearch={true}
         inputSearchProps={{
           id: "filter-text-box",
-          placeholder: t ? t("search") : "",
-          onInput: onFilterTextBoxChanged,
         }}
         showActionButtons={false}
         getRowStyle={(params: { data?: Partial<dtoYardJob> }) => {

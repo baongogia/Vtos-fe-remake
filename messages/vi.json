@@ -3585,7 +3585,8 @@
     "equipment": "Thiết bị bãi",
     "containerPosition": "Vị trí container",
     "region": "Vùng",
-    "pleaseEnterLocation": "Vui lòng nhập đầy đủ vị trí cho container"
+    "pleaseEnterLocation": "Vui lòng nhập đầy đủ vị trí cho container",
+    "query": "Truy vấn"
   },
   "ShiftingInYard": {
     "fromDate": "Từ ngày",
@@ -8728,5 +8729,7 @@
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
     "outGateDate": "Ngày hoàn thành"
-  }
+  },
+  "delete": "Hủy công việc",
+  "bayMap": "Sơ đồ bãi"
 }

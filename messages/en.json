@@ -3590,6 +3590,7 @@
     "add": "Add new row",
     "truyvan": "Query",
     "search": "Search...",
+    "query": "Query",
     "rownumber": "Number of rows you want to add",
     "rowadd": "Add rows",
     "addrow": "rows added successfully!",
@@ -8763,5 +8764,7 @@
     "contList": "Cont List",
     "choose": "Choose",
     "cancel": "Cancel"
-  }
+  },
+  "delete": "Cancel Yard Job",
+  "bayMap": "Bay Map"
 }
