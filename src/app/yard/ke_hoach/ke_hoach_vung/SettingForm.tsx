@@ -24,7 +24,7 @@ interface ShipData {
   fe: string;
   sz: string;
   pod: string;
-  fpol: string;
+  fpod: string;
   typeCD: string;
   cargoType: string;
   dmgCond: string;
@@ -74,7 +74,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
         fe: values.fe,
         sz: values.sz,
         pod: values.pod,
-        fpol: values.fpol,
+        fpod: values.fpod,
         typeCD: values.typeCD,
         cargoType: values.cargoType,
         dmgCond: shipData.dmgCond,
@@ -229,7 +229,7 @@ const SettingForm: React.FC<ShipDataProps> = ({ shipData }) => {
                 </Form.Item>
               </Col>
               <Col span={24}>
-                <Form.Item name="fpol">
+                <Form.Item name="fpod">
                   <CportFpodSelect
                     style={{ width: "100%", height: "36px" }}
                     label={`${t("fpod")}`}

@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect } from "react";
-import { dtoYardJob } from "@/model/mc/bai/yardJob";
 import { showSuccess } from "@/hooks/useNotification";
 import type { Socket } from "socket.io-client";
+import { dtoYardJob } from "../types";
 import {
   normalizeToArray,
   filterTruthy,

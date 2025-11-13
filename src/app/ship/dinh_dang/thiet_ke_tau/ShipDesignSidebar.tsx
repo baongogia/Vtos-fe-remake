@@ -122,6 +122,7 @@ function ShipDesignSidebar({
   const t = useTranslations("ShipDesign");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const options: Option[] = [
     { label: t("deck"), value: DECK },
     { label: t("hold"), value: HOLD },
@@ -494,6 +495,88 @@ function ShipDesignSidebar({
       .section__bay .modal-cell_nap {
         width: 7px !important;
         height: 4px !important;
+      }
+
+      /* Căn chỉnh dãy số với các block container trong chế độ in tổng quát - chỉ cho phần hầm */
+      .section__bay .tier-ham-main {
+        display: flex !important;
+        gap: 0px !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+      }
+
+      .section__bay .tier-ham-main .ham_title {
+        font-size: 18px !important;
+        margin-right: 4px !important;
+      }
+
+      .section__bay .row-ham-main {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        gap: 0px !important;
+      }
+
+      .section__bay .row-ham {
+        display: flex !important;
+        gap: 0px !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        margin-right: 1px !important;
+      }
+
+      .section__bay .row-ham .row-item {
+        width: 34px !important;
+        height: 18px !important;
+        font-size: 12px !important;
+        padding: 1px !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+      }
+
+      .section__bay .tier-ham {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0px !important;
+        align-items: flex-start !important;
+        margin-left: 4px !important;
+      }
+
+      .section__bay .tier-ham .tier-item {
+        width: 34px !important;
+        height: 18px !important;
+        font-size: 12px !important;
+        padding: 1px !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+      }
+
+      .section__bay .tier-ham-main .modal-grid-horizontal {
+        display: flex !important;
+        gap: 0px !important;
+        align-items: flex-start !important;
+      }
+
+      .section__bay .tier-ham-main .modal-column {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0px !important;
+      }
+
+      .section__bay .tier-ham-main .modal-cell {
+        width: 34px !important;
+        height: 18px !important;
+        border: 1px solid black !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
       }
 
       /* Đảm bảo không có element nào tràn ra ngoài */

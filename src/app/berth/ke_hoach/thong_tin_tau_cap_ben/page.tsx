@@ -19,6 +19,7 @@ import DockPlan from "./DockPlan";
 import { getVesselPlan } from "@/services/berth/api";
 // import { showError } from "@/hooks/useNotification";
 import InputShip from "@/components/chooseShip";
+import { useSelectData } from "@/hooks/useSelectData";
 
 function ShipArrivalInformation() {
   const t = useTranslations("ShipArrivalInformation");
@@ -29,6 +30,7 @@ function ShipArrivalInformation() {
   const [shipCD, setShipCD] = useState("");
   const [selectedOperator, setSelectedOperator] = useState<string>("");
   const [form] = Form.useForm();
+  const { terminalOptions } = useSelectData({ fetchTeminal: true });
 
   // const fetchData = useCallback(async () => {
   //   try {
@@ -44,16 +46,19 @@ function ShipArrivalInformation() {
   //   }
   // }, [selectedShipCD, selectShipYear, selectedShipVoy]);
 
-  const fetchDataShipInfor = useCallback(async (shipKey: string) => {
-    try {
-      const res = await getVesselPlan(shipKey);
-      const data = res.data || {};
-      form.setFieldsValue(data);
-      setSelectedOperator(data.oprCD);
-    } catch (error) {
-      console.log(error);
-    }
-  }, [form]);
+  const fetchDataShipInfor = useCallback(
+    async (shipKey: string) => {
+      try {
+        const res = await getVesselPlan(shipKey);
+        const data = res.data || {};
+        form.setFieldsValue(data);
+        setSelectedOperator(data.oprCD);
+      } catch (error) {
+        console.log(error);
+      }
+    },
+    [form]
+  );
 
   useEffect(() => {
     // if (selectedShipVoy) {
@@ -66,7 +71,11 @@ function ShipArrivalInformation() {
   }, [shipKey, fetchDataShipInfor]);
 
   const handleSelectShip = (selectedShip: any) => {
-    form.setFieldsValue({ shipKey: (selectedShip as any).shipKey });
+    form.setFieldsValue({
+      shipKey: (selectedShip as any).shipKey,
+      terminalCD: selectedShip.terminalCD,
+      oprCD: selectedShip.oprCD,
+    });
     setShipKey(selectedShip.shipKey);
     setShipCD(selectedShip.shipCD);
   };
@@ -75,7 +84,13 @@ function ShipArrivalInformation() {
     {
       key: "1",
       label: t("shipPlan"),
-      children: <ShipPlan shipKey={shipKey} operator={selectedOperator} />,
+      children: (
+        <ShipPlan
+          shipKey={shipKey}
+          operator={selectedOperator}
+          formPage={form}
+        />
+      ),
     },
     {
       key: "2",
@@ -99,9 +114,6 @@ function ShipArrivalInformation() {
       children: <ShipInformation shipCD={shipCD} />,
     },
   ];
-
-
-
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -181,7 +193,13 @@ function ShipArrivalInformation() {
                   <CInputLabel label="User Voy" />
                 </Col>
                 <Col span={6}>
-                  <Cselect className="full" label={t("ReceivingPort")} />
+                  <Form.Item name="terminalCD" style={{ margin: 0 }}>
+                    <Cselect
+                      className="full"
+                      label={t("ReceivingPort")}
+                      options={terminalOptions}
+                    />
+                  </Form.Item>
                 </Col>
               </Row>
             </Form>

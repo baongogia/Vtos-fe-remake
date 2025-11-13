@@ -3585,7 +3585,8 @@
     "equipment": "Thiết bị bãi",
     "containerPosition": "Vị trí container",
     "region": "Vùng",
-    "pleaseEnterLocation": "Vui lòng nhập đầy đủ vị trí cho container"
+    "pleaseEnterLocation": "Vui lòng nhập đầy đủ vị trí cho container",
+    "query": "Truy vấn"
   },
   "ShiftingInYard": {
     "fromDate": "Từ ngày",
@@ -5608,6 +5609,11 @@
     "cargoType": "Loại hàng",
     "dmgCond": "Tình trạng hư hỏng",
     "hcCHK": "HCCHK",
+    "dry": "Khô",
+    "reefer": "Lạnh",
+    "openTop": "Hở nắp",
+    "tank": "Bồn chứa",
+    "flatRack": "Mặt phẳng",
     "pod": "Cảng dỡ",
     "fpod": "Cảng đích",
     "fullEmpty": "F/E",
@@ -7956,7 +7962,8 @@
     },
     "shipInFo": "Tàu/Chuyến",
     "soCongVan": "Số công văn",
-    "Deliveryofexportcontainersbybarge": "Giao container xuất sà lan"
+    "Deliveryofexportcontainersbybarge": "Giao container xuất sà lan",
+    "emailInvalid": "Vui lòng nhập email hợp lệ"
   },
   "SiderBilling": {
     "billing": "Thanh toán",
@@ -8722,5 +8729,7 @@
     "fromDate": "Từ ngày",
     "toDate": "Đến ngày",
     "outGateDate": "Ngày hoàn thành"
-  }
+  },
+  "delete": "Hủy công việc",
+  "bayMap": "Sơ đồ bãi"
 }

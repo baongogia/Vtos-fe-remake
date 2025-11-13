@@ -181,7 +181,7 @@ export const updateEmptyManagement = (id: string, data: dtoManageEmpty) => {
 // Ghi chú nội nộ
 export const getGhiChuNoiBo = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/change-data/ghi-chu-noi-bo?${queryString}`);
+  return api.get(`/v1/change-data/ghi-chu-noi-bo${queryString}`);
 };
 
 export const updateGhiChuNoiBo = (id: string, data: any) => {

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { dtoYardJob } from "@/model/mc/bai/yardJob";
+import { dtoYardJob } from "../types";
 
 export const normalizeToArray = (data: unknown): unknown[] =>
   Array.isArray(data) ? data : [data];

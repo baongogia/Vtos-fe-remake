@@ -71,9 +71,7 @@ export default function WeightGrouping() {
       value > prevWeights[category].to &&
       category !== "superHeavy"
     ) {
-      showError(
-        t("from_value_must_be_less_than_or_equal_to_to_value")
-      );
+      showError(t("from_value_must_be_less_than_or_equal_to_to_value"));
       setInvalidFields((prev) => ({
         ...prev,
         [category]: { ...prev[category], from: true },
@@ -90,9 +88,7 @@ export default function WeightGrouping() {
       value < prevWeights[category].from &&
       category !== "superLight"
     ) {
-      showError(
-        t("to_value_must_be_greater_than_or_equal_to_from_value")
-      );
+      showError(t("to_value_must_be_greater_than_or_equal_to_from_value"));
       setInvalidFields((prev) => ({
         ...prev,
         [category]: { ...prev[category], to: true },
@@ -174,6 +170,7 @@ export default function WeightGrouping() {
 
   const getOptions = async () => {
     const trip = await getWeightGrouping();
+    console.log("trip", trip);
     setTrip(
       trip.data.map((item: any) => {
         return { value: item.laneCD, label: item.laneCD };
@@ -186,6 +183,7 @@ export default function WeightGrouping() {
       })
     );
   };
+
   React.useEffect(() => {
     getOptions();
   }, []);
@@ -465,8 +463,7 @@ export default function WeightGrouping() {
     if (Object.keys(changedValues).length > 0) {
       Modal.confirm({
         title: "Xác nhận",
-        content:
-          t("confirm_save_change"),
+        content: t("confirm_save_change"),
         okText: t("save"),
         cancelText: t("cancel"),
         onOk: async () => {

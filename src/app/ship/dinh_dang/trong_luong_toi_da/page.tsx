@@ -316,7 +316,7 @@ function WeightMax() {
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
               gridRef={gridRef}
-              maxRowsVisible={8}
+              maxRowsVisible={15}
               columnFlex={1}
               showSearch={true}
               inputSearchProps={{

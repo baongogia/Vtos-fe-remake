@@ -1,0 +1,18 @@
+// small SCSS variables (local to this module)
+$gap-sm: 5px;
+
+@mixin display-center($gap: $gap-sm) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* allow runtime override via CSS custom property --display-center-gap */
+  gap: var(--display-center-gap, #{$gap});
+}
+
+.displayCenter {
+  @include display-center($gap-sm);
+}
+
+.display-center-global {
+  @include display-center($gap-sm);
+}

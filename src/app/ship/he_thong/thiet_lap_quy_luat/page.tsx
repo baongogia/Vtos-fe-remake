@@ -2,11 +2,17 @@
 "use client";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import LayoutContent from "@/components/layoutContent";
-import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
+import {
+  showError,
+  showInfo,
+  showSuccess,
+  showWarning,
+} from "@/hooks/useNotification";
 import { ChangedValue } from "@/model/dtoUpdate";
 import { dtoSetting } from "@/model/ship/setting";
 import {
   addShipRule,
+  deleteShipRule,
   getShipRule,
   updateShipRule,
 } from "@/services/ship-planning/api";
@@ -267,21 +273,44 @@ const Setting: React.FC = () => {
     }
   }, [fetchData, changedValues, editedRows, rowData, t, validateRowData]);
 
-  // Xóa các dòng được chọn
-  // const deleteRow = useCallback(() => {
-  //   const selectedNodes = gridRef.current?.api.getSelectedNodes();
+  const deleteRow = useCallback(async () => {
+    const selectedNodes = gridRef.current?.api.getSelectedNodes();
 
-  //   if (selectedNodes && selectedNodes.length > 0) {
-  //     const selectedData = selectedNodes.map((node) => node.data);
-  //     const remainingRows = rowData.filter(
-  //       (row) => !selectedData.includes(row)
-  //     );
-  //     setRowData(remainingRows);
-  //     message.success("Selected rows deleted successfully!");
-  //   } else {
-  //     message.warning("No rows selected to delete.");
-  //   }
-  // }, [rowData]);
+    if (selectedNodes && selectedNodes.length > 0) {
+      const selectedData = selectedNodes.map((node) => node.data);
+      const remainingRows = [...rowData];
+
+      try {
+        for (const data of selectedData) {
+          if (data.id) {
+            await deleteShipRule(data.id);
+            fetchData();
+          }
+          // Dù có id hay không, cũng xóa dòng khỏi rowData
+          const index = remainingRows.findIndex(
+            (row) => row.identityCD === data.identityCD
+          );
+          if (index !== -1) {
+            remainingRows.splice(index, 1);
+          }
+        }
+        setEditedRows((prevEditedRows) =>
+          prevEditedRows.filter(
+            (row) => !selectedData.some((data) => row.unitKey === data.unitKey)
+          )
+        );
+        setRowData(remainingRows);
+        showSuccess(mes("success.rowsDeleted"));
+      } catch (error: any) {
+        showError(
+          mes("error.deletingRows", { error: error.response?.data?.message })
+        );
+      }
+    } else {
+      showWarning(mes("warning.noRowsSelected"));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rowData, mes]);
 
   const onFilterTextBoxChanged = useCallback(() => {
     gridRef.current!.api.setGridOption(
@@ -368,7 +397,7 @@ const Setting: React.FC = () => {
               showActionButtons={true}
               actionButtonsProps={{
                 onSave: onSave,
-                // onDelete: deleteRow,
+                onDelete: deleteRow,
                 onModalOk: handleModalOk,
                 rowSelected,
                 showAddRowsModal: true,

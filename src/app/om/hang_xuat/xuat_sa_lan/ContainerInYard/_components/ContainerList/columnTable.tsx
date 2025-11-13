@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function getTableContainerInYardColumns(t: any) {
-
   return [
     {
       headerName: t("shipName"),
@@ -10,7 +9,7 @@ export function getTableContainerInYardColumns(t: any) {
     },
     {
       headerName: t("exVoy"),
-      field: "exVoy", 
+      field: "exVoy",
       filter: false,
       editable: false,
     },
