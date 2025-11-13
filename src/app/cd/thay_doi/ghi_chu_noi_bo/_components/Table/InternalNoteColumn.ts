@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ColDef } from "@ag-grid-community/core";
 
-const centeredCellStyle = {
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-};
+// const centeredCellStyle = {
+//   display: "flex",
+//   justifyContent: "center",
+//   alignItems: "center",
+// };
 
 export const getInternalNoteColumns = (t: any): ColDef[] => [
   {
@@ -19,11 +19,9 @@ export const getInternalNoteColumns = (t: any): ColDef[] => [
     editable: true,
   },
   {
-    field: "specialWarnCHK",
+    field: "note",
     headerName: t("specialWarnCHK"),
     editable: false,
-    cellStyle: centeredCellStyle,
-    headerClass: "internal-note--center-header",
     width: 150,
   },
   { field: "vessel.shipName", headerName: t("shipName"), editable: false },
