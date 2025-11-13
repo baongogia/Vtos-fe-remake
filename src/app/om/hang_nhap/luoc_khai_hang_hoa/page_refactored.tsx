@@ -103,10 +103,6 @@ const ProductManifest: React.FC = () => {
     deleteRow,
     handleQuicksearch,
     setRowData,
-    setCurrentPage,
-    setEditedRows,
-    setDuplicateCusIDs,
-    setChangedValues,
   } = useTableData({
     mes,
     gridRef,
@@ -403,17 +399,11 @@ const ProductManifest: React.FC = () => {
     </div>
   );
 
-  // Handle Ship Selection
-  const handleShipChange = useCallback((selectedShip: any) => {
-    if (selectedShip) {
-      setSelectedShipKey(selectedShip.key);
-      setSelectedShipData(selectedShip);
-    }
-  }, []);
-
   // Handle Form Submit (Filter)
   const handleFormFinish = useCallback(
     (values: FormValues) => {
+      console.log("values", values);
+
       if (values.shipKey) {
         fetchDataCus(
           1,
@@ -425,13 +415,13 @@ const ProductManifest: React.FC = () => {
         );
       }
     },
-    [fetchDataCus, defaultPageSize]
+    [defaultPageSize]
   );
 
   // Wrapper for handleLoadMore with correct signature
   const onLoadMore = useCallback(() => {
     handleLoadMore(currentPage + 1, defaultPageSize, form, selectedShipKey);
-  }, [handleLoadMore, currentPage, defaultPageSize, form, selectedShipKey]);
+  }, [currentPage, defaultPageSize]);
 
   // Wrapper for handleQuicksearch with correct signature
   const onQuicksearch = useCallback(
@@ -493,15 +483,8 @@ const ProductManifest: React.FC = () => {
   return (
     <div className="product-manifest">
       <LayoutContent
-        layoutType={2}
-        content1={
-          <Filter
-            form={form}
-            onFinish={handleFormFinish}
-            onSelectShip={handleShipChange}
-            t={t}
-          />
-        }
+        layoutType={3}
+        content1={<Filter form={form} onFinish={handleFormFinish} t={t} />}
         content2={
           <ProductManifestGrid
             rowData={rowData}

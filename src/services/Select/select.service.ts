@@ -58,4 +58,11 @@ export const SelectServices = {
     const queryString = filterQueryString(searchFilter);
     return api.get(`/v1/om/dropdown-opr${queryString}&shipKey=${shipKey}`);
   },
+  //Tình trạng hư hỏng
+  selectDmgStatus: (searchFilter: SearchFilter[] = []) => {
+    const queryString = filterQueryString(searchFilter);
+    return api.get(
+      `/v1/category/dmg-code${queryString}&quicksearchCols=gnrlType&quicksearch=DSG`
+    );
+  },
 };

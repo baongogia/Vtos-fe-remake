@@ -2537,6 +2537,7 @@
     "errorUpdate": "Data updated failed!"
   },
   "HandleNotion": {
+    "generateTemplate": "Generate Template",
     "search": "Search...",
     "pleaseSelectShip": "Please select a vessel!",
     "importFull": "Inbound Cargo (Full Container)",

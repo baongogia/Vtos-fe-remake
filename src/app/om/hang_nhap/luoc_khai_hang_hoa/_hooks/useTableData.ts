@@ -278,7 +278,7 @@ export const useTableData = ({
         setLoading(false);
       }
     },
-    [fetchDataCus, params]
+    [params]
   );
 
   /**
@@ -376,7 +376,7 @@ export const useTableData = ({
         false
       );
     },
-    [fetchDataCus, columnDefs]
+    [columnDefs]
   );
 
   return {

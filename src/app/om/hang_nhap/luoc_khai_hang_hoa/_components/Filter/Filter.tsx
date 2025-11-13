@@ -7,20 +7,22 @@ import { Button, Col, Form, Row } from "antd";
 import { FormInstance } from "antd/lib";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { FormValues } from "../../types";
+import { useCallback } from "react";
 
 interface Props {
   form: FormInstance<FormValues>;
   onFinish: (values: FormValues) => void;
-  onSelectShip: (selectedShip: any) => void;
   t: (key: string) => string;
 }
 
-export default function ProductManifestFilter({
-  form,
-  onFinish,
-  onSelectShip,
-  t,
-}: Props) {
+export default function ProductManifestFilter({ form, onFinish, t }: Props) {
+  // Handle Ship Selection
+  const handleShipChange = useCallback(
+    (selectedShip: any) => {
+      form.setFieldValue("shipKey", selectedShip ? selectedShip.shipKey : null);
+    },
+    [form]
+  );
   return (
     <div className="">
       <Form form={form} onFinish={onFinish}>
@@ -33,10 +35,12 @@ export default function ProductManifestFilter({
             lg={5}
             style={{ marginBottom: "8px" }}
           >
-            <InputShip
-              style={{ width: "100%", height: 36 }}
-              onSelectShip={onSelectShip}
-            />
+            <Form.Item style={{ height: 0 }} name="shipKey">
+              <InputShip
+                style={{ width: "100%", height: 36 }}
+                onSelectShip={handleShipChange}
+              />
+            </Form.Item>
           </Col>
           <Col
             className="gutter-row"

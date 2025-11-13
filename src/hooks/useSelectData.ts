@@ -12,6 +12,7 @@ type UseSelectDataOptions = {
   fetchOwner?: boolean;
   fetchBlock?: boolean;
   fetchArea?: boolean;
+  fetchDmgStatus?: boolean;
 };
 
 export const useSelectData = (options: UseSelectDataOptions = {}) => {
@@ -24,6 +25,7 @@ export const useSelectData = (options: UseSelectDataOptions = {}) => {
     fetchOwner: false,
     fetchBlock: false,
     fetchArea: false,
+    fetchDmgStatus: false,
   };
   const mergedOptions = { ...defaultOptions, ...options };
   const didFetchRef = useRef(false);
@@ -39,6 +41,8 @@ export const useSelectData = (options: UseSelectDataOptions = {}) => {
   const [commodityOptions, setCommodityOptions] = useState<SelectOption[]>([]);
   const [blockOptions, setBlockOptions] = useState<SelectOption[]>([]);
   const [areaOptions, setAreaOptions] = useState<SelectOption[]>([]);
+  //tình trạng hư hỏng
+  const [dmgOptions, setDmgOptions] = useState<SelectOption[]>([]);
   useEffect(() => {
     // guard to avoid double-fetch in Strict Mode / development
     if (didFetchRef.current) return;
@@ -85,6 +89,15 @@ export const useSelectData = (options: UseSelectDataOptions = {}) => {
           const area = await SelectServices.selectArea();
           setAreaOptions(area.data.data);
         }
+        if (mergedOptions.fetchDmgStatus !== false) {
+          const dmgStatus = await SelectServices.selectDmgStatus();
+          setDmgOptions(
+            dmgStatus.data.data.map((item: any) => ({
+              value: item.gnrlCode,
+              label: item.gnrlNm,
+            }))
+          );
+        }
       } catch (error) {
         console.log(error);
       }
@@ -102,5 +115,6 @@ export const useSelectData = (options: UseSelectDataOptions = {}) => {
     ownerOptions,
     blockOptions,
     areaOptions,
+    dmgOptions,
   };
 };

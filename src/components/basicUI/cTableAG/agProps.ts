@@ -9,9 +9,10 @@ import {
 import { AgGridReact } from "@ag-grid-community/react";
 import { InputSearchProps } from "../InputSearch";
 import { ActionButtonsProps } from "@/components/action-button";
+import { SelectOption } from "@/model/select";
 export interface ExtendedColDef extends ColDef {
   typeColumn?: "Select" | "Text" | "Number" | "Date"; // Add other types as needed
-  selectOptions?: Array<{ value: any; label: string }>; // Options for Select type
+  selectOptions?: SelectOption[]; // Options for Select type
 }
 export interface AgGridComponentProps {
   rowData: any[];
