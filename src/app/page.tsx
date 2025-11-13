@@ -4,7 +4,7 @@ import ChooseCategory from "@/components/chooseCategory";
 import { login, logout, updateUserPassword, getUser } from "@/services/sa/api";
 import { Button, Col, Form, Input, Modal, Row } from "antd";
 import { useForm } from "antd/es/form/Form";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { IoPersonSharp } from "react-icons/io5";
 import { RiLockPasswordFill } from "react-icons/ri";
 import {
@@ -48,6 +48,8 @@ const Login = () => {
   const [isChangePasswordModalOpen, setIsChangePasswordModalOpen] =
     useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const categorySectionRef = useRef<HTMLDivElement | null>(null);
+  const hasScrolledToCategoryRef = useRef(false);
 
   // Chặn cuộn khi component mount và bỏ chặn khi unmount
   useEffect(() => {
@@ -108,6 +110,24 @@ const Login = () => {
       console.log("Middleware Token Error:" + error);
     }
   }, [handleLogOut]);
+
+  useEffect(() => {
+    if (openCategory) {
+      if (typeof window !== "undefined" && window.innerWidth <= 768) {
+        if (!hasScrolledToCategoryRef.current) {
+          hasScrolledToCategoryRef.current = true;
+          setTimeout(() => {
+            categorySectionRef.current?.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+          }, 300);
+        }
+      }
+    } else {
+      hasScrolledToCategoryRef.current = false;
+    }
+  }, [openCategory]);
 
   // Handle login
   const handleLogin = async (value: LoginFormValues) => {
@@ -394,7 +414,9 @@ const Login = () => {
                     <div className="page-container__main-header-logo-image"></div>
                   </div>
                 </div>
-                <ChooseCategory openCategory={openCategory} />
+                <div ref={categorySectionRef}>
+                  <ChooseCategory openCategory={openCategory} />
+                </div>
               </div>
             </div>
           </div>

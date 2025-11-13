@@ -293,7 +293,14 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       <div className="category__module">
         <Row gutter={[20, 20]} style={{ width: "100%", margin: 0 }}>
           {/* Cột 1: Planning */}
-          <Col span={8} className="category__column">
+          <Col
+            xs={24}
+            sm={24}
+            md={24}
+            lg={8}
+            xl={8}
+            className="category__column"
+          >
             {groupedModules
               ?.filter((group) => group.title === "Planning")
               .map((group, groupIndex) => (
@@ -342,7 +349,14 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
               ))}
           </Col>
           {/* Cột 2: Management */}
-          <Col span={8} className="category__column">
+          <Col
+            xs={24}
+            sm={24}
+            md={24}
+            lg={8}
+            xl={8}
+            className="category__column"
+          >
             {groupedModules
               ?.filter((group) => group.title === "Management")
               .map((group, groupIndex) => (
@@ -391,7 +405,14 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
               ))}
           </Col>
           {/* Cột 3: Operation */}
-          <Col span={8} className="category__column">
+          <Col
+            xs={24}
+            sm={24}
+            md={24}
+            lg={8}
+            xl={8}
+            className="category__column"
+          >
             {groupedModules
               ?.filter((group) => group.title === "Operation")
               .map((group, groupIndex) => (

@@ -172,7 +172,7 @@
     position: relative;
     width: 95vw;
     max-width: 1600px;
-    height: 61vh;
+    height: 680px;
     margin: 5vh auto;
     display: flex;
     align-items: center;
@@ -378,7 +378,6 @@
   }
 
   &__main-header {
-    margin-bottom: clamp(20px, 2.5vw, 32px);
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -414,6 +413,11 @@
     color: #002b5c;
     margin: 0;
     letter-spacing: 0.5px;
+
+    @media (max-width: 768px) {
+      font-size: clamp(26px, 7vw, 34px);
+    }
+
     &-text {
       font-size: clamp(12px, 1.5vw, 16px);
       font-weight: 400;
