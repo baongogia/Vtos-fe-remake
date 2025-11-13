@@ -15,6 +15,16 @@
   background: transparent;
   padding: 0;
 
+  &__module {
+    @media (max-width: 768px) {
+      margin-top: clamp(8px, 3vw, 16px);
+    }
+
+    @media (max-width: 480px) {
+      margin-top: clamp(10px, 3.5vw, 18px);
+    }
+  }
+
   // Logout button container
   .logout-button-container {
     position: fixed;
@@ -151,24 +161,13 @@
 
   // Responsive padding adjustments
   @media (max-width: 768px) {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    padding: clamp(6px, 1vw, 8px);
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
   }
 
   @media (max-width: 480px) {
-    padding: clamp(4px, 0.8vw, 6px);
-  }
-
-  // Responsive padding adjustments
-  @media (max-width: 768px) {
-    padding: clamp(6px, 1vw, 8px);
-  }
-
-  @media (max-width: 480px) {
-    padding: clamp(4px, 0.8vw, 6px);
   }
 
   // Category columns
@@ -316,8 +315,9 @@
       @media (max-width: 768px) {
         margin: 0;
         margin-right: clamp(12px, 1.8vw, 18px);
+        margin-bottom: 8px;
         padding: clamp(3px, 0.5vw, 6px) clamp(8px, 1.2vw, 12px);
-        font-size: clamp(9px, 1.1vw, 13px);
+        font-size: 15.5px;
         border-radius: clamp(6px, 1vw, 10px);
         letter-spacing: clamp(0.4px, 0.5vw, 0.8px);
       }
@@ -325,8 +325,9 @@
       @media (max-width: 480px) {
         margin: 0;
         margin-right: clamp(10px, 1.5vw, 12px);
+        margin-bottom: 8px;
         padding: clamp(2px, 0.4vw, 5px) clamp(6px, 1vw, 10px);
-        font-size: clamp(8px, 1vw, 12px);
+        font-size: 15.5px;
         border-radius: clamp(8px, 1.2vw, 12px);
         letter-spacing: clamp(0.6px, 0.8vw, 1.2px);
       }
@@ -378,14 +379,14 @@
     }
 
     @media (max-width: 768px) {
-      height: 6vh;
+      height: 5vh;
       min-width: 0;
       max-width: 100%;
       aspect-ratio: 3 / 1.5;
     }
 
     @media (max-width: 480px) {
-      height: 6vh;
+      height: 5vh;
       min-width: 0;
       max-width: 100%;
       aspect-ratio: 2.5 / 1.2;
@@ -581,7 +582,7 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      z-index: 2;
+      z-index: 200;
       width: 100%;
       height: 100%;
       padding: clamp(8px, 1.5vw, 12px);
@@ -633,17 +634,17 @@
       }
 
       @media (max-width: 768px) {
-        font-size: clamp(9px, 1.1vw, 13px);
+        font-size: clamp(13px, 3.6vw, 16px);
         font-weight: 700;
-        letter-spacing: clamp(0.15px, 0.25vw, 0.35px);
-        line-height: 1.15;
+        letter-spacing: clamp(0.2px, 0.3vw, 0.4px);
+        line-height: 1.2;
       }
 
       @media (max-width: 480px) {
-        font-size: clamp(8.5px, 1vw, 12px);
+        font-size: clamp(13px, 4vw, 17px);
         font-weight: 700;
-        letter-spacing: clamp(0.1px, 0.2vw, 0.3px);
-        line-height: 1.1;
+        letter-spacing: clamp(0.2px, 0.35vw, 0.45px);
+        line-height: 1.2;
       }
     }
 
