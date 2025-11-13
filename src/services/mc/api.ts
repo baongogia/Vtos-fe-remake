@@ -209,7 +209,7 @@ export const getOrderNoComDetail = (orderNo: string) => {
 // cong viec cau tau
 export const getCVCT = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/mc/cong-viec-cau-tau?${queryString}`);
+  return api.get(`/v1/mc/cong-viec-cau-tau${queryString}`);
 };
 
 // dong rut hang

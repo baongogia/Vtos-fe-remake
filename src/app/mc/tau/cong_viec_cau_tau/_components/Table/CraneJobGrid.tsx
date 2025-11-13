@@ -3,21 +3,25 @@ import React from "react";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import { ColDef } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
-import { dtoYardJob } from "@/model/mc/bai/yardJob";
+import { dtoCraneJob } from "../../types";
 
 type Props = {
-  rowData: dtoYardJob[];
+  rowData: dtoCraneJob[];
   columnDefs: ColDef[];
   gridRef: React.RefObject<AgGridReact>;
-  onRowSelect: () => void;
+  onRowSelect?: () => void;
   t?: (k: string) => string;
+  loading?: boolean;
+  buttonProps?: React.ReactNode;
 };
 
-const YardJobGrid: React.FC<Props> = ({
+const CraneJobGrid: React.FC<Props> = ({
   rowData,
   columnDefs,
   gridRef,
   onRowSelect,
+  loading,
+  buttonProps,
 }) => {
   return (
     <>
@@ -25,20 +29,24 @@ const YardJobGrid: React.FC<Props> = ({
         rowData={rowData}
         columnDefs={columnDefs}
         gridRef={gridRef}
-        maxRowsVisible={14}
+        maxRowsVisible={15}
         columnFlex={0}
         rowSelection="multiple"
         disableDragCopy
         onSelectionChanged={onRowSelect}
         showSearch={true}
-        inputSearchProps={{
-          id: "filter-text-box",
+        inputSearchProps={{ id: "filter-text-box" }}
+        showActionButtons={true}
+        actionButtonsProps={{
+          hideAdd: true,
+          hideDelete: true,
+          hideSave: true,
+          hideDivider: true,
+          buttonProps: buttonProps,
         }}
-        showActionButtons={false}
-        getRowStyle={(params: { data?: Partial<dtoYardJob> }) => {
+        loading={loading}
+        getRowStyle={(params: { data?: Partial<dtoCraneJob> }) => {
           const data = params.data as any;
-
-          // If the row has validation errors, show a pale red background (error takes precedence)
           if (data?.isError) {
             return {
               backgroundImage: "url('/assets/image/erro.jpg')",
@@ -46,17 +54,6 @@ const YardJobGrid: React.FC<Props> = ({
               fontWeight: "bold",
             };
           }
-
-          // Keep the existing 'New' styling for new rows
-          if (data?.new === "New") {
-            return {
-              color: "green",
-              fontWeight: "bold",
-              fontSize: "15px",
-              backgroundImage: "url('/assets/image/new.jpg')",
-            };
-          }
-
           return {};
         }}
       />
@@ -64,4 +61,4 @@ const YardJobGrid: React.FC<Props> = ({
   );
 };
 
-export default YardJobGrid;
+export default CraneJobGrid;
