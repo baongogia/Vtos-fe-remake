@@ -417,14 +417,7 @@ const Login = () => {
             layout="vertical"
             className="modern-login-form"
           >
-            <Form.Item
-              name="newPassword"
-              label="Mật khẩu mới"
-              rules={[
-                { required: true, message: "Vui lòng nhập mật khẩu mới" },
-                { min: 6, message: "Mật khẩu phải có ít nhất 6 ký tự" },
-              ]}
-            >
+            <Form.Item name="newPassword" label="Mật khẩu mới">
               <Input.Password
                 prefix={<RiLockPasswordFill className="form-icon" />}
                 placeholder="Nhập mật khẩu mới"
