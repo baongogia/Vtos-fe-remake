@@ -6,6 +6,10 @@ export interface dtoRole {
 export interface dtoCredentials {
   value: string;
 }
+export interface dtoAttributes {
+  phone: string[];
+  birthday: string[];
+}
 
 export interface dtoUser {
   id: string;
@@ -29,6 +33,7 @@ export interface dtoProfile {
   email: string | null;
   emailVerified: boolean | null;
   enabled: boolean | null;
-  attributes: object;
+  attributes: dtoAttributes;
+  dob: string | null;
   groups: dtoRole[];
 }
