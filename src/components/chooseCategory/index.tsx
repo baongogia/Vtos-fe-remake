@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Col, Row, Spin, Button } from "antd";
+import { Col, Row, Spin } from "antd";
 import { BiSolidCategory } from "react-icons/bi";
 import { MdManageAccounts } from "react-icons/md";
 import {
@@ -11,18 +11,15 @@ import {
   FaChartLine,
   FaSatelliteDish,
   FaClipboard,
-  FaSignOutAlt,
   FaProjectDiagram,
 } from "react-icons/fa";
 import { GiFactory } from "react-icons/gi";
 import "./index.scss";
 import { useCallback, useEffect, useState, useMemo } from "react";
-import { clearAuthData, selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { useDispatch, useSelector } from "react-redux";
+import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
 import { clearErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { showError } from "@/hooks/useNotification";
-import { logout } from "@/services/sa/api";
 import { IoDocumentText } from "react-icons/io5";
 
 interface Module {
@@ -38,7 +35,7 @@ interface ModuleGroup {
 }
 
 interface ChooseCategoryProps {
-  openCategory: boolean;
+  openCategory?: boolean;
 }
 
 const deleteCookie = (cookieName: string) => {
@@ -54,7 +51,7 @@ const ModuleDivider = ({ title }: { title: string }) => (
   </div>
 );
 
-const ChooseCategory = ({ openCategory }: ChooseCategoryProps) => {
+const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
   const [loadingModule, setLoadingModule] = useState<string | null>(null);
   const [activeModule, setActiveModule] = useState<string | null>(null);
   const [animatedItems, setAnimatedItems] = useState<Set<number>>(new Set());
@@ -214,31 +211,31 @@ const ChooseCategory = ({ openCategory }: ChooseCategoryProps) => {
   const icon = (module: string) => {
     switch (module) {
       case "SHIP":
-        return <FaShip size={48} />;
+        return <FaShip size={32} />;
       case "CA":
-        return <BiSolidCategory size={48} />;
+        return <BiSolidCategory size={32} />;
       case "OM":
-        return <FaProjectDiagram size={48} />;
+        return <FaProjectDiagram size={32} />;
       case "MC":
-        return <FaTools size={48} />;
+        return <FaTools size={32} />;
       case "YARD":
-        return <GiFactory size={48} />;
+        return <GiFactory size={32} />;
       case "CD":
-        return <FaExchangeAlt size={48} />;
+        return <FaExchangeAlt size={32} />;
       case "BERTH":
-        return <FaAnchor size={48} />;
+        return <FaAnchor size={32} />;
       case "HIS":
-        return <FaScroll size={48} />;
+        return <FaScroll size={32} />;
       case "RP":
-        return <FaChartLine size={48} />;
+        return <FaChartLine size={32} />;
       case "EDI":
-        return <FaSatelliteDish size={48} />;
+        return <FaSatelliteDish size={32} />;
       case "SO":
-        return <FaClipboard size={48} />;
+        return <FaClipboard size={32} />;
       case "SA":
-        return <MdManageAccounts size={48} />;
+        return <MdManageAccounts size={32} />;
       case "BILLING":
-        return <IoDocumentText size={48} />;
+        return <IoDocumentText size={32} />;
       default:
         return "";
     }
@@ -247,169 +244,202 @@ const ChooseCategory = ({ openCategory }: ChooseCategoryProps) => {
   const getBackgroundIcon = (module: string) => {
     switch (module) {
       case "SHIP":
-        return <FaShip size={40} />;
+        return <FaShip size={28} />;
       case "CA":
-        return <BiSolidCategory size={40} />;
+        return <BiSolidCategory size={28} />;
       case "OM":
-        return <FaProjectDiagram size={40} />;
+        return <FaProjectDiagram size={28} />;
       case "MC":
-        return <FaTools size={40} />;
+        return <FaTools size={28} />;
       case "YARD":
-        return <GiFactory size={40} />;
+        return <GiFactory size={28} />;
       case "CD":
-        return <FaExchangeAlt size={40} />;
+        return <FaExchangeAlt size={28} />;
       case "BERTH":
-        return <FaAnchor size={40} />;
+        return <FaAnchor size={28} />;
       case "HIS":
-        return <FaScroll size={40} />;
+        return <FaScroll size={28} />;
       case "RP":
-        return <FaChartLine size={40} />;
+        return <FaChartLine size={28} />;
       case "EDI":
-        return <FaSatelliteDish size={40} />;
+        return <FaSatelliteDish size={28} />;
       case "SO":
-        return <FaClipboard size={40} />;
+        return <FaClipboard size={28} />;
       case "SA":
-        return <MdManageAccounts size={40} />;
+        return <MdManageAccounts size={28} />;
       case "BILLING":
-        return <IoDocumentText size={40} />;
+        return <IoDocumentText size={28} />;
       default:
-        return <BiSolidCategory size={40} />;
+        return <BiSolidCategory size={28} />;
     }
   };
 
-  const getColSpans = (count?: number) => {
-    if (!count || count >= 4) {
-      return {
-        xs: 6,
-        sm: 6,
-        md: 6,
-        lg: 6,
-        xl: 6,
-        xxl: 6,
-      } as const;
-    }
-    if (count === 1) {
-      return {
-        xs: 24,
-        sm: 24,
-        md: 24,
-        lg: 24,
-        xl: 24,
-        xxl: 24,
-      } as const;
-    }
-    if (count === 2) {
-      return {
-        xs: 24,
-        sm: 12,
-        md: 12,
-        lg: 12,
-        xl: 12,
-        xxl: 12,
-      } as const;
-    }
+  const getColSpans = () => {
+    // Layout dọc: mỗi module chiếm full width (24 columns)
     return {
       xs: 24,
-      sm: 12,
-      md: 8,
-      lg: 8,
-      xl: 8,
-      xxl: 8,
+      sm: 24,
+      md: 24,
+      lg: 24,
+      xl: 24,
+      xxl: 24,
     } as const;
   };
 
-  const colSpans = getColSpans(modulesToDisplay?.length);
-
-  // Hàm xử lý đăng xuất
-  const select = useSelector(selectAuthLogin);
-  const handleLogOut = async () => {
-    try {
-      await logout(select.accessToken, select.refreshToken);
-      dispatch(clearAuthData());
-      dispatch(clearShipData());
-      localStorage.removeItem("activeGroup");
-      localStorage.removeItem("hoveredItem");
-      // Xóa cookies
-      document.cookie = "token=; Max-Age=0; path=/;";
-      document.cookie = "refreshToken=; Max-Age=0; path=/;";
-      window.location.href = "/";
-    } catch (error: any) {
-      showError(error.response?.data?.message);
-    }
-  };
+  const colSpans = getColSpans();
 
   return (
-    <div
-      className={`page-container__form-category ${
-        openCategory ? "open" : "closed"
-      }`}
-    >
-      <div className="category">
-        {/* Nút đăng xuất */}
-        <div className="logout-button-container">
-          <Button
-            type="text"
-            icon={<FaSignOutAlt />}
-            onClick={handleLogOut}
-            className="logout-button"
-            title="Đăng xuất"
-          >
-            Đăng xuất
-          </Button>
-        </div>
-        <div
-          style={{
-            height: "100%",
-            marginTop: 27,
-          }}
-          className="category__module"
-        >
-          {groupedModules?.map((group, groupIndex) => (
-            <div key={groupIndex} className="module-group">
-              <ModuleDivider title={group.title} />
-              <Row justify={"start"} gutter={[12, 12]}>
-                {group.modules?.map((module: Module, index: number) => (
-                  <Col
-                    key={index}
-                    {...colSpans}
-                    onClick={() => handleClick(module?.moduleCode)}
-                  >
-                    <div
-                      className={`category__name ${getAnimationClass(index)} ${
-                        activeModule === module?.moduleCode
-                          ? "category__name--active"
-                          : ""
-                      }`}
-                    >
-                      {/* Quarter-circle in top-left corner with icon */}
-                      <div className="category__name-quarter-circle">
-                        <div className="category__name-icon">
-                          {icon(module?.moduleCode)}
-                        </div>
-                      </div>
-
-                      <div className="category__name-bg-icon">
-                        {getBackgroundIcon(module?.moduleCode)}
-                      </div>
-
-                      {loadingModule === module?.moduleCode ? (
-                        <div className="category__name-loading">
-                          <Spin size="large" />
-                        </div>
-                      ) : (
-                        <div className="category__name-content">
-                          <div className="category__name-text">
-                            {module?.moduleName}
+    <div className="category">
+      <div className="category__module">
+        <Row gutter={[20, 20]} style={{ width: "100%", margin: 0 }}>
+          {/* Cột 1: Planning */}
+          <Col span={8} className="category__column">
+            {groupedModules
+              ?.filter((group) => group.title === "Planning")
+              .map((group, groupIndex) => (
+                <div key={groupIndex} className="module-group">
+                  <ModuleDivider title={group.title} />
+                  <Row justify={"start"} gutter={[12, 12]}>
+                    {group.modules?.map((module: Module, index: number) => (
+                      <Col
+                        key={index}
+                        {...colSpans}
+                        onClick={() => handleClick(module?.moduleCode)}
+                      >
+                        <div
+                          className={`category__name ${getAnimationClass(
+                            index
+                          )} ${
+                            activeModule === module?.moduleCode
+                              ? "category__name--active"
+                              : ""
+                          }`}
+                        >
+                          <div className="category__name-quarter-circle">
+                            <div className="category__name-icon">
+                              {icon(module?.moduleCode)}
+                            </div>
                           </div>
+                          <div className="category__name-bg-icon">
+                            {getBackgroundIcon(module?.moduleCode)}
+                          </div>
+                          {loadingModule === module?.moduleCode ? (
+                            <div className="category__name-loading">
+                              <Spin size="large" />
+                            </div>
+                          ) : (
+                            <div className="category__name-content">
+                              <div className="category__name-text">
+                                {module?.moduleName}
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  </Col>
-                ))}
-              </Row>
-            </div>
-          ))}
-        </div>
+                      </Col>
+                    ))}
+                  </Row>
+                </div>
+              ))}
+          </Col>
+          {/* Cột 2: Management */}
+          <Col span={8} className="category__column">
+            {groupedModules
+              ?.filter((group) => group.title === "Management")
+              .map((group, groupIndex) => (
+                <div key={groupIndex} className="module-group">
+                  <ModuleDivider title={group.title} />
+                  <Row justify={"start"} gutter={[12, 12]}>
+                    {group.modules?.map((module: Module, index: number) => (
+                      <Col
+                        key={index}
+                        {...colSpans}
+                        onClick={() => handleClick(module?.moduleCode)}
+                      >
+                        <div
+                          className={`category__name ${getAnimationClass(
+                            index
+                          )} ${
+                            activeModule === module?.moduleCode
+                              ? "category__name--active"
+                              : ""
+                          }`}
+                        >
+                          <div className="category__name-quarter-circle">
+                            <div className="category__name-icon">
+                              {icon(module?.moduleCode)}
+                            </div>
+                          </div>
+                          <div className="category__name-bg-icon">
+                            {getBackgroundIcon(module?.moduleCode)}
+                          </div>
+                          {loadingModule === module?.moduleCode ? (
+                            <div className="category__name-loading">
+                              <Spin size="large" />
+                            </div>
+                          ) : (
+                            <div className="category__name-content">
+                              <div className="category__name-text">
+                                {module?.moduleName}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </Col>
+                    ))}
+                  </Row>
+                </div>
+              ))}
+          </Col>
+          {/* Cột 3: Operation */}
+          <Col span={8} className="category__column">
+            {groupedModules
+              ?.filter((group) => group.title === "Operation")
+              .map((group, groupIndex) => (
+                <div key={groupIndex} className="module-group">
+                  <ModuleDivider title={group.title} />
+                  <Row justify={"start"} gutter={[12, 12]}>
+                    {group.modules?.map((module: Module, index: number) => (
+                      <Col
+                        key={index}
+                        {...colSpans}
+                        onClick={() => handleClick(module?.moduleCode)}
+                      >
+                        <div
+                          className={`category__name ${getAnimationClass(
+                            index
+                          )} ${
+                            activeModule === module?.moduleCode
+                              ? "category__name--active"
+                              : ""
+                          }`}
+                        >
+                          <div className="category__name-quarter-circle">
+                            <div className="category__name-icon">
+                              {icon(module?.moduleCode)}
+                            </div>
+                          </div>
+                          <div className="category__name-bg-icon">
+                            {getBackgroundIcon(module?.moduleCode)}
+                          </div>
+                          {loadingModule === module?.moduleCode ? (
+                            <div className="category__name-loading">
+                              <Spin size="large" />
+                            </div>
+                          ) : (
+                            <div className="category__name-content">
+                              <div className="category__name-text">
+                                {module?.moduleName}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </Col>
+                    ))}
+                  </Row>
+                </div>
+              ))}
+          </Col>
+        </Row>
       </div>
     </div>
   );
