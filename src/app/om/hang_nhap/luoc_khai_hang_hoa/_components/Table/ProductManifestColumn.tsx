@@ -81,7 +81,7 @@ export const getProductManifestColumns = ({
     {
       field: "blNo",
       headerClass: "header-with-asterisk",
-      headerName: t("blNo"),
+      headerName: t("blNumber"),
       cellStyle: (params: any) => {
         const itemId = params.data ? getItemId(params.data) : "";
         return itemErrorCellStyle(itemId, "blNo", params);
@@ -91,7 +91,7 @@ export const getProductManifestColumns = ({
     {
       field: "cntrNo",
       headerClass: "header-with-asterisk",
-      headerName: t("cntrNo"),
+      headerName: t("containerNumber"),
       cellEditorParams: {
         maxLength: 11,
       },
@@ -114,7 +114,7 @@ export const getProductManifestColumns = ({
         const found = oprOptions.find((item) => item.value === params.value);
         return found ? found.label : params.value;
       },
-      headerName: t("oprCD"),
+      headerName: t("operator"),
       editable: true,
     },
     {
@@ -134,7 +134,7 @@ export const getProductManifestColumns = ({
         );
         return found ? found.label : params.value;
       },
-      headerName: t("localSztp"),
+      headerName: t("size"),
       editable: true,
       cellStyle: (params: any) => {
         const itemId = params.data ? getItemId(params.data) : "";
@@ -143,7 +143,7 @@ export const getProductManifestColumns = ({
     },
     {
       field: "isoSztp",
-      headerName: t("iso"),
+      headerName: t("isoSize"),
       editable: false,
       valueGetter: (params: any) => {
         const localSztp = params.data.localSztp;
@@ -171,7 +171,7 @@ export const getProductManifestColumns = ({
         const found = feOptions.find((item) => item.value === params.value);
         return found ? found.label : params.value;
       },
-      headerName: t("status"),
+      headerName: t("feType"),
       editable: true,
     },
     {

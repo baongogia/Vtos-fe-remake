@@ -2532,6 +2532,7 @@
     "errorUpdate": "Cập nhật thất bại!"
   },
   "HandleNotion": {
+    "generateTemplate": "Tải mẫu Excel",
     "search": "Tìm kiếm ...",
     "pleaseSelectShip": "Vui lòng chọn tàu!",
     "importFull": "Hàng nhập (Container hàng)",

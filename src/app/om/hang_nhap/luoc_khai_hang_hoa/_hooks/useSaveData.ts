@@ -367,7 +367,7 @@ export const useSaveData = ({
     processAddRows,
     processUpdateRows,
     clearTrackingState,
-    fetchDataCus,
+
     setRowData,
     setChangedValues,
     setIsJustSaved,
