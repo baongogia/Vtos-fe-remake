@@ -10,7 +10,7 @@ import {
   showSuccess,
   showWarning,
 } from "@/hooks/useNotification";
-import { useSelectData } from "@/hooks/useSelectData";
+import { useSelectOptions } from "./_hooks/useSelectOptions";
 import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
@@ -61,6 +61,7 @@ import "./index.scss";
 import { ProductManifestGrid } from "./_components/Table/ProductManifestGrid";
 import { useValidation } from "./_hooks/useValidation";
 import { useSaveData } from "./_hooks/useSaveData";
+import { useTableData } from "./_hooks/useTableData";
 import { FormValues } from "./types";
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
@@ -73,209 +74,67 @@ const ProductManifest: React.FC = () => {
   const gridRef = useRef<AgGridReact>(null);
   const isActionRef = useRef("");
   const {
+    modeOptions,
+    cntrClassOptions,
     cargoOptions,
     commodityOptions,
     deliveryMethodOptions,
     ownerOptions,
     terminalOptions,
     transitModeOptions,
-  } = useSelectData({
-    fetchCargoType: true,
-    fetchCMD: true,
-    fetchDeliveryMethod: true,
-    fetchOwner: true,
-    fetchTeminal: true,
-    fetchTransitMode: true,
-  });
+    fetchFilteredLocalSZPTOptions,
+    loadRowOptions,
+    rowOptions,
+    setRowOptions,
+  } = useSelectOptions();
 
-  // State
+  // State (managed by useTableData)
   const [isClient, setIsClient] = useState(false);
-  const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]);
-  const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
-  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
-  const [rowSelected, setRowSelected] = useState<number>(0);
-  const [selectedShipKey, setSelectedShipKey] = useState<string>("");
-  const [selectedShipData, setSelectedShipData] = useState<any>("");
   const [form] = Form.useForm();
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
   const itemErrorCellStyle = useItemErrorCellStyle(hasItemFieldError);
-  const [currentPage, setCurrentPage] = useState(1);
   const defaultPageSize = 1000;
-  const [total, setTotal] = useState(0);
-  const [params, setParams] = useState<string | undefined>(undefined);
   const [isJustSaved, setIsJustSaved] = useState(false); // Flag để track trạng thái vừa lưu
-  const [localSztpOptions, setLocalSztpOptions] = useState<
-    { oprCD: string; localSztp: string }[]
-  >([]); // Lưu toàn bộ danh sách localSztp
-  const [modeOptions] = useState([
-    { value: "NTAU", label: t("inboundVoyage") },
-    { value: "NGTH", label: t("directImport") },
-  ]);
-  const [cntrClassOptions] = useState([
-    { value: null, label: "" },
-    { value: "1", label: t("import") },
-    { value: "2", label: t("importStorage") },
-  ]);
 
-  const [loading, setLoading] = useState<boolean>(false);
-  const [oprOptions, setOprOptions] = useState<string[]>([]);
-  const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
-  const [podOptions, setPodOptions] = useState<string[]>([]);
-  const [fPodOptions, setFPodOptions] = useState<string[]>([]);
+  // Table data and actions provided by the hook
+  const [selectedShipKey, setSelectedShipKey] = useState<string>("");
+  const [selectedShipData, setSelectedShipData] = useState<any>("");
 
-  const fetchDataCus = useCallback(
-    async (
-      currentPage: number,
-      pageSize: number,
-      params?: string,
-      selectedShipKey?: string,
-      blNo?: string,
-      fpod?: string,
-      isLoadMore: boolean = false // Thêm parameter để phân biệt load more
-    ) => {
-      if (!selectedShipKey) {
-        showWarning(mes("warning.selectShipFirst"));
-        return;
-      }
-      setLoading(true);
-      let offset = currentPage - 1;
-      if (offset <= 0) {
-        offset = 0;
-      } else {
-        offset = (currentPage - 1) * pageSize;
-      }
-      try {
-        const searchFilter: any = [
-          { key: "limit", type: "=", value: pageSize },
-          { key: "offset", type: "=", value: offset },
-        ];
-        if (selectedShipKey)
-          searchFilter.push({
-            key: "shipKey",
-            type: "ilike",
-            value: selectedShipKey,
-          });
-        if (blNo)
-          searchFilter.push({
-            key: "blNo",
-            type: FilterOperationType.IContains,
-            value: blNo,
-          });
-        if (fpod)
-          searchFilter.push({
-            key: "fpod",
-            type: FilterOperationType.IContains,
-            value: fpod,
-          });
-        const res = await getLkhh(searchFilter, params);
-        const allData = res.data.data;
-        setTotal(res.data.count);
-        const oprCd = await getOPRShipKey(selectedShipKey);
-        setOprOptions(oprCd.data.data);
-        const portCd = await getPORTTableByShipKey(selectedShipKey, "POL", "1");
-        setPortCDOptions(portCd.data.data);
-        const pod = await await getPORTTableByShipKey(
-          selectedShipKey,
-          "POD",
-          "1"
-        );
-        setPodOptions(pod.data.data);
-        const fpol = await getPORTTableByShipKey(selectedShipKey, "FPOD", "1");
-        setFPodOptions(fpol.data.data);
+  // rename some handlers from hook to avoid local name collisions
+  const {
+    rowData,
+    loading,
+    total,
+    currentPage,
+    rowSelected,
+    params,
+    editedRows,
+    duplicateCusIDs,
+    changedValues,
+    oprOptions,
+    portCDOptions,
+    podOptions,
+    fPodOptions,
+    fetchDataCus,
+    handleLoadMore: tableHandleLoadMore,
+    onSelectionChanged: tableOnSelectionChanged,
+    deleteRow: tableDeleteRow,
+    handleQuicksearch: tableHandleQuicksearch,
+    setRowData,
+    setCurrentPage,
+    setEditedRows,
+    setDuplicateCusIDs,
+    setChangedValues,
+    setLoading,
+  } = useTableData({ mes, gridRef, getItemId, isActionRef });
 
-        // Tính toán quantity dựa trên blNo
-        const blNoCounts: Record<string, number> = {};
-
-        // Nếu là load more, cần tính quantity dựa trên cả dữ liệu cũ và mới
-        if (isLoadMore) {
-          // Lấy tất cả blNo từ dữ liệu hiện tại
-          const existingBlNos = new Set<string>();
-          setRowData((prevData) => {
-            prevData.forEach((item: dtoMnfLd) => {
-              if (item.blNo) {
-                blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
-                existingBlNos.add(item.blNo);
-              }
-            });
-            return prevData;
-          });
-
-          // Thêm count từ dữ liệu mới
-          allData.forEach((item: dtoMnfLd) => {
-            if (item.blNo) {
-              blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
-            }
-          });
-        } else {
-          // Nếu không phải load more, tính như bình thường
-          allData.forEach((item: dtoMnfLd) => {
-            if (item.blNo) {
-              blNoCounts[item.blNo] = (blNoCounts[item.blNo] || 0) + 1;
-            }
-          });
-        }
-
-        // Map data to include quantity based on blNo counts
-        const data = allData.map((item: dtoMnfLd) => ({
-          ...item,
-          quantity: item.blNo ? blNoCounts[item.blNo] : 0,
-        }));
-
-        // Nếu là load more thì append dữ liệu, nếu không thì thay thế
-        if (isLoadMore) {
-          setRowData((prevData) => {
-            // Cập nhật lại quantity cho dữ liệu cũ với blNo counts mới
-            const updatedPrevData = prevData.map((item) => ({
-              ...item,
-              quantity: item.blNo ? blNoCounts[item.blNo] : 0,
-            }));
-            return [...updatedPrevData, ...data];
-          });
-        } else {
-          setRowData(data);
-        }
-        if (isActionRef.current !== "action") {
-          if (allData.length <= 0) {
-            showWarning(mes("nofind")); // Không tìm thấy
-          } else {
-            showSuccess(mes("successs")); // Tải dữ liệu thành công
-          }
-        }
-        // Chỉ clear state khi không phải action (tránh race condition)
-        if (isActionRef.current !== "action") {
-          setEditedRows([]);
-          setDuplicateCusIDs([]);
-          setChangedValues([]);
-        }
-      } catch (error: any) {
-        showError(error.response.data || "Failed to fetch data");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [mes]
+  // use table hook's load more handler with wrapper
+  const handleLoadMore = useCallback(
+    (nextPage: number, pageSize: number) =>
+      tableHandleLoadMore(nextPage, pageSize, form, selectedShipKey),
+    [tableHandleLoadMore, form, selectedShipKey]
   );
-  const handleLoadMore = async (nextPage: number, pageSize: number) => {
-    setLoading(true);
-    try {
-      await fetchDataCus(
-        nextPage,
-        pageSize,
-        params,
-        selectedShipKey,
-        form.getFieldValue("blNo"),
-        form.getFieldValue("fpod"),
-        true // Đánh dấu đây là load more
-      );
-
-      setCurrentPage(nextPage);
-    } catch (error) {
-      console.error("Lỗi khi load thêm dữ liệu:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleFormFinish = useCallback(
     (values: FormValues) => {
@@ -293,7 +152,7 @@ const ProductManifest: React.FC = () => {
         false
       );
     },
-    [fetchDataCus, params]
+    [fetchDataCus, params, setCurrentPage]
   );
   // Add a function to collect all error messages for a specific item
   const collectErrorMessagesForItem =
@@ -313,12 +172,10 @@ const ProductManifest: React.FC = () => {
     );
   }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
 
-  // Handle selected rows
+  // use table hook selection handler
   const onSelectionChanged = useCallback(() => {
-    // Cập nhật số lượng dòng được chọn
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-    setRowSelected(selectedNodes ? selectedNodes.length : 0);
-  }, []);
+    tableOnSelectionChanged();
+  }, [tableOnSelectionChanged]);
 
   const validateRowData = useCallback(
     (data: dtoMnfLd): boolean => {
@@ -530,30 +387,8 @@ const ProductManifest: React.FC = () => {
       gridRef.current.api.refreshHeader(); // Refresh the grid header to reflect the validation changes
     }
   }, [itemErrorsFromRedux]);
-  const [changedValues, setChangedValues] = useState<ChangedValue[]>([]); // Mảng lưu giá trị mới
-  const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({}); // Lưu các tùy chọn cho từng hàng
+  // `changedValues` is managed by useTableData; remove local duplicate
 
-  useEffect(() => {
-    const fetchInitialLocalSztp = async () => {
-      try {
-        const response = await getLocalSZPT(); // Gọi API chỉ một lần
-        setLocalSztpOptions(response.data.data); // Lưu danh sách vào state
-      } catch (error) {
-        console.error("Error fetching initial localSztp data:", error);
-      }
-    };
-    fetchInitialLocalSztp();
-  }, []); // Chỉ gọi một lần khi component được mount
-
-  const fetchFilteredLocalSZPTOptions = useCallback(
-    (oprCD: string) => {
-      if (!oprCD) return [];
-      return localSztpOptions
-        .filter((item) => item.oprCD === oprCD) // Lọc theo oprCD
-        .map((item) => item.localSztp); // Trả về danh sách localSztp
-    },
-    [localSztpOptions]
-  );
   const updateRowDataAndTrackChanges = useCallback(
     (
       id: string,
@@ -766,25 +601,10 @@ const ProductManifest: React.FC = () => {
   );
 
   useEffect(() => {
-    const loadRowOptions = () => {
-      const newRowOptions: Record<number, string[]> = {}; // Khởi tạo đối tượng chứa các tùy chọn cho từng hàng
-      for (let i = 0; i < rowData.length; i++) {
-        const row = rowData[i];
-        if (row.oprCD) {
-          // Lọc cục bộ dựa trên dữ liệu đã tải
-          const options = fetchFilteredLocalSZPTOptions(row.oprCD);
-          newRowOptions[i] = options; // Lưu các tùy chọn vào newRowOptions
-        } else {
-          newRowOptions[i] = []; // Nếu không có oprCD, sử dụng mảng rỗng
-        }
-      }
-      setRowOptions(newRowOptions); // Cập nhật trạng thái rowOptions
-    };
-
     if (rowData.length > 0) {
-      loadRowOptions(); // Chỉ chạy khi có dữ liệu trong `rowData`
+      loadRowOptions(rowData);
     }
-  }, [rowData, fetchFilteredLocalSZPTOptions]); // Gồm cả rowData và hàm lọc trong dependencies
+  }, [rowData, loadRowOptions]);
 
   const [reeferDangerousCargo, setReeferDangerousCargo] = useState(false);
   useEffect(() => {
@@ -920,42 +740,10 @@ const ProductManifest: React.FC = () => {
     form,
     setLoading,
   });
-  // Xóa các dòng được chọn
-  const deleteRow = useCallback(async () => {
-    // setLoading(true);
-    const selectedNodes = gridRef.current?.api.getSelectedNodes();
-
-    if (selectedNodes && selectedNodes.length > 0) {
-      const selectedData = selectedNodes.map((node) => node.data);
-      const remainingRows = [...rowData];
-      try {
-        for (const data of selectedData) {
-          if (data.id) {
-            // Xóa thông qua API nếu có id
-            await deleteLkhh(data.id);
-          }
-          const index = remainingRows.findIndex(
-            (row) => getItemId(row) === getItemId(data)
-          );
-          if (index !== -1) {
-            remainingRows.splice(index, 1);
-          }
-
-          setEditedRows((prevEditedRows) =>
-            prevEditedRows.filter((row) => getItemId(row) !== getItemId(data))
-          );
-        }
-        isActionRef.current = "action";
-        setRowData(remainingRows);
-        showSuccess(mes("success.rowsDeleted"));
-      } catch (error: any) {
-        showError(error.response?.data?.message);
-      }
-    } else {
-      showWarning(mes("warning.noRowsSelected"));
-    }
-    // setLoading(false);
-  }, [rowData, mes]);
+  // use table hook deleteRow
+  const deleteRowHandler = useCallback(() => {
+    return tableDeleteRow();
+  }, [tableDeleteRow]);
   const { handleFillChanges: fillChangesHandler } = usePasteHandler(
     () => rowData,
     (newData) => {
@@ -1198,40 +986,19 @@ const ProductManifest: React.FC = () => {
       filterValues: string | "",
       paginationSize: number
     ) => {
-      setCurrentPage(1); // Reset về trang 1 khi
+      // delegate to table hook quicksearch which manages params/state
       isActionRef.current = "action";
-
-      if (!searchText && !filterValues) {
-        setParams(undefined);
-        fetchDataCus(
-          1, // Bắt đầu từ trang 1
-          paginationSize,
-          undefined,
-          selectedShipKey,
-          form.getFieldValue("blNo"),
-          form.getFieldValue("fpod"),
-          false // Không phải load more
-        );
-        return;
-      }
-      const params = buildQuicksearchParams(
+      return tableHandleQuicksearch(
         searchText,
         selectedFilterColumns,
         filterValues,
+        paginationSize,
+        form.getFieldValue("shipKey"),
+        form,
         columnDefs
       );
-      setParams(params);
-      fetchDataCus(
-        1, // Bắt đầu từ trang 1
-        paginationSize,
-        params,
-        selectedShipKey,
-        form.getFieldValue("blNo"),
-        form.getFieldValue("fpod"),
-        false // Không phải load more
-      );
     },
-    []
+    [tableHandleQuicksearch, form]
   );
 
   if (!isClient) {
@@ -1261,7 +1028,7 @@ const ProductManifest: React.FC = () => {
               onLoadMore={handleLoadMore}
               onQuicksearch={handleQuicksearch}
               fillChangesHandler={fillChangesHandler}
-              deleteRow={deleteRow}
+              deleteRow={deleteRowHandler}
               onSave={onSave}
               handleModalOk={handleModalOk}
             />

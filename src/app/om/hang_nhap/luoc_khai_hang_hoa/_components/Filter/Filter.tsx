@@ -62,6 +62,7 @@ export default function ProductManifestFilter({ form, onFinish, t }: Props) {
               <CInputLabel
                 style={{ width: "100%", height: 36 }}
                 label={`${t("blNumber")}`}
+                allowClear
               />
             </Form.Item>
           </Col>
@@ -77,6 +78,7 @@ export default function ProductManifestFilter({ form, onFinish, t }: Props) {
               <CportFpodSelect
                 style={{ width: "100%", height: 36 }}
                 label={`${t("fpod")}`}
+                allowClear
               />
             </Form.Item>
           </Col>
