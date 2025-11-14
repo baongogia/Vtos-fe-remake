@@ -239,6 +239,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
             <Button
               className="btn-delete"
               danger
+              icon={saveButtonDelete ? undefined : <GoTrash />}
               disabled={!canDelete}
               style={{
                 padding: "18px",
@@ -252,11 +253,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
                 display: hideDelete ? "none" : "",
               }}
             >
-              {saveButtonDelete ?? (
-                <>
-                  <GoTrash size={19} /> {t("delete")}
-                </>
-              )}
+              {saveButtonDelete ?? <>{t("delete")}</>}
             </Button>
           </Popconfirm>
 

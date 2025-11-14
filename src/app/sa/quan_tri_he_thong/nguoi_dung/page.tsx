@@ -376,13 +376,36 @@ function User() {
         field: "dob",
         headerName: t("dob"),
         editable: true,
+        // Return the first birthday entry for display/editing
+        valueGetter: (params: any) => {
+          const val = params.data?.attributes?.birthday;
+          if (Array.isArray(val)) return val[0] ?? "";
+          return val ?? "";
+        },
+        // When the cell is edited, write the new value back into attributes.birthday[0]
+        valueSetter: (params: any) => {
+          params.data = params.data || {};
+          params.data.attributes = params.data.attributes || {
+            phone: [""],
+            birthday: [""],
+          };
+          // ensure birthday is an array
+          if (!Array.isArray(params.data.attributes.birthday)) {
+            params.data.attributes.birthday = [params.newValue ?? ""];
+          } else {
+            params.data.attributes.birthday[0] = params.newValue ?? "";
+          }
+          return true;
+        },
         cellEditor: DatepickerCellEditor,
         cellEditorParams: {
           format: "DD/MM/YYYY",
         },
-        valueFormatter: (params) => {
-          if (!params.value) return "";
-          const date = dayjs(params.value);
+        valueFormatter: (params: any) => {
+          const raw = params.value;
+          const value = Array.isArray(raw) ? raw[0] : raw;
+          if (!value) return "";
+          const date = dayjs(value);
           return date.isValid() ? date.format("DD/MM/YYYY") : "";
         },
       },
@@ -488,7 +511,6 @@ function User() {
             );
             return;
           }
-          console.log("editedRows", newRows);
           setRowData((prevRowData) =>
             prevRowData.map((row) => ({
               ...row,
@@ -506,9 +528,18 @@ function User() {
                     ([, value]) => value !== undefined && value !== ""
                   )
                 ) as dtoUser;
+
+                const rawBirthday =
+                  (filteredRow as any).dob ??
+                  (row as any)?.attributes?.birthday?.[0] ??
+                  "";
+                (filteredRow as any).attributes = (filteredRow as any)
+                  .attributes || { phone: [""], birthday: [""] };
+                (filteredRow as any).attributes.birthday = [rawBirthday];
+                if ((filteredRow as any).dob) delete (filteredRow as any).dob;
+
                 try {
-                  const res = await postUser(filteredRow);
-                  console.log("postUser success:", res);
+                  await postUser(filteredRow);
                 } catch (err) {
                   const error: any = err;
                   console.error("postUser error:", error);
@@ -516,6 +547,7 @@ function User() {
                     "Lỗi khi thêm user: " +
                       (error?.response?.data?.message || error.message)
                   );
+                  return;
                 }
               })
             );
@@ -528,9 +560,18 @@ function User() {
               await Promise.all(
                 changedValues.map(async (row: any) => {
                   const original = rowData.find((u) => u.id === row.id) || {};
+
                   const updateData: any = {
                     ...original,
                     ...row.data,
+                    attributes: {
+                      phone: [""],
+                      birthday: [
+                        row.data.dob
+                          ? row.data.dob
+                          : (original as any).dob || "",
+                      ],
+                    },
                   };
                   await updateUserProfile(row.id, updateData);
                 })
@@ -687,7 +728,7 @@ function User() {
               onCellValueChanged={onCellValueChanged}
               gridRef={gridRef}
               onSelectionChanged={onSelectionChanged}
-              maxRowsVisible={12}
+              maxRowsVisible={15}
               columnFlex={0}
               showSearch={true}
               inputSearchProps={{

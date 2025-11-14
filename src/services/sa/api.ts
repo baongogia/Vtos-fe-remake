@@ -11,7 +11,7 @@ console.log(limit);
 //Quản lý người dùng - Người dùng
 export const getUser = (searchFilter: SearchFilter[] = []) => {
   const queryString = filterQueryString(searchFilter);
-  return api.get(`/v1/sa/user?${queryString}`);
+  return api.get(`/v1/sa/user${queryString}`);
 };
 
 export const getUserSearch = (id?: string) => {
