@@ -18,8 +18,16 @@ interface Props {
 export default function ProductManifestFilter({ form, onFinish, t }: Props) {
   // Handle Ship Selection
   const handleShipChange = useCallback(
-    (selectedShip: any) => {
-      form.setFieldValue("shipKey", selectedShip ? selectedShip.shipKey : null);
+    (selectedShipData: any) => {
+      form.setFieldValue(
+        "shipKey",
+        selectedShipData ? selectedShipData.shipKey : null
+      );
+      //LKKH-${selectedShipData.shipCD}-${selectedShipData.vessel?.shipName}-${selectedShipData.imVoy}-${selectedShipData.exVoy}
+      form.setFieldValue(
+        "shipData",
+        `LKKH-${selectedShipData.shipCD}-${selectedShipData.vessel?.shipName}-${selectedShipData.imVoy}-${selectedShipData.exVoy}`
+      );
     },
     [form]
   );
@@ -72,6 +80,7 @@ export default function ProductManifestFilter({ form, onFinish, t }: Props) {
               />
             </Form.Item>
           </Col>
+          <Form.Item style={{ height: 0 }} name="shipData" hidden></Form.Item>
           <Col
             style={{
               display: "flex",

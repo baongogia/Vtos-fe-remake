@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
+import { fe } from "@/model/enumDropdown";
 
 /**
  * Column definitions for Product Manifest Grid
@@ -106,7 +107,6 @@ export const getProductManifestColumns = ({
     },
     {
       field: "oprCD",
-      cellEditor: AntdSelectCellEditor,
       typeColumn: "Select",
       selectOptions: oprOptions,
       headerName: t("operator"),
@@ -140,32 +140,14 @@ export const getProductManifestColumns = ({
       field: "isoSztp",
       headerName: t("isoSize"),
       editable: false,
-      valueGetter: (params: any) => {
-        const localSztp = params.data.localSztp;
-        const rowIndex = params.node.rowIndex;
-        const found = rowOptions[rowIndex]?.find(
-          (item: any) => item.value === localSztp
-        );
-        return found ? found.dataItem?.sztp : "";
-      },
+      // valueGetter: (params: any) => {
+      //   return params.data.localSztp ? params.data.isoSztp : null;
+      // },
     },
     {
       field: "status",
-      cellEditor: AntdSelectCellEditor,
-      cellEditorParams: {
-        values: [
-          { value: "F", label: "F" },
-          { value: "E", label: "E" },
-        ],
-      },
-      valueFormatter: (params: any) => {
-        const feOptions = [
-          { value: "F", label: "F" },
-          { value: "E", label: "E" },
-        ];
-        const found = feOptions.find((item) => item.value === params.value);
-        return found ? found.label : params.value;
-      },
+      typeColumn: "Select",
+      selectOptions: fe,
       headerName: t("feType"),
       editable: true,
     },
@@ -391,16 +373,8 @@ export const getProductManifestColumns = ({
     {
       field: "isLocal",
       headerClass: "header-with-asterisk",
-      cellEditor: AntdSelectCellEditor,
-      cellEditorParams: {
-        values: hangNoiNgoaiOptions,
-      },
-      valueFormatter: (params: any) => {
-        const found = hangNoiNgoaiOptions.find(
-          (item) => item.value === params.value
-        );
-        return found ? found.label : params.value;
-      },
+      typeColumn: "Select",
+      selectOptions: hangNoiNgoaiOptions,
       headerName: t("isLocal"),
       editable: true,
       cellStyle: (params: any) => {

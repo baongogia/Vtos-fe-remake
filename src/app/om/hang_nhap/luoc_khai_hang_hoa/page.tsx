@@ -60,6 +60,8 @@ import { useImportExport } from "./_hooks/useImportExport";
 import "./index.scss";
 import { ProductManifestGrid } from "./_components/Table/ProductManifestGrid";
 import { useValidation } from "./_hooks/useValidation";
+import { useSaveData } from "./_hooks/useSaveData";
+import { FormValues } from "./types";
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
 }
@@ -93,7 +95,7 @@ const ProductManifest: React.FC = () => {
   const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
   const [rowSelected, setRowSelected] = useState<number>(0);
   const [selectedShipKey, setSelectedShipKey] = useState<string>("");
-  const [selectedShipData, setSelectedShipData] = useState<any>(null);
+  const [selectedShipData, setSelectedShipData] = useState<any>("");
   const [form] = Form.useForm();
   const itemErrorsFromRedux = useSelector(selectAllItemErrors);
   const hasItemFieldError = useHasItemFieldError(itemErrorsFromRedux);
@@ -116,11 +118,6 @@ const ProductManifest: React.FC = () => {
     { value: "2", label: t("importStorage") },
   ]);
 
-  interface FormValues {
-    shipKey: string;
-    blNo?: string;
-    fpod?: string;
-  }
   const [loading, setLoading] = useState<boolean>(false);
   const [oprOptions, setOprOptions] = useState<string[]>([]);
   const [portCDOptions, setPortCDOptions] = useState<string[]>([]);
@@ -284,17 +281,19 @@ const ProductManifest: React.FC = () => {
     (values: FormValues) => {
       isActionRef.current = "";
       setCurrentPage(1); // Reset về trang 1 khi search mới
+      setSelectedShipKey(values.shipKey);
+      setSelectedShipData(values.shipData);
       fetchDataCus(
         1,
         defaultPageSize,
-        undefined,
+        params,
         values.shipKey,
         values.blNo,
         values.fpod,
         false
       );
     },
-    [fetchDataCus]
+    [fetchDataCus, params]
   );
   // Add a function to collect all error messages for a specific item
   const collectErrorMessagesForItem =
@@ -839,10 +838,7 @@ const ProductManifest: React.FC = () => {
         cargoOptions: cargoOptions as any,
         commodityOptions: commodityOptions as any,
         cntrClassOptions: cntrClassOptions as any,
-        hangNoiNgoaiOptions: [
-          { value: "N", label: t("domestic") },
-          { value: "NG", label: t("foreign") },
-        ],
+        hangNoiNgoaiOptions: hangNoiNgoaiOptions,
         transitModeOptions: transitModeOptions as any,
         terminalOptions: terminalOptions as any,
         rowOptions: rowOptions as any,
@@ -902,320 +898,28 @@ const ProductManifest: React.FC = () => {
   useEffect(() => {
     setIsClient(true); // Xác định client-side rendering
   }, []);
-  const onSave = useCallback(async () => {
-    // Kiểm tra cả editedRows và changedValues để đảm bảo có thay đổi thực sự
-    if (editedRows.length > 0 || changedValues.length > 0) {
-      // Lưu changedValues hiện tại trước khi clear
-      const currentChangedValues = [...changedValues];
-      // Clear changedValues ngay lập tức để tránh gọi API update không mong muốn
-      setChangedValues([]);
-      setIsJustSaved(true);
-      if (duplicateCusIDs.length > 0) {
-        showError(mes("error.duplicateIDs"));
-        return;
-      }
-      // Bước 3: Phân loại các hàng cần thêm mới và các hàng cần cập nhật
-      const updatedRowIds = new Set<string>();
-      //newRows nếu có thuộc t unique thì sẽ là hàng mới
-      const newRows = editedRows.filter((row) => row.unitKey !== undefined);
-
-      const updatedRows = editedRows.filter((row) => {
-        if (row.id) {
-          // Chỉ lấy những row có id nằm trong changedValues
-          const isInChangedValues = changedValues.some(
-            (change) => change.id === row.id
-          );
-          if (isInChangedValues) {
-            updatedRowIds.add(row.id);
-            return true;
-          }
-        }
-        return false;
-      });
-      try {
-        // Bước 4: Kiểm tra tính hợp lệ của tất cả các dòng trước khi lưu (cả thêm mới và cập nhật)
-        let allRowsToValidate: any[] = [];
-
-        // Kiểm tra các dòng mới thêm
-        if (newRows.length > 0) {
-          allRowsToValidate = [...allRowsToValidate, ...newRows];
-        }
-
-        // Kiểm tra các dòng cập nhật
-        if (updatedRows.length > 0) {
-          allRowsToValidate = [...allRowsToValidate, ...updatedRows];
-        }
-        // Thực hiện kiểm tra tính hợp lệ cho tất cả các dòng
-        const invalidRows = allRowsToValidate.filter(
-          (row) => !validateRowData(row)
-        );
-
-        if (invalidRows.length > 0) {
-          // Đánh dấu lỗi cho các dòng không hợp lệ
-          setRowData((prevRowData) =>
-            prevRowData.map((row) =>
-              invalidRows.some(
-                (invalidRow) => getItemId(invalidRow) === getItemId(row)
-              )
-                ? { ...row, isError: true, isSaved: false }
-                : row
-            )
-          );
-
-          if (
-            gridRef.current &&
-            gridRef.current.api &&
-            invalidRows.length > 0
-          ) {
-            const firstInvalidRowIndex = rowData.findIndex(
-              (row) => getItemId(row) === getItemId(invalidRows[0])
-            );
-            if (firstInvalidRowIndex >= 0) {
-              gridRef.current.api.ensureIndexVisible(
-                firstInvalidRowIndex,
-                "middle"
-              );
-            }
-          }
-
-          return; // Dừng lại nếu có lỗi
-        }
-        // Xử lý thêm các hàng mới và cập nhật các hàng đã có
-        let hasAddErrors = false;
-        let hasUpdateErrors = false;
-        let addErrorCount = 0;
-        let updateErrorCount = 0;
-
-        if (newRows.length > 0) {
-          // Bước 5: Thực hiện thêm các hàng mới
-          // Lọc ra các hàng có dữ liệu thực sự (không phải toàn null/empty)
-          const validNewRows = newRows.filter((row) => {
-            const hasData = Object.values(row).some(
-              (value) => value !== null && value !== undefined && value !== ""
-            );
-            return hasData;
-          });
-
-          if (validNewRows.length > 0) {
-            const newEntries = validNewRows.map((row) => {
-              const filteredRow = Object.fromEntries(
-                Object.entries(row).filter(([, value]) => value !== null)
-              ) as dtoMnfLd;
-              return filteredRow;
-            });
-            const erro = await createListContainerExport(newEntries);
-
-            if (erro.data.length > 0) {
-              hasAddErrors = true;
-              addErrorCount = erro.data.length;
-              console.log("Errors from addListCntrDetailsExport:", erro.data);
-              // Update rowData to mark rows with errors
-              setRowData((prevRowData) =>
-                prevRowData.map((row) => {
-                  const errorItem = erro.data.find(
-                    (errItem: any) => errItem.unitKey === row.unitKey
-                  );
-                  return errorItem
-                    ? {
-                        ...row,
-                        isError: true,
-                        isSaved: false,
-                        errorMessages: errorItem.message,
-                      }
-                    : row;
-                })
-              );
-
-              // Update editedRows to keep only rows with errors or with id
-              setEditedRows((prevEditedRows) =>
-                prevEditedRows.filter((row) => {
-                  // Keep rows with id (existing records)
-                  if (row.id) return true;
-
-                  // Keep rows mentioned in the error data
-                  const isInErrorData = erro.data.some(
-                    (errItem: any) => errItem.unitKey === row.unitKey
-                  );
-                  return isInErrorData;
-                })
-              );
-            } else {
-              showSuccess(
-                mes("success.rowsAdded", { count: newEntries.length })
-              );
-              // Clear changedValues sau khi add thành công để tránh gọi API update không cần thiết
-              setChangedValues([]);
-            }
-          }
-        }
-
-        // Bước 6: Thực hiện cập nhật các hàng đã có (chỉ khi còn currentChangedValues và có dữ liệu thực sự)
-        if (currentChangedValues.length > 0) {
-          // Lọc ra các changes có dữ liệu thực sự
-          const validChanges = currentChangedValues.filter((change) => {
-            return (
-              change.id && change.data && Object.keys(change.data).length > 0
-            );
-          });
-
-          if (validChanges.length > 0) {
-            const updatedEntries = validChanges.map((row: any) => {
-              // Create update object with ID included
-              return {
-                mnfLdId: row.id,
-                ...row.data,
-              };
-            });
-            const erro = await updateListContainerExportLkhh(updatedEntries);
-            if (erro.data.length > 0) {
-              hasUpdateErrors = true;
-              updateErrorCount = erro.data.length;
-              console.log("Errors from updateCntrDetailsExport:", erro.data);
-              // Update rowData to mark rows with errors
-              setRowData((prevRowData) =>
-                prevRowData.map((row) => {
-                  const errorItem = erro.data.find(
-                    (errItem: any) => errItem.mnfLdId === row.id
-                  );
-                  return errorItem
-                    ? {
-                        ...row,
-                        isError: true,
-                        isSaved: false,
-                        errorMessages: errorItem.message,
-                      }
-                    : row;
-                })
-              );
-
-              // Update editedRows to keep only rows with errors or with id
-              setEditedRows((prevEditedRows) =>
-                prevEditedRows.filter((row) => {
-                  // Keep rows with id (existing records)
-                  if (row.unitKey) return true;
-
-                  // Keep rows mentioned in the error data
-                  const isInErrorData = erro.data.some(
-                    (errItem: any) => errItem.mnfLdId === row.id
-                  );
-                  return isInErrorData;
-                })
-              );
-            } else {
-              showSuccess(
-                mes("success.customersUpdated", { count: validChanges.length })
-              );
-            }
-          }
-        }
-
-        // Bước 7: Sau khi lưu thành công, cập nhật trạng thái `rowData`
-        setRowData((prevRowData) =>
-          prevRowData.map((row) =>
-            editedRows.some(
-              (editedRow) => getItemId(editedRow) === getItemId(row)
-            )
-              ? { ...row, isError: false, isSaved: true }
-              : row
-          )
-        );
-        isActionRef.current = "action";
-        // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID TRƯỚC KHI fetch
-        setEditedRows([]);
-        setDuplicateCusIDs([]);
-        setChangedValues([]);
-        store.dispatch(clearAllItemErrors());
-        form.resetFields();
-
-        // Đảm bảo clear hoàn toàn các trạng thái tracking để tránh gọi API update không mong muốn
-        setIsJustSaved(true); // Set flag để ngăn chặn việc thêm vào changedValues
-        setTimeout(() => {
-          setEditedRows([]);
-          setChangedValues([]);
-          setIsJustSaved(false); // Reset flag sau khi clear xong
-        }, 100);
-
-        // Chỉ fetch khi có selectedShipKey
-        if (selectedShipKey) {
-          fetchDataCus(currentPage, defaultPageSize, params, selectedShipKey);
-        }
-      } catch (error: any) {
-        const errorMessage =
-          error.response?.data?.message || error.message || "Unknown error";
-        showError(mes("error.processingRows", { error: errorMessage }));
-      }
-    } else {
-      showInfo(mes("info.noChanges"));
-    }
-  }, [
-    editedRows,
-    rowData,
-    validateRowData,
+  const { onSave, handleModalOk } = useSaveData({
     mes,
+    gridRef,
+    getItemId,
+    validateRowData,
+    editedRows,
     changedValues,
     duplicateCusIDs,
+    rowData,
     currentPage,
     defaultPageSize,
-  ]);
-
-  // Xử lý khi nhấn OK trên Modal
-  const handleModalOk = useCallback(
-    (count: number) => {
-      if (count > 0) {
-        const newRows: dtoMnfLd[] = [];
-        for (let i = 0; i < count; i++) {
-          newRows.push({
-            unitKey: `${Date.now()}_${i}`, // Tạo unitKey duy nhất
-            shipKey: selectedShipKey,
-            quantity: 0,
-            blNo: null,
-            cntrNo: "",
-            oprCD: null,
-            localSztp: null,
-            isoSztp: null,
-            status: null,
-            cmdWeight: null,
-            vgm: false,
-            wgtGrp: null,
-            sealNo: null,
-            sealNo2: null,
-            cCangXD: null,
-            pod: null,
-            fpod: null,
-            cjModeCD: "",
-            dMethodCD: "",
-            cusCD: null,
-            cargoTypeCD: "",
-            cmdCD: null,
-            class: null,
-            unno: null,
-            temperature: null,
-            vent: "",
-            ventUnit: null,
-            cntrClass: "1",
-            isLocal: "",
-            note: null,
-            oogTop: null,
-            oogLeft: null,
-            oogRight: null,
-            oogBack: null,
-            oogFront: null,
-            term: null,
-            sttMnf: null,
-            transistCD: "",
-            terminalCD: "",
-            hInsCD: "",
-          });
-        }
-        setRowData((prev) => [...newRows, ...prev]);
-        showSuccess(mes("success.rowsAdded", { count: count }));
-      } else {
-        showError(mes("error.invalidRowCount"));
-      }
-    },
-    [mes, selectedShipKey]
-  );
-
+    params,
+    selectedShipKey,
+    fetchDataCus,
+    setRowData,
+    setEditedRows,
+    setChangedValues,
+    setDuplicateCusIDs,
+    setIsJustSaved,
+    form,
+    setLoading,
+  });
   // Xóa các dòng được chọn
   const deleteRow = useCallback(async () => {
     // setLoading(true);
@@ -1494,7 +1198,8 @@ const ProductManifest: React.FC = () => {
       filterValues: string | "",
       paginationSize: number
     ) => {
-      setCurrentPage(1); // Reset về trang 1 khi search
+      setCurrentPage(1); // Reset về trang 1 khi
+      isActionRef.current = "action";
 
       if (!searchText && !filterValues) {
         setParams(undefined);
@@ -1526,7 +1231,7 @@ const ProductManifest: React.FC = () => {
         false // Không phải load more
       );
     },
-    [selectedShipKey]
+    []
   );
 
   if (!isClient) {
