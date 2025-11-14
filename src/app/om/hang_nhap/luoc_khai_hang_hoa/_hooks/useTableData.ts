@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useCallback, useState, useRef } from "react";
+import React, { useCallback, useState, useRef } from "react";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { getLkhh, deleteLkhh } from "@/services/om/api";
 import {
@@ -20,7 +20,7 @@ interface UseTableDataParams {
   mes: (key: string) => string;
   gridRef: React.RefObject<any>;
   getItemId: (data: dtoMnfLd) => string;
-  columnDefs: any[];
+  isActionRef?: React.MutableRefObject<string>;
 }
 
 interface UseTableDataReturn {
@@ -31,6 +31,9 @@ interface UseTableDataReturn {
   currentPage: number;
   rowSelected: number;
   params: string | undefined;
+  editedRows: dtoMnfLd[];
+  duplicateCusIDs: string[];
+  changedValues: any[];
 
   // Options
   oprOptions: SelectOption[];
@@ -62,7 +65,8 @@ interface UseTableDataReturn {
     filterValues: string,
     paginationSize: number,
     selectedShipKey: string,
-    form: any
+    form: any,
+    columnDefs: any[]
   ) => void;
 
   // Setters
@@ -71,13 +75,14 @@ interface UseTableDataReturn {
   setEditedRows: React.Dispatch<React.SetStateAction<dtoMnfLd[]>>;
   setDuplicateCusIDs: React.Dispatch<React.SetStateAction<string[]>>;
   setChangedValues: React.Dispatch<React.SetStateAction<any[]>>;
+  setLoading: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const useTableData = ({
   mes,
   gridRef,
   getItemId,
-  columnDefs,
+  isActionRef: isActionRefParam,
 }: UseTableDataParams): UseTableDataReturn => {
   // State
   const [rowData, setRowData] = useState<dtoMnfLd[]>([]);
@@ -93,13 +98,15 @@ export const useTableData = ({
   const [podOptions, setPodOptions] = useState<SelectOption[]>([]);
   const [fPodOptions, setFPodOptions] = useState<SelectOption[]>([]);
 
-  // Other state for tracking (exposed via setters)
-  const [, setEditedRows] = useState<dtoMnfLd[]>([]);
-  const [, setDuplicateCusIDs] = useState<string[]>([]);
-  const [, setChangedValues] = useState<any[]>([]);
+  // Other state for tracking (exposed via getters and setters)
+  const [editedRows, setEditedRows] = useState<dtoMnfLd[]>([]);
+  const [duplicateCusIDs, setDuplicateCusIDs] = useState<string[]>([]);
+  const [changedValues, setChangedValues] = useState<any[]>([]);
 
   // Ref to track if action is in progress (to suppress toast notifications)
-  const isActionRef = useRef("");
+  // Use shared ref if provided, otherwise use an internal ref
+  const internalIsActionRef = useRef("");
+  const actionRef = isActionRefParam ?? internalIsActionRef;
 
   /**
    * Fetch data from API with pagination and filters
@@ -226,7 +233,7 @@ export const useTableData = ({
         }
 
         // Show notifications only if not an action
-        if (isActionRef.current !== "action") {
+        if (actionRef.current !== "action") {
           if (allData.length <= 0) {
             showWarning(mes("nofind"));
           } else {
@@ -235,7 +242,7 @@ export const useTableData = ({
         }
 
         // Clear state when not an action (avoid race condition)
-        if (isActionRef.current !== "action") {
+        if (actionRef.current !== "action") {
           setEditedRows([]);
           setDuplicateCusIDs([]);
           setChangedValues([]);
@@ -246,7 +253,7 @@ export const useTableData = ({
         setLoading(false);
       }
     },
-    [mes]
+    [mes, actionRef]
   );
 
   /**
@@ -278,7 +285,7 @@ export const useTableData = ({
         setLoading(false);
       }
     },
-    [params]
+    [params, fetchDataCus]
   );
 
   /**
@@ -319,7 +326,7 @@ export const useTableData = ({
           );
         }
 
-        isActionRef.current = "action";
+        actionRef.current = "action";
         setRowData(remainingRows);
         showSuccess(mes("success.rowsDeleted"));
       } catch (error: any) {
@@ -328,7 +335,7 @@ export const useTableData = ({
     } else {
       showWarning(mes("warning.noRowsSelected"));
     }
-  }, [rowData, mes, gridRef, getItemId]);
+  }, [rowData, mes, gridRef, getItemId, actionRef]);
 
   /**
    * Handle quick search
@@ -340,7 +347,8 @@ export const useTableData = ({
       filterValues: string,
       paginationSize: number,
       selectedShipKey: string,
-      form: any
+      form: any,
+      columnDefs: any[]
     ) => {
       setCurrentPage(1); // Reset to page 1 when searching
 
@@ -376,7 +384,7 @@ export const useTableData = ({
         false
       );
     },
-    [columnDefs]
+    [fetchDataCus]
   );
 
   return {
@@ -387,6 +395,9 @@ export const useTableData = ({
     currentPage,
     rowSelected,
     params,
+    editedRows,
+    duplicateCusIDs,
+    changedValues,
 
     // Options
     oprOptions,
@@ -407,5 +418,6 @@ export const useTableData = ({
     setEditedRows,
     setDuplicateCusIDs,
     setChangedValues,
+    setLoading,
   };
 };

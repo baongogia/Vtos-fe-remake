@@ -25,7 +25,8 @@ interface UseSelectOptionsReturn {
 
   // Local SZTP options
   localSztpOptions: LocalSztpItem[];
-  rowOptions: SelectOption[][];
+  rowOptions: Record<number, string[]>;
+  setRowOptions: React.Dispatch<React.SetStateAction<Record<number, string[]>>>;
 
   // Actions
   fetchFilteredLocalSZPTOptions: (oprCD: string) => string[];
@@ -66,7 +67,7 @@ export const useSelectOptions = (): UseSelectOptionsReturn => {
 
   // Local SZTP state
   const [localSztpOptions, setLocalSztpOptions] = useState<LocalSztpItem[]>([]);
-  const [rowOptions, setRowOptions] = useState<SelectOption[][]>([]);
+  const [rowOptions, setRowOptions] = useState<Record<number, string[]>>({});
 
   /**
    * Fetch local SZTP options based on operator code
@@ -86,17 +87,14 @@ export const useSelectOptions = (): UseSelectOptionsReturn => {
    */
   const loadRowOptions = useCallback(
     (rowData: any[]) => {
-      const newRowOptions: SelectOption[][] = [];
+      const newRowOptions: Record<number, string[]> = {};
 
       for (let i = 0; i < rowData.length; i++) {
         const row = rowData[i];
         if (row.oprCD) {
           // Filter locally based on loaded data
           const options = fetchFilteredLocalSZPTOptions(row.oprCD);
-          newRowOptions[i] = options.map((opt) => ({
-            value: opt,
-            label: opt,
-          }));
+          newRowOptions[i] = options;
         } else {
           newRowOptions[i] = [];
         }
@@ -144,5 +142,6 @@ export const useSelectOptions = (): UseSelectOptionsReturn => {
     // Actions
     fetchFilteredLocalSZPTOptions,
     loadRowOptions,
+    setRowOptions,
   };
 };
