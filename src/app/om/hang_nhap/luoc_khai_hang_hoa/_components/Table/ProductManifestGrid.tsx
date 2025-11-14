@@ -17,8 +17,13 @@ interface ProductManifestGridProps {
   importExcelComponent: React.ReactNode;
   onCellValueChanged: (event: any) => void;
   onSelectionChanged: () => void;
-  onLoadMore: () => void;
-  onQuicksearch: (quicksearch: string) => void;
+  onLoadMore: (nextPage: number, pageSize: number) => void;
+  onQuicksearch: (
+    searchText: string | "",
+    selectedFilterColumns: any[],
+    filterValues: string | "",
+    paginationSize: number
+  ) => void;
   fillChangesHandler: (event: any) => void;
   deleteRow: () => void;
   onSave: () => Promise<void>;

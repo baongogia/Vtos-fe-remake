@@ -23,10 +23,10 @@ interface GetColumnParams {
   getItemId: (data: any) => string;
 
   // Options for select editors
-  oprOptions: SelectOption[];
-  portCDOptions: SelectOption[];
-  podOptions: SelectOption[];
-  fPodOptions: SelectOption[];
+  oprOptions: SelectOption[] | string[];
+  portCDOptions: SelectOption[] | string[];
+  podOptions: SelectOption[] | string[];
+  fPodOptions: SelectOption[] | string[];
   modeOptions: SelectOption[];
   deliveryMethodOptions: SelectOption[];
   ownerOptions: SelectOption[];
@@ -107,13 +107,8 @@ export const getProductManifestColumns = ({
     {
       field: "oprCD",
       cellEditor: AntdSelectCellEditor,
-      cellEditorParams: {
-        values: oprOptions,
-      },
-      valueFormatter: (params: any) => {
-        const found = oprOptions.find((item) => item.value === params.value);
-        return found ? found.label : params.value;
-      },
+      typeColumn: "Select",
+      selectOptions: oprOptions,
       headerName: t("operator"),
       editable: true,
     },

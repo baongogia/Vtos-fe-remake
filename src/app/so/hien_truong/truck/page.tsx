@@ -62,39 +62,6 @@ const noneJobs: any = [
   },
 ];
 
-const mockCont20Data: any = [
-  {
-    container: "MSCU1234567",
-    job: "LD",
-    quayCrane: "QC02",
-    yardCrane: "RTG03",
-    liftPosition: "02-03-01",
-    dropPosition: "C1-03-02-2",
-    size: 20 as const,
-  },
-  {
-    container: "GMDU5534211",
-    job: "DS",
-    quayCrane: "QC01",
-    yardCrane: "RTG01",
-    liftPosition: "01-02-02",
-    dropPosition: "B2-02-01-4",
-    size: 20 as const,
-  },
-];
-
-const mockCont40Data: any = [
-  {
-    container: "TEMU1122334",
-    job: "DS",
-    quayCrane: "QC05",
-    yardCrane: "RTG06",
-    liftPosition: "05-05-05",
-    dropPosition: "E2-05-01-2",
-    size: 40 as const,
-  },
-];
-
 export default function Trucker() {
   const t = useTranslations("Trucker");
   const mes = useTranslations("HandleNotion");
@@ -118,6 +85,62 @@ export default function Trucker() {
   const [radioFilterValue, setRadioFilterValue] = useState<string>("NTAU");
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
 
+  const JOB_CODES = {
+    NANG: new Set(["YO", "GO", "LO"]),
+    HA: new Set(["YY", "YF", "DF", "GF"]),
+  };
+
+  // Xác định size cont từ ISO (vd: "22G1" -> 20, "45R1" -> 40)
+  const getContainerSize = (iso?: string): 20 | 40 | undefined => {
+    const code = String(iso || "").slice(0, 2);
+    const num = parseInt(code, 10);
+    return num >= 40 ? 40 : num >= 20 ? 20 : undefined;
+  };
+
+  // Chuỗi vị trí yard BLOC-BAY-ROW-TIER
+  const getYardPos = (row: any) =>
+    [row?.cBlock, row?.cBay, row?.cRow, row?.cTier].filter(Boolean).join("-") ||
+    row?.cArea ||
+    "---";
+
+  // Chuyển 1 record API -> JobCardItem hiển thị
+  const mapJobData = (row: any, jobType: string): JobItem => {
+    const code =
+      (row?.jobTypeRf ?? row?.cYardJob ?? jobType ?? "").toString().toUpperCase();
+    const yardPos = getYardPos(row);
+
+    // Mặc định: cả hai đều hiển thị yardPos
+    let liftPosition = yardPos;
+    let dropPosition = yardPos;
+
+    // Rule: Nâng = chỉ "Vị trí hạ"; Hạ = chỉ "Vị trí nâng"
+    if (JOB_CODES.NANG.has(code)) {
+      liftPosition = "---";
+      dropPosition = yardPos;
+    } else if (JOB_CODES.HA.has(code)) {
+      liftPosition = yardPos;
+      dropPosition = "---";
+    }
+
+    return {
+      container: row?.cntrNo ?? "---",
+      job: code || "---",
+      quayCrane: row?.cMaLoaiPT1 ?? "---",
+      yardCrane: row?.equPre ?? "---",
+      liftPosition,
+      dropPosition,
+      size: getContainerSize(row?.isoSztp) ?? 20, // fallback 20 nếu không rõ
+    };
+  };
+
+  // Chọn tối đa 1 cont 40 hoặc 2 cont 20 để hiển thị trên card
+  const pickEquipmentJobs = (rows: any[], jobType: string): JobItem[] => {
+    const jobs = rows.map((r) => mapJobData(r, jobType));
+    const cont40 = jobs.find((j) => j.size === 40);
+    if (cont40) return [cont40];
+    return jobs.filter((j) => j.size === 20).slice(0, 2);
+  };
+
   const handleFetchDevice = useCallback(async () => {
     try {
       const searchFilters: any[] = [];
@@ -134,16 +157,26 @@ export default function Trucker() {
     async (equNo: string, jobType: string) => {
       try {
         const searchFilters: any[] = [];
+
         const response = await getJobListTruck(searchFilters, jobType);
-        const jobList = response.data.data;
+        const jobList = response?.data?.data ?? [];
         setRows(jobList);
 
         const resCurrent = await getCurrentJob(searchFilters, equNo);
-        const currentJob = resCurrent.data.data;
+        const currentJob = resCurrent?.data?.data;
         console.log(currentJob);
+
+        if (!currentJob.length) {
+          setEquipmentJobs(noneJobs);
+        } else {
+          const cards = pickEquipmentJobs(currentJob, jobType);
+          setEquipmentJobs(cards.length ? cards : noneJobs);
+        }
       } catch (error) {
         console.error("Error fetching job list:", error);
         showError(t("errorFetchingJobData"));
+        setRows([]);
+        setEquipmentJobs(noneJobs);
       }
     },
     [t]
@@ -179,13 +212,10 @@ export default function Trucker() {
     setIsTractorModalOpen(true);
   };
 
-  const handleCheck = (equipment: Equipment, idx: number) => {
+  const handleCheck = (equipment: Equipment) => {
     setSelectedEquipmentId(equipment.equNo);
     setSelectedEquipment(equipment.mkrName);
     setIsTractorModalOpen(false);
-    setEquipmentJobs(
-      idx === 0 ? noneJobs : idx % 2 === 0 ? mockCont20Data : mockCont40Data
-    );
     handleFetchJobList(equipment.equNo, radioFilterValue);
   };
 
@@ -518,7 +548,7 @@ export default function Trucker() {
                 <button
                   key={`${equipment.equNo}-${idx}`}
                   className={`equipment-item${active ? " active" : ""}`}
-                  onClick={() => handleCheck(equipment, idx)}
+                  onClick={() => handleCheck(equipment)}
                 >
                   <span className="equ-name">{equipment.mkrName}</span>
                   <span className="equ-code">{equipment.equNo}</span>

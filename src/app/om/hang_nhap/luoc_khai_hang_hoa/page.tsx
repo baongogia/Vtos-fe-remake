@@ -2,28 +2,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 // import CAccountSelect from "@/components/basicUI/CapiSelect/AccountSelect";
-import CportFpodSelect from "@/components/basicUI/CapiSelect/PortFpodSelect";
-import CInputLabel from "@/components/basicUI/CInputLabel";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import CustomInvalidCntrNoISORenderer from "@/components/checkContainerISO/CustomInvalidCntrISO";
-import InputShip from "@/components/chooseShip";
 import LayoutContent from "@/components/layoutContent";
-import { useBroadcastChannel } from "@/hooks/useBroadcastChannel";
-import { useSearchWithInfiniteScroll } from "@/hooks/useInfiniteScroll";
 import {
   showError,
   showInfo,
   showSuccess,
   showWarning,
 } from "@/hooks/useNotification";
+import { useSelectData } from "@/hooks/useSelectData";
 import { store } from "@/lib/store";
 import {
   clearAllItemErrors,
   selectAllItemErrors,
 } from "@/lib/store/slices/validationErrorsSlice";
 import { ChangedValue } from "@/model/dtoUpdate";
-import { fe, hangNoiNgoaiOptions } from "@/model/enumDropdown";
-import { MesError } from "@/model/error";
+import { hangNoiNgoaiOptions } from "@/model/enumDropdown";
 import { dtoMnfLd } from "@/model/om/hang_xuat/mnfLd";
 import { getCntrSztpMap } from "@/services/ca/api";
 import {
@@ -33,28 +27,24 @@ import {
   updateListContainerExportLkhh,
 } from "@/services/om/api";
 import {
-  getDropdownShipper,
   getLocalSZPT,
   getOPRShipKey,
   getPORTTableByShipKey,
 } from "@/services/selectTableApi";
-import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
-import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
 import { ImportExcel } from "@/utils/client/importExport/importUtils";
 import usePasteHandler from "@/utils/client/usePasteHandler";
-import { isValidISOContainerNo } from "@/utils/client/validateTable/validateCntrNoISO6346";
 import { validateField } from "@/utils/client/validateTable/validateField ";
 import {
   getItemId,
   useHasItemFieldError,
   useItemErrorCellStyle,
 } from "@/utils/client/validationHelpers";
-import { CellValueChangedEvent, ColDef } from "@ag-grid-community/core";
+import { CellValueChangedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
-import { Button, Col, Form, Row } from "antd";
+import { Button, Form } from "antd";
 import { useTranslations } from "next-intl";
 import React, {
   useCallback,
@@ -63,13 +53,13 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { useSelector } from "react-redux";
+import Filter from "./_components/Filter/Filter";
+import { getProductManifestColumns } from "./_components/Table/ProductManifestColumn";
+import { useImportExport } from "./_hooks/useImportExport";
 import "./index.scss";
-import { useSelectData } from "@/hooks/useSelectData";
-import { SelectOption } from "@/model/select";
-import { SelectServices } from "@/services/Select/select.service";
-
+import { ProductManifestGrid } from "./_components/Table/ProductManifestGrid";
+import { useValidation } from "./_hooks/useValidation";
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
 }
@@ -95,14 +85,6 @@ const ProductManifest: React.FC = () => {
     fetchTeminal: true,
     fetchTransitMode: true,
   });
-  // console.log({
-  //   cargoOptions,
-  //   commodityOptions,
-  //   deliveryMethodOptions,
-  //   ownerOptions,
-  //   terminalOptions,
-  //   transitModeOptions,
-  // });
 
   // State
   const [isClient, setIsClient] = useState(false);
@@ -298,27 +280,22 @@ const ProductManifest: React.FC = () => {
     }
   };
 
-  const onFinish = (values: FormValues) => {
-    isActionRef.current = "";
-    setCurrentPage(1); // Reset về trang 1 khi search mới
-    fetchDataCus(
-      1, // Bắt đầu từ trang 1
-      defaultPageSize,
-      params,
-      selectedShipKey,
-      values.blNo,
-      values.fpod,
-      false // Không phải load more, là search mới
-    );
-  };
-
-  const handleSelectShip = (selectedShip: any) => {
-    form.setFieldsValue({ shipKey: selectedShip.shipKey });
-    setSelectedShipKey(selectedShip.shipKey);
-    setSelectedShipData(selectedShip);
-    setCurrentPage(1); // Reset về trang 1 khi chọn ship mới
-    setRowData([]); // Clear dữ liệu cũ khi chọn ship mới
-  };
+  const handleFormFinish = useCallback(
+    (values: FormValues) => {
+      isActionRef.current = "";
+      setCurrentPage(1); // Reset về trang 1 khi search mới
+      fetchDataCus(
+        1,
+        defaultPageSize,
+        undefined,
+        values.shipKey,
+        values.blNo,
+        values.fpod,
+        false
+      );
+    },
+    [fetchDataCus]
+  );
   // Add a function to collect all error messages for a specific item
   const collectErrorMessagesForItem =
     useCollectErrorMessagesForItem(itemErrorsFromRedux);
@@ -836,457 +813,66 @@ const ProductManifest: React.FC = () => {
     const hasOd = rowData.some((row) => row.cargoTypeCD === "OD");
     setOdCargo(hasOd);
   }, [rowData]);
+  // Uppercase value setter for container number
+  const uppercase = useCallback((params: any) => {
+    if (params.newValue) {
+      params.data[params.colDef.field] = params.newValue.toUpperCase();
+      return true;
+    }
+    return false;
+  }, []);
 
-  // Column definitions
-  const columnDefs: ColDef[] = useMemo(
-    () => [
-      {
-        field: "quantity",
-        headerName: t("quantity"),
-        editable: false,
-      },
-      {
-        field: "blNo",
-        headerName: t("blNumber"),
-        headerClass: "header-with-asterisk",
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "blNo", params);
-        },
-      },
-      {
-        field: "cntrNo",
-        cellEditorParams: { maxLength: 11 },
-        headerClass: "header-with-asterisk",
-        headerName: t("containerNumber"),
-        editable: true,
-
-        valueSetter: (params) => {
-          if (params.newValue) {
-            params.data.cntrNo = params.newValue.toUpperCase();
-            return true;
-          }
-          return false;
-        },
-        cellStyle: (params) => {
-          if (duplicateCusIDs.includes(params.value)) {
-            return { border: "1px solid red", backgroundColor: "#ffe6e6" };
-          }
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "cntrNo", params);
-        },
-        cellRendererSelector: (params: any) => {
-          if (!isValidISOContainerNo(params.value)) {
-            return {
-              component: CustomInvalidCntrNoISORenderer,
-              params: {
-                style: { color: "red" },
-              },
-            };
-          } else {
-            return undefined;
-          }
-        },
-      },
-      {
-        field: "oprCD",
-        type: "string",
-        headerClass: "header-with-asterisk",
-        headerName: t("operator"),
-        editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: oprOptions,
-        },
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "oprCD", params);
-        },
-      },
-      {
-        field: "localSztp",
-        headerClass: "header-with-asterisk",
-        headerName: t("size"),
-        type: "string",
-        editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: (params: any) => {
-          const rowIndex = params.node.rowIndex;
-          return {
-            values: rowOptions[rowIndex] || [],
-          };
-        },
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "localSztp", params);
-        },
-      },
-      {
-        field: "isoSztp",
-        headerName: t("isoSize"),
-        editable: false,
-        valueGetter: (params: any) => {
-          // Tự động cập nhật isoSztp dựa trên localSztp
-          return params.data.localSztp ? params.data.isoSztp : null;
-        },
-      },
-      {
-        field: "status",
-        headerName: t("feType"),
-        headerClass: "header-with-asterisk",
-        editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: fe,
-        },
-        valueFormatter: (params) => {
-          const found = fe.find((item) => item.value === params.value);
-          return found ? found.label : params.value;
-        },
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "status", params);
-        },
-      },
-      {
-        field: "cmdWeight",
-        type: "number",
-        headerName: t("cargoWeight"),
-        headerClass: "header-with-asterisk",
-        editable: true,
-        valueGetter: (params) => {
-          // Tự động thêm 2 chữ số sau dấu phẩy
-          const value = params.data.cmdWeight;
-          return value ? parseFloat(value).toFixed(2) : "";
-        },
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "cmdWeight", params);
-        },
-      },
-      { field: "vgm", headerName: t("vgm"), editable: true },
-      { field: "wgtGrp", headerName: t("category"), editable: false },
-      {
-        field: "sealNo",
-        headerName: t("sealNumber"),
-        type: "string",
-        headerClass: "header-with-asterisk",
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "sealNo", params);
-        },
-      },
-      {
-        field: "sealNo2",
-        headerName: t("secondarySealNumber"),
-        editable: true,
-      },
-      {
-        field: "cCangXD",
-        headerName: t("portOfLoading"),
-        editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: portCDOptions,
-        },
-        type: "string",
-      },
-      {
-        field: "pod",
-        headerName: t("pod"),
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: podOptions,
-        },
-        type: "string",
-        editable: true,
-      },
-      {
-        field: "fpod",
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: fPodOptions,
-        },
-        type: "string",
-        headerName: t("fpod"),
-        editable: true,
-      },
-      {
-        field: "cjModeCD",
-        headerClass: "header-with-asterisk",
-        headerName: t("cjModeCD"),
-        editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: modeOptions,
-        },
-        type: "string",
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "cjModeCD", params);
-        },
-        valueFormatter: (params) => {
-          const found = modeOptions.find((item) => item.value === params.value);
-          return found ? found.label : params.value;
-        },
-      },
-      {
-        field: "dMethodCD",
-        headerClass: "header-with-asterisk",
-        headerName: t("dMethodCD"),
-        editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: deliveryMethodOptions,
-        },
-        valueFormatter: (params) => {
-          const found = deliveryMethodOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
-        type: "string",
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "dMethodCD", params);
-        },
-      },
-      {
-        field: "cusCD",
-        headerName: t("CusID"),
-        editable: true,
-        cellEditor: AntdSelectCellEditor,
-        type: "string",
-        typeColumn: "Select",
-        selectOptions: ownerOptions,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "cusCD", params);
-        },
-      },
-      {
-        field: "cargoTypeCD",
-        headerClass: "header-with-asterisk",
-        headerName: t("cargoTypeCD"),
-        editable: true,
-        cellEditor: AntdSelectCellEditor,
-        type: "string",
-        cellEditorParams: {
-          values: cargoOptions,
-        },
-        valueFormatter: (params) => {
-          const found = cargoOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "cargoTypeCD", params);
-        },
-      },
-      {
-        field: "cmdCD",
-        // headerClass: "header-with-asterisk",
-        headerName: t("cmdCD"),
-        editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: commodityOptions,
-          allowAddOption: true, // Cho phép thêm option mới
-        },
-        valueFormatter: (params) => {
-          const found = commodityOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
-      },
-      {
-        field: "class",
-        headerName: t("class"),
-        headerClass:
-          reeferDangerousCargo || dangerousCargo ? "header-with-asterisk" : "",
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "class", params);
-        },
-      },
-      {
-        field: "unno",
-        headerName: t("unno"),
-        headerClass:
-          reeferDangerousCargo || dangerousCargo ? "header-with-asterisk" : "",
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "unno", params);
-        },
-      },
-      {
-        field: "temperature",
-        headerName: t("temperature"),
-        headerClass: reeferDangerousCargo ? "header-with-asterisk" : "",
-        type: "string",
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "temperature", params);
-        },
-      },
-      { field: "vent", headerName: t("vent"), editable: true },
-      { field: "ventUnit", headerName: t("ventUnit"), editable: true },
-      {
-        field: "cntrClass",
-        // headerClass: "header-with-asterisk",
-        headerName: t("cntrClass"),
-        editable: true,
-        cellEditor: AntdSelectCellEditor,
-        type: "string",
-        cellEditorParams: {
-          values: cntrClassOptions,
-        },
-        valueFormatter: (params) => {
-          const found = cntrClassOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
-      },
-      {
-        field: "isLocal",
-        headerClass: "header-with-asterisk",
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: hangNoiNgoaiOptions,
-        },
-        valueFormatter: (params) => {
-          const found = hangNoiNgoaiOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
-        headerName: t("isLocal"),
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "isLocal", params);
-        },
-      },
-      { field: "note", headerName: t("note"), editable: true },
-      {
-        field: "oogTop",
-        headerName: t("oogTop"),
-        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "oogTop", params);
-        },
-      },
-      {
-        field: "oogLeft",
-        headerName: t("oogLeft"),
-        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "oogLeft", params);
-        },
-      },
-      {
-        field: "oogRight",
-        headerName: t("oogRight"),
-        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "oogRight", params);
-        },
-      },
-      {
-        field: "oogBack",
-        headerName: t("oogBack"),
-        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "oogBack", params);
-        },
-      },
-      {
-        field: "oogFront",
-        headerName: t("oogFront"),
-        headerClass: oogCargo || odCargo ? "header-with-asterisk" : "",
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "oogFront", params);
-        },
-      },
-      { field: "term", headerName: t("term"), editable: true },
-      { field: "sttMnf", headerName: t("sttMnf"), editable: true },
-      {
-        field: "transistCD",
-        headerClass: "header-with-asterisk",
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: transitModeOptions,
-        },
-        valueFormatter: (params) => {
-          const found = transitModeOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
-        headerName: t("transistCD"),
-        editable: true,
-        cellStyle: (params) => {
-          const itemId = params.data ? getItemId(params.data) : "";
-          return itemErrorCellStyle(itemId, "transistCD", params);
-        },
-      },
-      {
-        field: "terminalCD",
-        // headerClass: "header-with-asterisk",
-        headerName: t("terminalCD"),
-        editable: true,
-        cellEditor: AntdSelectCellEditor,
-        cellEditorParams: {
-          values: terminalOptions,
-        },
-        valueFormatter: (params) => {
-          const found = terminalOptions.find(
-            (item) => item.value === params.value
-          );
-          return found ? found.label : params.value;
-        },
-      },
-    ],
+  // Column Definitions
+  const columnDefs = useMemo(
+    () =>
+      getProductManifestColumns({
+        t,
+        itemErrorCellStyle,
+        getItemId,
+        oprOptions,
+        portCDOptions,
+        podOptions,
+        fPodOptions,
+        modeOptions: modeOptions as any,
+        deliveryMethodOptions: deliveryMethodOptions as any,
+        ownerOptions: ownerOptions as any,
+        cargoOptions: cargoOptions as any,
+        commodityOptions: commodityOptions as any,
+        cntrClassOptions: cntrClassOptions as any,
+        hangNoiNgoaiOptions: [
+          { value: "N", label: t("domestic") },
+          { value: "NG", label: t("foreign") },
+        ],
+        transitModeOptions: transitModeOptions as any,
+        terminalOptions: terminalOptions as any,
+        rowOptions: rowOptions as any,
+        reeferDangerousCargo,
+        dangerousCargo,
+        oogCargo,
+        odCargo,
+        uppercase,
+      }),
     [
       t,
+      itemErrorCellStyle,
       oprOptions,
       portCDOptions,
       podOptions,
       fPodOptions,
       modeOptions,
       deliveryMethodOptions,
-      selectedShipKey,
+      ownerOptions,
       cargoOptions,
       commodityOptions,
-      reeferDangerousCargo,
-      dangerousCargo,
       cntrClassOptions,
-      oogCargo,
-      odCargo,
       transitModeOptions,
       terminalOptions,
-      itemErrorCellStyle,
-      duplicateCusIDs,
       rowOptions,
+      reeferDangerousCargo,
+      dangerousCargo,
+      oogCargo,
+      odCargo,
+      uppercase,
     ]
   );
 
@@ -1855,190 +1441,31 @@ const ProductManifest: React.FC = () => {
       options: terminalOptions,
     },
   ];
-  const handleGenerateTemplate = () => {
-    generateExcelTemplate(
-      columnDefs,
-      "luoc-khai-hang-hoa-template",
-      foreignKeyMappings
-    );
-  };
 
-  // Utility function để normalize data types
-  const normalizeDataTypes = (item: Partial<dtoMnfLd>) => {
-    // Danh sách các fields là string hoặc undefined
-    const stringFields = [
-      "blNo",
-      "cntrNo",
-      "oprCD",
-      "localSztp",
-      "isoSztp",
-      "status",
-      "cmdWeight",
-      "sealNo",
-      "sealNo2",
-      "cCangXD",
-      "pod",
-      "fpod",
-      "note",
-      "cjModeCD",
-      "dMethodCD",
-      "cargoTypeCD",
-      "cmdCD",
-      "class",
-      "unno",
-      "temperature",
-      "vent",
-      "ventUnit",
-      "cntrClass",
-      "isLocal",
-      "oogTop",
-      "oogLeft",
-      "oogRight",
-      "oogBack",
-      "oogFront",
-      "term",
-      "sttMnf",
-      "transistCD",
-      "terminalCD",
-      "hInsCD",
-      "cusCD",
-    ];
-
-    const normalizedData: Partial<dtoMnfLd> = { ...item };
-    stringFields.forEach((field) => {
-      const value = item[field as keyof dtoMnfLd];
-      if (value === undefined || value === null || value === "") {
-        normalizedData[field as keyof dtoMnfLd] = undefined;
-      } else {
-        normalizedData[field as keyof dtoMnfLd] = String(value) as any;
-      }
-    });
-
-    // Handle boolean field (vgm)
-    const vgmValue = item.vgm as any; // Type assertion để tránh lỗi type checking
-    if (vgmValue === undefined || vgmValue === null || vgmValue === "") {
-      normalizedData.vgm = undefined;
-    } else if (typeof vgmValue === "boolean") {
-      normalizedData.vgm = vgmValue;
-    } else if (typeof vgmValue === "string") {
-      normalizedData.vgm =
-        vgmValue.toLowerCase() === "true" || vgmValue === "1";
-    } else {
-      normalizedData.vgm = Boolean(vgmValue);
-    }
-
-    return normalizedData;
-  };
-
-  const handleImportData = async (data: Partial<dtoMnfLd>[]) => {
-    setLoading(true);
-    let dataMes: MesError[] = [];
-    const batchSize = 100;
-
-    try {
-      console.log("Importing data:", data);
-      const dataWithShipKey = data.map((item) => ({
-        ...normalizeDataTypes(item),
-        shipKey: selectedShipKey, // Thêm shipKey vào từng mục
-        unitKey: item.unitKey || `${Date.now()}_${Math.random()}`,
-      }));
-
-      // Chia dữ liệu thành các batch
-      const batches = [];
-      for (let i = 0; i < dataWithShipKey.length; i += batchSize) {
-        batches.push(dataWithShipKey.slice(i, i + batchSize));
-      }
-
-      showInfo(`Đang trong quá trình lưu dữ liệu, vui lòng đợi ....`);
-
-      // Xử lý tất cả batch song song
-      const batchPromises = batches.map(async (batch, batchIndex) => {
-        try {
-          const res = await createListContainerExport(batch);
-
-          let batchErrors: MesError[] = [];
-          if (res.data.length > 0) {
-            // Thêm lỗi từ batch hiện tại
-            batchErrors = res.data.map((erro: any) => {
-              const mesError = {
-                unitKey: erro.unitKey,
-                field: "cntrNo",
-                mes: erro.message,
-              };
-              return mesError;
-            });
-          }
-
-          return {
-            batchIndex,
-            success: true,
-            errors: batchErrors,
-            processedCount: batch.length,
-          };
-        } catch (batchError: any) {
-          console.error(`Lỗi khi xử lý batch ${batchIndex + 1}:`, batchError);
-          // Tạo lỗi cho tất cả records trong batch này
-          const batchErrors = batch.map((item, index) => ({
-            unitKey: item.unitKey || `batch_${batchIndex}_${index}`,
-            field: "cntrNo",
-            mes:
-              batchError.response?.data?.message ||
-              batchError.message ||
-              "Lỗi không xác định",
-          }));
-
-          return {
-            batchIndex,
-            success: false,
-            errors: batchErrors,
-            processedCount: batch.length,
-          };
-        }
-      });
-
-      // Chờ tất cả batch hoàn thành
-      const batchResults = await Promise.all(batchPromises);
-
-      // Tổng hợp kết quả
-      batchResults.forEach((result) => {
-        dataMes = [...dataMes, ...result.errors];
-      });
-
-      const successfulBatches = batchResults.filter((r) => r.success).length;
-      showInfo(
-        `Đã hoàn thành ${successfulBatches}/${batches.length} batch(s) thành công`
-      );
-
-      const successCount = data.length - dataMes.length;
-      if (successCount > 0) {
-        showSuccess(
-          `Đã import thành công ${successCount}/${data.length} records`
-        );
-        isActionRef.current = "action";
-        // Xóa các bản ghi đã chỉnh sửa và trùng lặp ID
-        setEditedRows([]);
-        setDuplicateCusIDs([]);
-        setChangedValues([]);
-        fetchDataCus(currentPage, defaultPageSize, params, selectedShipKey);
-        form.resetFields();
-        store.dispatch(clearAllItemErrors());
-      }
-
-      if (dataMes.length > 0) {
-        showWarning(`Có ${dataMes.length} records gặp lỗi khi import`);
-      }
-    } catch (error: any) {
-      console.error("Lỗi tổng quát khi import:", error);
-      showError(
-        error.response?.data?.message ||
-          error.message ||
-          "Lỗi không xác định khi import dữ liệu"
-      );
-    } finally {
-      setLoading(false);
-    }
-    return dataMes;
-  };
+  const { handleGenerateTemplate, handleImportData } = useImportExport({
+    columnDefs,
+    selectedShipKey,
+    currentPage,
+    defaultPageSize,
+    params,
+    modeOptions: modeOptions as any,
+    cntrClassOptions: cntrClassOptions as any,
+    cargoOptions: cargoOptions as any,
+    commodityOptions: commodityOptions as any,
+    deliveryMethodOptions: deliveryMethodOptions as any,
+    oprOptions,
+    portCDOptions,
+    fPodOptions,
+    transitModeOptions: transitModeOptions as any,
+    terminalOptions: terminalOptions as any,
+    hangNoiNgoaiOptions: hangNoiNgoaiOptions,
+    fetchDataCus,
+    setEditedRows,
+    setDuplicateCusIDs,
+    setChangedValues,
+    setLoading: () => {}, // Loading is managed by useTableData
+    form,
+  });
   const importExcelComponent = (
     <div
       style={{
@@ -2110,125 +1537,28 @@ const ProductManifest: React.FC = () => {
     <div style={{ width: "100%", height: "100%" }}>
       <LayoutContent
         layoutType={3}
-        content1={
-          <div className="">
-            <Form form={form} onFinish={onFinish}>
-              <Row gutter={[12, 16]}>
-                {/* Add vertical spacing */}
-                <Col
-                  className="gutter-row"
-                  xs={12}
-                  sm={12}
-                  md={12}
-                  lg={5}
-                  style={{ marginBottom: "8px" }}
-                >
-                  <InputShip
-                    style={{ width: "100%", height: 36 }}
-                    onSelectShip={handleSelectShip}
-                  />
-                </Col>
-                <Col
-                  className="gutter-row"
-                  xs={12}
-                  sm={12}
-                  md={12}
-                  lg={5}
-                  style={{ marginBottom: "8px" }}
-                >
-                  <Form.Item style={{ height: 0 }} name="blNo">
-                    <CInputLabel
-                      style={{ width: "100%", height: 36 }}
-                      label={`${t("blNumber")}`}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col
-                  className="gutter-row"
-                  xs={12}
-                  sm={12}
-                  md={12}
-                  lg={5}
-                  style={{ marginBottom: "8px" }}
-                >
-                  <Form.Item style={{ height: 0 }} name="fpod">
-                    <CportFpodSelect
-                      style={{ width: "100%", height: 36 }}
-                      label={`${t("fpod")}`}
-                    />
-                  </Form.Item>
-                </Col>
-                <Col
-                  style={{
-                    display: "flex",
-                    justifyContent: "flex-end",
-                    alignItems: "center",
-                  }}
-                  xs={12}
-                  sm={12}
-                  md={12}
-                  lg={9}
-                >
-                  <Button
-                    className="btn-query"
-                    htmlType="submit"
-                    type="default"
-                    style={{
-                      width: 120,
-                      padding: "17px",
-                      border: "1px solid #EFB008",
-                      borderRadius: "4px",
-                      fontWeight: "bold",
-                      backgroundColor: "white",
-                      color: "#EFB008",
-                      whiteSpace: "nowrap",
-                      flexShrink: 0,
-                      overflow: "hidden",
-                    }}
-                  >
-                    <AiOutlineLoading3Quarters size={20} /> {t("truyvan")}
-                  </Button>
-                </Col>
-              </Row>
-            </Form>
-          </div>
-        }
+        content1={<Filter form={form} onFinish={handleFormFinish} t={t} />}
         content2={
           <>
-            <AgGridComponent
+            <ProductManifestGrid
               rowData={rowData}
               loading={loading}
               columnDefs={columnDefs}
+              total={total}
+              currentPage={currentPage}
+              defaultPageSize={defaultPageSize}
+              rowSelected={rowSelected > 0}
+              selectedShipData={selectedShipData}
+              gridRef={gridRef}
+              importExcelComponent={importExcelComponent}
               onCellValueChanged={onCellValueChanged}
               onSelectionChanged={onSelectionChanged}
-              gridRef={gridRef}
-              maxRowsVisible={14}
-              showExportExcel={true}
-              exportFileName={
-                selectedShipData
-                  ? `LKKH-${selectedShipData.shipCD}-${selectedShipData.vessel?.shipName}-${selectedShipData.imVoy}-${selectedShipData.exVoy}`
-                  : "Mẫu-lược-khai-hàng-hóa"
-              }
-              importComponent={importExcelComponent}
-              enableInfiniteScroll={true}
               onLoadMore={handleLoadMore}
-              hasMore={rowData.length < total} // Kiểm tra còn dữ liệu để load
-              infiniteScrollThreshold={100} // Khoảng cách từ cuối để trigger (px)
-              total={Math.max(total, rowData.length)}
-              paginationPageSize={defaultPageSize}
-              paginationCurrentPage={currentPage}
               onQuicksearch={handleQuicksearch}
-              onFillChanges={fillChangesHandler}
-              showSearch={true}
-              showActionButtons={true}
-              actionButtonsProps={{
-                onDelete: deleteRow,
-                onSave: onSave,
-                rowSelected,
-                showAddRowsModal: true,
-                modalInitialCount: 1,
-                onModalOk: handleModalOk,
-              }}
+              fillChangesHandler={fillChangesHandler}
+              deleteRow={deleteRow}
+              onSave={onSave}
+              handleModalOk={handleModalOk}
             />
           </>
         }

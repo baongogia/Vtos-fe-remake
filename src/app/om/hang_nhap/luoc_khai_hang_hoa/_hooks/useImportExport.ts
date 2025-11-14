@@ -30,9 +30,9 @@ interface UseImportExportParams {
   cargoOptions: SelectOption[];
   commodityOptions: SelectOption[];
   deliveryMethodOptions: SelectOption[];
-  oprOptions: SelectOption[];
-  portCDOptions: SelectOption[];
-  fPodOptions: SelectOption[];
+  oprOptions: SelectOption[] | string[];
+  portCDOptions: SelectOption[] | string[];
+  fPodOptions: SelectOption[] | string[];
   transitModeOptions: SelectOption[];
   terminalOptions: SelectOption[];
   hangNoiNgoaiOptions: SelectOption[];

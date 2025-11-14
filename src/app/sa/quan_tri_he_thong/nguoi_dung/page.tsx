@@ -281,6 +281,7 @@ function User() {
     () => [
       {
         field: "groups.name",
+        width: 205,
         headerName: t("userGroup"),
         valueGetter: (params) => {
           if (params.data.groups && params.data.groups[0]) {
@@ -317,10 +318,10 @@ function User() {
               : [],
         },
         headerClass: "header-with-asterisk",
-        width: 230,
       },
       {
         field: "username",
+        width: 189,
         headerName:
           t("userID") + (validationErrors.includes("username") ? " ⚠️" : ""),
         editable: (params) => params.node.data.isNew,
@@ -331,20 +332,19 @@ function User() {
             : null;
         },
         headerClass: "header-with-asterisk",
-        width: 230,
       },
       {
         field: "firstName",
+        flex: 1,
         headerName:
           t("firstName") +
           (validationErrors.includes("firstName") ? " ⚠️" : ""),
         cellStyle: (params) =>
           params.data.isError && validationErrors.includes("firstName")
             ? { border: "1px solid orange" }
-            : null, // Trả về null nếu không có lỗi
+            : null,
         editable: true,
         headerClass: "header-with-asterisk",
-        width: 230,
       },
       {
         field: "lastName",
@@ -355,6 +355,7 @@ function User() {
             ? { border: "1px solid orange" }
             : null, // Trả về null nếu không có lỗi
         editable: true,
+        width: 180,
         headerClass: "header-with-asterisk",
       },
       {
@@ -364,17 +365,35 @@ function User() {
         valueFormatter: () => "*****",
         onCellDoubleClicked: () => showModal(),
         headerClass: "header-with-asterisk",
+        width: 155,
       },
       {
-        field: "defaultPassword",
-        headerName: t("defaultPassword"),
+        field: "phone",
+        headerName: t("phone"),
+        width: 160,
+        valueGetter: (params: any) => {
+          const val = params.data?.attributes?.soDienThoai;
+          if (Array.isArray(val)) return val[0] ?? "";
+          return val ?? "";
+        },
+        valueSetter: (params: any) => {
+          params.data = params.data || {};
+          params.data.attributes = params.data.attributes || {
+            soDienThoai: [""],
+          };
+          if (!Array.isArray(params.data.attributes.soDienThoai)) {
+            params.data.attributes.soDienThoai = [params.newValue ?? ""];
+          } else {
+            params.data.attributes.soDienThoai[0] = params.newValue ?? "";
+          }
+          return true;
+        },
         editable: true,
-        valueFormatter: () => "*****",
-        width: 230,
       },
       {
         field: "dob",
         headerName: t("dob"),
+        width: 150,
         editable: true,
         // Return the first birthday entry for display/editing
         valueGetter: (params: any) => {
@@ -437,6 +456,7 @@ function User() {
           justifyContent: "center",
           alignItems: "center",
         },
+        width: 160,
         headerClass: "header-with-asterisk",
       },
     ],
