@@ -4070,6 +4070,7 @@
   },
   "User": {
     "stt": "STT",
+    "phone": "Số điện thoại",
     "userGroup": "Nhóm Người Dùng",
     "userID": "Mã Người Dùng",
     "firstName": "Họ và tên đệm",

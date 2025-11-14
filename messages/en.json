@@ -4187,6 +4187,7 @@
   },
   "User": {
     "stt": "No.",
+    "phone": "Phone Number",
     "userGroup": "User Group",
     "userID": "User ID",
     "firstName": "First Name",
