@@ -12,11 +12,12 @@ import { FaCaretRight } from "react-icons/fa";
 import "./index.scss";
 import CdatePicker from "@/components/basicUI/CdatePicker";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
+import dayjs from "dayjs";
 
 function EmptyContainerReleaseChange() {
   const mes = useTranslations("HandleNotion");
   const t = useTranslations("EmptyContainerReleaseChange");
-  const [currentIndex, setCurrentIndex] = useState(-1); // Trạng thái để lưu index hiện tại
+  const [currentIndex, setCurrentIndex] = useState(-1);
   const [maxIndex, setMaxIndex] = useState<number>(-1);
   const [cntrNo, setCntrNo] = useState("");
   const [soLenh, setSoLenh] = useState("");
@@ -72,7 +73,14 @@ function EmptyContainerReleaseChange() {
         } else {
           showSuccess(mes("successs"));
         }
-        form.setFieldsValue(data);
+        // Convert date fields to dayjs objects
+        const formData = {
+          ...data,
+          expDate: data.expDate ? dayjs(data.expDate) : null,
+          timeIn: data.timeIn ? dayjs(data.timeIn) : null,
+          timeOut: data.timeOut ? dayjs(data.timeOut) : null,
+        };
+        form.setFieldsValue(formData);
         setMaxIndex(maxIndex);
       } catch (error) {
         showError(t("error"));

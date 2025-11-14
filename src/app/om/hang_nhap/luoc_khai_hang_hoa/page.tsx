@@ -739,6 +739,7 @@ const ProductManifest: React.FC = () => {
     setIsJustSaved,
     form,
     setLoading,
+    isActionRef,
   });
   // use table hook deleteRow
   const deleteRowHandler = useCallback(() => {
