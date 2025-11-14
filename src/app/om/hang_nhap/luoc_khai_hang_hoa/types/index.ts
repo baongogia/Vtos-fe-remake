@@ -9,6 +9,7 @@ export interface FormValues {
   shipKey: string;
   blNo?: string;
   fpod?: string;
+  shipData?: string;
 }
 
 export interface BoardCastChannelNew {

@@ -373,23 +373,42 @@ function User() {
         headerName: t("phone"),
         width: 160,
         valueGetter: (params: any) => {
-          const val = params.data?.attributes?.soDienThoai;
+          const attributes = params.data?.attributes || {};
+          const val = attributes?.phone ?? attributes?.soDienThoai;
           if (Array.isArray(val)) return val[0] ?? "";
           return val ?? "";
         },
         valueSetter: (params: any) => {
           params.data = params.data || {};
-          params.data.attributes = params.data.attributes || {
-            soDienThoai: [""],
+          const attributes = (params.data.attributes =
+            params.data.attributes || {});
+
+          // Chỉ lấy số và giới hạn tối đa 11 ký tự
+          const inputValue = String(params.newValue ?? "");
+          const numbersOnly = inputValue.replace(/\D/g, "");
+          const normalizedValue = numbersOnly.slice(0, 11);
+
+          const setAttributeArray = (key: string) => {
+            if (!Array.isArray(attributes[key])) {
+              attributes[key] = [normalizedValue];
+            } else {
+              attributes[key][0] = normalizedValue;
+            }
           };
-          if (!Array.isArray(params.data.attributes.soDienThoai)) {
-            params.data.attributes.soDienThoai = [params.newValue ?? ""];
-          } else {
-            params.data.attributes.soDienThoai[0] = params.newValue ?? "";
+
+          setAttributeArray("phone");
+          if (attributes.soDienThoai) {
+            setAttributeArray("soDienThoai");
           }
+
+          params.data.phone = normalizedValue;
           return true;
         },
         editable: true,
+        cellEditorParams: {
+          maxLength: 11,
+          useFormatter: false,
+        },
       },
       {
         field: "dob",
@@ -554,10 +573,18 @@ function User() {
                   (filteredRow as any).dob ??
                   (row as any)?.attributes?.birthday?.[0] ??
                   "";
-                (filteredRow as any).attributes = (filteredRow as any)
-                  .attributes || { phone: [""], birthday: [""] };
-                (filteredRow as any).attributes.birthday = [rawBirthday];
+                const rawPhone =
+                  (filteredRow as any).phone ??
+                  (row as any)?.attributes?.phone?.[0] ??
+                  (row as any)?.attributes?.soDienThoai?.[0] ??
+                  "";
+                const attributes = ((filteredRow as any).attributes =
+                  (filteredRow as any).attributes || {});
+                attributes.phone = [rawPhone];
+                attributes.birthday = [rawBirthday];
                 if ((filteredRow as any).dob) delete (filteredRow as any).dob;
+                if ((filteredRow as any).phone)
+                  delete (filteredRow as any).phone;
 
                 try {
                   await postUser(filteredRow);
@@ -582,18 +609,49 @@ function User() {
                 changedValues.map(async (row: any) => {
                   const original = rowData.find((u) => u.id === row.id) || {};
 
+                  const originalAttributes =
+                    ((original as any).attributes && {
+                      ...(original as any).attributes,
+                    }) ||
+                    {};
+                  const nextPhone =
+                    row.data.phone ??
+                    row.data?.attributes?.phone?.[0] ??
+                    originalAttributes?.phone?.[0] ??
+                    originalAttributes?.soDienThoai?.[0] ??
+                    "";
+                  const nextBirthday =
+                    row.data.dob ??
+                    row.data?.attributes?.birthday?.[0] ??
+                    (original as any)?.dob ??
+                    originalAttributes?.birthday?.[0] ??
+                    "";
+
                   const updateData: any = {
                     ...original,
                     ...row.data,
                     attributes: {
-                      phone: [""],
-                      birthday: [
-                        row.data.dob
-                          ? row.data.dob
-                          : (original as any).dob || "",
-                      ],
+                      ...originalAttributes,
+                      phone: [nextPhone],
+                      birthday: [nextBirthday],
                     },
                   };
+                  if (Object.prototype.hasOwnProperty.call(updateData, "dob")) {
+                    delete updateData.dob;
+                  }
+                  if (
+                    Object.prototype.hasOwnProperty.call(updateData, "phone")
+                  ) {
+                    delete updateData.phone;
+                  }
+                  if (
+                    Object.prototype.hasOwnProperty.call(
+                      updateData.attributes,
+                      "soDienThoai"
+                    )
+                  ) {
+                    updateData.attributes.soDienThoai = [nextPhone];
+                  }
                   await updateUserProfile(row.id, updateData);
                 })
               );
