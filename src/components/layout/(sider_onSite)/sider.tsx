@@ -101,8 +101,7 @@ export default function SiderSite() {
           zIndex: 2,
           width: "calc(99.6vw)",
           backgroundColor: "rgba(0, 0, 0, 0.6)",
-          background:
-            "linear-gradient(to right,rgba(20, 56, 79, 0.76),rgba(4, 120, 140, 0.76))",
+          background: "rgba(4, 120, 140, 0.76)",
           boxShadow: "0 3px 5px rgba(0, 0, 0, .65)",
           padding: 12,
           borderBottomLeftRadius: 10,
