@@ -64,7 +64,15 @@ const CdatePicker: React.FC<MyDatePickerProps> = ({
         defaultValue={defaultValue ? dayjs(defaultValue) : null}
         picker={picker}
         className={`custom-select ${className || ""}`}
-        value={value}
+        value={
+          value
+            ? typeof value === "string" || value instanceof Date
+              ? dayjs(value)
+              : value && typeof (value as any)?.isValid === "function"
+              ? value
+              : dayjs(value)
+            : null
+        }
         onChange={(val, option) => {
           onChange?.(val, option);
           setIsLabelFloating(Boolean(val && val !== null) || Boolean(disabled));
