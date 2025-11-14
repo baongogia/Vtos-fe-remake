@@ -336,6 +336,7 @@ function User() {
       {
         field: "firstName",
         flex: 1,
+        minWidth: 230,
         headerName:
           t("firstName") +
           (validationErrors.includes("firstName") ? " ⚠️" : ""),
