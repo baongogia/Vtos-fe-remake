@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useCallback, useRef } from "react";
 import { showError, showInfo, showSuccess } from "@/hooks/useNotification";
+import { store } from "@/lib/store";
+import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 import {
   createListContainerExport,
   updateListContainerExportLkhh,
 } from "@/services/om/api";
-import { store } from "@/lib/store";
-import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { dtoMnfLd, ChangedValue } from "../types";
+import { useCallback } from "react";
+import { ChangedValue, dtoMnfLd } from "../types";
 
 interface UseSaveDataParams {
   mes: (key: string, params?: any) => string;
@@ -37,6 +37,8 @@ interface UseSaveDataParams {
   setDuplicateCusIDs: React.Dispatch<React.SetStateAction<string[]>>;
   setIsJustSaved: React.Dispatch<React.SetStateAction<boolean>>;
   form: any;
+  isActionRef?: React.MutableRefObject<string>;
+  setLoading: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 interface UseSaveDataReturn {
@@ -67,10 +69,9 @@ export const useSaveData = ({
   setChangedValues,
   setDuplicateCusIDs,
   setIsJustSaved,
-  form,
+  isActionRef,
+  setLoading,
 }: UseSaveDataParams): UseSaveDataReturn => {
-  const isActionRef = useRef("");
-
   /**
    * Validate all rows before save
    */
@@ -130,7 +131,6 @@ export const useSaveData = ({
       if (validNewRows.length === 0) {
         return { hasErrors: false, errorCount: 0 };
       }
-
       // Prepare entries (remove null values)
       const newEntries = validNewRows.map((row) => {
         const filteredRow = Object.fromEntries(
@@ -256,7 +256,6 @@ export const useSaveData = ({
     setDuplicateCusIDs([]);
     setChangedValues([]);
     store.dispatch(clearAllItemErrors());
-    form.resetFields();
 
     // Set flag to prevent unwanted API updates
     setIsJustSaved(true);
@@ -265,22 +264,18 @@ export const useSaveData = ({
       setChangedValues([]);
       setIsJustSaved(false);
     }, 100);
-  }, [
-    setEditedRows,
-    setDuplicateCusIDs,
-    setChangedValues,
-    setIsJustSaved,
-    form,
-  ]);
+  }, [setEditedRows, setDuplicateCusIDs, setChangedValues, setIsJustSaved]);
 
   /**
    * Main save function
    * Handles validation, add/update operations, and refresh
    */
   const onSave = useCallback(async () => {
+    setLoading(true);
     // Check if there are any changes
     if (editedRows.length === 0 && changedValues.length === 0) {
       showInfo(mes("info.noChanges"));
+      setLoading(false);
       return;
     }
 
@@ -294,6 +289,7 @@ export const useSaveData = ({
     // Check for duplicate container IDs
     if (duplicateCusIDs.length > 0) {
       showError(mes("error.duplicateIDs"));
+      setLoading(false);
       return;
     }
 
@@ -316,6 +312,7 @@ export const useSaveData = ({
 
       if (invalidRows.length > 0) {
         markInvalidRows(invalidRows);
+        setLoading(false);
         return;
       }
 
@@ -340,7 +337,7 @@ export const useSaveData = ({
       );
 
       // Clear tracking state and refresh data
-      isActionRef.current = "action";
+      if (isActionRef) isActionRef.current = "action";
       clearTrackingState();
 
       // Fetch fresh data if ship is selected
@@ -351,6 +348,9 @@ export const useSaveData = ({
       const errorMessage =
         error.response?.data?.message || error.message || "Unknown error";
       showError(mes("error.processingRows", { error: errorMessage }));
+      setLoading(false);
+    } finally {
+      setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [

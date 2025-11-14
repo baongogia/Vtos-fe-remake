@@ -65,9 +65,7 @@ export const ProductManifestGrid: React.FC<ProductManifestGridProps> = ({
       maxRowsVisible={14}
       showExportExcel={true}
       exportFileName={
-        selectedShipData
-          ? `LKKH-${selectedShipData.shipCD}-${selectedShipData.vessel?.shipName}-${selectedShipData.imVoy}-${selectedShipData.exVoy}`
-          : "Mẫu-lược-khai-hàng-hóa"
+        selectedShipData ? selectedShipData : "Mẫu-lược-khai-hàng-hóa"
       }
       importComponent={importExcelComponent}
       enableInfiniteScroll={true}
