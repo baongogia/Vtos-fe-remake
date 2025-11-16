@@ -68,26 +68,26 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
     const aiModules: Module[] = [
       {
         moduleCode: "SMART_GATE",
-        moduleName: "Smart-Gate",
-        parent: "AI - AUTOMATION",
+        moduleName: "Smart Gate",
+        parent: "AI - Automation",
         sort: 1,
       },
       {
         moduleCode: "SMART_BERTH",
-        moduleName: "Smart-Berth",
-        parent: "AI - AUTOMATION",
+        moduleName: "Smart Berth",
+        parent: "AI - Automation",
         sort: 2,
       },
       {
         moduleCode: "YARD_CONTROLLER",
         moduleName: "Yard Controller",
-        parent: "AI - AUTOMATION",
+        parent: "AI - Automation",
         sort: 3,
       },
     ];
     if (
       listModule &&
-      !listModule.some((m) => m.parent === "AI - AUTOMATION")
+      !listModule.some((m) => m.parent === "AI - Automation")
     ) {
       return [...listModule, ...aiModules];
     }
@@ -106,7 +106,7 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
     const groups: ModuleGroup[] = Array.from(map.entries()).map(
       ([title, modules]) => ({
         title,
-        modules,
+        modules: [...modules].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0)),
       })
     );
 
@@ -114,7 +114,7 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       ["Planning", 0],
       ["Operation", 1],
       ["Management", 2],
-      ["AI - AUTOMATION", 3],
+      ["AI - Automation", 3],
     ]);
 
     return groups.sort(
@@ -407,6 +407,54 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
                   </Row>
                 </div>
               ))}
+
+              {/* AI AUTOMATION */}
+              {groupedModules
+              ?.filter((group) => group.title === "AI - Automation")
+              .map((group, groupIndex) => (
+                <div key={groupIndex} className="module-group">
+                  <ModuleDivider title={group.title} />
+                  <Row justify={"start"} gutter={[12, 12]}>
+                    {group.modules?.map((module: Module, index: number) => (
+                      <Col
+                        key={index}
+                        {...colSpans}
+                        onClick={() => handleClick(module?.moduleCode)}
+                      >
+                        <div
+                          className={`category__name ${getAnimationClass(
+                            index
+                          )} ${
+                            activeModule === module?.moduleCode
+                              ? "category__name--active"
+                              : ""
+                          }`}
+                        >
+                          <div className="category__name-quarter-circle">
+                            <div className="category__name-icon">
+                              {icon(module?.moduleCode)}
+                            </div>
+                          </div>
+                          <div className="category__name-bg-icon">
+                            {getBackgroundIcon(module?.moduleCode)}
+                          </div>
+                          {loadingModule === module?.moduleCode ? (
+                            <div className="category__name-loading">
+                              <Spin size="large" />
+                            </div>
+                          ) : (
+                            <div className="category__name-content">
+                              <div className="category__name-text">
+                                {module?.moduleName}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </Col>
+                    ))}
+                  </Row>
+                </div>
+              ))}
           </Col>
           {/* Cột 2: Management */}
           <Col
@@ -521,65 +569,6 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
               ))}
           </Col>
         </Row>
-
-        <Row gutter={[20, 20]} style={{ width: "100%", margin: 0 }}>
-          {/* Cột 1: AI - Automation */}
-          <Col
-            xs={24}
-            sm={24}
-            md={24}
-            lg={8}
-            xl={8}
-            className="category__column"
-          >
-            {groupedModules
-              ?.filter((group) => group.title === "AI - Automation")
-              .map((group, groupIndex) => (
-                <div key={groupIndex} className="module-group">
-                  <ModuleDivider title={group.title} />
-                  <Row justify={"start"} gutter={[12, 12]}>
-                    {group.modules?.map((module: Module, index: number) => (
-                      <Col
-                        key={index}
-                        {...colSpans}
-                        onClick={() => handleClick(module?.moduleCode)}
-                      >
-                        <div
-                          className={`category__name ${getAnimationClass(
-                            index
-                          )} ${
-                            activeModule === module?.moduleCode
-                              ? "category__name--active"
-                              : ""
-                          }`}
-                        >
-                          <div className="category__name-quarter-circle">
-                            <div className="category__name-icon">
-                              {icon(module?.moduleCode)}
-                            </div>
-                          </div>
-                          <div className="category__name-bg-icon">
-                            {getBackgroundIcon(module?.moduleCode)}
-                          </div>
-                          {loadingModule === module?.moduleCode ? (
-                            <div className="category__name-loading">
-                              <Spin size="large" />
-                            </div>
-                          ) : (
-                            <div className="category__name-content">
-                              <div className="category__name-text">
-                                {module?.moduleName}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </Col>
-                    ))}
-                  </Row>
-                </div>
-              ))}
-            </Col>
-            </Row>
       </div>
     </div>
   );
