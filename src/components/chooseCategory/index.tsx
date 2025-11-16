@@ -12,6 +12,7 @@ import {
   FaSatelliteDish,
   FaClipboard,
   FaProjectDiagram,
+  FaTruck,
 } from "react-icons/fa";
 import { GiFactory } from "react-icons/gi";
 import "./index.scss";
@@ -21,12 +22,12 @@ import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
 import { clearErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { IoDocumentText } from "react-icons/io5";
+import { FaGears } from "react-icons/fa6";
 
 interface Module {
   moduleCode: string;
   moduleName: string;
   parent?: string;
-  sort?: number;
 }
 
 interface ModuleGroup {
@@ -62,7 +63,31 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
 
   const modulesToDisplay = useMemo(() => {
     if (!listModule || listModule.length === 0) return [];
-    return listModule;
+    // Thêm các module AI - Automation vào listModule để hiển thị
+    const aiModules: Module[] = [
+      {
+        moduleCode: "SMART_GATE",
+        moduleName: "Smart-Gate",
+        parent: "AI - Automation",
+      },
+      {
+        moduleCode: "SMART_BERTH",
+        moduleName: "Smart-Berth",
+        parent: "AI - Automation",
+      },
+      {
+        moduleCode: "YARD_CONTROLLER",
+        moduleName: "Yard Controller",
+        parent: "AI - Automation",
+      },
+    ];
+    if (
+      listModule &&
+      !listModule.some((m) => m.parent === "AI - AUTOMATION")
+    ) {
+      return [...listModule, ...aiModules];
+    }
+    return listModule || [];
   }, [listModule]);
 
   // Nhóm các module theo dữ liệu trả về (field parent) và sắp xếp theo sort
@@ -77,7 +102,7 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
     const groups: ModuleGroup[] = Array.from(map.entries()).map(
       ([title, modules]) => ({
         title,
-        modules: [...modules].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0)),
+        modules,
       })
     );
 
@@ -85,6 +110,7 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       ["Planning", 0],
       ["Operation", 1],
       ["Management", 2],
+      ["AI - AUTOMATION", 3],
     ]);
 
     return groups.sort(
@@ -109,6 +135,9 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
     if (pathname.startsWith("/so")) return "SO";
     if (pathname.startsWith("/sa")) return "SA";
     if (pathname.startsWith("/billing")) return "BILLING";
+    if (pathname.startsWith("/smart-gate")) return "SMART_GATE";
+    if (pathname.startsWith("/smart-berth")) return "SMART_BERTH";
+    if (pathname.startsWith("/yard-controller")) return "YARD_CONTROLLER";
     return null;
   }, []);
 
@@ -201,6 +230,15 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       case "BILLING":
         navigate("/billing");
         break;
+      case "SMART_GATE":
+        navigate("/smart-gate");
+        break;
+      case "SMART_BERTH":
+        navigate("/smart-berth");
+        break;
+      case "YARD_CONTROLLER":
+        navigate("/yard-controller");
+        break;
       default:
         console.log("No matching module");
         setLoadingModule(null);
@@ -236,6 +274,15 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
         return <MdManageAccounts size={32} />;
       case "BILLING":
         return <IoDocumentText size={32} />;
+      case "SMART_GATE":
+        // <img src="/icons/smart-gate.svg" alt="Smart Gate" />
+        return <FaTruck size={32} />;
+      case "SMART_BERTH":
+        // <img src="/icons/smart-berth.svg" alt="Smart Berth" />
+        return <FaAnchor size={32} />;
+      case "YARD_CONTROLLER":
+        // <img src="/icons/yard-controller.svg" alt="Yard Controller" />
+        return <FaGears size={32} />;
       default:
         return "";
     }
@@ -269,6 +316,15 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
         return <MdManageAccounts size={28} />;
       case "BILLING":
         return <IoDocumentText size={28} />;
+      case "SMART_GATE":
+        // <img src="/icons/smart-gate.svg" alt="Smart Gate" />
+        return <FaTruck size={28} />;
+      case "SMART_BERTH":
+        // <img src="/icons/smart-berth.svg" alt="Smart Berth" />
+        return <FaAnchor size={28} />;
+      case "YARD_CONTROLLER":
+        // <img src="/icons/yard-controller.svg" alt="Yard Controller" />
+        return <FaGears size={28} />;
       default:
         return <BiSolidCategory size={28} />;
     }
@@ -461,6 +517,65 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
               ))}
           </Col>
         </Row>
+
+        <Row gutter={[20, 20]} style={{ width: "100%", margin: 0 }}>
+          {/* Cột 1: AI - Automation */}
+          <Col
+            xs={24}
+            sm={24}
+            md={24}
+            lg={8}
+            xl={8}
+            className="category__column"
+          >
+            {groupedModules
+              ?.filter((group) => group.title === "AI - Automation")
+              .map((group, groupIndex) => (
+                <div key={groupIndex} className="module-group">
+                  <ModuleDivider title={group.title} />
+                  <Row justify={"start"} gutter={[12, 12]}>
+                    {group.modules?.map((module: Module, index: number) => (
+                      <Col
+                        key={index}
+                        {...colSpans}
+                        onClick={() => handleClick(module?.moduleCode)}
+                      >
+                        <div
+                          className={`category__name ${getAnimationClass(
+                            index
+                          )} ${
+                            activeModule === module?.moduleCode
+                              ? "category__name--active"
+                              : ""
+                          }`}
+                        >
+                          <div className="category__name-quarter-circle">
+                            <div className="category__name-icon">
+                              {icon(module?.moduleCode)}
+                            </div>
+                          </div>
+                          <div className="category__name-bg-icon">
+                            {getBackgroundIcon(module?.moduleCode)}
+                          </div>
+                          {loadingModule === module?.moduleCode ? (
+                            <div className="category__name-loading">
+                              <Spin size="large" />
+                            </div>
+                          ) : (
+                            <div className="category__name-content">
+                              <div className="category__name-text">
+                                {module?.moduleName}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </Col>
+                    ))}
+                  </Row>
+                </div>
+              ))}
+            </Col>
+            </Row>
       </div>
     </div>
   );
