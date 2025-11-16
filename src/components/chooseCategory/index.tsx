@@ -28,6 +28,7 @@ interface Module {
   moduleCode: string;
   moduleName: string;
   parent?: string;
+  sort?: number;
 }
 
 interface ModuleGroup {
@@ -68,17 +69,20 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       {
         moduleCode: "SMART_GATE",
         moduleName: "Smart-Gate",
-        parent: "AI - Automation",
+        parent: "AI - AUTOMATION",
+        sort: 1,
       },
       {
         moduleCode: "SMART_BERTH",
         moduleName: "Smart-Berth",
-        parent: "AI - Automation",
+        parent: "AI - AUTOMATION",
+        sort: 2,
       },
       {
         moduleCode: "YARD_CONTROLLER",
         moduleName: "Yard Controller",
-        parent: "AI - Automation",
+        parent: "AI - AUTOMATION",
+        sort: 3,
       },
     ];
     if (
