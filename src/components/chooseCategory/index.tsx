@@ -14,8 +14,8 @@ import StatisticalReportIcon from "../../../public/assets/icons/statistical-repo
 import SystemAdministatorIcon from "../../../public/assets/icons/system-administator.svg";
 import YardPlanningIcon from "../../../public/assets/icons/yard-planning.svg";
 import SmartGateIcon from "../../../public/assets/icons/automation-icon.svg";
-import SmartBerthIcon from "../../../public/assets/icons/ai-iconpng.svg";
-import YardControllerIcon from "../../../public/assets/icons/OCR-Interation.svg";
+import SmartBerthIcon from "../../../public/assets/icons/OCR-Interation.svg";
+import YardControllerIcon from "../../../public/assets/icons/ai-iconpng.svg";
 import "./index.scss";
 import { useCallback, useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
