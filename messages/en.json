@@ -4185,6 +4185,10 @@
     "title_group_3": "Permissions",
     "title_group_4": "Menu Configuration"
   },
+  "SiderSG": {
+    "giam_sat_cong_thong_tin": "Smart Gate Monitoring",
+    "title_group_1": "Smart Gate"
+  },
   "User": {
     "stt": "No.",
     "phone": "Phone Number",

@@ -54,7 +54,7 @@ export default function Page() {
                 textTransform: "uppercase",
               }}
             >
-              Smart Gate
+              Yard Controller
             </text>
             <text
               textAnchor="middle"
@@ -68,7 +68,7 @@ export default function Page() {
               fillOpacity="0.9"
               fontWeight={600}
             >
-              Smart Gate
+              Yard Controller
             </text>
           </svg>
           {/* Wave */}

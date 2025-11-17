@@ -51,6 +51,7 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
   const edi = useTranslations("SiderEDI");
   const rp = useTranslations("SiderReport");
   const os = useTranslations("SiderSite");
+  const sg = useTranslations("SiderSG");
   const billing = useTranslations("SiderBilling");
   const [submoduleName, setSubmoduleName] = useState<string>("");
   const [subCategoryName, setSubCategoryName] = useState<string>("");
@@ -1393,8 +1394,15 @@ const HeaderMain: React.FC<HeaderMainProps> = ({ Component }) => {
         category: billing("title_group_2"),
         subCategoryName: billing("khach_hang"),
       },
+      // Smart Gate
+      {
+        menu: "/sg/auto_gate/giam_sat_cong_thong_tin",
+        moduleName: sg("sg"),
+        category: sg("title_group_1"),
+        subCategoryName: sg("giam_sat_cong_thong_tin"),
+      },
     ],
-    [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om, os, billing]
+    [sys, ca, rp, edi, his, berth, cd, ship, yard, mc, om, os, billing, sg]
   ); // Thêm sys làm dependency
   const findBreadcrumbItem = (path: string) => {
     return menuBreadcrumbMap.find((item) => item.menu === path);

@@ -4119,6 +4119,11 @@
     "rownumber": "Số dòng bạn muốn thêm",
     "rowadd": "Thêm dòng"
   },
+  "SiderSG": {
+    "giam_sat_cong_thong_tin": "Giám sát cổng thông tin",
+    "title_group_1": "Auto Gate",
+    "sg": "Smart Gate"
+  },
   "SiderShip": {
     "he_thong": "Hệ thống",
     "thiet_lap_quy_luat": "Thiết lập quy luật",

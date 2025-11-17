@@ -274,6 +274,31 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       .filter((field): field is string => !!field);
   }, [columnDefs]);
 
+  // Helper function to check if a column is editable
+  const isColumnEditable = useCallback(
+    (colField: string | undefined): boolean => {
+      if (!colField) return false;
+      // Check in grid API first (this will have merged defaults)
+      if (gridRef.current?.api) {
+        const column = gridRef.current.api.getColumn(colField);
+        if (column) {
+          const colDef = column.getColDef();
+          // Return true if editable is not explicitly false
+          // (defaultColDef has editable: true, so undefined means true)
+          return colDef.editable !== false;
+        }
+      }
+      // Fallback: check in columnDefs
+      const colDef = columnDefs.find((col) => col.field === colField);
+      if (colDef && colDef.editable !== undefined) {
+        return colDef.editable === true;
+      }
+      // Default to true if not specified (matching defaultColDef)
+      return true;
+    },
+    [columnDefs]
+  );
+
   // Update total rows and store original row data when rowData prop changes
   useEffect(() => {
     // Preserve scroll position before data update
@@ -524,21 +549,63 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     isDraggingFill,
   ]);
 
+  // Ẩn fill handle nếu cột hiện tại không còn editable hoặc không còn trong selectedCells
+  useEffect(() => {
+    if (fillHandleVisible) {
+      // Kiểm tra fillSourceCellInfo
+      if (fillSourceCellInfo) {
+        const cellId = `${fillSourceCellInfo.rowIndex}-${fillSourceCellInfo.colField}`;
+        if (
+          !isColumnEditable(fillSourceCellInfo.colField) ||
+          !selectedCells.has(cellId)
+        ) {
+          setFillHandleVisible(false);
+          setFillHandlePosition({ top: undefined, left: undefined });
+          setFillSourceCell(null);
+          setFillSourceCellInfo(null);
+        }
+      }
+      // Kiểm tra fillSourceCell
+      else if (fillSourceCell) {
+        const cellId = `${fillSourceCell.rowIndex}-${fillSourceCell.colField}`;
+        if (
+          !isColumnEditable(fillSourceCell.colField) ||
+          !selectedCells.has(cellId)
+        ) {
+          setFillHandleVisible(false);
+          setFillHandlePosition({ top: undefined, left: undefined });
+          setFillSourceCell(null);
+          setFillSourceCellInfo(null);
+        }
+      }
+    }
+  }, [
+    fillHandleVisible,
+    fillSourceCellInfo,
+    fillSourceCell,
+    selectedCells,
+    isColumnEditable,
+  ]);
+
   // Đảm bảo fill handle được hiển thị khi có selectedCells
   useEffect(() => {
     if (selectedCells.size > 0 && !fillHandleVisible && fillSourceCell) {
-      // Nếu có ô được chọn nhưng fill handle không hiển thị, hiển thị lại
-      setFillHandleVisible(true);
+      // Chỉ hiển thị fill handle nếu cột editable
+      if (isColumnEditable(fillSourceCell.colField)) {
+        setFillHandleVisible(true);
+      }
     }
-  }, [selectedCells, fillHandleVisible, fillSourceCell]);
+  }, [selectedCells, fillHandleVisible, fillSourceCell, isColumnEditable]);
 
   // Đảm bảo fill handle được hiển thị khi có selectedCells và fillSourceCellInfo
   useEffect(() => {
     if (selectedCells.size > 0 && fillSourceCellInfo && !fillHandleVisible) {
-      // Hiển thị fill handle nếu có ô được chọn và thông tin cell
-      setFillHandleVisible(true);
+      // Chỉ hiển thị fill handle nếu cột editable
+      if (isColumnEditable(fillSourceCellInfo.colField)) {
+        setFillHandleVisible(true);
+      }
     }
-  }, [selectedCells, fillSourceCellInfo, fillHandleVisible]);
+  }, [selectedCells, fillSourceCellInfo, fillHandleVisible, isColumnEditable]);
 
   // Đảm bảo fill handle được hiển thị khi có selectedCells
   useEffect(() => {
@@ -550,7 +617,8 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         rowIndex &&
         colField &&
         fillSourceCellInfo?.cellElement &&
-        gridWrapperRef.current
+        gridWrapperRef.current &&
+        isColumnEditable(colField)
       ) {
         const cellElement = fillSourceCellInfo.cellElement;
         const rect = cellElement.getBoundingClientRect();
@@ -562,7 +630,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         setFillHandleVisible(true);
       }
     }
-  }, [selectedCells, fillHandleVisible, fillSourceCellInfo]);
+  }, [selectedCells, fillHandleVisible, fillSourceCellInfo, isColumnEditable]);
 
   // Sử dụng useLayoutEffect để cập nhật vị trí trước khi render
   useLayoutEffect(() => {
@@ -781,8 +849,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       // Hiển thị fill handle cho cell được chọn ngay lập tức
       showFillHandle(event);
 
-      // Đảm bảo fill handle được hiển thị ngay lập tức
-      setFillHandleVisible(true);
+      // Đảm bảo fill handle được hiển thị ngay lập tức (chỉ nếu editable)
+      if (event.colDef?.field && isColumnEditable(event.colDef.field)) {
+        setFillHandleVisible(true);
+      }
 
       // Cập nhật vị trí fill handle
       const cellElement = event.event?.target?.closest(".ag-cell");
@@ -1003,6 +1073,15 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
       }
 
       if (event.rowIndex != null && event.colDef?.field) {
+        // Kiểm tra nếu cột không editable thì không hiển thị fill-handle và clear tất cả state
+        if (!isColumnEditable(event.colDef.field)) {
+          setFillHandleVisible(false);
+          setFillHandlePosition({ top: undefined, left: undefined });
+          setFillSourceCell(null);
+          setFillSourceCellInfo(null);
+          return;
+        }
+
         const cellElement = event.event?.target?.closest(".ag-cell");
 
         if (cellElement && gridWrapperRef.current) {
@@ -1042,7 +1121,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         }
       }
     },
-    [isDraggingFill, selectedCells, disableDragCopy]
+    [isDraggingFill, selectedCells, disableDragCopy, isColumnEditable]
   );
 
   // Hàm xử lý khi bắt đầu drag fill handle
@@ -1051,8 +1130,12 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     event.preventDefault();
     event.stopPropagation();
 
-    // Đảm bảo fill handle vẫn hiển thị khi bắt đầu drag
-    if (!fillHandleVisible) {
+    // Đảm bảo fill handle vẫn hiển thị khi bắt đầu drag (chỉ nếu editable)
+    if (
+      !fillHandleVisible &&
+      fillSourceCellInfo &&
+      isColumnEditable(fillSourceCellInfo.colField)
+    ) {
       setFillHandleVisible(true);
     }
 
@@ -2130,21 +2213,23 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // useEffect để đảm bảo fill handle luôn hiển thị khi có ô được chọn
   useEffect(() => {
     if (selectedCells.size > 0 && !fillHandleVisible && fillSourceCell) {
-      // Nếu có ô được chọn nhưng fill handle không hiển thị, hiển thị lại
-      const cellElement = gridWrapperRef.current?.querySelector(
-        `[row-index="${fillSourceCell.rowIndex}"] .ag-cell[col-id="${fillSourceCell.colField}"]`
-      );
-      if (cellElement && gridWrapperRef.current) {
-        const rect = cellElement.getBoundingClientRect();
-        const gridRect = gridWrapperRef.current.getBoundingClientRect();
-        setFillHandlePosition({
-          top: rect.bottom - gridRect.top - 5,
-          left: rect.right - gridRect.left - 5,
-        });
-        setFillHandleVisible(true);
+      // Nếu có ô được chọn nhưng fill handle không hiển thị, hiển thị lại (chỉ nếu editable)
+      if (isColumnEditable(fillSourceCell.colField)) {
+        const cellElement = gridWrapperRef.current?.querySelector(
+          `[row-index="${fillSourceCell.rowIndex}"] .ag-cell[col-id="${fillSourceCell.colField}"]`
+        );
+        if (cellElement && gridWrapperRef.current) {
+          const rect = cellElement.getBoundingClientRect();
+          const gridRect = gridWrapperRef.current.getBoundingClientRect();
+          setFillHandlePosition({
+            top: rect.bottom - gridRect.top - 5,
+            left: rect.right - gridRect.left - 5,
+          });
+          setFillHandleVisible(true);
+        }
       }
     }
-  }, [selectedCells.size, fillHandleVisible, fillSourceCell]);
+  }, [selectedCells.size, fillHandleVisible, fillSourceCell, isColumnEditable]);
 
   const { theme } = useTheme(); // Lấy trạng thái theme từ next-themes
 
@@ -2411,7 +2496,10 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     }
 
     if (selectedCells.size > 0 && !fillHandleVisible && fillSourceCellInfo) {
-      setFillHandleVisible(true);
+      // Chỉ hiển thị fill handle nếu cột editable
+      if (isColumnEditable(fillSourceCellInfo.colField)) {
+        setFillHandleVisible(true);
+      }
     }
   }, [
     onSelectionChanged,
@@ -2419,6 +2507,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
     fillHandleVisible,
     fillSourceCellInfo,
     isDraggingFill,
+    isColumnEditable,
     isDraggingCells, // Thêm isDraggingCells vào dependencies
     enableInfiniteScroll, // THÊM: Check infinite scroll state
     isLoadingMore, // THÊM: Check loading state
@@ -2700,16 +2789,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
   // Wrapper function để debug row clicks
   const handleRowClickWithDebug = useCallback(
     (event: any) => {
-      // console.log("🟢 Row clicked:", {
-      //   data: event.data,
-      //   node: event.node,
-      //   rowIndex: event.rowIndex,
-      //   enableInfiniteScroll,
-      //   isSelecting,
-      //   isDraggingCells,
-      //   isDraggingFill,
-      // });
-
       if (onRowClicked) {
         onRowClicked(event);
       }
@@ -2745,7 +2824,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             >
               {showSearch && (
                 <InputSearch
-                  // id="filter-text-box"
                   placeholder={t("search")}
                   {...inputSearchProps}
                   gridRef={gridRef}
@@ -2926,7 +3004,9 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         {!disableDragCopy &&
           fillHandleVisible &&
           fillHandlePosition.top !== undefined &&
-          fillHandlePosition.left !== undefined && (
+          fillHandlePosition.left !== undefined &&
+          fillSourceCellInfo &&
+          isColumnEditable(fillSourceCellInfo.colField) && (
             <div
               key={`${fillHandlePosition.top}-${fillHandlePosition.left}`} // Force re-render khi vị trí thay đổi
               className={`fill-handle ${
@@ -3095,61 +3175,6 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         initialFilterValues={filterValues}
         theme={theme || "light"}
       />
-
-      {/* Debug Panel - Remove in production
-      {process.env.NODE_ENV === 'development' && (
-        <div
-          style={{
-            position: "fixed",
-            top: "10px",
-            right: "10px",
-            backgroundColor: "rgba(0, 0, 0, 0.8)",
-            color: "white",
-            padding: "10px",
-            borderRadius: "4px",
-            fontSize: "12px",
-            zIndex: 10000,
-            maxWidth: "250px",
-            fontFamily: "monospace"
-          }}
-        >
-          <div>Debug State:</div>
-          <div>isSelecting: {isSelecting ? "✅" : "❌"}</div>
-          <div>isDraggingFill: {isDraggingFill ? "✅" : "❌"}</div>
-          <div>selectedCells: {selectedCells.size}</div>
-          <div>fillHandleVisible: {fillHandleVisible ? "✅" : "❌"}</div>
-          <div>hasStartCell: {startCell ? "✅" : "❌"}</div>
-          <button
-            onClick={() => {
-              // Force reset all states
-              setIsSelecting(false);
-              isSelectingRef.current = false;
-              setIsDraggingFill(false);
-              isDraggingFillRef.current = false;
-              setStartCell(null);
-              setSelectedCells(new Set());
-              setFillHandleVisible(false);
-              if (gridWrapperRef.current) {
-                gridWrapperRef.current.removeAttribute("data-selecting");
-                gridWrapperRef.current.removeAttribute("data-dragging");
-              }
-              console.log("Force reset all states");
-            }}
-            style={{
-              marginTop: "5px",
-              padding: "2px 5px",
-              fontSize: "10px",
-              backgroundColor: "#ff4444",
-              color: "white",
-              border: "none",
-              borderRadius: "2px",
-              cursor: "pointer"
-            }}
-          >
-            Force Reset
-          </button>
-        </div>
-      )} */}
     </div>
   );
 };
