@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 55 55" aria-hidden="true">
+  <defs>
+    <linearGradient id="grad-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"  stop-color="#128dba" />
+      <stop offset="100%" stop-color="#1e90ff" />
+    </linearGradient>
+  </defs>
+
+  <g transform="scale(1.3) translate(-7 -7)">
+    <!-- Block 1 -->
+    <rect x="10" y="14" width="18" height="14" rx="2" fill="currentColor" />
+
+    <!-- Block 2 -->
+    <rect x="10" y="30" width="18" height="14" rx="2" fill="currentColor" />
+
+    <!-- Block 3 -->
+    <rect x="30" y="14" width="18" height="14" rx="2" fill="currentColor" />
+
+    <!-- Circle -->
+    <circle cx="39" cy="37" r="7" fill="currentColor"/>
+
+    <!-- Tick -->
+    <path
+      d="M36 37 l3 3 l8 -8"
+      fill="none"
+      stroke="url(#grad-stroke)"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>

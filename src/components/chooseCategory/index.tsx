@@ -1,26 +1,27 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Col, Row, Spin } from "antd";
-import { BiSolidCategory } from "react-icons/bi";
-import { MdManageAccounts } from "react-icons/md";
-import {
-  FaTools,
-  FaShip,
-  FaExchangeAlt,
-  FaAnchor,
-  FaScroll,
-  FaChartLine,
-  FaSatelliteDish,
-  FaClipboard,
-  FaProjectDiagram,
-} from "react-icons/fa";
-import { GiFactory } from "react-icons/gi";
+import BerthPlanningIcon from "../../../public/assets/icons/berth-planning.svg";
+import BillingIcon from "../../../public/assets/icons/billing.svg";
+import CategoryIcon from "../../../public/assets/icons/category.svg";
+import ChangeDataIcon from "../../../public/assets/icons/change-data.svg";
+import ElectronicDataInterchangeIcon from "../../../public/assets/icons/electronic-data-interchange.svg";
+import HisViewerIcon from "../../../public/assets/icons/his-viewer.svg";
+import MonitoringAndControlIcon from "../../../public/assets/icons/monitoring-and-control.svg";
+import OperationsManagementIcon from "../../../public/assets/icons/operations-management.svg";
+import ShipPlanningIcon from "../../../public/assets/icons/ship-planning.svg";
+import SiteOperationIcon from "../../../public/assets/icons/site-operation.svg";
+import StatisticalReportIcon from "../../../public/assets/icons/statistical-report.svg";
+import SystemAdministatorIcon from "../../../public/assets/icons/system-administator.svg";
+import YardPlanningIcon from "../../../public/assets/icons/yard-planning.svg";
+import SmartGateIcon from "../../../public/assets/icons/smart-gate.svg"
+import SmartBerthIcon from "../../../public/assets/icons/smart-berth.svg"
+import YardControllerIcon from "../../../public/assets/icons/yard-controller.svg"
 import "./index.scss";
 import { useCallback, useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { selectAuthLogin } from "@/lib/store/slices/loginSlice";
 import { clearShipData } from "@/lib/store/slices/shipDataSlice";
 import { clearErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { IoDocumentText } from "react-icons/io5";
 
 interface Module {
   moduleCode: string;
@@ -62,7 +63,34 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
 
   const modulesToDisplay = useMemo(() => {
     if (!listModule || listModule.length === 0) return [];
-    return listModule;
+    // Thêm các module AI - Automation vào listModule để hiển thị
+    const aiModules: Module[] = [
+      {
+        moduleCode: "SMART_GATE",
+        moduleName: "Smart Gate",
+        parent: "AI - Automation",
+        sort: 1,
+      },
+      {
+        moduleCode: "SMART_BERTH",
+        moduleName: "Smart Berth",
+        parent: "AI - Automation",
+        sort: 2,
+      },
+      {
+        moduleCode: "YARD_CONTROLLER",
+        moduleName: "Yard Controller",
+        parent: "AI - Automation",
+        sort: 3,
+      },
+    ];
+    if (
+      listModule &&
+      !listModule.some((m) => m.parent === "AI - Automation")
+    ) {
+      return [...listModule, ...aiModules];
+    }
+    return listModule || [];
   }, [listModule]);
 
   // Nhóm các module theo dữ liệu trả về (field parent) và sắp xếp theo sort
@@ -85,6 +113,7 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       ["Planning", 0],
       ["Operation", 1],
       ["Management", 2],
+      ["AI - Automation", 3],
     ]);
 
     return groups.sort(
@@ -109,6 +138,9 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
     if (pathname.startsWith("/so")) return "SO";
     if (pathname.startsWith("/sa")) return "SA";
     if (pathname.startsWith("/billing")) return "BILLING";
+    if (pathname.startsWith("/smart-gate")) return "SMART_GATE";
+    if (pathname.startsWith("/smart-berth")) return "SMART_BERTH";
+    if (pathname.startsWith("/yard-controller")) return "YARD_CONTROLLER";
     return null;
   }, []);
 
@@ -201,6 +233,15 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       case "BILLING":
         navigate("/billing");
         break;
+      case "SMART_GATE":
+        navigate("/smart-gate");
+        break;
+      case "SMART_BERTH":
+        navigate("/smart-berth");
+        break;
+      case "YARD_CONTROLLER":
+        navigate("/yard-controller");
+        break;
       default:
         console.log("No matching module");
         setLoadingModule(null);
@@ -211,31 +252,53 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
   const icon = (module: string) => {
     switch (module) {
       case "SHIP":
-        return <FaShip size={32} />;
+        // return <FaShip size={32} />;
+        return <ShipPlanningIcon width={32} height={32} />;
       case "CA":
-        return <BiSolidCategory size={32} />;
+        // return <BiSolidCategory size={32} />;
+        return <CategoryIcon width={32} height={32} />;
       case "OM":
-        return <FaProjectDiagram size={32} />;
+        // return <FaProjectDiagram size={32} />;
+        return <OperationsManagementIcon width={32} height={32} />;
       case "MC":
-        return <FaTools size={32} />;
+        // return <FaTools size={32} />;
+        return <MonitoringAndControlIcon width={32} height={32} />;
       case "YARD":
-        return <GiFactory size={32} />;
+        // return <GiFactory size={32} />;
+        return <YardPlanningIcon width={32} height={32} />;
       case "CD":
-        return <FaExchangeAlt size={32} />;
+        // return <FaExchangeAlt size={32} />;
+        return <ChangeDataIcon width={32} height={32} />;
       case "BERTH":
-        return <FaAnchor size={32} />;
+        // return <FaAnchor size={32} />;
+        return <BerthPlanningIcon width={32} height={32} />;
       case "HIS":
-        return <FaScroll size={32} />;
+        // return <FaScroll size={32} />;
+        return <HisViewerIcon width={32} height={32} />;
       case "RP":
-        return <FaChartLine size={32} />;
+        // return <FaChartLine size={32} />;
+        return <StatisticalReportIcon width={32} height={32} />;
       case "EDI":
-        return <FaSatelliteDish size={32} />;
+        // return <FaSatelliteDish size={32} />;
+        return <ElectronicDataInterchangeIcon width={32} height={32} />;
       case "SO":
-        return <FaClipboard size={32} />;
+        // return <FaClipboard size={32} />;
+        return <SiteOperationIcon width={32} height={32} />;
       case "SA":
-        return <MdManageAccounts size={32} />;
+        // return <MdManageAccounts size={32} />;
+        return <SystemAdministatorIcon width={32} height={32} />;
       case "BILLING":
-        return <IoDocumentText size={32} />;
+        // return <IoDocumentText size={32} />;
+        return <BillingIcon width={32} height={32} />;
+      case "SMART_GATE":
+        // return <FaTruck size={32} />;
+        return <SmartGateIcon width={32} height={32} />;
+      case "SMART_BERTH":
+        // return <FaAnchor size={32} />;
+        return <SmartBerthIcon width={32} height={32} />;
+      case "YARD_CONTROLLER":
+        // return <FaGears size={32} />;
+        return <YardControllerIcon width={32} height={32} />;
       default:
         return "";
     }
@@ -244,33 +307,56 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
   const getBackgroundIcon = (module: string) => {
     switch (module) {
       case "SHIP":
-        return <FaShip size={28} />;
+        // return <FaShip size={28} />;
+        return <ShipPlanningIcon width={28} height={28} />;
       case "CA":
-        return <BiSolidCategory size={28} />;
+        // return <BiSolidCategory size={28} />;
+        return <CategoryIcon width={28} height={28} />;
       case "OM":
-        return <FaProjectDiagram size={28} />;
+        // return <FaProjectDiagram size={28} />;
+        return <OperationsManagementIcon width={28} height={28} />;
       case "MC":
-        return <FaTools size={28} />;
+        // return <FaTools size={28} />;
+        return <MonitoringAndControlIcon width={28} height={28} />;
       case "YARD":
-        return <GiFactory size={28} />;
+        // return <GiFactory size={28} />;
+        return <YardPlanningIcon width={28} height={28} />;
       case "CD":
-        return <FaExchangeAlt size={28} />;
+        // return <FaExchangeAlt size={28} />;
+        return <ChangeDataIcon width={28} height={28} />;
       case "BERTH":
-        return <FaAnchor size={28} />;
+        // return <FaAnchor size={28} />;
+        return <BerthPlanningIcon width={28} height={28} />;
       case "HIS":
-        return <FaScroll size={28} />;
+        // return <FaScroll size={28} />;
+        return <HisViewerIcon width={28} height={28} />;
       case "RP":
-        return <FaChartLine size={28} />;
+        // return <FaChartLine size={28} />;
+        return <StatisticalReportIcon width={28} height={28} />;
       case "EDI":
-        return <FaSatelliteDish size={28} />;
+        // return <FaSatelliteDish size={28} />;
+        return <ElectronicDataInterchangeIcon width={28} height={28} />;
       case "SO":
-        return <FaClipboard size={28} />;
+        // return <FaClipboard size={28} />;
+        return <SiteOperationIcon width={28} height={28} />;
       case "SA":
-        return <MdManageAccounts size={28} />;
+        // return <MdManageAccounts size={28} />;
+        return <SystemAdministatorIcon width={28} height={28} />;
       case "BILLING":
-        return <IoDocumentText size={28} />;
+        // return <IoDocumentText size={28} />;
+        return <BillingIcon width={28} height={28} />;
+      case "SMART_GATE":
+        // return <FaTruck size={28} />;
+        return <SmartGateIcon width={28} height={28} />;
+      case "SMART_BERTH":
+        // return <FaAnchor size={28} />;
+        return <SmartBerthIcon width={28} height={28} />;
+      case "YARD_CONTROLLER":
+        // return <FaGears size={28} />;
+        return <YardControllerIcon width={28} height={28} />;
       default:
-        return <BiSolidCategory size={28} />;
+        // return <BiSolidCategory size={28} />;
+        return <CategoryIcon width={28} height={28} />;
     }
   };
 
@@ -303,6 +389,54 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
           >
             {groupedModules
               ?.filter((group) => group.title === "Planning")
+              .map((group, groupIndex) => (
+                <div key={groupIndex} className="module-group">
+                  <ModuleDivider title={group.title} />
+                  <Row justify={"start"} gutter={[12, 12]}>
+                    {group.modules?.map((module: Module, index: number) => (
+                      <Col
+                        key={index}
+                        {...colSpans}
+                        onClick={() => handleClick(module?.moduleCode)}
+                      >
+                        <div
+                          className={`category__name ${getAnimationClass(
+                            index
+                          )} ${
+                            activeModule === module?.moduleCode
+                              ? "category__name--active"
+                              : ""
+                          }`}
+                        >
+                          <div className="category__name-quarter-circle">
+                            <div className="category__name-icon">
+                              {icon(module?.moduleCode)}
+                            </div>
+                          </div>
+                          <div className="category__name-bg-icon">
+                            {getBackgroundIcon(module?.moduleCode)}
+                          </div>
+                          {loadingModule === module?.moduleCode ? (
+                            <div className="category__name-loading">
+                              <Spin size="large" />
+                            </div>
+                          ) : (
+                            <div className="category__name-content">
+                              <div className="category__name-text">
+                                {module?.moduleName}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </Col>
+                    ))}
+                  </Row>
+                </div>
+              ))}
+
+              {/* AI AUTOMATION */}
+              {groupedModules
+              ?.filter((group) => group.title === "AI - Automation")
               .map((group, groupIndex) => (
                 <div key={groupIndex} className="module-group">
                   <ModuleDivider title={group.title} />

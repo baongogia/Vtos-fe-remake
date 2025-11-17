@@ -54,6 +54,13 @@ const nextConfig = {
 
   //  Basic webpack optimizations
   webpack: (config, { dev, isServer }) => {
+    // Path svg
+    config.module.rules.push({
+      test: /\.svg$/i,
+      issuer: /\.[jt]sx?$/,
+      use: ["@svgr/webpack"],
+    });
+
     // Path alias
     config.resolve.alias = {
       ...config.resolve.alias,
