@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button, Col, Image, Row, Tabs } from "antd";
 import { EditOutlined } from "@ant-design/icons";
 import AgGridComponent from "@/components/basicUI/cTableAG";
@@ -223,13 +223,40 @@ const mockImages: ImageData[] = [
   { id: "5", label: "Vách phải" },
 ];
 
+const slideImages: ImageData[] = [
+  {
+    id: "slide-1",
+    label: "Camera 01",
+    url: "https://upload.wikimedia.org/wikipedia/commons/d/df/Container_01_KMJ.jpg",
+  },
+  {
+    id: "slide-2",
+    label: "Camera 02",
+    url: "https://onsite-cdn.sfo3.cdn.digitaloceanspaces.com/wp-content/uploads/2022/01/31061525/20ft-shipping-containers.webp",
+  },
+  {
+    id: "slide-3",
+    label: "Camera 03",
+    url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPwdS9dzDTQDF244ZgdWCjwJhEon9NpfjDgPHQRF7vgxrvjBap3Xg69BM-VVn5bn7oiOY&usqp=CAU",
+  },
+  {
+    id: "slide-4",
+    label: "Camera 04",
+    url: "https://admin.tanthanhcontainer.com/storage/media/DQLWK1Izk1xmmY9vvXUZ6Eyx9CvM4ILe00yPwQG7.png",
+  },
+];
+
 export default function GateMonitoringPage() {
   const [selectedGate, setSelectedGate] = useState<string>("2");
   const [activeTab, setActiveTab] = useState<string>("image");
-  const [selectedImage, setSelectedImage] = useState<string>("1");
+  const [selectedDetailImage, setSelectedDetailImage] = useState<string>(
+    mockImages[0]?.id || ""
+  );
+  const [currentSlideIndex, setCurrentSlideIndex] = useState<number>(0);
   const [previewVisible, setPreviewVisible] = useState<boolean>(false);
   const [previewImage, setPreviewImage] = useState<string>(DEFAULT_IMAGE_URL);
   const [previewTitle, setPreviewTitle] = useState<string>("Hình ảnh");
+  const autoSlidePauseRef = useRef<number>(0);
   const [vehicleId, setVehicleId] = useState<string>("");
   const [containerId, setContainerId] = useState<string>("");
   const gridRef = useRef<AgGridReact>(null);
@@ -291,12 +318,58 @@ export default function GateMonitoringPage() {
     return vehicleId || "---";
   };
 
-  const handleImagePreview = (image: ImageData) => {
-    setSelectedImage(image.id);
+  const slideCount = slideImages.length;
+
+  const getSlideByIndex = (index: number) => {
+    if (!slideCount) return null;
+    const normalizedIndex = ((index % slideCount) + slideCount) % slideCount;
+    return slideImages[normalizedIndex];
+  };
+
+  const getPreviewSlides = () => {
+    return [1, 2, 3]
+      .map((offset) => getSlideByIndex(currentSlideIndex + offset))
+      .filter(Boolean) as ImageData[];
+  };
+
+  const handleSlideSelection = (image: ImageData) => {
+    const index = slideImages.findIndex((img) => img.id === image.id);
+    if (index !== -1) {
+      autoSlidePauseRef.current = Date.now() + 7000;
+      setCurrentSlideIndex(index);
+    }
+  };
+
+  const handleSlidePreview = (image: ImageData, openModal = true) => {
+    handleSlideSelection(image);
+    autoSlidePauseRef.current = Date.now() + 7000;
+    setPreviewImage(image.url || DEFAULT_IMAGE_URL);
+    setPreviewTitle(image.label);
+    if (openModal) {
+      setPreviewVisible(true);
+    }
+  };
+
+  const handleDetailPreview = (image: ImageData) => {
+    setSelectedDetailImage(image.id);
+    autoSlidePauseRef.current = Date.now() + 7000;
     setPreviewImage(image.url || DEFAULT_IMAGE_URL);
     setPreviewTitle(image.label);
     setPreviewVisible(true);
   };
+
+  useEffect(() => {
+    if (!slideCount) return;
+    const interval = setInterval(() => {
+      setCurrentSlideIndex((prev) => {
+        if (Date.now() < autoSlidePauseRef.current) {
+          return prev;
+        }
+        return (prev + 1) % slideCount;
+      });
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [slideCount]);
 
   return (
     <div className="gate-monitoring-container">
@@ -478,10 +551,7 @@ export default function GateMonitoringPage() {
                 </Col>
               </div>
             </div>
-          </div>
 
-          {/* Comparison Table Section */}
-          <div className="comparison-section">
             <div className="section-title">Thông tin đối chiếu</div>
             <AgGridComponent
               rowData={currentComparisonData}
@@ -520,49 +590,50 @@ export default function GateMonitoringPage() {
                 <div
                   className="main-image-placeholder"
                   onClick={() =>
-                    handleImagePreview(
-                      mockImages.find((img) => img.id === selectedImage) ||
-                        mockImages[0]
+                    handleSlidePreview(
+                      getSlideByIndex(currentSlideIndex) || slideImages[0]
                     )
                   }
                   style={{
-                    backgroundImage: `url("${DEFAULT_IMAGE_URL}")`,
+                    backgroundImage: `url("${
+                      getSlideByIndex(currentSlideIndex)?.url ||
+                      DEFAULT_IMAGE_URL
+                    }")`,
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                     backgroundRepeat: "no-repeat",
                   }}
                 >
-                  <span>Hình ảnh chính</span>
+                  <span>
+                    {getSlideByIndex(currentSlideIndex)?.label || "Hình ảnh"}
+                  </span>
                 </div>
               </div>
 
               {/* Thumbnail Images */}
               <div className="thumbnail-container">
-                {[1, 2, 3].map((idx) => (
+                {getPreviewSlides().map((image) => (
                   <div
-                    key={idx}
+                    key={image.id}
                     className={`thumbnail ${
-                      selectedImage === idx.toString() ? "active" : ""
+                      getSlideByIndex(currentSlideIndex)?.id === image.id
+                        ? "active"
+                        : ""
                     }`}
-                    onClick={() =>
-                      handleImagePreview(
-                        mockImages.find((img) => img.id === idx.toString()) || {
-                          id: idx.toString(),
-                          label: `Thumb ${idx}`,
-                        }
-                      )
-                    }
+                    onClick={() => handleSlideSelection(image)}
                   >
                     <div
                       className="thumbnail-placeholder"
                       style={{
-                        backgroundImage: `url("${DEFAULT_IMAGE_URL}")`,
+                        backgroundImage: `url("${
+                          image.url || DEFAULT_IMAGE_URL
+                        }")`,
                         backgroundSize: "cover",
                         backgroundPosition: "center",
                         backgroundRepeat: "no-repeat",
                       }}
                     >
-                      <span>Thumb {idx}</span>
+                      <span>{image.label}</span>
                     </div>
                   </div>
                 ))}
@@ -576,9 +647,9 @@ export default function GateMonitoringPage() {
                     <div
                       key={image.id}
                       className={`detailed-image-item ${
-                        selectedImage === image.id ? "active" : ""
+                        selectedDetailImage === image.id ? "active" : ""
                       }`}
-                      onClick={() => handleImagePreview(image)}
+                      onClick={() => handleDetailPreview(image)}
                     >
                       <div
                         className="detailed-image-placeholder"
@@ -608,9 +679,9 @@ export default function GateMonitoringPage() {
                     <div
                       key={image.id}
                       className={`detailed-image-item ${
-                        selectedImage === image.id ? "active" : ""
+                        selectedDetailImage === image.id ? "active" : ""
                       }`}
-                      onClick={() => handleImagePreview(image)}
+                      onClick={() => handleDetailPreview(image)}
                     >
                       <div
                         className="detailed-image-placeholder"
