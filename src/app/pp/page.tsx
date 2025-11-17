@@ -54,7 +54,7 @@ export default function Page() {
                 textTransform: "uppercase",
               }}
             >
-              Yard Controller
+              Predictive Planning
             </text>
             <text
               textAnchor="middle"
@@ -68,7 +68,7 @@ export default function Page() {
               fillOpacity="0.9"
               fontWeight={600}
             >
-              Yard Controller
+              Predictive Planning
             </text>
           </svg>
           {/* Wave */}

@@ -3755,7 +3755,10 @@
     "changeCrane": "Thay đổi cẩu tàu",
     "notes": "Ghi Chú",
     "save": "Lưu",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "remark": "Tình trạng container",
+    "reset": "Làm mới",
+    "selectOneRowAdjustJob": "Vui lòng chỉ chọn 1 dòng"
   },
   "EquipmentAllocation1": {
     "equName": "Tên thiết bị",
@@ -4118,6 +4121,11 @@
     "description": "Mô tả",
     "rownumber": "Số dòng bạn muốn thêm",
     "rowadd": "Thêm dòng"
+  },
+  "SiderAE": {
+    "giam_sat_cong_thong_tin": "Giám sát cổng thông tin",
+    "title_group_1": "Auto Gate",
+    "ae": "Automated Equipment"
   },
   "SiderShip": {
     "he_thong": "Hệ thống",

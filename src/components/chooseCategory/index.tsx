@@ -13,9 +13,9 @@ import SiteOperationIcon from "../../../public/assets/icons/site-operation.svg";
 import StatisticalReportIcon from "../../../public/assets/icons/statistical-report.svg";
 import SystemAdministatorIcon from "../../../public/assets/icons/system-administator.svg";
 import YardPlanningIcon from "../../../public/assets/icons/yard-planning.svg";
-import SmartGateIcon from "../../../public/assets/icons/smart-gate.svg"
-import SmartBerthIcon from "../../../public/assets/icons/smart-berth.svg"
-import YardControllerIcon from "../../../public/assets/icons/yard-controller.svg"
+import SmartGateIcon from "../../../public/assets/icons/automation-icon.svg";
+import SmartBerthIcon from "../../../public/assets/icons/OCR-Interation.svg";
+import YardControllerIcon from "../../../public/assets/icons/ai-iconpng.svg";
 import "./index.scss";
 import { useCallback, useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -52,6 +52,20 @@ const ModuleDivider = ({ title }: { title: string }) => (
   </div>
 );
 
+const normalizeGroupTitle = (title?: string) => {
+  if (!title) return "";
+  const normalized = title.trim();
+  switch (normalized) {
+    case "AI - Automation":
+    case "AI-Automation":
+    case "AI Automation":
+    case "Artificial Intelligence":
+      return "AI - Automation";
+    default:
+      return normalized;
+  }
+};
+
 const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
   const [loadingModule, setLoadingModule] = useState<string | null>(null);
   const [activeModule, setActiveModule] = useState<string | null>(null);
@@ -61,35 +75,10 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
     listModule: Module[];
   };
 
+  console.log("🟢 listModule", listModule);
+
   const modulesToDisplay = useMemo(() => {
     if (!listModule || listModule.length === 0) return [];
-    // Thêm các module AI - Automation vào listModule để hiển thị
-    const aiModules: Module[] = [
-      {
-        moduleCode: "SMART_GATE",
-        moduleName: "Smart Gate",
-        parent: "AI - Automation",
-        sort: 1,
-      },
-      {
-        moduleCode: "SMART_BERTH",
-        moduleName: "Smart Berth",
-        parent: "AI - Automation",
-        sort: 2,
-      },
-      {
-        moduleCode: "YARD_CONTROLLER",
-        moduleName: "Yard Controller",
-        parent: "AI - Automation",
-        sort: 3,
-      },
-    ];
-    if (
-      listModule &&
-      !listModule.some((m) => m.parent === "AI - Automation")
-    ) {
-      return [...listModule, ...aiModules];
-    }
     return listModule || [];
   }, [listModule]);
 
@@ -98,7 +87,7 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
     if (!modulesToDisplay || modulesToDisplay.length === 0) return [];
     const map = new Map<string, Module[]>();
     modulesToDisplay.forEach((module) => {
-      const title = module.parent || "";
+      const title = normalizeGroupTitle(module.parent);
       if (!map.has(title)) map.set(title, []);
       map.get(title)!.push(module);
     });
@@ -138,9 +127,9 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
     if (pathname.startsWith("/so")) return "SO";
     if (pathname.startsWith("/sa")) return "SA";
     if (pathname.startsWith("/billing")) return "BILLING";
-    if (pathname.startsWith("/smart-gate")) return "SMART_GATE";
-    if (pathname.startsWith("/smart-berth")) return "SMART_BERTH";
-    if (pathname.startsWith("/yard-controller")) return "YARD_CONTROLLER";
+    if (pathname.startsWith("/ae")) return "AE";
+    if (pathname.startsWith("/oi")) return "OI";
+    if (pathname.startsWith("/pp")) return "PP";
     return null;
   }, []);
 
@@ -233,14 +222,14 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       case "BILLING":
         navigate("/billing");
         break;
-      case "SMART_GATE":
-        navigate("/smart-gate");
+      case "AE":
+        navigate("/ae");
         break;
-      case "SMART_BERTH":
-        navigate("/smart-berth");
+      case "OI":
+        navigate("/oi");
         break;
-      case "YARD_CONTROLLER":
-        navigate("/yard-controller");
+      case "PP":
+        navigate("/pp");
         break;
       default:
         console.log("No matching module");
@@ -290,13 +279,13 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       case "BILLING":
         // return <IoDocumentText size={32} />;
         return <BillingIcon width={32} height={32} />;
-      case "SMART_GATE":
+      case "AE":
         // return <FaTruck size={32} />;
         return <SmartGateIcon width={32} height={32} />;
-      case "SMART_BERTH":
+      case "OI":
         // return <FaAnchor size={32} />;
         return <SmartBerthIcon width={32} height={32} />;
-      case "YARD_CONTROLLER":
+      case "PP":
         // return <FaGears size={32} />;
         return <YardControllerIcon width={32} height={32} />;
       default:
@@ -345,13 +334,13 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       case "BILLING":
         // return <IoDocumentText size={28} />;
         return <BillingIcon width={28} height={28} />;
-      case "SMART_GATE":
+      case "AE":
         // return <FaTruck size={28} />;
         return <SmartGateIcon width={28} height={28} />;
-      case "SMART_BERTH":
+      case "OI":
         // return <FaAnchor size={28} />;
         return <SmartBerthIcon width={28} height={28} />;
-      case "YARD_CONTROLLER":
+      case "PP":
         // return <FaGears size={28} />;
         return <YardControllerIcon width={28} height={28} />;
       default:
@@ -434,8 +423,8 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
                 </div>
               ))}
 
-              {/* AI AUTOMATION */}
-              {groupedModules
+            {/* AI AUTOMATION */}
+            {groupedModules
               ?.filter((group) => group.title === "AI - Automation")
               .map((group, groupIndex) => (
                 <div key={groupIndex} className="module-group">

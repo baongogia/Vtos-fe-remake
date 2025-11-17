@@ -3777,6 +3777,7 @@
     "deviceNameLabel": "Device name"
   },
   "ShipJob": {
+    "remark": "Remark",
     "job": "Job",
     "vesselTrip": "Vessel Trip",
     "containerNumber": "Container Number",
@@ -3819,7 +3820,9 @@
     "crane": "Crane",
     "notes": "Notes",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "reset": "Reset",
+    "selectOneRowAdjustJob": "Please select only one row to adjust job"
   },
   "EquipmentAllocation": {
     "tractorTruckID": "Tractor Truck ID",
@@ -4184,6 +4187,10 @@
     "title_group_2": "User Groups",
     "title_group_3": "Permissions",
     "title_group_4": "Menu Configuration"
+  },
+  "SiderAE": {
+    "giam_sat_cong_thong_tin": "Automated Equipment Monitoring",
+    "title_group_1": "Automated Equipment"
   },
   "User": {
     "stt": "No.",

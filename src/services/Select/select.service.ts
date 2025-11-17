@@ -65,4 +65,14 @@ export const SelectServices = {
       `/v1/category/dmg-code${queryString}&quicksearchCols=gnrlType&quicksearch=DSG`
     );
   },
+  //Xe đầu kéo
+  selectTruckType: (
+    searchFilter: SearchFilter[] = [],
+    equipmentType: string
+  ) => {
+    const queryString = filterQueryString(searchFilter);
+    return api.get(
+      `/v1/dropdown/equipment${queryString}&equipmentType=${equipmentType}`
+    );
+  },
 };

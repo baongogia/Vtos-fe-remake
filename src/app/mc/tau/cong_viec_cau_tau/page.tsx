@@ -3,26 +3,31 @@
 import Cbutton from "@/components/basicUI/Cbutton";
 // AgGridComponent removed: using CraneJobGrid wrapper component
 import LayoutContent from "@/components/layoutContent";
+import { showWarning } from "@/hooks/useNotification";
+import { useSelectData } from "@/hooks/useSelectData";
 import useSocket from "@/hooks/useSocket";
 import { AgGridReact } from "@ag-grid-community/react";
 import { Form } from "antd";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
-import CraneJobFilter from "./_components/Filter/Filter";
-import AdjustJobModal from "./_components/Modals/AdjustJobModal";
-import ChangeCraneModal from "./_components/Modals/ChangeCraneModal";
-import getTableCraneJobColumns from "./_components/Table/CraneJobColumn";
-import CraneJobGrid from "./_components/Table/CraneJobGrid";
-import { useTableData } from "./_hooks/useTableData";
-import "./index.scss";
+import { useMemo, useRef, useState } from "react";
+import { BiReset } from "react-icons/bi";
+import { CiSettings } from "react-icons/ci";
 import {
   MdOutlineCancel,
   MdOutlineChangeCircle,
   MdOutlineDoneOutline,
   MdOutlineNotStarted,
 } from "react-icons/md";
-import { CiSettings } from "react-icons/ci";
-import { GoTrash } from "react-icons/go";
+import CraneJobFilter from "./_components/Filter/Filter";
+import AdjustJobModal from "./_components/Modals/AdjustJobModal";
+import ChangeCraneModal from "./_components/Modals/ChangeCraneModal";
+import getTableCraneJobColumns from "./_components/Table/CraneJobColumn";
+import CraneJobGrid from "./_components/Table/CraneJobGrid";
+import useAction from "./_hooks/useAction";
+import useShipJobSocket from "./_hooks/useShipJobSocket";
+import { useTableData } from "./_hooks/useTableData";
+import "./index.scss";
+import { dtoCraneJob } from "./types";
 interface ShipJob {
   id?: string;
   job: string; // Công Việc
@@ -54,67 +59,75 @@ interface ShipJob {
 }
 
 function ShipJob() {
+  const mes = useTranslations("HandleNotion");
   const t = useTranslations("ShipJob");
   const gridRef = useRef<AgGridReact>(null);
-  const [dataSocket, setDataSocket] = useState<any>(null);
-  const socket = useSocket();
-  useEffect(() => {
-    if (!socket) return;
-    // Định nghĩa hàm callback để xử lý dữ liệu nhận được
-    const handleQuayJobData = (data: any) => {
-      console.log("Dữ liệu socket nhận được:", data); // Hiển thị dữ liệu nhận được từ socket
-      setDataSocket(data); // Lưu dữ liệu vào state
-    };
-    // Đăng ký lắng nghe sự kiện
-    // socket.emit("message", "BEGIN_QUAYJOB"); // Gửi yêu cầu bắt đầu nhận dữ liệu công việc cầu tàu
-    socket.on("BEGIN_QUAYJOB", handleQuayJobData); // Lắng nghe sự kiện BEGIN_QUAYJOB
-    console.log("Kết nối socket thành công"); // Thông báo kết nối socket thành công
-
-    return () => {
-      // Dọn dẹp bằng cách xóa lắng nghe sự kiện khi component unmount
-      if (socket) {
-        socket.off("BEGIN_QUAYJOB", handleQuayJobData);
-      }
-    };
-  }, [socket]);
-  // In ra dữ liệu socket để kiểm tra
-  console.log("Dữ liệu socket hiện tại:", dataSocket);
-
-  // checkbox handling removed (moved into modal component)
-  const [filterForm] = Form.useForm();
-  const { loading, fetchData, onSelectionChanged, rowData } = useTableData();
-
-  // handleShip removed - CraneJobFilter sets the form value
-  useEffect(() => {
-    document.body.style.overflowX = "hidden";
-    document.documentElement.style.overflowX = "hidden";
-
-    return () => {
-      document.body.style.overflowX = "auto";
-      document.documentElement.style.overflowX = "auto";
-    };
-  }, []);
-
-  const columnDefs = getTableCraneJobColumns(t);
   const [open, setOpen] = useState(false);
+  const [openChange, setOpenChange] = useState(false);
+  const socket = useSocket();
+  const { truckTypeOptions, quayCraneOptions } = useSelectData({
+    fetchTruckType: true,
+    fetchQuayCrane: true,
+  });
+  const [filterForm] = Form.useForm();
+  const [rowData, setRowData] = useState<dtoCraneJob[]>([]);
+  const [changedRows, setChangedRows] = useState<Partial<dtoCraneJob>[]>([]);
+  useShipJobSocket(
+    socket,
+    rowData,
+    setRowData,
+    filterForm.getFieldValue("shipKey"),
+    changedRows,
+    setChangedRows
+  );
+
+  const { loading, fetchData, onSelectionChanged, rowSelected, handleSuccess } =
+    useTableData(filterForm, mes, setRowData, gridRef);
+
+  // Action hook
+  const {
+    handleOk,
+    handleOkChange,
+    loadingAdjustJob,
+    handleStartJob,
+    handleDelete,
+  } = useAction(
+    filterForm,
+    mes,
+    setRowData,
+    fetchData,
+    gridRef,
+    setOpen,
+    setOpenChange,
+    rowSelected,
+    setChangedRows
+  );
+  const columnDefs = useMemo(() => {
+    return getTableCraneJobColumns(t, truckTypeOptions);
+  }, [t, truckTypeOptions]);
 
   const showModal = () => {
+    if (rowSelected.length > 1) {
+      showWarning(t("selectOneRowAdjustJob"));
+      return;
+    }
     setOpen(true);
-  };
-  const handleOk = () => {
-    setOpen(false);
   };
 
   const handleCancel = () => {
     setOpen(false);
   };
-  const [openChange, setOpenChange] = useState(false);
 
   const showModalChange = () => {
+    // Only allow when exactly one row is selected
+    if (!rowSelected || rowSelected.length !== 1) {
+      showWarning(
+        t("selectOneRowChangeCrane") ||
+          "Vui lòng chọn đúng 1 dòng để thay đổi cẩu"
+      );
+      return;
+    }
     setOpenChange(true);
-  };
-  const handleOkChange = () => {
-    setOpenChange(false);
   };
 
   const handleCancelChange = () => {
@@ -126,9 +139,29 @@ function ShipJob() {
       <Cbutton
         icon={
           <>
+            <BiReset />
+          </>
+        }
+        onClick={() => {
+          fetchData(filterForm.getFieldValue("shipKey"));
+        }}
+        origin={{
+          bgcolor: "white",
+          color: "rgb(13, 71, 161)",
+          hoverBgColor: "rgb(13, 71, 161)",
+          hoverColor: "#fff",
+          border: "1px solid rgb(13, 71, 161)",
+        }}
+      >
+        {t("reset")}
+      </Cbutton>
+      <Cbutton
+        icon={
+          <>
             <MdOutlineNotStarted />
           </>
         }
+        onClick={handleStartJob}
         origin={{
           bgcolor: "white",
           color: "rgb(13, 71, 161)",
@@ -205,26 +238,8 @@ function ShipJob() {
       >
         {t("cancelJob")}
       </Cbutton>
-      <Cbutton
-        icon={
-          <>
-            <GoTrash />
-          </>
-        }
-        origin={{
-          bgcolor: "white",
-          color: "rgba(235, 11, 11, 1)",
-          hoverBgColor: "rgba(235, 11, 11, 1)",
-          hoverColor: "#fff",
-          border: "1px solid  rgba(235, 11, 11, 1)",
-        }}
-      >
-        {t("deleteJob")}
-      </Cbutton>
     </>
   );
-
-  // quick filter & helper UI removed (not used in refactor)
 
   return (
     <div className="shipJob">
@@ -251,6 +266,10 @@ function ShipJob() {
               onRowSelect={() => onSelectionChanged?.()}
               loading={loading}
               buttonProps={buttonProps}
+              onSave={handleSuccess}
+              t={t}
+              onDeleteRow={handleDelete}
+              onChangedRowsChange={(changed) => setChangedRows(changed)}
             />
           </>
         }
@@ -259,13 +278,21 @@ function ShipJob() {
         visible={open}
         onSave={handleOk}
         onCancel={handleCancel}
+        truckTypeOptions={truckTypeOptions}
         t={t}
+        rowSelected={rowSelected[0]}
+        shipKey={filterForm.getFieldValue("shipKey")}
+        loading={loadingAdjustJob}
       />
       <ChangeCraneModal
         visible={openChange}
         onSave={handleOkChange}
         onCancel={handleCancelChange}
         t={t}
+        quayCraneOptions={quayCraneOptions}
+        rowSelected={
+          rowSelected && rowSelected.length ? rowSelected[0] : undefined
+        }
       />
     </div>
   );

@@ -17,6 +17,9 @@ const submodules = [
   "/rp",
   "/so",
   "/billing",
+  "/ae",
+  "/oi",
+  "/pp",
 ];
 
 export function middleware(req: NextRequest) {
@@ -93,6 +96,9 @@ export const config = {
     "/rp/:path*",
     "/so/:path*",
     "/billing/:path*",
+    "/ae/:path*",
+    "/oi/:path*",
+    "/pp/:path*",
   ], // Áp dụng cho mọi phân hệ
   // Match only internationalized pathnames
 };
