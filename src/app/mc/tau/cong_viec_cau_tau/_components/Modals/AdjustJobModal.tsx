@@ -1,26 +1,54 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React from "react";
-import Cmodal from "@/components/basicUI/Cmodal";
-import { Divider } from "antd";
-import Cselect from "@/components/basicUI/Cselect";
+import Cbutton from "@/components/basicUI/Cbutton";
 import CcheckBox from "@/components/basicUI/CcheckBox";
-import CInputLabel from "@/components/basicUI/CInputLabel";
-import TextArea from "antd/es/input/TextArea";
-import { CheckboxChangeEvent } from "antd/es/checkbox";
+import Cmodal from "@/components/basicUI/Cmodal";
+import Cselect from "@/components/basicUI/Cselect";
+import { SelectOption } from "@/model/select";
+import { Divider, Form, Input } from "antd";
+// CheckboxChangeEvent removed — migrated checkbox to Form.Item
+import React from "react";
+import { dtoCraneJob, FormValuesAdjust } from "../../types";
 
 type Props = {
   visible: boolean;
-  onSave: () => void;
+  onSave: (values: any) => void;
   onCancel: () => void;
   t?: (k: string) => string;
+  truckTypeOptions?: SelectOption[];
+  rowSelected?: dtoCraneJob;
+  shipKey?: string;
+  loading: boolean;
 };
 
-const AdjustJobModal: React.FC<Props> = ({ visible, onSave, onCancel, t }) => {
-  const [isChecked, setIsChecked] = React.useState(false);
+const AdjustJobModal: React.FC<Props> = ({
+  visible,
+  onSave,
+  onCancel,
+  t,
+  rowSelected,
+  truckTypeOptions,
+  shipKey,
+  loading,
+}) => {
+  const [form] = Form.useForm<FormValuesAdjust>();
 
-  const handleCheckboxChange = (e: CheckboxChangeEvent) => {
-    setIsChecked(e.target.checked);
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    if (visible) {
+      form.setFieldsValue({
+        cMaLoaiPT2: rowSelected?.cMaLoaiPT1,
+        isChangeAll: false,
+        sealNo: rowSelected?.sealNo,
+        sealNo1: rowSelected?.sealNo1,
+        sealNo2: rowSelected?.sealNo2,
+        remark: rowSelected?.remark,
+        id: rowSelected?.id,
+        shipKey: shipKey,
+      });
+    } else {
+      form.resetFields();
+    }
+  }, [visible, rowSelected, form, shipKey]);
 
   return (
     <Cmodal
@@ -30,8 +58,11 @@ const AdjustJobModal: React.FC<Props> = ({ visible, onSave, onCancel, t }) => {
         <p className="hearderModal">{t ? t("adjustJobTitle") : "Adjust Job"}</p>
       }
       width={800}
-      onOk={onSave}
-      onCancel={onCancel}
+      onOk={() => form.submit()}
+      onCancel={() => {
+        form.resetFields();
+        onCancel();
+      }}
       footer={
         <div
           style={{
@@ -41,59 +72,108 @@ const AdjustJobModal: React.FC<Props> = ({ visible, onSave, onCancel, t }) => {
             gap: "5px",
           }}
         >
-          <button className="ant-btn ant-btn-primary" onClick={onSave}>
+          <Cbutton
+            className="ant-btn ant-btn-primary"
+            origin={{
+              bgcolor: "white",
+              color: "#198803ff",
+              hoverBgColor: "#198803ff",
+              hoverColor: "#fff",
+              border: "1px solid #198803ff",
+            }}
+            loading={loading}
+            onClick={() => form.submit()}
+          >
             {t ? t("save") : "Save"}
-          </button>
-          <button className="ant-btn ant-btn-danger" onClick={onCancel}>
+          </Cbutton>
+          <Cbutton
+            className="ant-btn ant-btn-danger"
+            origin={{
+              bgcolor: "white",
+              color: "rgba(235, 11, 11, 1)",
+              hoverBgColor: "rgba(235, 11, 11, 1)",
+              hoverColor: "#fff",
+              border: "1px solid  rgba(235, 11, 11, 1)",
+            }}
+            onClick={() => {
+              form.resetFields();
+              onCancel();
+            }}
+          >
             {t ? t("cancel") : "Cancel"}
-          </button>
+          </Cbutton>
         </div>
       }
     >
-      <Divider
-        style={{ borderColor: "#808080", color: "#5DC9EF" }}
-        orientation="left"
-        orientationMargin="0"
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={(values) => {
+          console.log("AdjustJobModal submit", values);
+          onSave(values);
+        }}
       >
-        {t ? t("trailer") : "Trailer"}
-      </Divider>
-      <div className="xekeo">
-        <Cselect
-          placeholder={t ? t("trailerInfo") : "Trailer info"}
-          showSearch
-          style={{ width: 200 }}
-          options={[]}
-        />
-        <CcheckBox
-          checked={isChecked}
-          onChange={handleCheckboxChange}
-          className="my-custom-checkbox"
+        <Divider
+          style={{ borderColor: "#808080", color: "#5DC9EF" }}
+          orientation="left"
+          orientationMargin="0"
         >
-          {t ? t("changeAll") : "Change all"}
-        </CcheckBox>
-      </div>
+          {t ? t("trailer") : "Trailer"}
+        </Divider>
+        <div className="xekeo">
+          <Form.Item name="cMaLoaiPT2">
+            <Cselect
+              placeholder={t ? t("trailerInfo") : "Trailer info"}
+              showSearch
+              style={{ width: 200 }}
+              options={truckTypeOptions}
+            />
+          </Form.Item>
+          <Form.Item name="isChangeAll" valuePropName="checked">
+            <CcheckBox className="my-custom-checkbox">
+              {t ? t("changeAll") : "Change all"}
+            </CcheckBox>
+          </Form.Item>
+        </div>
 
-      <Divider
-        style={{ borderColor: "#808080", color: "#5DC9EF" }}
-        orientation="left"
-        orientationMargin="0"
-      >
-        {t ? t("sealNo") : "Seal No"}
-      </Divider>
-      <div className="xekeo">
-        <CInputLabel label="Seal No" />
-        <CInputLabel label="Seal No1" />
-        <CInputLabel label="Seal No2" />
-      </div>
+        <Divider
+          style={{ borderColor: "#808080", color: "#5DC9EF" }}
+          orientation="left"
+          orientationMargin="0"
+        >
+          {t ? t("sealNo") : "Seal No"}
+        </Divider>
+        <div className="xekeo">
+          <Form.Item name="sealNo" style={{ marginRight: 8 }}>
+            <Input
+              placeholder={t ? t("sealNo") : "Seal No"}
+              style={{ width: 200 }}
+            />
+          </Form.Item>
+          <Form.Item name="sealNo1" style={{ marginRight: 8 }}>
+            <Input placeholder="Seal No1" style={{ width: 200 }} />
+          </Form.Item>
+          <Form.Item name="sealNo2">
+            <Input placeholder="Seal No2" style={{ width: 200 }} />
+          </Form.Item>
+        </div>
 
-      <Divider
-        style={{ borderColor: "#808080", color: "#5DC9EF" }}
-        orientation="left"
-        orientationMargin="0"
-      >
-        {t ? t("notes") : "Notes"}
-      </Divider>
-      <TextArea rows={4} style={{ color: "#999", fontSize: "16px" }} />
+        <Divider
+          style={{ borderColor: "#808080", color: "#5DC9EF" }}
+          orientation="left"
+          orientationMargin="0"
+        >
+          {t ? t("notes") : "Notes"}
+        </Divider>
+        <Form.Item name="remark">
+          <Input.TextArea
+            rows={4}
+            style={{ color: "#999", fontSize: "16px" }}
+          />
+        </Form.Item>
+        <Form.Item hidden name="id"></Form.Item>
+        <Form.Item hidden name="shipKey"></Form.Item>
+      </Form>
     </Cmodal>
   );
 };

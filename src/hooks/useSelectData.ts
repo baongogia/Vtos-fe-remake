@@ -13,6 +13,8 @@ type UseSelectDataOptions = {
   fetchBlock?: boolean;
   fetchArea?: boolean;
   fetchDmgStatus?: boolean;
+  fetchTruckType?: boolean;
+  fetchQuayCrane?: boolean;
 };
 
 export const useSelectData = (options: UseSelectDataOptions = {}) => {
@@ -26,6 +28,8 @@ export const useSelectData = (options: UseSelectDataOptions = {}) => {
     fetchBlock: false,
     fetchArea: false,
     fetchDmgStatus: false,
+    fetchTruckType: false,
+    fetchQuayCrane: false,
   };
   const mergedOptions = { ...defaultOptions, ...options };
   const didFetchRef = useRef(false);
@@ -43,6 +47,10 @@ export const useSelectData = (options: UseSelectDataOptions = {}) => {
   const [areaOptions, setAreaOptions] = useState<SelectOption[]>([]);
   //tình trạng hư hỏng
   const [dmgOptions, setDmgOptions] = useState<SelectOption[]>([]);
+  //xe đầu kéo
+  const [truckTypeOptions, setTruckTypeOptions] = useState<SelectOption[]>([]);
+  //cẩu tàu
+  const [quayCraneOptions, setQuayCraneOptions] = useState<SelectOption[]>([]);
   useEffect(() => {
     // guard to avoid double-fetch in Strict Mode / development
     if (didFetchRef.current) return;
@@ -98,6 +106,14 @@ export const useSelectData = (options: UseSelectDataOptions = {}) => {
             }))
           );
         }
+        if (mergedOptions.fetchTruckType !== false) {
+          const truckType = await SelectServices.selectTruckType([], "YT");
+          setTruckTypeOptions(truckType.data);
+        }
+        if (mergedOptions.fetchQuayCrane !== false) {
+          const quayCrane = await SelectServices.selectTruckType([], "GC");
+          setQuayCraneOptions(quayCrane.data);
+        }
       } catch (error) {
         console.log(error);
       }
@@ -116,5 +132,7 @@ export const useSelectData = (options: UseSelectDataOptions = {}) => {
     blockOptions,
     areaOptions,
     dmgOptions,
+    truckTypeOptions,
+    quayCraneOptions,
   };
 };

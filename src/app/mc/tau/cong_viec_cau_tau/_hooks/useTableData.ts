@@ -1,17 +1,28 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useCallback, useState } from "react";
-import { dtoCraneJob } from "../types";
 import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
-import { getCVCT } from "@/services/mc/api";
+import { ShipJobServices } from "@/services/mc/shipJob.service";
+import { FormInstance } from "antd";
+import { useCallback, useState } from "react";
+import { dtoCraneJob, FormValues } from "../types";
 
-export const useTableData = () => {
+export const useTableData = (
+  form: FormInstance<FormValues>,
+  mes: any,
+  setRowData: React.Dispatch<React.SetStateAction<dtoCraneJob[]>>,
+  gridRef: React.RefObject<any>
+) => {
   const [loading, setLoading] = useState(false);
   const [rowSelected, setRowSelected] = useState<dtoCraneJob[]>([]);
-  const [rowData, setRowData] = useState<dtoCraneJob[]>([]);
 
   const fetchData = useCallback(
     async (selectedShipKey?: string, options?: { suppressToast?: boolean }) => {
       setLoading(true);
+      if (!selectedShipKey) {
+        showWarning(mes("pleaseSelectShip"));
+        setRowData([]);
+        setLoading(false);
+        return;
+      }
       try {
         const searchFilter: any = [];
         if (selectedShipKey)
@@ -21,15 +32,15 @@ export const useTableData = () => {
             value: selectedShipKey,
           });
 
-        const res = await getCVCT(searchFilter);
+        const res = await ShipJobServices.getCVCT(searchFilter);
         const allData = res?.data?.data || [];
         setRowData(allData);
 
         if (!options?.suppressToast) {
           if (allData.length <= 0) {
-            showWarning("No data found");
+            showWarning(mes("nofind"));
           } else {
-            showSuccess("Loaded data");
+            showSuccess(mes("successs"));
           }
         }
       } catch (error: any) {
@@ -44,17 +55,20 @@ export const useTableData = () => {
   );
 
   const onSelectionChanged = useCallback(() => {
-    // selection handling is delegated to the grid/parent; placeholder kept for API compatibility
-    setRowSelected((prev) => prev);
-  }, []);
+    const selectedRows = gridRef.current?.api.getSelectedRows();
+    setRowSelected(selectedRows ?? []);
+  }, [gridRef]);
 
   // minimal delete/complete placeholders to match yard API surface
   const deleteRow = useCallback(async () => {
     showWarning("Delete not implemented for crane jobs");
   }, []);
 
-  const handleSuccess = useCallback(async () => {
+  const handleSuccess = useCallback(async (changedRows: dtoCraneJob[]) => {
     showWarning("Complete job not implemented for crane jobs");
+    try {
+      console.log("changedRows", changedRows);
+    } catch {}
   }, []);
 
   return {
@@ -64,7 +78,6 @@ export const useTableData = () => {
     rowSelected,
     deleteRow,
     handleSuccess,
-    rowData,
     setRowData,
   };
 };

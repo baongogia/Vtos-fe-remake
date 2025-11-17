@@ -243,10 +243,10 @@ const ActionButtons: React.FC<ActionButtonsProps> = React.memo(
               disabled={!canDelete}
               style={{
                 padding: "18px",
-                border: "1px solid #b22222",
+                border: "1px solid rgba(235, 11, 11, 1)",
                 backgroundColor: "white",
                 borderRadius: "4px",
-                color: "#b22222",
+                color: "rgba(235, 11, 11, 1)",
                 fontWeight: "bold",
                 opacity: !canDelete ? 0.3 : 1,
                 // display: hideDelete ? "none" : !hiddenDelete ? "none" : "",

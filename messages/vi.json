@@ -3755,7 +3755,10 @@
     "changeCrane": "Thay đổi cẩu tàu",
     "notes": "Ghi Chú",
     "save": "Lưu",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "remark": "Tình trạng container",
+    "reset": "Làm mới",
+    "selectOneRowAdjustJob": "Vui lòng chỉ chọn 1 dòng"
   },
   "EquipmentAllocation1": {
     "equName": "Tên thiết bị",

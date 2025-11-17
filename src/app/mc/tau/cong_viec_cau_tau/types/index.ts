@@ -27,6 +27,8 @@ export interface dtoCraneJob {
   poLoading?: string;
   fpoDischarge?: string;
   billChk?: string;
+  remark?: string;
+  cMaLoaiPT2?: string;
   errorMessages?: string[];
   isError?: boolean;
   isSaved?: boolean;
@@ -35,4 +37,22 @@ export interface dtoCraneJob {
 export interface FormValues {
   shipKey?: string;
   cntrNo?: string;
+}
+
+export interface FormValuesAdjust {
+  cMaLoaiPT2: string;
+  sealNo: string;
+  isChangeAll?: boolean;
+  sealNo1: string;
+  sealNo2: string;
+  remark: string;
+  id?: string;
+  quayId?: string;
+  shipKey?: string;
+}
+
+export interface FormValuesChange {
+  cMaLoaiPT1: string;
+  cMaLoaiPT1New: string;
+  id?: string;
 }
