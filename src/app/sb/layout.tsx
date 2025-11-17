@@ -9,7 +9,7 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useDynamicTitle } from "@/hooks/useDynamicTitle";
 import "./index.scss";
-import SiderSB from "@/components/layout/(sider_sb) /sider";
+import SiderSB from "@/components/layout/(sider_sb)/sider";
 
 const { Content } = Layout;
 
