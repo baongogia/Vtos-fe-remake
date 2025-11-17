@@ -23,7 +23,7 @@ export const ShipJobServices = {
   },
   adjustCraneJob: (data: FormValuesAdjust) => {
     return api.put(
-      `${baseUrl}/dieu-chinh-cong-viec/${data.id}&shipKey=${data.shipKey}&isChangeAll=${data.isChangeAll}`,
+      `${baseUrl}/dieu-chinh-cong-viec/${data.id}/${data.isChangeAll}/${data.shipKey}`,
       data
     );
   },
