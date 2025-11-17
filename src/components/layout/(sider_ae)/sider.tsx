@@ -23,7 +23,7 @@ interface MenuMapping {
   };
 }
 
-export default function SiderSG() {
+export default function SiderAE() {
   const [openMenu, setOpenMenu] = useState(false);
   useEffect(() => {
     const handleBodyClick = (event: MouseEvent) => {
@@ -41,7 +41,7 @@ export default function SiderSG() {
     event.stopPropagation();
     setOpenMenu((prev) => !prev);
   };
-  const t = useTranslations("SiderSG");
+  const t = useTranslations("SiderAE");
   const menuMapping: MenuMapping = {
     giam_sat_cong_thong_tin: {
       icon: <GiOpenGate />,
@@ -99,7 +99,7 @@ export default function SiderSG() {
           >
             <SiderComponents2
               setOpenMenu={setOpenMenu}
-              phanhe="sg"
+              phanhe="ae"
               menuMapping={menuMapping}
               groupMapping={groupMapping}
             />

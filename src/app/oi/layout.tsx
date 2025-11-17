@@ -9,7 +9,7 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useDynamicTitle } from "@/hooks/useDynamicTitle";
 import "./index.scss";
-import SiderSB from "@/components/layout/(sider_sb)/sider";
+import SiderYC from "@/components/layout/(sider_oi)/sider";
 
 const { Content } = Layout;
 
@@ -121,7 +121,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
     >
       <Layout>
         <Layout>
-          <HeaderMain collapsed={collapsed} Component={SiderSB} />
+          <HeaderMain collapsed={collapsed} Component={SiderYC} />
           <Content
             style={{
               margin: collapsed ? "12px 16px 24px 12px" : "12px 12px",

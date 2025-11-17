@@ -127,9 +127,9 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
     if (pathname.startsWith("/so")) return "SO";
     if (pathname.startsWith("/sa")) return "SA";
     if (pathname.startsWith("/billing")) return "BILLING";
-    if (pathname.startsWith("/smart_gate")) return "SG";
-    if (pathname.startsWith("/smart_berth")) return "SB";
-    if (pathname.startsWith("/yard_controller")) return "YC";
+    if (pathname.startsWith("/ae")) return "AE";
+    if (pathname.startsWith("/oi")) return "OI";
+    if (pathname.startsWith("/pp")) return "PP";
     return null;
   }, []);
 
@@ -222,14 +222,14 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       case "BILLING":
         navigate("/billing");
         break;
-      case "SG":
-        navigate("/sg");
+      case "AE":
+        navigate("/ae");
         break;
-      case "SB":
-        navigate("/sb");
+      case "OI":
+        navigate("/oi");
         break;
-      case "YC":
-        navigate("/yc");
+      case "PP":
+        navigate("/pp");
         break;
       default:
         console.log("No matching module");
@@ -279,13 +279,13 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       case "BILLING":
         // return <IoDocumentText size={32} />;
         return <BillingIcon width={32} height={32} />;
-      case "SG":
+      case "AE":
         // return <FaTruck size={32} />;
         return <SmartGateIcon width={32} height={32} />;
-      case "SB":
+      case "OI":
         // return <FaAnchor size={32} />;
         return <SmartBerthIcon width={32} height={32} />;
-      case "YC":
+      case "PP":
         // return <FaGears size={32} />;
         return <YardControllerIcon width={32} height={32} />;
       default:
@@ -334,13 +334,13 @@ const ChooseCategory: React.FC<ChooseCategoryProps> = () => {
       case "BILLING":
         // return <IoDocumentText size={28} />;
         return <BillingIcon width={28} height={28} />;
-      case "SG":
+      case "AE":
         // return <FaTruck size={28} />;
         return <SmartGateIcon width={28} height={28} />;
-      case "SB":
+      case "OI":
         // return <FaAnchor size={28} />;
         return <SmartBerthIcon width={28} height={28} />;
-      case "YC":
+      case "PP":
         // return <FaGears size={28} />;
         return <YardControllerIcon width={28} height={28} />;
       default:
