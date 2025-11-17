@@ -1,12 +1,13 @@
 "use client";
 import React, { useRef, useState } from "react";
-import { Button, Col, Row, Tabs } from "antd";
+import { Button, Col, Image, Row, Tabs } from "antd";
 import { EditOutlined } from "@ant-design/icons";
 import AgGridComponent from "@/components/basicUI/cTableAG";
 import Cselect from "@/components/basicUI/Cselect";
 import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import "./index.scss";
+import { MdZoomIn } from "react-icons/md";
 
 // Mock data interfaces
 interface Gate {
@@ -211,6 +212,9 @@ const mockComparisonData: Record<string, ComparisonData[]> = {
   ],
 };
 
+const DEFAULT_IMAGE_URL =
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTy0ehBvOJTVJNvc1xS4z7XqSRkVA17j-etzA&s";
+
 const mockImages: ImageData[] = [
   { id: "1", label: "Mặt trước" },
   { id: "2", label: "Mặt sau" },
@@ -223,6 +227,9 @@ export default function GateMonitoringPage() {
   const [selectedGate, setSelectedGate] = useState<string>("2");
   const [activeTab, setActiveTab] = useState<string>("image");
   const [selectedImage, setSelectedImage] = useState<string>("1");
+  const [previewVisible, setPreviewVisible] = useState<boolean>(false);
+  const [previewImage, setPreviewImage] = useState<string>(DEFAULT_IMAGE_URL);
+  const [previewTitle, setPreviewTitle] = useState<string>("Hình ảnh");
   const [vehicleId, setVehicleId] = useState<string>("");
   const [containerId, setContainerId] = useState<string>("");
   const gridRef = useRef<AgGridReact>(null);
@@ -284,8 +291,25 @@ export default function GateMonitoringPage() {
     return vehicleId || "---";
   };
 
+  const handleImagePreview = (image: ImageData) => {
+    setSelectedImage(image.id);
+    setPreviewImage(image.url || DEFAULT_IMAGE_URL);
+    setPreviewTitle(image.label);
+    setPreviewVisible(true);
+  };
+
   return (
     <div className="gate-monitoring-container">
+      <Image
+        src={previewImage}
+        alt={previewTitle}
+        preview={{
+          visible: previewVisible,
+          onVisibleChange: setPreviewVisible,
+          title: previewTitle,
+        }}
+        style={{ display: "none" }}
+      />
       <div className="gate-monitoring-layout">
         {/* Left Panel */}
         <div className="left-panel">
@@ -493,7 +517,21 @@ export default function GateMonitoringPage() {
             <div className="image-gallery">
               {/* Main Image */}
               <div className="main-image-container">
-                <div className="main-image-placeholder">
+                <div
+                  className="main-image-placeholder"
+                  onClick={() =>
+                    handleImagePreview(
+                      mockImages.find((img) => img.id === selectedImage) ||
+                        mockImages[0]
+                    )
+                  }
+                  style={{
+                    backgroundImage: `url("${DEFAULT_IMAGE_URL}")`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    backgroundRepeat: "no-repeat",
+                  }}
+                >
                   <span>Hình ảnh chính</span>
                 </div>
               </div>
@@ -506,9 +544,24 @@ export default function GateMonitoringPage() {
                     className={`thumbnail ${
                       selectedImage === idx.toString() ? "active" : ""
                     }`}
-                    onClick={() => setSelectedImage(idx.toString())}
+                    onClick={() =>
+                      handleImagePreview(
+                        mockImages.find((img) => img.id === idx.toString()) || {
+                          id: idx.toString(),
+                          label: `Thumb ${idx}`,
+                        }
+                      )
+                    }
                   >
-                    <div className="thumbnail-placeholder">
+                    <div
+                      className="thumbnail-placeholder"
+                      style={{
+                        backgroundImage: `url("${DEFAULT_IMAGE_URL}")`,
+                        backgroundSize: "cover",
+                        backgroundPosition: "center",
+                        backgroundRepeat: "no-repeat",
+                      }}
+                    >
                       <span>Thumb {idx}</span>
                     </div>
                   </div>
@@ -520,13 +573,31 @@ export default function GateMonitoringPage() {
                 {/* Row 1: Mặt trước, Mặt sau, Mặt nóc */}
                 <div className="detailed-images-row">
                   {mockImages.slice(0, 3).map((image) => (
-                    <div key={image.id} className="detailed-image-item">
-                      <div className="detailed-image-placeholder">
+                    <div
+                      key={image.id}
+                      className={`detailed-image-item ${
+                        selectedImage === image.id ? "active" : ""
+                      }`}
+                      onClick={() => handleImagePreview(image)}
+                    >
+                      <div
+                        className="detailed-image-placeholder"
+                        style={{
+                          backgroundImage: `url("${
+                            image.url || DEFAULT_IMAGE_URL
+                          }")`,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                          backgroundRepeat: "no-repeat",
+                        }}
+                      >
                         <span>{image.label}</span>
                       </div>
                       <div className="image-label">
                         <span>{image.label}</span>
-                        <span className="zoom-icon">🔍</span>
+                        <span className="zoom-icon">
+                          <MdZoomIn size={20} />
+                        </span>
                       </div>
                     </div>
                   ))}
@@ -534,13 +605,32 @@ export default function GateMonitoringPage() {
                 {/* Row 2: Vách trái, Vách phải */}
                 <div className="detailed-images-row">
                   {mockImages.slice(3, 5).map((image) => (
-                    <div key={image.id} className="detailed-image-item">
-                      <div className="detailed-image-placeholder">
+                    <div
+                      key={image.id}
+                      className={`detailed-image-item ${
+                        selectedImage === image.id ? "active" : ""
+                      }`}
+                      onClick={() => handleImagePreview(image)}
+                    >
+                      <div
+                        className="detailed-image-placeholder"
+                        style={{
+                          backgroundImage: `url("${
+                            image.url || DEFAULT_IMAGE_URL
+                          }")`,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                          backgroundRepeat: "no-repeat",
+                        }}
+                      >
                         <span>{image.label}</span>
                       </div>
                       <div className="image-label">
                         <span>{image.label}</span>
-                        <span className="zoom-icon">🔍</span>
+                        <span className="zoom-icon">
+                          {" "}
+                          <MdZoomIn size={20} />
+                        </span>
                       </div>
                     </div>
                   ))}
