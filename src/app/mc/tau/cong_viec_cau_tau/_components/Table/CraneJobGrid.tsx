@@ -125,9 +125,7 @@ const CraneJobGrid: React.FC<Props> = ({
           hideSave: true,
           hideDivider: true,
           buttonProps: buttonProps,
-          rowSelected: gridRef.current
-            ? gridRef.current.api.getSelectedRows().length
-            : 0,
+          rowSelected: gridRef?.current?.api?.getSelectedRows?.()?.length ?? 0,
           onSave: handleSave,
           onDelete: onDeleteRow,
           saveButtonDelete: (

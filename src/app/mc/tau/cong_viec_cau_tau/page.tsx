@@ -7,9 +7,9 @@ import { showWarning } from "@/hooks/useNotification";
 import { useSelectData } from "@/hooks/useSelectData";
 import useSocket from "@/hooks/useSocket";
 import { AgGridReact } from "@ag-grid-community/react";
-import { Form } from "antd";
+import { Form, Popconfirm } from "antd";
 import { useTranslations } from "next-intl";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BiReset } from "react-icons/bi";
 import { CiSettings } from "react-icons/ci";
 import {
@@ -28,6 +28,10 @@ import useShipJobSocket from "./_hooks/useShipJobSocket";
 import { useTableData } from "./_hooks/useTableData";
 import "./index.scss";
 import { dtoCraneJob } from "./types";
+import { useSelector } from "react-redux";
+import { selectAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
+import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
+import { getItemId } from "@/utils/client/validationHelpers";
 interface ShipJob {
   id?: string;
   job: string; // Công Việc
@@ -81,6 +85,26 @@ function ShipJob() {
     setChangedRows
   );
 
+  // Redux validation errors
+  const itemErrorsFromRedux = useSelector(selectAllItemErrors);
+  const collectErrorMessagesForItem =
+    useCollectErrorMessagesForItem(itemErrorsFromRedux);
+
+  useEffect(() => {
+    setRowData((prevRowData) =>
+      prevRowData.map((row) => {
+        const itemId = getItemId(row);
+        const errorMessagesString = collectErrorMessagesForItem(itemId);
+        const hasErrors = errorMessagesString.length > 0;
+        return {
+          ...row,
+          errorMessages: errorMessagesString ? [errorMessagesString] : [], // Convert string to array
+          isError: hasErrors,
+          isSaved: !hasErrors,
+        };
+      })
+    );
+  }, [itemErrorsFromRedux, collectErrorMessagesForItem]);
   const { loading, fetchData, onSelectionChanged, rowSelected, handleSuccess } =
     useTableData(filterForm, mes, setRowData, gridRef);
 
@@ -91,6 +115,7 @@ function ShipJob() {
     loadingAdjustJob,
     handleStartJob,
     handleDelete,
+    handleCancelJob,
   } = useAction(
     filterForm,
     mes,
@@ -122,7 +147,7 @@ function ShipJob() {
     // Only allow when exactly one row is selected
     if (!rowSelected || rowSelected.length !== 1) {
       showWarning(
-        t("selectOneRowChangeCrane") ||
+        mes("selectOneRowChangeCrane") ||
           "Vui lòng chọn đúng 1 dòng để thay đổi cẩu"
       );
       return;
@@ -133,6 +158,7 @@ function ShipJob() {
   const handleCancelChange = () => {
     setOpenChange(false);
   };
+
   const buttonProps = (
     <>
       {" "}
@@ -222,22 +248,31 @@ function ShipJob() {
       >
         {t("changeCrane")}
       </Cbutton>
-      <Cbutton
-        icon={
-          <>
-            <MdOutlineCancel />
-          </>
+      <Popconfirm
+        title={
+          t("confirmCancelJob") || "Bạn có chắc muốn hủy công việc đã chọn?"
         }
-        origin={{
-          bgcolor: "white",
-          color: "rgba(235, 11, 11, 1)",
-          hoverBgColor: "rgba(235, 11, 11, 1)",
-          hoverColor: "#fff",
-          border: "1px solid  rgba(235, 11, 11, 1)",
-        }}
+        onConfirm={handleCancelJob}
+        okText={t("yes") || "Có"}
+        cancelText={t("no") || "Không"}
       >
-        {t("cancelJob")}
-      </Cbutton>
+        <Cbutton
+          icon={
+            <>
+              <MdOutlineCancel />
+            </>
+          }
+          origin={{
+            bgcolor: "white",
+            color: "rgba(235, 11, 11, 1)",
+            hoverBgColor: "rgba(235, 11, 11, 1)",
+            hoverColor: "#fff",
+            border: "1px solid  rgba(235, 11, 11, 1)",
+          }}
+        >
+          {t("cancelJob")}
+        </Cbutton>
+      </Popconfirm>
     </>
   );
 

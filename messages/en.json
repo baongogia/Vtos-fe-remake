@@ -2537,6 +2537,10 @@
     "errorUpdate": "Data updated failed!"
   },
   "HandleNotion": {
+    "selectOneRowAdjustJob": "Please select only one row to adjust job",
+    "cancelJobSuccess": "Cancel Job Success",
+    "selectOneRowChangeCrane": "Select One Row Change Crane",
+    "cancelJobError": "Cancel Job Error",
     "generateTemplate": "Generate Template",
     "search": "Search...",
     "pleaseSelectShip": "Please select a vessel!",
@@ -3822,7 +3826,9 @@
     "save": "Save",
     "cancel": "Cancel",
     "reset": "Reset",
-    "selectOneRowAdjustJob": "Please select only one row to adjust job"
+    "confirmCancelJob": "Confirm Cancel Job",
+    "yes": "Yes",
+    "no": "No"
   },
   "EquipmentAllocation": {
     "tractorTruckID": "Tractor Truck ID",
