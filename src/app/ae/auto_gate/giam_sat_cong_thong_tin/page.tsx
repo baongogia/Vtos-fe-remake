@@ -8,6 +8,7 @@ import { AgGridReact } from "@ag-grid-community/react";
 import { ColDef } from "@ag-grid-community/core";
 import "./index.scss";
 import { MdZoomIn } from "react-icons/md";
+import { LeftOutlined, RightOutlined } from "@ant-design/icons";
 
 // Mock data interfaces
 interface Gate {
@@ -227,22 +228,22 @@ const slideImages: ImageData[] = [
   {
     id: "slide-1",
     label: "Camera 01",
-    url: "https://upload.wikimedia.org/wikipedia/commons/d/df/Container_01_KMJ.jpg",
+    url: "https://www.okbima.com/assets/uploads/kc-images/images/Dry-Storage-Container.png",
   },
   {
     id: "slide-2",
     label: "Camera 02",
-    url: "https://onsite-cdn.sfo3.cdn.digitaloceanspaces.com/wp-content/uploads/2022/01/31061525/20ft-shipping-containers.webp",
+    url: "https://titancontainers.ie/wp-content/uploads/2024/11/TITAN-Containers.jpg",
   },
   {
     id: "slide-3",
     label: "Camera 03",
-    url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPwdS9dzDTQDF244ZgdWCjwJhEon9NpfjDgPHQRF7vgxrvjBap3Xg69BM-VVn5bn7oiOY&usqp=CAU",
+    url: "https://dichvuthutuchaiquan.vn/images/633339546598.jpg",
   },
   {
     id: "slide-4",
     label: "Camera 04",
-    url: "https://admin.tanthanhcontainer.com/storage/media/DQLWK1Izk1xmmY9vvXUZ6Eyx9CvM4ILe00yPwQG7.png",
+    url: "https://www.containex.com/-/m/resize?quality=80&image=https%3A%2F%2Fwww.containex.com%2F-%2Fm%2Fpicturepark%2Fctx%2Fstart%2Fcontainer-und-module%2Flagercontainer%2Fcontent%2Fimage-anchor-grid%2F20-fuss%2Fimage%2F8d9f216ab6a8101.png%3Fh%3D1223%26w%3D2000%26la%3Dde-flt%26la%3Den%26rev%3D56ca0eeae8113ec52f985ef3758c7d55",
   },
 ];
 
@@ -257,6 +258,9 @@ export default function GateMonitoringPage() {
   const [previewImage, setPreviewImage] = useState<string>(DEFAULT_IMAGE_URL);
   const [previewTitle, setPreviewTitle] = useState<string>("Hình ảnh");
   const autoSlidePauseRef = useRef<number>(0);
+  const [slideDirection, setSlideDirection] = useState<"left" | "right">(
+    "right"
+  );
   const [vehicleId, setVehicleId] = useState<string>("");
   const [containerId, setContainerId] = useState<string>("");
   const gridRef = useRef<AgGridReact>(null);
@@ -327,15 +331,36 @@ export default function GateMonitoringPage() {
   };
 
   const getPreviewSlides = () => {
-    return [1, 2, 3]
+    // Hiển thị slide trước, slide hiện tại, và slide sau
+    return [-1, 0, 1]
       .map((offset) => getSlideByIndex(currentSlideIndex + offset))
       .filter(Boolean) as ImageData[];
+  };
+
+  const handlePrevSlide = () => {
+    autoSlidePauseRef.current = Date.now() + 7000;
+    setSlideDirection("left");
+    setCurrentSlideIndex((prev) => (prev - 1 + slideCount) % slideCount);
+  };
+
+  const handleNextSlide = () => {
+    autoSlidePauseRef.current = Date.now() + 7000;
+    setSlideDirection("right");
+    setCurrentSlideIndex((prev) => (prev + 1) % slideCount);
   };
 
   const handleSlideSelection = (image: ImageData) => {
     const index = slideImages.findIndex((img) => img.id === image.id);
     if (index !== -1) {
       autoSlidePauseRef.current = Date.now() + 7000;
+      // Xác định hướng chuyển slide
+      const currentIndex = currentSlideIndex;
+      let diff = index - currentIndex;
+      // Xử lý wrap around
+      if (Math.abs(diff) > slideCount / 2) {
+        diff = diff > 0 ? diff - slideCount : diff + slideCount;
+      }
+      setSlideDirection(diff > 0 ? "right" : "left");
       setCurrentSlideIndex(index);
     }
   };
@@ -365,6 +390,7 @@ export default function GateMonitoringPage() {
         if (Date.now() < autoSlidePauseRef.current) {
           return prev;
         }
+        setSlideDirection("right");
         return (prev + 1) % slideCount;
       });
     }, 5000);
@@ -587,8 +613,18 @@ export default function GateMonitoringPage() {
             <div className="image-gallery">
               {/* Main Image */}
               <div className="main-image-container">
+                <button
+                  className="slide-nav-button slide-nav-prev"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handlePrevSlide();
+                  }}
+                  aria-label="Previous slide"
+                >
+                  <LeftOutlined />
+                </button>
                 <div
-                  className="main-image-placeholder"
+                  className={`main-image-placeholder slide-${slideDirection}`}
                   onClick={() =>
                     handleSlidePreview(
                       getSlideByIndex(currentSlideIndex) || slideImages[0]
@@ -599,7 +635,7 @@ export default function GateMonitoringPage() {
                       getSlideByIndex(currentSlideIndex)?.url ||
                       DEFAULT_IMAGE_URL
                     }")`,
-                    backgroundSize: "cover",
+                    backgroundSize: "contain",
                     backgroundPosition: "center",
                     backgroundRepeat: "no-repeat",
                   }}
@@ -608,6 +644,16 @@ export default function GateMonitoringPage() {
                     {getSlideByIndex(currentSlideIndex)?.label || "Hình ảnh"}
                   </span>
                 </div>
+                <button
+                  className="slide-nav-button slide-nav-next"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNextSlide();
+                  }}
+                  aria-label="Next slide"
+                >
+                  <RightOutlined />
+                </button>
               </div>
 
               {/* Thumbnail Images */}
