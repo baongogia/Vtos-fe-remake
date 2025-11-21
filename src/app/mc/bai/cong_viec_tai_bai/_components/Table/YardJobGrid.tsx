@@ -8,6 +8,7 @@ import { YardJobGridProps } from "./props";
 import Cbutton from "@/components/basicUI/Cbutton";
 import { IoEyeOutline, IoSettingsOutline } from "react-icons/io5";
 import { MdOutlineDoneOutline } from "react-icons/md";
+import { dtoYardJob } from "../../types";
 
 export default function YardJobGrid({
   rowData,
@@ -113,6 +114,24 @@ export default function YardJobGrid({
                 </div>
               </>
             ),
+          }}
+          getRowStyle={(params: { data?: Partial<dtoYardJob> }) => {
+            const data = params.data as any;
+            if (data?.isError) {
+              return {
+                backgroundImage: "url('/assets/image/erro.jpg')",
+                color: "#8a0000",
+                fontWeight: "bold",
+              };
+            }
+            if (data?.new) {
+              return {
+                backgroundImage: "url('/assets/image/new.jpg')",
+                color: "#0b2202ff",
+                fontWeight: "bold",
+              };
+            }
+            return {};
           }}
         />
       </div>

@@ -16,7 +16,7 @@ export const ShipJobServices = {
     return api.get(url);
   },
   cancelShipJob: (data: string[]) => {
-    return api.delete(`${baseUrl}`, { data });
+    return api.delete(`${baseUrl}/huy-cong-viec-cau-tau`, { data });
   },
   deleteCraneJob: (data: string[]) => {
     return api.delete(`${baseUrl}/cong-viec-cau-tau`, { data });

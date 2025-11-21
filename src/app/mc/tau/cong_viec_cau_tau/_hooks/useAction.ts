@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { showError, showSuccess } from "@/hooks/useNotification";
+import { showError, showSuccess, showWarning } from "@/hooks/useNotification";
 import { ShipJobServices } from "@/services/mc/shipJob.service";
 import { FormInstance } from "antd";
 import { useCallback, useState } from "react";
@@ -66,7 +66,7 @@ export const useAction = (
 
   const handleDelete = useCallback(async () => {
     try {
-      const selectedRows = gridRef.current?.api.getSelectedRows();
+      const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
       const idsToDelete = selectedRows.map((r: dtoCraneJob) => r.id);
       await ShipJobServices.deleteCraneJob(idsToDelete);
       await fetData(form.getFieldValue("shipKey"), { suppressToast: true });
@@ -87,18 +87,104 @@ export const useAction = (
         remark: r.remark || "",
       }));
       if (setChangedRows) setChangedRows([]);
-      await ShipJobServices.startShipJob(payload);
-      await fetData(form.getFieldValue("shipKey"), { suppressToast: true });
-      showSuccess("Bắt đầu công việc thành công");
+      const res = await ShipJobServices.startShipJob(payload);
+      const errorData = res?.data || res?.data?.data || [];
+      if (!errorData || errorData.length === 0) {
+        await fetData(form.getFieldValue("shipKey"), { suppressToast: true });
+        showSuccess("Bắt đầu công việc thành công");
+        gridRef.current?.api.deselectAll?.();
+        return;
+      }
+      setRowData((prevRowData) =>
+        prevRowData.map((r) => {
+          const errItem = errorData.find(
+            (e: any) => String(e.id) === String(r.id)
+          );
+          return errItem
+            ? {
+                ...r,
+                isError: true,
+                isSaved: false,
+                errorMessages: errItem.message ?? errItem,
+              }
+            : r;
+        })
+      );
+
+      showError(
+        `${
+          mes("error.someRowsFailed", { count: errorData.length }) ??
+          "hàng gặp lỗi khi hoàn tất"
+        }`
+      );
     } catch (error: any) {
       showError(error.response?.data || error.message || "Error starting job");
     }
-  }, [fetData, form, rowSelected, setChangedRows]);
+  }, [fetData, form, gridRef, mes, rowSelected, setChangedRows, setRowData]);
+
+  const handleCancelJob = async () => {
+    try {
+      const selectedRows = gridRef.current?.api?.getSelectedRows?.() || [];
+      if (!selectedRows || selectedRows.length === 0) {
+        showWarning(
+          mes("selectOneRowChangeCrane") ||
+            "Vui lòng chọn ít nhất 1 dòng để hủy"
+        );
+        return;
+      }
+      const idsToCancel = selectedRows
+        .map((r: dtoCraneJob) => r.id)
+        .filter(Boolean);
+      const res = await ShipJobServices.cancelShipJob(idsToCancel as string[]);
+      const errorData = res?.data || res?.data?.data || [];
+      if (!errorData || errorData.length === 0) {
+        showSuccess(mes("cancelJobSuccess") || "Hủy công việc thành công");
+        await fetData(form.getFieldValue("shipKey"), { suppressToast: true });
+        if (setChangedRows) {
+          setChangedRows((prev) =>
+            prev.filter((c) => !idsToCancel.includes(String(c.id)))
+          );
+        }
+        gridRef.current?.api.deselectAll?.();
+        return;
+      }
+      setRowData((prevRowData) =>
+        prevRowData.map((r) => {
+          const errItem = errorData.find(
+            (e: any) => String(e.id) === String(r.id)
+          );
+          return errItem
+            ? {
+                ...r,
+                isError: true,
+                isSaved: false,
+                errorMessages: errItem.message ?? errItem,
+              }
+            : r;
+        })
+      );
+
+      showError(
+        `${
+          mes("error.someRowsFailed", { count: errorData.length }) ??
+          "hàng gặp lỗi khi hoàn tất"
+        }`
+      );
+    } catch (error: any) {
+      showError(
+        error?.response?.data ||
+          error?.message ||
+          mes("cancelJobError") ||
+          "Lỗi khi hủy công việc"
+      );
+    }
+  };
   return {
     handleOk,
     handleOkChange,
     handleDelete,
     handleStartJob,
+    handleCancelJob,
     loadingAdjustJob,
   };
 };

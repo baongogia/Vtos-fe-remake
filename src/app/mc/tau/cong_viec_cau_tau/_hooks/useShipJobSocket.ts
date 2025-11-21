@@ -1,19 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect } from "react";
 import { Modal } from "antd";
-import { showSuccess } from "@/hooks/useNotification";
+import { useEffect } from "react";
 import type { Socket } from "socket.io-client";
-import {
-  normalizeToArray,
-  filterTruthy,
-  extractIdsSet,
-  filterIncomingShipJobs,
-  resolveContainerNumbers,
-  formatInsertMessage,
-  formatCompleteMessage,
-  formatCancelMessage,
-} from "./useShipJobSocketUtils";
 import { dtoCraneJob } from "../types";
+import { filterTruthy, normalizeToArray } from "./useShipJobSocketUtils";
 
 type MaybeSocket = Socket | null | undefined;
 
@@ -112,104 +102,62 @@ export default function useShipJobSocket(
       }
     };
 
-    // Accept payload as single object or array
-    const handleShipJobUpdate = (data: dtoCraneJob[]) => {
-      console.log("INSERT_YARDJOB", data);
-      const items = normalizeToArray(data);
-      const truthy = filterTruthy(items);
-      if (truthy.length === 0) return;
+    // const handleShipJobComleteUpdate = (data: unknown) => {
+    //   const items = normalizeToArray(data);
+    //   const truthy = filterTruthy(items);
+    //   if (truthy.length === 0) return;
 
-      const incomingShipKey = (truthy[0] as any)?.shipKey;
-      if (
-        typeof incomingShipKey === "undefined" ||
-        String(incomingShipKey) !== String(shipKey)
-      ) {
-        return;
-      }
+    //   const incomingShipKey = (truthy[0] as any)?.shipKey;
+    //   if (
+    //     typeof incomingShipKey === "undefined" ||
+    //     String(incomingShipKey) !== String(shipKey)
+    //   ) {
+    //     return;
+    //   }
 
-      // Filter incoming yard jobs first
-      const incoming = filterIncomingShipJobs(truthy);
-      if (incoming.length === 0) return;
+    //   const idsToRemove = extractIdsSet(truthy);
+    //   setRowData((prevRowData) =>
+    //     prevRowData.filter((row) => !idsToRemove.has(row.id))
+    //   );
 
-      // Augment each incoming item with a `new: "New"` field
-      const augmentedIncoming = incoming.map((i: any) => ({
-        ...i,
-        new: "New",
-      }));
+    //   try {
+    //     const cntrNos = resolveContainerNumbers(truthy, rowData);
+    //     showSuccess(formatCompleteMessage(cntrNos, idsToRemove));
+    //   } catch (err) {
+    //     console.error("Notification error for COMPLETE_ShipJob", err);
+    //   }
+    // };
+    // const handleShipJobCancelJob = (data: unknown) => {
+    //   const items = normalizeToArray(data);
+    //   const truthy = filterTruthy(items);
+    //   if (truthy.length === 0) return;
 
-      setRowData((prevRowData) => {
-        const incomingIds = new Set(augmentedIncoming.map((i: any) => i.id));
-        const filteredPrev = prevRowData.filter((r) => !incomingIds.has(r.id));
-        return [...augmentedIncoming, ...filteredPrev];
-      });
+    //   const incomingShipKey = (truthy[0] as any)?.shipKey;
+    //   if (
+    //     typeof incomingShipKey === "undefined" ||
+    //     String(incomingShipKey) !== String(shipKey)
+    //   ) {
+    //     return;
+    //   }
 
-      try {
-        showSuccess(formatInsertMessage(augmentedIncoming));
-      } catch (err) {
-        console.error("Notification error for INSERT_YARDJOB", err);
-      }
-    };
+    //   const idsToRemove = extractIdsSet(truthy);
+    //   setRowData((prevRowData) =>
+    //     prevRowData.filter((row) => !idsToRemove.has(row.id))
+    //   );
 
-    const handleShipJobComleteUpdate = (data: unknown) => {
-      const items = normalizeToArray(data);
-      const truthy = filterTruthy(items);
-      if (truthy.length === 0) return;
+    //   try {
+    //     const cntrNos = resolveContainerNumbers(truthy, rowData);
+    //     showSuccess(formatCancelMessage(cntrNos, idsToRemove));
+    //   } catch (err) {
+    //     console.error("Notification error for COMPLETE_ShipJob", err);
+    //   }
+    // };
 
-      const incomingShipKey = (truthy[0] as any)?.shipKey;
-      if (
-        typeof incomingShipKey === "undefined" ||
-        String(incomingShipKey) !== String(shipKey)
-      ) {
-        return;
-      }
-
-      const idsToRemove = extractIdsSet(truthy);
-      setRowData((prevRowData) =>
-        prevRowData.filter((row) => !idsToRemove.has(row.id))
-      );
-
-      try {
-        const cntrNos = resolveContainerNumbers(truthy, rowData);
-        showSuccess(formatCompleteMessage(cntrNos, idsToRemove));
-      } catch (err) {
-        console.error("Notification error for COMPLETE_ShipJob", err);
-      }
-    };
-    const handleShipJobCancelJob = (data: unknown) => {
-      const items = normalizeToArray(data);
-      const truthy = filterTruthy(items);
-      if (truthy.length === 0) return;
-
-      const incomingShipKey = (truthy[0] as any)?.shipKey;
-      if (
-        typeof incomingShipKey === "undefined" ||
-        String(incomingShipKey) !== String(shipKey)
-      ) {
-        return;
-      }
-
-      const idsToRemove = extractIdsSet(truthy);
-      setRowData((prevRowData) =>
-        prevRowData.filter((row) => !idsToRemove.has(row.id))
-      );
-
-      try {
-        const cntrNos = resolveContainerNumbers(truthy, rowData);
-        showSuccess(formatCancelMessage(cntrNos, idsToRemove));
-      } catch (err) {
-        console.error("Notification error for COMPLETE_ShipJob", err);
-      }
-    };
-
-    socket.on("INSERT_YARDJOB", handleShipJobUpdate);
     socket.on("BEGIN_QUAYJOB", handleBeginShipJob);
-    socket.on("COMPLETE_ShipJob", handleShipJobComleteUpdate);
-    socket.on("CANCEL_ShipJob", handleShipJobCancelJob);
+    socket.on("CANCEL_QUAYJOB", handleBeginShipJob);
     return () => {
-      socket.off("INSERT_YARDJOB", handleShipJobUpdate);
       socket.off("BEGIN_QUAYJOB", handleBeginShipJob);
-      socket.off("COMPLETE_ShipJob", handleShipJobComleteUpdate);
-      socket.off("CANCEL_ShipJob", handleShipJobCancelJob);
+      socket.off("CANCEL_QUAYJOB", handleBeginShipJob);
     };
     // include changedRows and setChangedRows in deps so hook can respond to edits if needed
   }, [

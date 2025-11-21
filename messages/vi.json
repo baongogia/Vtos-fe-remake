@@ -2534,6 +2534,10 @@
   "HandleNotion": {
     "generateTemplate": "Tải mẫu Excel",
     "search": "Tìm kiếm ...",
+    "selectOneRowAdjustJob": "Vui lòng chỉ chọn 1 dòng",
+    "cancelJobSuccess": "Hủy công việc thành công",
+    "selectOneRowChangeCrane": "Vui lòng chọn ít nhất 1 dòng để hủy",
+    "cancelJobError": "Lỗi khi hủy công việc",
     "pleaseSelectShip": "Vui lòng chọn tàu!",
     "importFull": "Hàng nhập (Container hàng)",
     "importEmpty": "Hàng nhập (Container rỗng)",
@@ -3758,7 +3762,9 @@
     "cancel": "Hủy",
     "remark": "Tình trạng container",
     "reset": "Làm mới",
-    "selectOneRowAdjustJob": "Vui lòng chỉ chọn 1 dòng"
+    "confirmCancelJob": "Bạn có chắc muốn hủy công việc đã chọn",
+    "yes": "Có",
+    "no": "Không"
   },
   "EquipmentAllocation1": {
     "equName": "Tên thiết bị",
