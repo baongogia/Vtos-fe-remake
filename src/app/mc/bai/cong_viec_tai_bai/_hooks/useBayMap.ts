@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useCallback } from "react";
 import { showError, showWarning } from "@/hooks/useNotification";
+import { ContainerData } from "@/model/containerData";
 import { getBayMap } from "@/services/so/api";
-import { getSoDoBai } from "@/services/mc/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
+import { useCallback, useState } from "react";
 
 export const useBayMap = (gridRef: React.RefObject<any>, mes: any) => {
   const [bayData, setBayData] = useState<any>({});
-  const [containerData, setContainerData] = useState<any[]>([]);
+  const [containerData, setContainerData] = useState<ContainerData[]>([]);
   const [showBayMap, setShowBayMap] = useState(false);
 
   const handleShowBayMap = useCallback(async () => {
@@ -46,8 +46,33 @@ export const useBayMap = (gridRef: React.RefObject<any>, mes: any) => {
             value: cBay,
           });
         }
-        const resCont = await getSoDoBai(soDoBaiFilter);
-        setContainerData(resCont.data.data);
+        // const resCont = await getSoDoBai(soDoBaiFilter);
+        console.log(soDoBaiFilter);
+
+        setContainerData([
+          {
+            id: "213",
+            cntrNo: "AAAU1234567",
+            oprCD: "ONE",
+            cntrDetailCD: "",
+            isoSztp: "20",
+            status: "FE",
+            vesselInfo: "DEFAULT/2024/001",
+            imExVoy: null,
+            contCondition: null,
+            cBlock: "B10",
+            cBay: "13",
+            cRow: "03",
+            cTier: "1",
+            TruckNo: "",
+            cmdWeight: "",
+            pod: null,
+            cntrClassCD: null,
+            contCode: null,
+            isFromCard: false,
+            isTail: false,
+          },
+        ]);
       } catch (error: any) {
         showError(error.response.data);
       }

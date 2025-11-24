@@ -7,27 +7,7 @@ import Draggable from "react-draggable";
 import { IoIosCloseCircleOutline } from "react-icons/io";
 import { MdFullscreen, MdFullscreenExit } from "react-icons/md";
 import "./DraggableBayMap.scss";
-
-interface ContainerData {
-  id: string;
-  cntrNo: string;
-  oprCD: string;
-  cntrDetailCD: string;
-  isoSztp: string;
-  status: string;
-  vesselInfo?: string;
-  imExVoy?: string;
-  contCondition: string | null;
-  cBlock: string;
-  cBay: string;
-  cRow: string;
-  cTier: string;
-  TruckNo: string;
-  cmdWeight: string;
-  pod: string | null;
-  cntrClassCD: string | null;
-  contCode: string | null;
-}
+import { ContainerData } from "@/model/containerData";
 
 interface DraggableBayMapProps {
   visible: boolean;
