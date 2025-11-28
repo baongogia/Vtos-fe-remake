@@ -109,7 +109,8 @@ function Allocation({
         filter.timeIn,
         filter.timeOut,
         filter.shipKey,
-        filter.isBeforeExit
+        filter.isBeforeExit,
+        filter.isXuatSaLan !== undefined ? filter.isXuatSaLan : true
       );
       const allData = res.data.data;
       setRowData(allData);

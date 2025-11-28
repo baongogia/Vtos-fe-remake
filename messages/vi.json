@@ -3413,7 +3413,10 @@
     "activity": "Hoạt động",
     "beforeExit": "Đã giao",
     "afterExit": "Chưa giao",
-    "query": "Truy vấn"
+    "query": "Truy vấn",
+    "exportType": "Xuất sà lan",
+    "bargeExport": "Xuất sà lan",
+    "internalExport": "Xuất nội bộ"
   },
   "Allocation": {
     "search": "Tìm kiếm...",
