@@ -3458,7 +3458,10 @@
     "afterExit": "After Exit",
     "query": "Query",
     "fromOrderDate": "From Order Date",
-    "toOrderDate": "To Order Date"
+    "toOrderDate": "To Order Date",
+    "exportType": "Barge Export",
+    "bargeExport": "Barge Export",
+    "internalExport": "Internal Export"
   },
   "BargeExport": {
     "allocation": "Allocation",

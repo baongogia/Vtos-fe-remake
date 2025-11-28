@@ -11,11 +11,12 @@ export const BargeExportServices = {
     fromDate: string,
     toDate: string,
     shipkey: string,
-    delivered: boolean
+    delivered: boolean,
+    isXuatSaLan: boolean = true
   ) => {
     const queryString = filterQueryString(searchFilter);
     return api.get(
-      `${url}/xuat-sa-lan${queryString}&fromDate=${fromDate}&toDate=${toDate}&shipKey=${shipkey}&delivered=${delivered}`
+      `${url}/xuat-sa-lan${queryString}&fromDate=${fromDate}&toDate=${toDate}&shipKey=${shipkey}&delivered=${delivered}&isXuatSaLan=${isXuatSaLan}`
     );
   },
 

@@ -27,7 +27,10 @@ function BargeExport() {
   const [endDate, setEndDate] = useState<dayjs.Dayjs | null>(
     dayjs().endOf("day")
   );
-  const [tempValues, setTempValues] = useState({ isBeforeExit: false });
+  const [tempValues, setTempValues] = useState({
+    isBeforeExit: false,
+    isXuatSaLan: true,
+  });
 
   useEffect(() => {
     document.body.style.overflowX = "hidden";
@@ -46,16 +49,25 @@ function BargeExport() {
     }));
   };
 
+  const handleExportTypeChange = (isXuatSaLan: boolean) => {
+    setTempValues((prev) => ({
+      ...prev,
+      isXuatSaLan,
+    }));
+  };
+
   const onFinish = (values: any) => {
     const timeIn = startDate ? dayjs(startDate).toISOString() : "";
     const timeOut = endDate ? dayjs(endDate).toISOString() : "";
     const shipKey = values.shipKey;
     const isBeforeExit = tempValues.isBeforeExit;
+    const isXuatSaLan = tempValues.isXuatSaLan;
     setFilter({
       timeIn,
       timeOut,
       shipKey,
       isBeforeExit,
+      isXuatSaLan,
     });
     setSubmitCount((prev) => prev + 1);
   };
@@ -166,6 +178,34 @@ function BargeExport() {
                     onChange={() => handleSelectChange(false)}
                   >
                     {t("afterExit")}
+                  </CRadio>
+                </div>
+              </Col>
+
+              <Col className="radio-field">
+                <h4
+                  style={{
+                    fontWeight: 600,
+                    textWrap: "nowrap",
+                    display: "flex",
+                    alignItems: "center",
+                    width: "auto",
+                  }}
+                >
+                  {t("exportType")}
+                </h4>
+                <div className="radio-group">
+                  <CRadio
+                    checked={tempValues.isXuatSaLan}
+                    onChange={() => handleExportTypeChange(true)}
+                  >
+                    {t("bargeExport")}
+                  </CRadio>
+                  <CRadio
+                    checked={!tempValues.isXuatSaLan}
+                    onChange={() => handleExportTypeChange(false)}
+                  >
+                    {t("internalExport")}
                   </CRadio>
                 </div>
               </Col>
