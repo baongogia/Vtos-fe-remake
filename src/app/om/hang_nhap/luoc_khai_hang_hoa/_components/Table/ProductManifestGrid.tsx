@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import AgGridComponent from "@/components/basicUI/cTableAG";
-import { dtoMnfLd } from "../../types";
+import { dtoMnfLd } from "../../_types";
 import { ColDef } from "@ag-grid-community/core";
 
 interface ProductManifestGridProps {

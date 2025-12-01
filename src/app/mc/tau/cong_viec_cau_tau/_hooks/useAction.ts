@@ -179,12 +179,63 @@ export const useAction = (
       );
     }
   };
+
+  const handleCompleteJob = useCallback(async () => {
+    try {
+      const payload = rowSelected.map((r) => ({
+        quayId: r.id,
+        cMaLoaiPT2: r.cMaLoaiPT2 || "",
+        sealNo: r.sealNo || "",
+        sealNo2: r.sealNo2 || "",
+        sealNo1: r.sealNo1 || "",
+        remark: r.remark || "",
+      }));
+      if (setChangedRows) setChangedRows([]);
+      const res = await ShipJobServices.completeShipJob(payload);
+      const errorData = res?.data || res?.data?.data || [];
+      if (!errorData || errorData.length === 0) {
+        await fetData(form.getFieldValue("shipKey"), { suppressToast: true });
+        showSuccess(
+          mes("completeJobSuccess") || "Hoàn tất công việc thành công"
+        );
+        gridRef.current?.api.deselectAll?.();
+        return;
+      }
+      setRowData((prevRowData) =>
+        prevRowData.map((r) => {
+          const errItem = errorData.find(
+            (e: any) => String(e.id) === String(r.id)
+          );
+          return errItem
+            ? {
+                ...r,
+                isError: true,
+                isSaved: false,
+                errorMessages: errItem.message ?? errItem,
+              }
+            : r;
+        })
+      );
+
+      showError(
+        `${
+          mes("error.someRowsFailed", { count: errorData.length }) ??
+          "hàng gặp lỗi khi hoàn tất"
+        }`
+      );
+    } catch (error: any) {
+      showError(
+        error.response?.data || error.message || "Error completing job"
+      );
+    }
+  }, [fetData, form, gridRef, mes, rowSelected, setChangedRows, setRowData]);
   return {
     handleOk,
     handleOkChange,
     handleDelete,
     handleStartJob,
     handleCancelJob,
+    handleCompleteJob,
     loadingAdjustJob,
   };
 };

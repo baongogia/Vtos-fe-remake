@@ -1,15 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React from "react";
-import { Modal, Row, Col, Divider, Form, Typography } from "antd";
-import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
 import BayWithBlockSelect from "@/components/basicUI/CapiSelect/BayWithBlockSelect";
+import CblockSelect from "@/components/basicUI/CapiSelect/BlockSelect";
+import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
 import RowByBlockSelect from "@/components/basicUI/CapiSelect/RowbyBlockSelect";
 import CBayRowTierSelect from "@/components/basicUI/CapiSelect/TierByBlockSelect";
-import CareaSelect from "@/components/basicUI/CapiSelect/AreaSelect";
-import Cselect from "@/components/basicUI/Cselect";
-import CEquipmentSelect from "@/components/basicUI/CapiSelect/EquipmentSelect";
-import CcheckBox from "@/components/basicUI/CcheckBox";
 import Cbutton from "@/components/basicUI/Cbutton";
+import CcheckBox from "@/components/basicUI/CcheckBox";
+import Cselect from "@/components/basicUI/Cselect";
+import { useSelectData } from "@/hooks/useSelectData";
+import { Col, Divider, Form, Modal, Row, Typography } from "antd";
 
 type Props = {
   visible: boolean;
@@ -40,6 +39,7 @@ export default function YardEditModal({
   onCheckboxChange,
   onSave,
 }: Props) {
+  const { areaOptions } = useSelectData({ fetchArea: visible });
   return (
     <Modal visible={visible} footer={null} onCancel={onCancel} width={600}>
       <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -112,13 +112,14 @@ export default function YardEditModal({
             </Col>
             <Col span={5}>
               <Form.Item name="cArea">
-                <CareaSelect
+                <Cselect
                   style={{
                     height: "36px",
                     display: "flex",
                     alignItems: "center",
                   }}
-                  label={`Region`}
+                  options={areaOptions}
+                  label={`Vùng`}
                   onChange={onAreaChange}
                 />
               </Form.Item>
@@ -145,17 +146,13 @@ export default function YardEditModal({
           <Row gutter={16}>
             <Col span={8}>
               <Form.Item name="equPre">
-                <Cselect
-                  label={`Forklift`}
-                  style={{ width: "100%" }}
-                  disabled
-                />
+                <Cselect label={`Xe nâng`} style={{ width: "100%" }} disabled />
               </Form.Item>
             </Col>
             <Col span={8}>
               <Form.Item name="ctractor">
                 <CEquipmentSelect
-                  label={`Tugboat`}
+                  label={`Xe kéo`}
                   style={{ width: "100%", height: "36px" }}
                   filterType="YT"
                 />
@@ -164,7 +161,7 @@ export default function YardEditModal({
             <Col span={8}>
               <Form.Item name="equPre">
                 <CEquipmentSelect
-                  label={`Change forklift`}
+                  label={`Thay đổi xe nâng`}
                   style={{ width: "100%" }}
                   filterType="RS"
                 />

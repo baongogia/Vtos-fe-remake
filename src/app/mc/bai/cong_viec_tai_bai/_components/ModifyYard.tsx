@@ -141,7 +141,8 @@ export default function ModifyYard({
                     display: "flex",
                     alignItems: "center",
                   }}
-                  label={t("region")}
+                  // label={t("region")}
+                  label="Vùng"
                   onChange={handleAreaChange}
                 />
               </Form.Item>
@@ -160,7 +161,7 @@ export default function ModifyYard({
             }}
           >
             <Title level={4} style={{ margin: 0 }}>
-              {t("equipment")}
+              {/* {t("equipment")} */} Thiết bị
             </Title>
             <Divider type="horizontal" style={{ flex: 1, margin: "0 8px" }} />
           </div>
@@ -168,7 +169,8 @@ export default function ModifyYard({
             <Col span={8}>
               <Form.Item name="equPre">
                 <Cselect
-                  label={t("forklift")}
+                  // label={t("forklift")}
+                  label="Xe nâng "
                   style={{ width: "100%" }}
                   disabled
                 />
@@ -177,7 +179,8 @@ export default function ModifyYard({
             <Col span={8}>
               <Form.Item name="ctractor">
                 <CEquipmentSelect
-                  label={t("tugboat")}
+                  // label={t("tugboat")}
+                  label="Xe kéo"
                   style={{ width: "100%", height: "36px" }}
                   filterType="YT" // Chỉ hiển thị thiết bị có equType1 = "YT"
                 />
@@ -186,7 +189,8 @@ export default function ModifyYard({
             <Col span={8}>
               <Form.Item name="equPre">
                 <CEquipmentSelect
-                  label={t("changeForklift")}
+                  // label={t("changeForklift")}
+                  label="Thay đổi xe nâng"
                   style={{ width: "100%" }}
                   filterType="RS" // Chỉ hiển thị thiết bị có equType1 = "RS"
                 />

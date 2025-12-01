@@ -8,7 +8,7 @@ import { getCntrSztpMap } from "@/services/ca/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { store } from "@/lib/store";
 import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { dtoMnfLd, ChangedValue } from "../types";
+import { dtoMnfLd, ChangedValue } from "../_types";
 
 interface UseCellEditorParams {
   mes: (key: string) => string;

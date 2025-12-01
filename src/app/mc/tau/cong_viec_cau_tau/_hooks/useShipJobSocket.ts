@@ -3,7 +3,14 @@ import { Modal } from "antd";
 import { useEffect } from "react";
 import type { Socket } from "socket.io-client";
 import { dtoCraneJob } from "../types";
-import { filterTruthy, normalizeToArray } from "./useShipJobSocketUtils";
+import {
+  extractIdsSet,
+  filterTruthy,
+  formatCompleteMessage,
+  normalizeToArray,
+  resolveContainerNumbers,
+} from "./useShipJobSocketUtils";
+import { showSuccess } from "@/hooks/useNotification";
 
 type MaybeSocket = Socket | null | undefined;
 
@@ -102,31 +109,31 @@ export default function useShipJobSocket(
       }
     };
 
-    // const handleShipJobComleteUpdate = (data: unknown) => {
-    //   const items = normalizeToArray(data);
-    //   const truthy = filterTruthy(items);
-    //   if (truthy.length === 0) return;
+    const handleShipJobComleteUpdate = (data: unknown) => {
+      const items = normalizeToArray(data);
+      const truthy = filterTruthy(items);
+      if (truthy.length === 0) return;
 
-    //   const incomingShipKey = (truthy[0] as any)?.shipKey;
-    //   if (
-    //     typeof incomingShipKey === "undefined" ||
-    //     String(incomingShipKey) !== String(shipKey)
-    //   ) {
-    //     return;
-    //   }
+      const incomingShipKey = (truthy[0] as any)?.shipKey;
+      if (
+        typeof incomingShipKey === "undefined" ||
+        String(incomingShipKey) !== String(shipKey)
+      ) {
+        return;
+      }
 
-    //   const idsToRemove = extractIdsSet(truthy);
-    //   setRowData((prevRowData) =>
-    //     prevRowData.filter((row) => !idsToRemove.has(row.id))
-    //   );
+      const idsToRemove = extractIdsSet(truthy);
+      setRowData((prevRowData) =>
+        prevRowData.filter((row) => !idsToRemove.has(row.id))
+      );
 
-    //   try {
-    //     const cntrNos = resolveContainerNumbers(truthy, rowData);
-    //     showSuccess(formatCompleteMessage(cntrNos, idsToRemove));
-    //   } catch (err) {
-    //     console.error("Notification error for COMPLETE_ShipJob", err);
-    //   }
-    // };
+      try {
+        const cntrNos = resolveContainerNumbers(truthy, rowData);
+        showSuccess(formatCompleteMessage(cntrNos, idsToRemove));
+      } catch (err) {
+        console.error("Notification error for COMPLETE_ShipJob", err);
+      }
+    };
     // const handleShipJobCancelJob = (data: unknown) => {
     //   const items = normalizeToArray(data);
     //   const truthy = filterTruthy(items);
@@ -155,9 +162,11 @@ export default function useShipJobSocket(
 
     socket.on("BEGIN_QUAYJOB", handleBeginShipJob);
     socket.on("CANCEL_QUAYJOB", handleBeginShipJob);
+    socket.on("COMPLETE_QUAYJOB", handleShipJobComleteUpdate);
     return () => {
       socket.off("BEGIN_QUAYJOB", handleBeginShipJob);
       socket.off("CANCEL_QUAYJOB", handleBeginShipJob);
+      socket.off("COMPLETE_QUAYJOB", handleBeginShipJob);
     };
     // include changedRows and setChangedRows in deps so hook can respond to edits if needed
   }, [

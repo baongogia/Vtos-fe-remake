@@ -62,7 +62,7 @@ import { ProductManifestGrid } from "./_components/Table/ProductManifestGrid";
 import { useValidation } from "./_hooks/useValidation";
 import { useSaveData } from "./_hooks/useSaveData";
 import { useTableData } from "./_hooks/useTableData";
-import { FormValues } from "./types";
+import { FormValues } from "./_types";
 interface BoardCastChannelNew {
   quickSearch: string; // Define the type of your bookingAssignItems here
 }

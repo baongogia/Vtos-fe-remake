@@ -2343,7 +2343,7 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
             backgroundColor: "#efb008",
             textAlign: "center",
             cursor: "pointer",
-            zIndex: 99999,
+            zIndex: 2,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -2358,19 +2358,38 @@ const AgGridComponent: React.FC<AgGridComponentProps> = ({
         };
       },
       tooltipValueGetter: (params) => {
-        if (params.data?.errorMessages) {
-          const formattedMessage = params.data.errorMessages
-            .split("\n")
-            .map((line: string) => {
-              if (line.trim().startsWith("-")) {
-                return line.trim().replace(/^-/, "• ");
-              }
-              return line.trim();
-            })
-            .join("\n");
-          return formattedMessage;
+        const errorMessages = params?.data?.errorMessages;
+
+        // If no errorMessages, return empty string
+        if (errorMessages === undefined || errorMessages === null) return "";
+
+        // Normalize to string. If it's an array join with newlines.
+        let msgString: string;
+        if (Array.isArray(errorMessages)) {
+          msgString = errorMessages.join("\n");
+        } else if (typeof errorMessages === "string") {
+          msgString = errorMessages;
+        } else {
+          // Fallback: coerce to string safely
+          try {
+            msgString = String(errorMessages);
+          } catch {
+            return "";
+          }
         }
-        return "";
+
+        const formattedMessage = msgString
+          .split(/\r?\n/)
+          .map((line: string) => {
+            const trimmed = line.trim();
+            if (trimmed.startsWith("-")) {
+              return trimmed.replace(/^-/, "• ");
+            }
+            return trimmed;
+          })
+          .join("\n");
+
+        return formattedMessage;
       },
       tooltipComponent: "CustomTooltip",
       getQuickFilterText: () => "",

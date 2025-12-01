@@ -116,6 +116,7 @@ function ShipJob() {
     handleStartJob,
     handleDelete,
     handleCancelJob,
+    handleCompleteJob,
   } = useAction(
     filterForm,
     mes,
@@ -204,6 +205,7 @@ function ShipJob() {
             <MdOutlineDoneOutline />
           </>
         }
+        onClick={handleCompleteJob}
         origin={{
           bgcolor: "white",
           color: "#198803ff",
