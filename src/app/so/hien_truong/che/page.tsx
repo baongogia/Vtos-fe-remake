@@ -926,6 +926,7 @@ function CHE() {
           cBay: bay,
           cRow: thisPosition.cRow,
           cTier: thisPosition.cTier,
+          id: selectedContainer.id,
         };
         const payloadDaoChuyen: any = {
           cntrNo: selectedContainer.cntrNo,
@@ -942,10 +943,12 @@ function CHE() {
         };
         if (selectedArea) payload.cArea = selectedArea;
         if (actionType === "REPOSITION") {
+          // Đảo chuyển container trong cùng block/bay
           await changeJobPositionDaoChuyen(
             selectedContainer.id,
             payloadDaoChuyen
           );
+          
           api.success({
             message: t("container_repositioned"),
             description: t("container_reposition_success"),
@@ -953,8 +956,14 @@ function CHE() {
             duration: 2,
             className: "custom-notification",
           });
+
+          // Clear state sau khi đảo chuyển thành công
           setSelectedContainer(null);
-          fetch();
+          setPendingDrop(null);
+          setActionType(null);
+          
+          // Fetch lại data để cập nhật UI
+          await fetch();
         } else if (actionType === "REPOSITION_TO_BLOCK_BAY") {
           // Đảo chuyển từ vùng vào block/bay
           const payloadFromArea: any = {
@@ -974,28 +983,44 @@ function CHE() {
           };
 
           await changePos(selectedContainer.id, payloadFromArea);
+          
           api.success({
             message: t("container_repositioned"),
             description: t("container_repositioned_to_block_bay_success"),
             placement: "topRight",
             duration: 3,
           });
+
+          // Clear state sau khi đảo chuyển thành công
           setSelectedContainer(null);
+          setPendingDrop(null);
           setActionType(null);
-          fetch();
+          
+          // Fetch lại data để cập nhật UI
+          await fetch();
         } else if (actionType === "DROP") {
+          // Gọi API để drop job vào vị trí mới
           await changeJobPosition(payload);
+          
+          // Hiển thị thông báo thành công
           api.success({
             message: t("container_dropped"),
             description: t("container_position_updated"),
             placement: "topRight",
             duration: 3,
           });
-        }
+          
+          // Clear state ngay sau khi drop thành công để tránh tạo preview job ảo
+          setSelectedContainer(null);
+          setPendingDrop(null);
+          setActionType(null);
 
-        // fetch();
-        handleGetCongViec("", block ?? undefined, bay, selectedArea, equip);
-        setPendingDrop(thisPosition);
+          // Fetch lại data từ BE để hiển thị vị trí mới chính xác
+          await fetch();
+
+          // Reload job list để loại bỏ job đã drop khỏi danh sách
+          await handleGetCongViec("", block ?? undefined, bay, selectedArea, equip);
+        }
       } catch (e: any) {
         api.error({
           message: t("error"),
