@@ -8,7 +8,7 @@ import {
 } from "@/services/selectTableApi";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import { buildQuicksearchParams } from "@/utils/client/buildQuicksearchParams/buildQuicksearchParams";
-import { dtoMnfLd } from "../types";
+import { dtoMnfLd } from "../_types";
 
 interface SelectOption {
   value: string;

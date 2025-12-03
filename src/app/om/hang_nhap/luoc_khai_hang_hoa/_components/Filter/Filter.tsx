@@ -6,7 +6,7 @@ import InputShip from "@/components/chooseShip";
 import { Button, Col, Form, Row } from "antd";
 import { FormInstance } from "antd/lib";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { FormValues } from "../../types";
+import { FormValues } from "../../_types";
 import { useCallback } from "react";
 
 interface Props {

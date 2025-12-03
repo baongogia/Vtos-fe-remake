@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { store } from "@/lib/store";
 import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
 import { validateField } from "@/utils/client/validateTable/validateField ";
-import { dtoMnfLd } from "../types";
+import { dtoMnfLd } from "../_types";
 
 interface UseValidationParams {
   mes: (key: string) => string;

@@ -10,7 +10,7 @@ import { createListContainerExport } from "@/services/om/api";
 import { generateExcelTemplate } from "@/utils/client/importExport/generateExcelTemplate";
 import { store } from "@/lib/store";
 import { clearAllItemErrors } from "@/lib/store/slices/validationErrorsSlice";
-import { dtoMnfLd } from "../types";
+import { dtoMnfLd } from "../_types";
 import { SelectOption } from "@/model/select";
 
 interface MesError {

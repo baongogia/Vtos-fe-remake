@@ -36,4 +36,10 @@ export const ShipJobServices = {
   startShipJob: (data: FormValuesAdjust[]) => {
     return api.post(`${baseUrl}/bat-dau-cong-viec-cau-tau`, { payload: data });
   },
+
+  completeShipJob: (data: FormValuesAdjust[]) => {
+    return api.post(`${baseUrl}/hoan-tat-cong-viec-cau-tau`, {
+      payload: data,
+    });
+  },
 };

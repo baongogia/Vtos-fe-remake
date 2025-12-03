@@ -7,7 +7,7 @@ import {
   updateListContainerExportLkhh,
 } from "@/services/om/api";
 import { useCallback } from "react";
-import { ChangedValue, dtoMnfLd } from "../types";
+import { ChangedValue, dtoMnfLd } from "../_types";
 
 interface UseSaveDataParams {
   mes: (key: string, params?: any) => string;
