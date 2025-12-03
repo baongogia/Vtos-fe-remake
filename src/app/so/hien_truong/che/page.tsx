@@ -926,7 +926,7 @@ function CHE() {
           cBay: bay,
           cRow: thisPosition.cRow,
           cTier: thisPosition.cTier,
-          id: selectedContainer.id,
+          id: String(selectedContainer.id),
         };
         const payloadDaoChuyen: any = {
           cntrNo: selectedContainer.cntrNo,
