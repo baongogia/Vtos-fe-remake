@@ -7533,7 +7533,13 @@
     "please_select_position": "Vui lòng chọn vị trí trong block/bay trước",
     "container_selected_for_block_bay_reposition": "Container đã được chọn để đảo chuyển vào block/bay. Chọn vị trí đích trong block/bay.",
     "block_selected_for_reposition": "Block đã được chọn. Bây giờ chọn bay và vị trí để đảo chuyển.",
-    "bay_selected_for_reposition": "Bay đã được chọn. Bây giờ click vào vị trí đích trong bản đồ bay."
+    "bay_selected_for_reposition": "Bay đã được chọn. Bây giờ click vào vị trí đích trong bản đồ bay.",
+    "select_tractor": "Chọn xe đầu kéo",
+    "complete": "Hoàn thành",
+    "no_tractor_available": "Không có xe đầu kéo",
+    "confirm_tractor": "Xác nhận xe đầu kéo",
+    "confirm_tractor_message": "Bạn có muốn chọn xe đầu kéo",
+    "question_mark": "không?"
   },
   "BayDetail": {
     "pleaseSelectTractor": "Vui lòng chọn xe đầu kéo",

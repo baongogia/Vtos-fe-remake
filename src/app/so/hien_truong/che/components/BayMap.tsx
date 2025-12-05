@@ -27,6 +27,8 @@ interface BayMapProps {
     actionType: "DROP" | "REPOSITION" | "REPOSITION_TO_BLOCK_BAY" | null
   ) => void;
   onCompleteModalOpen?: (modalData: { open: boolean; job: any }) => void;
+  // Prop cho job LO - mở modal chọn xe đầu kéo
+  onTractorModalOpen?: (modalData: { open: boolean; job: any }) => void;
   onBayCellClick?: (
     tierIndex: number,
     rowIndex: number,
@@ -55,6 +57,7 @@ const BayMap: React.FC<BayMapProps> = ({
   onPendingDropChange,
   onActionTypeChange,
   onCompleteModalOpen,
+  onTractorModalOpen,
   onBayCellClick,
   changeJobPosition,
   contNotAllowedToDaoChuyen,
@@ -168,13 +171,24 @@ const BayMap: React.FC<BayMapProps> = ({
                             onContainerSelect?.(null);
                             onActionTypeChange?.(null);
                             onPendingDropChange?.(null);
-                            if (isSame) {
+
+                            // Lấy full job data
+                            const fullJobData = getFullJobData?.(
+                              Data,
+                              filteredJobs.jobList
+                            );
+
+                            // ✅ Check nếu job LO (Xuất xà lan) → mở modal chọn xe đầu kéo
+                            if (fullJobData?.cYardJob === "LO") {
+                              onTractorModalOpen?.({
+                                open: true,
+                                job: fullJobData,
+                              });
+                            } else {
+                              // Job khác → mở modal xác nhận hoàn thành như cũ
                               onCompleteModalOpen?.({
                                 open: true,
-                                job: getFullJobData?.(
-                                  Data,
-                                  filteredJobs.jobList
-                                ),
+                                job: fullJobData,
                               });
                             }
                           } else {

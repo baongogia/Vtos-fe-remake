@@ -706,3 +706,96 @@ $section-header-bg: linear-gradient(
     }
   }
 }
+
+// ========== TRACTOR MODAL STYLES (Job LO) ==========
+.tractor-modal {
+  .tractor-list-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 12px 0;
+  }
+
+  .tractor-card {
+    padding: 12px 20px;
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #fff;
+    min-width: 80px;
+    text-align: center;
+    transition: all 0.3s ease-in-out;
+
+    &:hover {
+      border-color: #40a9ff;
+      background: #f0f9ff;
+      box-shadow: 0 2px 8px rgba(24, 144, 255, 0.15);
+    }
+
+    &.selected {
+      border: 2px solid #1890ff;
+      background: #e6f7ff;
+      box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+    }
+
+    .tractor-number {
+      font-weight: 600;
+      font-size: 14px;
+      color: #262626;
+    }
+
+    .tractor-status {
+      font-size: 12px;
+      color: #8c8c8c;
+      margin-top: 4px;
+    }
+  }
+
+  .tractor-modal-footer {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  // Empty state
+  .tractor-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 0;
+    color: #8c8c8c;
+
+    .tractor-empty-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      color: #bfbfbf;
+    }
+
+    .tractor-empty-text {
+      font-size: 16px;
+    }
+  }
+}
+
+// Confirm tractor modal
+.confirm-tractor-modal {
+  .confirm-tractor-content {
+    text-align: center;
+    padding: 20px 0;
+
+    .confirm-tractor-message {
+      font-size: 16px;
+      margin: 0;
+
+      .tractor-highlight {
+        color: #1890ff;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
