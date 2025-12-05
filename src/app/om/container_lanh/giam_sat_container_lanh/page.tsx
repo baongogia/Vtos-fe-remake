@@ -556,6 +556,7 @@ function ReeferContainerMonitor() {
               actionButtonsProps={{
                 onDelete: deleteRow,
                 onSave: onSave,
+                hideAdd: true,
                 showAddRowsModal: true,
                 modalInitialCount: 1,
                 // buttonProps: buttonProps,

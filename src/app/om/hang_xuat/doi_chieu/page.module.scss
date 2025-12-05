@@ -1,0 +1,32 @@
+.noteContainer {
+  margin-top: 0.5rem;
+  display: flex;
+  gap: 1rem;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: #4b5563;
+
+  .noteLabel {
+    font-weight: 700;
+  }
+
+  .legendItem {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    .colorBoxLoading {
+      height: 0.75rem;
+      width: 0.75rem;
+      background-color: #e6f7ff;
+      border: 1px solid #b9e7f8;
+    }
+
+    .colorBoxInYard {
+      height: 0.75rem;
+      width: 0.75rem;
+      background-color: #8bd8f4;
+      border: 1px solid #b9e7f8;
+    }
+  }
+}

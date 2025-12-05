@@ -10,15 +10,7 @@ import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 import { IoIosSave } from "react-icons/io";
-
-interface FormValues {
-  shipKey?: string;
-  opr?: string;
-  status?: string;
-  cntrNo?: string[];
-  matchOption?: string;
-  option?: string;
-}
+import { FormValues } from "../../_types";
 
 interface ReconcileSearchFormProps {
   form: any;
@@ -29,7 +21,7 @@ interface ReconcileSearchFormProps {
   handleCheckAllVGM: () => void;
 }
 
-const ReconcileSearchForm: React.FC<ReconcileSearchFormProps> = ({
+const FilterForm: React.FC<ReconcileSearchFormProps> = ({
   form,
   onFinish,
   cntrNo,
@@ -68,7 +60,7 @@ const ReconcileSearchForm: React.FC<ReconcileSearchFormProps> = ({
             <InputShip onSelectShip={handleSelectShip} />
           </Form.Item>
         </Col>
-        <Col className="gutter-row" span={5}>
+        <Col className="gutter-row" span={4}>
           <Form.Item style={{ margin: 0 }} name="oprCD">
             <CoperatorSelect
               isOpr={true}
@@ -77,7 +69,7 @@ const ReconcileSearchForm: React.FC<ReconcileSearchFormProps> = ({
             />
           </Form.Item>
         </Col>
-        <Col className="gutter-row" span={5}>
+        <Col className="gutter-row" span={4}>
           <Form.Item style={{ margin: 0 }} name="status">
             <Cselect
               style={{ width: "100%", height: "36px" }}
@@ -90,10 +82,10 @@ const ReconcileSearchForm: React.FC<ReconcileSearchFormProps> = ({
             />
           </Form.Item>
         </Col>
-        <Col className="gutter-row" span={4}>
+        <Col className="gutter-row" span={5}>
           <Form.Item
             name="matchOption"
-            style={{ margin: 0 }}
+            style={{ margin: 0, width: "fit-content" }}
             initialValue="all_match"
           >
             <Radio.Group>
@@ -106,7 +98,7 @@ const ReconcileSearchForm: React.FC<ReconcileSearchFormProps> = ({
         <Col className="gutter-row" span={5}>
           <Form.Item
             name="option"
-            style={{ margin: 0 }}
+            style={{ margin: 0, width: "fit-content" }}
             initialValue="all_list"
           >
             <Radio.Group>
@@ -227,4 +219,4 @@ const ReconcileSearchForm: React.FC<ReconcileSearchFormProps> = ({
   );
 };
 
-export default ReconcileSearchForm;
+export default FilterForm;
