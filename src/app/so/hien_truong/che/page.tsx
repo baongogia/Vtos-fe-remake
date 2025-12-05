@@ -144,8 +144,6 @@ function CHE() {
     open: boolean;
     job: any | null;
   }>({ open: false, job: null });
-
-  // ========== TÍNH NĂNG JOB LO (Xuất xà lan) - Chọn xe đầu kéo ==========
   // Modal chọn xe đầu kéo
   const [tractorModal, setTractorModal] = useState<{
     open: boolean;
@@ -155,8 +153,6 @@ function CHE() {
   const [tractorList, setTractorList] = useState<any[]>([]);
   // Xe đầu kéo đã chọn
   const [selectedTractor, setSelectedTractor] = useState<string | null>(null);
-  // ========== END TÍNH NĂNG JOB LO ==========
-
   // Filter modal state
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState<string>(t("all"));
@@ -443,7 +439,7 @@ function CHE() {
     [form, api, t, fetch]
   );
 
-  // ========== FETCH XE ĐẦU KÉO CHO JOB LO ==========
+  // Fetch xe đầu kéo
   const fetchTractorList = useCallback(async () => {
     try {
       // Load tất cả xe đầu kéo, không filter
@@ -459,7 +455,6 @@ function CHE() {
   useEffect(() => {
     fetchTractorList();
   }, [fetchTractorList]);
-  // ========== END FETCH XE ĐẦU KÉO ==========
 
   const handleGetCongViec = async (
     value?: string,
@@ -2026,9 +2021,13 @@ function CHE() {
                 placement: "topRight",
                 duration: 3,
               });
-              await fetch();
+              // Reset states
               setCompleteModal({ open: false, job: null });
-              // Reload job list
+              setSelectedContainer(null);
+              setActionType(null);
+              setPendingDrop(null);
+              // Reload data
+              await fetch();
               const jobRes = await getAllJobList(
                 block?.location,
                 bay,
@@ -2063,7 +2062,7 @@ function CHE() {
           </div>
         </Modal>
 
-        {/* ========== MODAL CHỌN XE ĐẦU KÉO (JOB LO) ========== */}
+        {/* Modal chọn xe đầu kéo */}
         <Modal
           open={tractorModal.open}
           onCancel={() => {
@@ -2077,7 +2076,7 @@ function CHE() {
           className="tractor-modal"
         >
           {(() => {
-            // Loại bỏ trùng lặp bằng Set theo truckNo
+            // Loại bỏ trùng lặp theo truckNo
             const uniqueTractors = Array.from(
               new Map(
                 tractorList.map((tractor: any) => [
@@ -2163,6 +2162,9 @@ function CHE() {
                         // Reset tất cả states
                         setTractorModal({ open: false, job: null });
                         setSelectedTractor(null);
+                        setSelectedContainer(null);
+                        setActionType(null);
+                        setPendingDrop(null);
 
                         // Reload data
                         await fetch();

@@ -168,17 +168,13 @@ const BayMap: React.FC<BayMapProps> = ({
                             selectedContainer?.cntrDetailCD ===
                               Data.cntrDetailCD;
                           if (isSame) {
-                            onContainerSelect?.(null);
-                            onActionTypeChange?.(null);
-                            onPendingDropChange?.(null);
-
                             // Lấy full job data
                             const fullJobData = getFullJobData?.(
                               Data,
                               filteredJobs.jobList
                             );
 
-                            // ✅ Check nếu job LO (Xuất xà lan) → mở modal chọn xe đầu kéo
+                            // Check nếu job LO (Xuất xà lan) → mở modal chọn xe đầu kéo
                             if (fullJobData?.cYardJob === "LO") {
                               onTractorModalOpen?.({
                                 open: true,
@@ -191,6 +187,7 @@ const BayMap: React.FC<BayMapProps> = ({
                                 job: fullJobData,
                               });
                             }
+                            // KHÔNG reset state ở đây - sẽ reset sau khi hoàn thành job
                           } else {
                             onContainerSelect?.(Data);
                             onPendingDropChange?.({
