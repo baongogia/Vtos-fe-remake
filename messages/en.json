@@ -7697,7 +7697,9 @@
     "no_tractor_available": "No tractor available",
     "confirm_tractor": "Confirm Tractor",
     "confirm_tractor_message": "Do you want to select the tractor",
-    "question_mark": "?"
+    "question_mark": "?",
+    "filter_button": "Filter",
+    "select_filter": "Select Filter"
   },
   "BayDetail": {
     "pleaseSelectTractor": "Please select tractor",

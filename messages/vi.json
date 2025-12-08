@@ -7539,7 +7539,9 @@
     "no_tractor_available": "Không có xe đầu kéo",
     "confirm_tractor": "Xác nhận xe đầu kéo",
     "confirm_tractor_message": "Bạn có muốn chọn xe đầu kéo",
-    "question_mark": "không?"
+    "question_mark": "không?",
+    "filter_button": "Bộ lọc",
+    "select_filter": "Chọn bộ lọc"
   },
   "BayDetail": {
     "pleaseSelectTractor": "Vui lòng chọn xe đầu kéo",
