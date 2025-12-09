@@ -48,7 +48,6 @@ import {
 import AntdSelectCellEditor from "@/utils/client/AntdSelectCellEditor";
 import { useCollectErrorMessagesForItem } from "@/utils/client/errorMessageHelpers";
 import { fetchAllDropdownOptions } from "@/utils/client/fetchDropdownOptions";
-import { excelUtils } from "@/utils/client/importExport/excelUtils";
 import usePasteHandler from "@/utils/client/usePasteHandler";
 import NumericCellEditor from "@/utils/client/validateTable/numericCellEditor";
 import { validateField } from "@/utils/client/validateTable/validateField ";
