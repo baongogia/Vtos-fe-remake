@@ -67,6 +67,13 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   const [blockSearchTerm, setBlockSearchTerm] = useState("");
   const [baySearchTerm, setBaySearchTerm] = useState("");
 
+  // State to store previous values for cancel functionality
+  const [previousValues, setPreviousValues] = useState<{
+    device: string;
+    block: { location: string; type: string } | null;
+    bay: string;
+  } | null>(null);
+
   // Update state when props change
   useEffect(() => {
     if (initialBlock) {
@@ -243,12 +250,45 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
   };
 
   const handleCancel = () => {
+    // Restore previous values when canceling
+    if (previousValues) {
+      setSelectedDevice(previousValues.device);
+      setSelectedBlock(previousValues.block);
+      setSelectedBay(previousValues.bay);
+    }
+    // Clear search terms
+    setDeviceSearchTerm("");
+    setBlockSearchTerm("");
+    setBaySearchTerm("");
     setIsModalOpen(false);
   };
 
   const showModal = (e: any) => {
     e.stopPropagation();
+    // Save current values before opening modal
+    setPreviousValues({
+      device: selectedDevice,
+      block: selectedBlock,
+      bay: selectedBay,
+    });
     setIsModalOpen(true);
+  };
+
+  // Check if selection is complete (device + (block+bay or area))
+  const isSelectionComplete = (): boolean => {
+    if (!selectedDevice) return false;
+
+    if (selectedBlock?.type === "Area") {
+      // For Area, only need device + area
+      return true;
+    }
+
+    if (selectedBlock?.type === "Block") {
+      // For Block, need device + block + bay
+      return !!selectedBay;
+    }
+
+    return false;
   };
 
   useUnlockOnExit(currentLockedDevice, authToken);
@@ -638,7 +678,15 @@ const InputEquipment: React.FC<InputEquipmentProps> = ({
               {t("cancel")}
             </Cbutton>
 
-            <Cbutton key="submit" onClick={handleOk}>
+            <Cbutton
+              key="submit"
+              onClick={handleOk}
+              disabled={!isSelectionComplete()}
+              style={{
+                opacity: isSelectionComplete() ? 1 : 0.5,
+                cursor: isSelectionComplete() ? "pointer" : "not-allowed",
+              }}
+            >
               {t("choose")}
             </Cbutton>
           </div>
