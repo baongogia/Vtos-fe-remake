@@ -20,6 +20,7 @@ import {
   getBayMap,
   getContInArea,
   getContInBay,
+  getTractor,
 } from "@/services/so/api";
 import { FilterOperationType } from "@chax-at/prisma-filter-common";
 import {
@@ -30,6 +31,7 @@ import {
   Input,
   Modal,
   notification,
+  Popconfirm,
   Radio,
   Row,
   Tooltip,
@@ -39,11 +41,13 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import { IoMdCloseCircle } from "react-icons/io";
 import { IoFilter } from "react-icons/io5";
+import { TbTruckOff } from "react-icons/tb";
 import BayMap from "./components/BayMap";
 import SearchContKeyboard from "./components/SearchCont";
 import "./index.scss";
@@ -141,10 +145,18 @@ function CHE() {
     open: boolean;
     job: any | null;
   }>({ open: false, job: null });
-
+  // Modal chọn xe đầu kéo
+  const [tractorModal, setTractorModal] = useState<{
+    open: boolean;
+    job: any | null;
+  }>({ open: false, job: null });
+  // Danh sách xe đầu kéo
+  const [tractorList, setTractorList] = useState<any[]>([]);
+  // Xe đầu kéo đã chọn
+  const [selectedTractor, setSelectedTractor] = useState<string | null>(null);
   // Filter modal state
   const [filterModalOpen, setFilterModalOpen] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState<string>(t("all"));
+  const [selectedFilter, setSelectedFilter] = useState<string>("all");
   const socket = useSocket();
 
   // Auto-scaling for renderBayMap inside content3
@@ -227,6 +239,52 @@ function CHE() {
       socket.off("UNLOCK_DOING_TASK_CHE", handleUnlockEvent);
     };
   }, [socket.connect, block, equip, bay, isAutoGetJob]);
+
+  // Job filter mapping
+  const JOB_FILTER_MAP: Record<string, string[]> = {
+    all: [], // Empty array means show all
+    enter_ship: ["DF"], // Nhập tàu
+    exit_ship: ["LO"], // Xuất tàu
+    drop_bay: ["GF"], // Hạ bãi
+    exit_bay: ["GO"], // Xuất bãi
+    reposition: ["YO", "YY", "YF"], // Đảo chuyển
+  };
+
+  // Filter options with labels
+  const FILTER_OPTIONS = [
+    { key: "all", label: t("all") },
+    { key: "enter_ship", label: t("enter_ship") },
+    { key: "exit_ship", label: t("exit_ship") },
+    { key: "drop_bay", label: t("drop_bay") },
+    { key: "exit_bay", label: t("exit_bay") },
+    { key: "reposition", label: t("reposition") },
+  ];
+
+  // Get current filter label for display
+  const getFilterLabel = (key: string): string => {
+    const option = FILTER_OPTIONS.find((opt) => opt.key === key);
+    return option ? option.label : t("all");
+  };
+
+  // Displayed jobs - filtered locally based on selectedFilter
+  const displayedJobs = useMemo(() => {
+    if (!filteredJobs?.jobList) return { jobList: [] };
+
+    const filterCodes = JOB_FILTER_MAP[selectedFilter];
+
+    // If "all" selected or no filter codes, show all jobs
+    if (!filterCodes || filterCodes.length === 0) {
+      return filteredJobs;
+    }
+
+    // Filter jobs by cYardJob matching filter codes
+    const filtered = filteredJobs.jobList.filter((job: any) => {
+      const jobCode = job.cYardJob?.toUpperCase() || "";
+      return filterCodes.includes(jobCode);
+    });
+
+    return { ...filteredJobs, jobList: filtered };
+  }, [filteredJobs, selectedFilter]);
 
   const updateScale = useCallback(() => {
     const containerEl = containerRef.current;
@@ -406,7 +464,7 @@ function CHE() {
           { key: "bay", type: FilterOperationType.Ilike, value: position.bay },
         ]);
         setBayMapData(res.data);
-         
+
         fetch();
 
         // Optionally highlight the specific container position
@@ -427,6 +485,23 @@ function CHE() {
     },
     [form, api, t, fetch]
   );
+
+  // Fetch xe đầu kéo
+  const fetchTractorList = useCallback(async () => {
+    try {
+      // Load tất cả xe đầu kéo, không filter
+      const response = await getTractor([]);
+      setTractorList(response.data?.data || []);
+    } catch (error) {
+      console.error("Error fetching tractor list:", error);
+      setTractorList([]);
+    }
+  }, []);
+
+  // Fetch tractor list khi component mount
+  useEffect(() => {
+    fetchTractorList();
+  }, [fetchTractorList]);
 
   const handleGetCongViec = async (
     value?: string,
@@ -948,7 +1023,7 @@ function CHE() {
             selectedContainer.id,
             payloadDaoChuyen
           );
-          
+
           api.success({
             message: t("container_repositioned"),
             description: t("container_reposition_success"),
@@ -961,7 +1036,7 @@ function CHE() {
           setSelectedContainer(null);
           setPendingDrop(null);
           setActionType(null);
-          
+
           // Fetch lại data để cập nhật UI
           await fetch();
         } else if (actionType === "REPOSITION_TO_BLOCK_BAY") {
@@ -983,7 +1058,7 @@ function CHE() {
           };
 
           await changePos(selectedContainer.id, payloadFromArea);
-          
+
           api.success({
             message: t("container_repositioned"),
             description: t("container_repositioned_to_block_bay_success"),
@@ -995,13 +1070,13 @@ function CHE() {
           setSelectedContainer(null);
           setPendingDrop(null);
           setActionType(null);
-          
+
           // Fetch lại data để cập nhật UI
           await fetch();
         } else if (actionType === "DROP") {
           // Gọi API để drop job vào vị trí mới
           await changeJobPosition(payload);
-          
+
           // Hiển thị thông báo thành công
           api.success({
             message: t("container_dropped"),
@@ -1009,7 +1084,7 @@ function CHE() {
             placement: "topRight",
             duration: 3,
           });
-          
+
           // Clear state ngay sau khi drop thành công để tránh tạo preview job ảo
           setSelectedContainer(null);
           setPendingDrop(null);
@@ -1019,7 +1094,13 @@ function CHE() {
           await fetch();
 
           // Reload job list để loại bỏ job đã drop khỏi danh sách
-          await handleGetCongViec("", block ?? undefined, bay, selectedArea, equip);
+          await handleGetCongViec(
+            "",
+            block ?? undefined,
+            bay,
+            selectedArea,
+            equip
+          );
         }
       } catch (e: any) {
         api.error({
@@ -1080,6 +1161,7 @@ function CHE() {
         onPendingDropChange={setPendingDrop}
         onActionTypeChange={setActionType}
         onCompleteModalOpen={setCompleteModal}
+        onTractorModalOpen={setTractorModal}
         onBayCellClick={handleBayCellClick}
         changeJobPosition={changeJobPosition}
         contNotAllowedToDaoChuyen={contNotAllowedToDaoChuyen}
@@ -1341,9 +1423,9 @@ function CHE() {
                       icon={<IoFilter size={16} />}
                     >
                       <span>
-                        {selectedFilter === t("all")
-                          ? "Bộ lọc"
-                          : selectedFilter}
+                        {selectedFilter === "all"
+                          ? t("filter_button")
+                          : getFilterLabel(selectedFilter)}
                       </span>
                     </Button>
                   </div>
@@ -1383,10 +1465,10 @@ function CHE() {
                 </Col>
 
                 {/* Danh sách công việc */}
-                {filteredJobs ? (
+                {displayedJobs ? (
                   <Col span={24}>
                     <Form.Item name="operationCode" style={{ margin: 0 }}>
-                      {filteredJobs?.jobList.map((job: any, index: any) => (
+                      {displayedJobs?.jobList.map((job: any, index: any) => (
                         <Card
                           key={index}
                           className="tally-container-card"
@@ -1986,9 +2068,13 @@ function CHE() {
                 placement: "topRight",
                 duration: 3,
               });
-              await fetch();
+              // Reset states
               setCompleteModal({ open: false, job: null });
-              // Reload job list
+              setSelectedContainer(null);
+              setActionType(null);
+              setPendingDrop(null);
+              // Reload data
+              await fetch();
               const jobRes = await getAllJobList(
                 block?.location,
                 bay,
@@ -2023,9 +2109,161 @@ function CHE() {
           </div>
         </Modal>
 
+        {/* Modal chọn xe đầu kéo */}
+        <Modal
+          open={tractorModal.open}
+          onCancel={() => {
+            setTractorModal({ open: false, job: null });
+            setSelectedTractor(null);
+          }}
+          title={t("select_tractor") || "Chọn xe đầu kéo"}
+          footer={null}
+          centered
+          width={600}
+          className="tractor-modal"
+        >
+          {(() => {
+            // Loại bỏ trùng lặp theo truckNo
+            const uniqueTractors = Array.from(
+              new Map(
+                tractorList.map((tractor: any) => [
+                  tractor.truckNo || tractor.equNo,
+                  tractor,
+                ])
+              ).values()
+            );
+
+            return uniqueTractors.length > 0 ? (
+              <>
+                <div className="tractor-list-container">
+                  {uniqueTractors.map((tractor: any) => {
+                    const tractorId = tractor.truckNo || tractor.equNo;
+                    const isSelected = selectedTractor === tractorId;
+
+                    return (
+                      <div
+                        key={tractorId}
+                        onClick={() => setSelectedTractor(tractorId)}
+                        className={`tractor-card ${
+                          isSelected ? "selected" : ""
+                        }`}
+                      >
+                        <div className="tractor-number">{tractorId}</div>
+                        {/* Hiển thị trạng thái nếu có */}
+                        {tractor.equStatus && (
+                          <div className="tractor-status">
+                            {tractor.equStatus}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="tractor-modal-footer">
+                  <Button
+                    onClick={() => {
+                      setTractorModal({ open: false, job: null });
+                      setSelectedTractor(null);
+                    }}
+                  >
+                    {t("cancel") || "Hủy"}
+                  </Button>
+                  <Popconfirm
+                    title={t("confirm") || "Xác nhận"}
+                    description={
+                      <>
+                        {t("confirm_tractor_message") ||
+                          "Bạn có chắc chắn muốn chọn xe đầu kéo"}{" "}
+                        <strong>{selectedTractor}</strong>{" "}
+                        {t("question_mark") || "không?"}
+                      </>
+                    }
+                    onConfirm={async () => {
+                      if (!tractorModal.job || !selectedTractor) return;
+                      const job = tractorModal.job;
+
+                      try {
+                        const payload: any = {
+                          cntrDetailCD: job.cntrDetailCD,
+                          cntrNo: job.cntrNo,
+                          cYardJob: job.cYardJob,
+                          equPre: equip,
+                          cBlock: block?.location,
+                          cBay: job.cBay,
+                          cRow: job.cRow,
+                          cTier: job.cTier,
+                          cTractor: selectedTractor,
+                        };
+                        if (job.cArea) payload.cArea = job.cArea;
+                        if (job.cmdWeight) payload.cmdWeight = job.cmdWeight;
+
+                        await completeJobChe(job.id, payload);
+                        api.success({
+                          message: t("success"),
+                          description: t("job_complete_success"),
+                          placement: "topRight",
+                          duration: 3,
+                        });
+
+                        // Reset tất cả states
+                        setTractorModal({ open: false, job: null });
+                        setSelectedTractor(null);
+                        setSelectedContainer(null);
+                        setActionType(null);
+                        setPendingDrop(null);
+
+                        // Reload data
+                        await fetch();
+                        const jobRes = await getAllJobList(
+                          block?.location,
+                          bay,
+                          selectedArea,
+                          equip
+                        );
+                        if (
+                          jobRes.data.jobList &&
+                          jobRes.data.jobList.length > 0
+                        ) {
+                          setFilteredJobs(jobRes.data);
+                        } else {
+                          setFilteredJobs({ jobList: [] });
+                        }
+                      } catch (e: any) {
+                        api.error({
+                          message: t("error"),
+                          description:
+                            e?.response?.data?.message ||
+                            t("job_complete_error"),
+                          placement: "topRight",
+                          duration: 3,
+                        });
+                      }
+                    }}
+                    okText={t("confirm") || "Xác nhận"}
+                    cancelText={t("cancel") || "Hủy"}
+                  >
+                    <Button type="primary" disabled={!selectedTractor}>
+                      {t("complete") || "Hoàn thành"}
+                    </Button>
+                  </Popconfirm>
+                </div>
+              </>
+            ) : (
+              // Hiển thị khi không có xe đầu kéo
+              <div className="tractor-empty-state">
+                <TbTruckOff className="tractor-empty-icon" />
+                <div className="tractor-empty-text">
+                  {t("no_tractor_available") || "Không có xe đầu kéo"}
+                </div>
+              </div>
+            );
+          })()}
+        </Modal>
+
         {/* Modal bộ lọc */}
         <Modal
-          title="Chọn bộ lọc"
+          title={t("select_filter")}
           open={filterModalOpen}
           onCancel={() => setFilterModalOpen(false)}
           footer={null}
@@ -2033,19 +2271,12 @@ function CHE() {
           centered
         >
           <div style={{ padding: "5px 0" }}>
-            {[
-              { key: "all", label: t("all") },
-              { key: "enter_ship", label: t("enter_ship") },
-              { key: "exit_ship", label: t("exit_ship") },
-              { key: "drop_bay", label: t("drop_bay") },
-              { key: "exit_bay", label: t("exit_bay") },
-              { key: "reposition", label: t("reposition") },
-            ].map((option) => (
+            {FILTER_OPTIONS.map((option) => (
               <div
                 key={option.key}
                 onClick={() => {
-                  setSelectedFilter(option.label);
-                  form.setFieldsValue({ selection: option.label });
+                  setSelectedFilter(option.key);
+                  form.setFieldsValue({ selection: option.key });
                   setFilterModalOpen(false);
                 }}
                 style={{
@@ -2054,9 +2285,9 @@ function CHE() {
                   borderRadius: "6px",
                   cursor: "pointer",
                   backgroundColor:
-                    selectedFilter === option.label ? "#e6f3ff" : "transparent",
+                    selectedFilter === option.key ? "#e6f3ff" : "transparent",
                   border:
-                    selectedFilter === option.label
+                    selectedFilter === option.key
                       ? "1px solid #0056b3"
                       : "1px solid transparent",
                   display: "flex",
@@ -2064,22 +2295,22 @@ function CHE() {
                   justifyContent: "space-between",
                   transition: "all 0.2s ease",
                   fontSize: "14px",
-                  fontWeight: selectedFilter === option.label ? "500" : "400",
-                  color: selectedFilter === option.label ? "#0056b3" : "#333",
+                  fontWeight: selectedFilter === option.key ? "500" : "400",
+                  color: selectedFilter === option.key ? "#0056b3" : "#333",
                 }}
                 onMouseEnter={(e) => {
-                  if (selectedFilter !== option.label) {
+                  if (selectedFilter !== option.key) {
                     e.currentTarget.style.backgroundColor = "#f5f5f5";
                   }
                 }}
                 onMouseLeave={(e) => {
-                  if (selectedFilter !== option.label) {
+                  if (selectedFilter !== option.key) {
                     e.currentTarget.style.backgroundColor = "transparent";
                   }
                 }}
               >
                 <span>{option.label}</span>
-                {selectedFilter === option.label && (
+                {selectedFilter === option.key && (
                   <span style={{ color: "#0056b3", fontSize: "12px" }}>✓</span>
                 )}
               </div>

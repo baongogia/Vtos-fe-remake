@@ -85,9 +85,11 @@ export default function Trucker() {
   const [radioFilterValue, setRadioFilterValue] = useState<string>("NTAU");
   const [equipmentList, setEquipmentList] = useState<Equipment[]>([]);
 
+  // Định nghĩa các loại công việc
   const JOB_CODES = {
-    NANG: new Set(["YO", "GO", "LO"]),
-    HA: new Set(["YY", "YF", "DF", "GF"]),
+    NHAP: new Set(["DS", "SD", "SS", "DF", "GF"]), // Job Nhập: chỉ hiển thị vị trí hạ
+    XUAT: new Set(["LD", "SL", "LO", "GO"]), // Job Xuất: chỉ hiển thị vị trí nâng
+    DAO_CHUYEN: new Set(["YO", "YY", "YF"]), // Đảo chuyển: hiển thị cả 2
   };
 
   // Xác định size cont từ ISO (vd: "22G1" -> 20, "45R1" -> 40)
@@ -97,29 +99,56 @@ export default function Trucker() {
     return num >= 40 ? 40 : num >= 20 ? 20 : undefined;
   };
 
-  // Chuỗi vị trí yard BLOC-BAY-ROW-TIER
+  // Chuỗi vị trí yard hiện tại (BLOCK-BAY-ROW-TIER)
   const getYardPos = (row: any) =>
     [row?.cBlock, row?.cBay, row?.cRow, row?.cTier].filter(Boolean).join("-") ||
     row?.cArea ||
     "---";
 
+  // Chuỗi vị trí yard cũ (dùng cho đảo chuyển - vị trí nâng)
+  const getOldYardPos = (row: any) =>
+    [row?.cOldBlock, row?.cOldBay, row?.cOldRow, row?.cOldTier]
+      .filter(Boolean)
+      .join("-") ||
+    row?.cOldArea ||
+    "---";
+
+  // Job card trống (placeholder)
+  const createEmptyJobCard = (): JobItem => ({
+    container: "---",
+    job: "---",
+    quayCrane: "---",
+    yardCrane: "---",
+    liftPosition: "---",
+    dropPosition: "---",
+    size: 20,
+  });
+
   // Chuyển 1 record API -> JobCardItem hiển thị
   const mapJobData = (row: any, jobType: string): JobItem => {
-    const code =
-      (row?.jobTypeRf ?? row?.cYardJob ?? jobType ?? "").toString().toUpperCase();
+    const code = (row?.jobTypeRf ?? row?.cYardJob ?? jobType ?? "")
+      .toString()
+      .toUpperCase();
     const yardPos = getYardPos(row);
+    const oldYardPos = getOldYardPos(row);
 
-    // Mặc định: cả hai đều hiển thị yardPos
-    let liftPosition = yardPos;
-    let dropPosition = yardPos;
+    // Mặc định: không hiển thị
+    let liftPosition = "---";
+    let dropPosition = "---";
 
-    // Rule: Nâng = chỉ "Vị trí hạ"; Hạ = chỉ "Vị trí nâng"
-    if (JOB_CODES.NANG.has(code)) {
+    // Rule:
+    // - Job Nhập (DS, SD, SS, DF, GF): chỉ hiển thị vị trí hạ
+    // - Job Xuất (LD, SL, LO, GO): chỉ hiển thị vị trí nâng
+    // - Đảo chuyển (YO, YY, YF): hiển thị cả 2 (nâng = vị trí cũ, hạ = vị trí mới)
+    if (JOB_CODES.NHAP.has(code)) {
       liftPosition = "---";
       dropPosition = yardPos;
-    } else if (JOB_CODES.HA.has(code)) {
+    } else if (JOB_CODES.XUAT.has(code)) {
       liftPosition = yardPos;
       dropPosition = "---";
+    } else if (JOB_CODES.DAO_CHUYEN.has(code)) {
+      liftPosition = oldYardPos; // Vị trí nâng = vị trí cũ
+      dropPosition = yardPos; // Vị trí hạ = vị trí mới
     }
 
     return {
@@ -134,11 +163,25 @@ export default function Trucker() {
   };
 
   // Chọn tối đa 1 cont 40 hoặc 2 cont 20 để hiển thị trên card
+  // Luôn hiển thị 2 thẻ cho cont 20' (thẻ trống nếu chỉ có 1 cont)
   const pickEquipmentJobs = (rows: any[], jobType: string): JobItem[] => {
     const jobs = rows.map((r) => mapJobData(r, jobType));
     const cont40 = jobs.find((j) => j.size === 40);
+
+    // Nếu có cont 40', chỉ hiển thị 1 thẻ
     if (cont40) return [cont40];
-    return jobs.filter((j) => j.size === 20).slice(0, 2);
+
+    // Lấy tối đa 2 cont 20'
+    const cont20Jobs = jobs.filter((j) => j.size === 20).slice(0, 2);
+
+    // Luôn trả về 2 thẻ cho cont 20' (thêm thẻ trống nếu cần)
+    if (cont20Jobs.length === 0) {
+      return [createEmptyJobCard(), createEmptyJobCard()];
+    } else if (cont20Jobs.length === 1) {
+      return [cont20Jobs[0], createEmptyJobCard()];
+    }
+
+    return cont20Jobs;
   };
 
   const handleFetchDevice = useCallback(async () => {
@@ -308,9 +351,13 @@ export default function Trucker() {
     );
   };
 
+  // Mapping cho AG Grid columns dựa trên loại job
+  // - NTAU (Job Nhập): chỉ hiển thị vị trí hạ
+  // - XTAU (Job Xuất): chỉ hiển thị vị trí nâng
+  // - DAOCHUYEN (Đảo chuyển): hiển thị cả 2 (nâng = vị trí cũ, hạ = vị trí mới)
   const getJobTypeMapping = (jobType: string) => {
     switch (jobType) {
-      case "NTAU": // DS
+      case "NTAU": // Job Nhập: DS, SD, SS, DF, GF - chỉ hiển thị vị trí hạ
         return {
           dropPosition: (params: any) => {
             const { cBlock, cBay, cRow, cTier, cArea } = params.data;
@@ -323,7 +370,7 @@ export default function Trucker() {
           yardCrane: () => "---",
           jobTypeField: "jobTypeRf",
         };
-      case "XTAU": // LO
+      case "XTAU": // Job Xuất: LD, SL, LO, GO - chỉ hiển thị vị trí nâng
         return {
           dropPosition: () => "---",
           liftPosition: (params: any) => {
@@ -336,9 +383,14 @@ export default function Trucker() {
           yardCrane: (params: any) => params.data.equPre || "---",
           jobTypeField: "cYardJob",
         };
-      case "DAOCHUYEN": // YO
+      case "DAOCHUYEN": // Đảo chuyển: YO, YY, YF - hiển thị cả 2
         return {
-          dropPosition: () => "---",
+          dropPosition: (params: any) => {
+            const { cBlock, cBay, cRow, cTier, cArea } = params.data;
+            return cBlock
+              ? `${cBlock}-${cBay}-${cRow}-${cTier}`
+              : cArea || "---";
+          },
           liftPosition: (params: any) => {
             const { cOldBlock, cOldBay, cOldRow, cOldTier, cOldArea } =
               params.data;

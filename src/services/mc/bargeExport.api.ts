@@ -37,7 +37,7 @@ export const BargeExportServices = {
   ) => {
     const queryString = filterQueryString(searchFilter);
     return api.get(
-      `${url}/export-job-list${queryString}&fromDate=${fromDate}&toDate=${toDate}&shipkey=${shipkey}`
+      `${url}/export-job-list${queryString}&fromDate=${fromDate}&toDate=${toDate}&shipKey=${shipkey}`
     );
   },
 };

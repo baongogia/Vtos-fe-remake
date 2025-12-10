@@ -7691,7 +7691,15 @@
     "please_select_position": "Please select a position in the block/bay first",
     "container_selected_for_block_bay_reposition": "Container selected for block/bay reposition. Select target position in block/bay.",
     "block_selected_for_reposition": "Block selected. Now select bay and position for reposition.",
-    "bay_selected_for_reposition": "Bay selected. Now click on target position in the bay map."
+    "bay_selected_for_reposition": "Bay selected. Now click on target position in the bay map.",
+    "select_tractor": "Select Tractor",
+    "complete": "Complete",
+    "no_tractor_available": "No tractor available",
+    "confirm_tractor": "Confirm Tractor",
+    "confirm_tractor_message": "Do you want to select the tractor",
+    "question_mark": "?",
+    "filter_button": "Filter",
+    "select_filter": "Select Filter"
   },
   "BayDetail": {
     "pleaseSelectTractor": "Please select tractor",
