@@ -173,7 +173,7 @@ function ShipArrivalInformation() {
                 </Col> */}
                 <Col span={6}>
                   <Form.Item name="shipKey">
-                    <InputShip onSelectShip={handleSelectShip} />
+                    <InputShip onSelectShip={handleSelectShip}  isAllVB/>
                   </Form.Item>
                 </Col>
                 <Col span={6}>

@@ -16,6 +16,7 @@ const Filter: React.FC<Props> = ({ form, onFinish }) => {
     <Form form={form} layout="inline" onFinish={onFinish}>
       <Form.Item name="shipKey">
         <InputShip
+        isAllVB
           onSelectShip={(s: any) => {
             form.submit();
             form.setFieldsValue({ shipKey: s?.shipKey });

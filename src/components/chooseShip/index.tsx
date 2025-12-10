@@ -6,7 +6,7 @@ import { getModalVessel2 } from "@/services/om/api";
 import { ColDef, RowDoubleClickedEvent } from "@ag-grid-community/core";
 import { AgGridReact } from "@ag-grid-community/react";
 import type { InputProps } from "antd";
-import { Input, Modal, Tabs } from "antd";
+import { Input, Modal, Switch, Tabs } from "antd";
 import { TabsProps } from "antd/lib";
 import dayjs from "dayjs";
 import { useTranslations } from "next-intl";
@@ -32,6 +32,7 @@ interface InputShipProps extends InputProps {
   isBarge?: boolean;
   onStarClick?: () => void;
   laneValue?: string;
+  isAllVB?: boolean;
 }
 
 const InputShip: React.FC<InputShipProps> = ({
@@ -41,6 +42,7 @@ const InputShip: React.FC<InputShipProps> = ({
   isBarge = false,
   onStarClick,
   laneValue,
+  isAllVB = false,
 }) => {
   const t = useTranslations("InputShip");
   const gridRef = useRef<AgGridReact>(null);
@@ -52,6 +54,11 @@ const InputShip: React.FC<InputShipProps> = ({
   const [rowDataTab2, setRowDataTab2] = useState<dtoVesselSchedule[]>([]);
   const [loading, setLoading] = useState(false);
   const [activeTabKey, setActiveTabKey] = useState("1");
+  const [currentIsBarge, setCurrentIsBarge] = useState(isBarge);
+
+  useEffect(() => {
+    setCurrentIsBarge(isBarge);
+  }, [isBarge]);
 
   // Search
   const onFilterTextBoxChanged = useCallback(() => {
@@ -87,15 +94,15 @@ const InputShip: React.FC<InputShipProps> = ({
     try {
       setLoading(true);
       const searchFilter: any = [];
-      // if (isBarge) {
+      // if (currentIsBarge) {
       //   searchFilter.push({
       //     key: "vesselType",
       //     type: FilterOperationType.Eq,
       //     value: "B",
       //   });
       // }
-      const res = await getModalVessel2(searchFilter, true, isBarge);
-      const res2 = await getModalVessel2(searchFilter, false, isBarge);
+      const res = await getModalVessel2(searchFilter, true, currentIsBarge);
+      const res2 = await getModalVessel2(searchFilter, false, currentIsBarge);
       const allData = res.data.data;
       const allData2 = res2.data.data;
       setRowData(allData);
@@ -105,7 +112,7 @@ const InputShip: React.FC<InputShipProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [isBarge]);
+  }, [currentIsBarge]);
 
   useEffect(() => {
     fetchDataCus();
@@ -339,7 +346,7 @@ const InputShip: React.FC<InputShipProps> = ({
             </div>
           ) : (
             <Input
-              placeholder={isBarge ? t("selectBarge") : t("selectShip")}
+              placeholder={currentIsBarge ? t("selectBarge") : t("selectShip")}
               value={inputValue}
               className="input-container"
               onClick={showModal}
@@ -386,7 +393,34 @@ const InputShip: React.FC<InputShipProps> = ({
         )}
       </div>
       <Modal
-        title={!isBarge ? t("selectShip") : t("selectBarge")}
+        title={
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              marginRight: "24px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <span>
+                {!currentIsBarge ? t("selectShip") : t("selectBarge")}
+              </span>
+              {isAllVB && (
+                <MdChangeCircle
+                  size={25}
+                  style={{ color: "#efb008", cursor: "pointer" }}
+                  onClick={() => setCurrentIsBarge(!currentIsBarge)}
+                />
+              )}
+            </div>
+            {isAllVB && (
+              <span style={{ fontSize: "12px", fontWeight: "normal", color: "#8c8c8c" }}>
+                {/* Text nhỏ dưới title */}
+                {!currentIsBarge ? "Chuyển sang chọn sà lan" : "Chuyển sang chọn tàu"}
+              </span>
+            )}
+          </div>
+        }
         open={isModalOpen}
         width={1000}
         onOk={handleOk}

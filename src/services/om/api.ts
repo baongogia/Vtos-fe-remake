@@ -464,6 +464,7 @@ export const getModalVessel2 = (
   let url = `/v1/om/list-vessel-selected${queryString}&isVessel=${
     !isBarge ? true : false
   }`;
+  
   if (isBeforeArrive !== undefined) {
     url += `&isBeforeArrive=${isBeforeArrive}`;
   }
